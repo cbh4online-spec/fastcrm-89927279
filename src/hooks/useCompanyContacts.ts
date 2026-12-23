@@ -79,7 +79,7 @@ export function useCompanyContacts(companyId: string | undefined) {
   });
 
   const linkContact = useMutation({
-    mutationFn: async ({ contactId, companyId, isPrimary = false }: { contactId: string; companyId: string; isPrimary?: boolean }) => {
+    mutationFn: async ({ contactId, companyId, isPrimary = false }: { contactId: string; companyId: string; isPrimary?: boolean | undefined }) => {
       const { error } = await supabase
         .from("contacts")
         .update({ company_id: companyId, is_primary_contact: isPrimary })

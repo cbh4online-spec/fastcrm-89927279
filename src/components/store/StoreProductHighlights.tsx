@@ -1,10 +1,11 @@
 import { Check, Sparkles } from "lucide-react";
+import { PRODUCT_HIGHLIGHTS_MAX, resolveProductHighlights } from "@/lib/store/productHighlights";
 
 interface StoreProductHighlightsProps {
-  benefits?: string[];
-  shortDescription?: string | null;
-  specs?: Record<string, string>;
-  maxItems?: number;
+  benefits?: string[] | undefined;
+  shortDescription?: string | null | undefined;
+  specs?: Record<string, string> | undefined;
+  maxItems?: number | undefined;
 }
 
 /**
@@ -15,32 +16,9 @@ export function StoreProductHighlights({
   benefits,
   shortDescription,
   specs,
-  maxItems = 5,
+  maxItems = PRODUCT_HIGHLIGHTS_MAX,
 }: StoreProductHighlightsProps) {
-  const highlights: string[] = [];
-
-  // 1. Usar benefits existentes (prioridade máxima)
-  if (benefits && benefits.length > 0) {
-    highlights.push(...benefits.slice(0, maxItems));
-  }
-
-  // 2. Se não há benefits suficientes, extrair de specs-chave
-  if (highlights.length < maxItems && specs) {
-    const priorityKeys = ["marca", "brand", "proteção", "protection", "ip", "connectivity", "conectividade", "resolution", "resolução"];
-    for (const key of priorityKeys) {
-      if (highlights.length >= maxItems) break;
-      const val = specs[key] || specs[key.toLowerCase()];
-      if (val && val.trim()) {
-        const label = key.charAt(0).toUpperCase() + key.slice(1);
-        highlights.push(`${label}: ${val}`);
-      }
-    }
-  }
-
-  // 3. Fallback: usar short_description como ponto único
-  if (highlights.length === 0 && shortDescription) {
-    highlights.push(shortDescription);
-  }
+  const highlights = resolveProductHighlights({ benefits, shortDescription, specs, maxItems });
 
   if (highlights.length === 0) return null;
 
@@ -53,7 +31,7 @@ export function StoreProductHighlights({
       <ul className="space-y-2">
         {highlights.map((item, i) => (
           <li key={i} className="flex items-start gap-2 text-sm">
-            <Check className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
+            <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
             <span className="text-muted-foreground">{item}</span>
           </li>
         ))}

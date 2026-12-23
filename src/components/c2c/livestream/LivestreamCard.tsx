@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Eye, Calendar, Radio, PlayCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import type { Livestream } from "@/hooks/c2c/useLivestreams";
 import { motion } from "framer-motion";
 
@@ -73,7 +73,7 @@ export function LivestreamCard({ livestream }: Props) {
           {/* Viewer count / total views */}
           {isLive && (
             <div className="absolute bottom-3 right-3">
-              <Badge variant="secondary" className="bg-black/60 text-white border-0 gap-1 text-xs backdrop-blur-sm">
+              <Badge variant="secondary" className="bg-black/60 text-white border-0 gap-1 text-xs backdrop-blur-xs">
                 <Eye className="h-3 w-3" />
                 {livestream.viewer_count}
               </Badge>
@@ -91,10 +91,10 @@ export function LivestreamCard({ livestream }: Props) {
 
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
-            <Avatar className="h-9 w-9 flex-shrink-0">
+            <Avatar className="h-9 w-9 shrink-0">
               {livestream.seller_avatar && <AvatarImage src={livestream.seller_avatar} />}
               <AvatarFallback className="text-xs bg-primary/10 text-primary font-bold">
-                {(livestream.seller_name || "V")[0].toUpperCase()}
+                {(livestream.seller_name || "V")[0]!.toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">

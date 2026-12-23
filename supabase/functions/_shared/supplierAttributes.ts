@@ -35,6 +35,11 @@ export interface SupplierAttributeMapping {
   fields: Record<string, AttributeTarget>;
   /** valor de stock normalizado → nível. Valores fora desta tabela ficam por interpretar. */
   stockLevels: Record<string, SupplierStockLevel>;
+  /**
+   * Coluna do ficheiro do fornecedor com o conteúdo da embalagem (lista em HTML).
+   * Só os fornecedores que a enviam a declaram; lê-se com parsePackageContents.
+   */
+  packageContentsColumn?: string;
 }
 
 /** Especificações canónicas: id estável → rótulo em português + nomes equivalentes. */
@@ -63,13 +68,13 @@ export function normalizeAttributeKey(key: string): string {
 }
 
 function specTarget(id: keyof typeof CANONICAL_SPECS & string): AttributeTarget {
-  return { kind: "spec", id, label: CANONICAL_SPECS[id].label };
+  return { kind: "spec", id, label: CANONICAL_SPECS[id]!.label };
 }
 
 function aliasesFor(...ids: string[]): Record<string, AttributeTarget> {
   const out: Record<string, AttributeTarget> = {};
   for (const id of ids) {
-    for (const alias of CANONICAL_SPECS[id].aliases) out[normalizeAttributeKey(alias)] = specTarget(id);
+    for (const alias of CANONICAL_SPECS[id]!.aliases) out[normalizeAttributeKey(alias)] = specTarget(id);
   }
   return out;
 }
@@ -97,6 +102,7 @@ const GENERIC_MAPPING: SupplierAttributeMapping = {
 const VISIOTECH_MAPPING: SupplierAttributeMapping = {
   format: "visiotech",
   label: "Visiotech",
+  packageContentsColumn: "content",
   fields: {
     ...aliasesFor("marca", "gama", "cor", "utilizacao", "tipo", "grau", "modelo", "material", "peso", "dimensoes", "garantia"),
     categoria: { kind: "category" },
@@ -380,7 +386,10 @@ export interface ExistingProductSnapshot {
 }
 
 const isBlank = (value: unknown) =>
-  value === undefined || value === null || (typeof value === "string" && value.trim() === "");
+  value === undefined ||
+  value === null ||
+  (typeof value === "string" && value.trim() === "") ||
+  (Array.isArray(value) && value.length === 0);
 
 const asRecord = (value: unknown): Record<string, unknown> =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
@@ -403,17 +412,17 @@ export function applyImportPrecedence(
 
   if ("specifications" in out) {
     const current = asRecord(existing.specifications);
-    const merged = fillMissingSpecs(current, asRecord(out.specifications));
-    if (JSON.stringify(merged) === JSON.stringify(current)) delete out.specifications;
-    else out.specifications = merged;
+    const merged = fillMissingSpecs(current, asRecord(out["specifications"]));
+    if (JSON.stringify(merged) === JSON.stringify(current)) delete out["specifications"];
+    else out["specifications"] = merged;
   }
 
   if ("metadata" in out) {
     const current = asRecord(existing.metadata);
-    const incoming = { ...asRecord(out.metadata) };
+    const incoming = { ...asRecord(out["metadata"]) };
     if (Array.isArray(incoming[ADDITIONAL_SPEC_KEYS_FIELD])) {
       // União com as chaves adicionais anteriores, só as que continuam nas especificações.
-      const specs = asRecord(out.specifications ?? existing.specifications);
+      const specs = asRecord(out["specifications"] ?? existing.specifications);
       // Cada rótulo é resolvido para a chave que ficou nas especificações (ex.: «Frecuencia radio»
       // → "frecuencia_radio" já existente), para a classificação não se perder.
       const byNormalized = new Map(Object.keys(specs).map((k) => [normalizeAttributeKey(k), k]));
@@ -425,8 +434,8 @@ export function applyImportPrecedence(
       incoming[ADDITIONAL_SPEC_KEYS_FIELD] = [...keys];
     }
     const merged = { ...current, ...incoming };
-    if (JSON.stringify(merged) === JSON.stringify(current)) delete out.metadata;
-    else out.metadata = merged;
+    if (JSON.stringify(merged) === JSON.stringify(current)) delete out["metadata"];
+    else out["metadata"] = merged;
   }
 
   for (const field of fillOnly) {
@@ -450,4 +459,59 @@ export function splitAdditionalSpecs(
     (extra.has(key) ? additional : main)[key] = value;
   }
   return { main, additional };
+}
+
+export const PACKAGE_CONTENTS_LIMITS = { items: 40, itemLength: 300 } as const;
+
+const HTML_ENTITIES: Record<string, string> = {
+  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
+};
+
+function decodeHtmlEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code: string) => {
+    if (code[0] === "#") {
+      const n = code[1]?.toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      return Number.isFinite(n) && n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "";
+    }
+    return HTML_ENTITIES[code.toLowerCase()] ?? match;
+  });
+}
+
+/**
+ * Conteúdo da embalagem (products.package_contents) a partir do que o fornecedor envia
+ * ou do que o utilizador escreve: cada <li> é um item; sem lista, cada linha (ou <br>) é um item.
+ * Devolve texto simples (sem HTML), sem itens vazios nem repetidos. Nada é inventado.
+ */
+export function parsePackageContents(value: unknown): string[] {
+  const raw = Array.isArray(value) ? value.map((v) => (typeof v === "string" ? v : "")).join("\n") : typeof value === "string" ? value : "";
+  if (!raw.trim()) return [];
+  const listItems = [...raw.matchAll(/<li\b[^>]*>([\s\S]*?)(?=<\/li>|<li\b|<\/ul>|<\/ol>|$)/gi)].map((m) => m[1] ?? "");
+  const parts = listItems.length > 0 ? listItems : raw.split(/<br\s*\/?>|<\/p>|\r?\n/i);
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const part of parts) {
+    const text = decodeHtmlEntities(part.replace(/<[^>]*>/g, " "))
+      .replace(/\s+/g, " ")
+      .replace(/^[-•*·]\s*/, "")
+      .trim()
+      .slice(0, PACKAGE_CONTENTS_LIMITS.itemLength);
+    if (isEmptyValue(text)) continue;
+    const key = text.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(text);
+    if (out.length >= PACKAGE_CONTENTS_LIMITS.items) break;
+  }
+  return out;
+}
+
+/**
+ * Coluna do ficheiro que traz o conteúdo da embalagem para o formato de fornecedor escolhido
+ * (ex.: «content» na Visiotech). null quando o formato não a declara ou o ficheiro não a tem.
+ */
+export function findPackageContentsHeader(headers: readonly string[], format: string | null | undefined): string | null {
+  const column = getSupplierMapping(format).packageContentsColumn;
+  if (!column) return null;
+  const wanted = normalizeAttributeKey(column);
+  return headers.find((h) => normalizeAttributeKey(h) === wanted) ?? null;
 }

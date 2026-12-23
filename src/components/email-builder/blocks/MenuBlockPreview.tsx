@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 interface MenuBlockPreviewProps {
   content: MenuBlockContent;
-  isEditing?: boolean;
+  isEditing?: boolean | undefined;
 }
 
 export function MenuBlockPreview({ content, isEditing }: MenuBlockPreviewProps) {

@@ -19,7 +19,7 @@ import type {
 export function createPlaceholderAdapter(
   type: CommunicationChannelType,
   capabilities: ChannelCapabilities,
-  options: { ready?: boolean; reason?: string } = {}
+  options: { ready?: boolean | undefined; reason?: string | undefined } = {}
 ): CommunicationChannelAdapter {
   const ready = options.ready ?? false;
   const reason =
@@ -47,15 +47,15 @@ export function createPlaceholderAdapter(
       if (!r) return null;
       return {
         channelType: type,
-        externalMessageId: String(r.id ?? `${type}_${Date.now()}`),
-        externalThreadId: String(r.thread_id ?? r.from ?? ""),
-        from: String(r.from ?? ""),
-        fromName: typeof r.from_name === "string" ? r.from_name : undefined,
-        to: typeof r.to === "string" ? r.to : undefined,
-        subject: typeof r.subject === "string" ? r.subject : undefined,
-        messageType: (r.message_type as never) ?? "text",
-        text: typeof r.text === "string" ? r.text : undefined,
-        htmlContent: typeof r.html === "string" ? r.html : undefined,
+        externalMessageId: String(r["id"] ?? `${type}_${Date.now()}`),
+        externalThreadId: String(r["thread_id"] ?? r["from"] ?? ""),
+        from: String(r["from"] ?? ""),
+        fromName: typeof r["from_name"] === "string" ? r["from_name"] : undefined,
+        to: typeof r["to"] === "string" ? r["to"] : undefined,
+        subject: typeof r["subject"] === "string" ? r["subject"] : undefined,
+        messageType: (r["message_type"] as never) ?? "text",
+        text: typeof r["text"] === "string" ? r["text"] : undefined,
+        htmlContent: typeof r["html"] === "string" ? r["html"] : undefined,
         receivedAt: new Date(),
         raw,
       };
@@ -63,11 +63,11 @@ export function createPlaceholderAdapter(
 
     parseStatusPayload(raw: unknown): IncomingStatus | null {
       const r = raw as Record<string, unknown> | null;
-      if (!r?.id) return null;
+      if (!r?.["id"]) return null;
       return {
         channelType: type,
-        externalMessageId: String(r.id),
-        status: (r.status as never) ?? "delivered",
+        externalMessageId: String(r["id"]),
+        status: (r["status"] as never) ?? "delivered",
         occurredAt: new Date(),
         raw,
       };

@@ -90,7 +90,7 @@ export function useStoreTierPricing(workspaceId: string) {
 /**
  * Check if a product is currently on an active promotion.
  */
-function isPromoActive(product: { compare_at_price?: number | null; promo_start_at?: string | null; promo_end_at?: string | null }): boolean {
+function isPromoActive(product: { compare_at_price?: number | null | undefined; promo_start_at?: string | null | undefined; promo_end_at?: string | null | undefined }): boolean {
   if (!product.compare_at_price) return false;
   const now = new Date();
   if (product.promo_start_at && now < new Date(product.promo_start_at)) return false;
@@ -101,13 +101,13 @@ function isPromoActive(product: { compare_at_price?: number | null; promo_start_
 export interface StorePriceResult {
   price: number;
   isDiscounted: boolean;
-  discountLabel?: string;
-  isPromo?: boolean;
-  compareAtPrice?: number;
-  lowestPrice30d?: number;
-  promoLabel?: string | null;
-  promoEndAt?: string | null;
-  savingsPercent?: number;
+  discountLabel?: string | undefined;
+  isPromo?: boolean | undefined;
+  compareAtPrice?: number | undefined;
+  lowestPrice30d?: number | undefined;
+  promoLabel?: string | null | undefined;
+  promoEndAt?: string | null | undefined;
+  savingsPercent?: number | undefined;
 }
 
 /**
@@ -118,7 +118,7 @@ export function getStorePrice(
   basePrice: number,
   productId: string,
   tierPricing?: StoreTierPricing | null,
-  product?: { compare_at_price?: number | null; promo_start_at?: string | null; promo_end_at?: string | null; promo_label?: string | null; lowest_price_30d?: number | null; tax_included?: boolean | null; tax_rate_estimate_pct?: number | null }
+  product?: { compare_at_price?: number | null | undefined; promo_start_at?: string | null | undefined; promo_end_at?: string | null | undefined; promo_label?: string | null | undefined; lowest_price_30d?: number | null | undefined; tax_included?: boolean | null | undefined; tax_rate_estimate_pct?: number | null | undefined }
 ): StorePriceResult {
   // Loja B2C mostra preços finais: produtos guardados sem IVA recebem o IVA do artigo.
   if (!(tierPricing?.isB2B) && product) basePrice = storeGrossPrice(basePrice, product);
@@ -164,7 +164,7 @@ export function getStorePrice(
 }
 
 /** Preço final c/ IVA para a loja (espelhado em _shared/store-pricing.ts). */
-export function storeGrossPrice(price: number, p: { tax_included?: boolean | null; tax_rate_estimate_pct?: number | null }): number {
+export function storeGrossPrice(price: number, p: { tax_included?: boolean | null | undefined; tax_rate_estimate_pct?: number | null | undefined }): number {
   const v = Number(price) || 0;
   if (p.tax_included !== false) return v;
   const rate = Number(p.tax_rate_estimate_pct ?? 23) || 0;

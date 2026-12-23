@@ -35,9 +35,9 @@ export interface QueuedRow {
   lead_id: string | null;
   contact_id: string | null;
   metadata: Record<string, unknown> | null;
-  target_type?: string | null;
-  group_id?: string | null;
-  reply_to_message_id?: string | null;
+  target_type?: string | null | undefined;
+  group_id?: string | null | undefined;
+  reply_to_message_id?: string | null | undefined;
 }
 
 export interface QueueTask {
@@ -61,14 +61,14 @@ export interface QueueStore {
 export interface QueueParams extends QueueTargetInput {
   workspace_id: string;
   message: string;
-  send_at?: string;
-  task_id?: string;
+  send_at?: string | undefined;
+  task_id?: string | undefined;
   /** messageId da Z-API da mensagem a citar; tem de existir na conversa do destino. */
-  reply_to_message_id?: string;
+  reply_to_message_id?: string | undefined;
 }
 
 const isPendingInQueue = (row: QueuedRow) =>
-  row.status === "pending" && !(row.metadata && typeof row.metadata.browser_state === "string");
+  row.status === "pending" && !(row.metadata && typeof row.metadata["browser_state"] === "string");
 
 export async function queueWhatsAppMessage(
   gateway: WhatsAppMcpGateway,
@@ -260,9 +260,9 @@ export async function queueWhatsAppMessage(
 /** Só as colunas e os dados de que o conector precisa; nunca credenciais. */
 export function publicQueuedRow(row: QueuedRow) {
   const meta = row.metadata ?? {};
-  const state = typeof meta.browser_state === "string" ? meta.browser_state : null;
+  const state = typeof meta["browser_state"] === "string" ? meta["browser_state"] : null;
   const isGroup = row.target_type === "group";
-  const groupName = typeof meta.group_name === "string" ? meta.group_name : typeof meta.entity_name === "string" ? meta.entity_name : null;
+  const groupName = typeof meta["group_name"] === "string" ? meta["group_name"] : typeof meta["entity_name"] === "string" ? meta["entity_name"] : null;
   return {
     id: row.id,
     ...(isGroup
@@ -270,7 +270,7 @@ export function publicQueuedRow(row: QueuedRow) {
       : row.target_type ? { target_type: row.target_type } : {}),
     ...(row.reply_to_message_id ? { reply_to_message_id: row.reply_to_message_id } : {}),
     phone: isGroup ? null : row.to_phone,
-    name: typeof meta.entity_name === "string" ? meta.entity_name : null,
+    name: typeof meta["entity_name"] === "string" ? meta["entity_name"] : null,
     lead_id: row.lead_id,
     contact_id: row.contact_id,
     message: row.body,
@@ -278,7 +278,7 @@ export function publicQueuedRow(row: QueuedRow) {
     status: state === "sending" ? "sending" : row.status,
     sent_at: row.sent_at,
     error: row.last_error,
-    task_id: typeof meta.task_id === "string" ? meta.task_id : null,
+    task_id: typeof meta["task_id"] === "string" ? meta["task_id"] : null,
   };
 }
 

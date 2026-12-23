@@ -102,7 +102,7 @@ export async function resolveStripeCustomer(db: any, { workspaceId, contract, cu
   if (leadId) await tag(db, "leads", leadId);
 
   if (contract) {
-    const patch: Record<string, string> = {};
+    const patch: { contact_id?: string; company_id?: string } = {};
     if (contactId && contactId !== contract.contact_id) patch.contact_id = contactId;
     if (companyId && companyId !== contract.company_id) patch.company_id = companyId;
     if (Object.keys(patch).length) await db.from("renewal_contracts").update(patch).eq("id", contract.id);

@@ -16,12 +16,12 @@ export interface PartnerOrderApprovalLogEntry {
   total_gross: number;
   metadata: Record<string, unknown>;
   created_at: string;
-  partner_accounts?: { legal_name: string; trade_name: string | null } | null;
+  partner_accounts?: { legal_name: string; trade_name: string | null } | null | undefined;
 }
 
 interface Options {
-  partnerAccountId?: string;
-  limit?: number;
+  partnerAccountId?: string | undefined;
+  limit?: number | undefined;
 }
 
 export function usePartnerOrderApprovalHistory({ partnerAccountId, limit = 50 }: Options = {}) {

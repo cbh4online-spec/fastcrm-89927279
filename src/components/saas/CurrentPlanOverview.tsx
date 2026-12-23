@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 
 interface CurrentPlanOverviewProps {
-  className?: string;
-  showActions?: boolean;
+  className?: string | undefined;
+  showActions?: boolean | undefined;
 }
 
 export function CurrentPlanOverview({ className, showActions = true }: CurrentPlanOverviewProps) {
@@ -148,7 +148,7 @@ export function CurrentPlanOverview({ className, showActions = true }: CurrentPl
 
             {cancelAtPeriodEnd && (
               <div className="flex items-start gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30">
-                <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                <AlertTriangle className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
                 <div>
                   <p className="font-medium text-amber-700">Your subscription is ending</p>
                   <p className="text-sm text-amber-600 mt-1">

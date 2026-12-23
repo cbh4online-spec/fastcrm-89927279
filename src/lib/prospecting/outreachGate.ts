@@ -46,22 +46,22 @@ export interface ConfirmOutreachArgs {
   profileId: string;
   stepIndex: number;
   sentMessage: string;
-  mediaUrl?: string | null;
-  queueId?: string | null;
-  allowReview?: boolean;
-  message?: string | null;
-  messagePlain?: string | null;
-  tone?: string | null;
-  scheduleFollowUps?: boolean;
-  followUpMessages?: { step_index: number; message: string | null; message_plain: string | null }[];
+  mediaUrl?: string | null | undefined;
+  queueId?: string | null | undefined;
+  allowReview?: boolean | undefined;
+  message?: string | null | undefined;
+  messagePlain?: string | null | undefined;
+  tone?: string | null | undefined;
+  scheduleFollowUps?: boolean | undefined;
+  followUpMessages?: { step_index: number; message: string | null; message_plain: string | null }[] | undefined;
   /** Renumera filas antigas (1/2 → 2/3) dentro da RPC, só depois de todas as verificações. */
-  renumberLegacy?: boolean;
+  renumberLegacy?: boolean | undefined;
 }
 
 export interface ConfirmOutreachResult {
   status: ConfirmOutreachStatus;
   recorded: boolean;
-  queue_id?: string;
+  queue_id?: string | undefined;
 }
 
 /**
@@ -91,8 +91,8 @@ export async function confirmOutreachSent(
   });
   if (error) throw new Error(error.message);
   const record = (data ?? {}) as Record<string, unknown>;
-  const status = typeof record.status === "string" ? (record.status as ConfirmOutreachStatus) : "unavailable";
-  return { status, recorded: record.recorded === true, queue_id: typeof record.queue_id === "string" ? record.queue_id : undefined };
+  const status = typeof record["status"] === "string" ? (record["status"] as ConfirmOutreachStatus) : "unavailable";
+  return { status, recorded: record["recorded"] === true, queue_id: typeof record["queue_id"] === "string" ? record["queue_id"] : undefined };
 }
 
 const STOP_MESSAGES: Record<string, string> = {

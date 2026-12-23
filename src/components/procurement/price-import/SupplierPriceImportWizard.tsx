@@ -163,7 +163,7 @@ export function SupplierPriceImportWizard() {
               <s.icon className="h-3.5 w-3.5" />
               {s.label}
             </div>
-            {i < STEPS.length - 1 && <ArrowRight className="h-3 w-3 text-muted-foreground flex-shrink-0" />}
+            {i < STEPS.length - 1 && <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />}
           </React.Fragment>
         ))}
       </div>

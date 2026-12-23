@@ -654,7 +654,7 @@ function PriceRulesSheet({
                 <Card key={rule.id} className="p-3">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-3">
-                      <div className="p-1.5 rounded bg-muted">
+                      <div className="p-1.5 rounded-xs bg-muted">
                         {ruleTypeIcons[rule.rule_type]}
                       </div>
                       <div>

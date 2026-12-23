@@ -16,7 +16,7 @@ import { EditionDetailsFields, emptyEditionDraft, editionPayload } from "./Editi
 interface CreateCohortDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultCourseId?: string;
+  defaultCourseId?: string | undefined;
 }
 
 export function CreateCohortDialog({ open, onOpenChange, defaultCourseId }: CreateCohortDialogProps) {
@@ -68,8 +68,8 @@ export function CreateCohortDialog({ open, onOpenChange, defaultCourseId }: Crea
     let aggEnd = endDate || undefined;
     if (phases.length > 0) {
       const sorted = [...phases].sort((a, b) => a.start_date.localeCompare(b.start_date));
-      aggStart = sorted[0].start_date;
-      aggEnd = sorted.reduce((max, p) => (p.end_date > max ? p.end_date : max), sorted[0].end_date);
+      aggStart = sorted[0]!.start_date;
+      aggEnd = sorted.reduce((max, p) => (p.end_date > max ? p.end_date : max), sorted[0]!.end_date);
     }
 
     try {

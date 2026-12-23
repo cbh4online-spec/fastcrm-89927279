@@ -35,7 +35,7 @@ import {
   Tag, MapPin, Briefcase, Plus, X, Settings2, MoreHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { format, formatDistanceToNow, differenceInDays } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -204,7 +204,7 @@ export default function GestoresPage() {
       const events: InteractionEvent[] = [];
       (activityLogs || []).forEach((log: any) => {
         const newData = log.new_data as Record<string, unknown> | null;
-        events.push({ id: log.id, type: "activity", title: `${log.action} em ${log.table_name}`, description: newData?.name as string || null, entityName: newData?.name as string || null, entityType: log.table_name === "leads" ? "lead" : log.table_name === "contacts" ? "contact" : log.table_name === "companies" ? "company" : null, entityId: log.record_id, timestamp: log.created_at, status: log.action });
+        events.push({ id: log.id, type: "activity", title: `${log.action} em ${log.table_name}`, description: newData?.["name"] as string || null, entityName: newData?.["name"] as string || null, entityType: log.table_name === "leads" ? "lead" : log.table_name === "contacts" ? "contact" : log.table_name === "companies" ? "company" : null, entityId: log.record_id, timestamp: log.created_at, status: log.action });
       });
       (conversations || []).forEach((conv: any) => {
         events.push({ id: conv.id, type: "message", title: `Conversa via ${conv.channel || "chat"}`, description: conv.unread_count > 0 ? `${conv.unread_count} não lidas` : "Sem mensagens pendentes", entityName: null, entityType: conv.lead_id ? "lead" : null, entityId: conv.lead_id, timestamp: conv.last_message_at || "", status: conv.status });
@@ -385,16 +385,16 @@ export default function GestoresPage() {
               <CardContent className="space-y-3">
                 <div className="grid grid-cols-3 gap-2 text-center">
                   {(["hot", "warm", "cold"] as const).map(t => {
-                    const cfg = TEMP_CONFIG[t];
+                    const cfg = TEMP_CONFIG[t]!;
                     const count = t === "hot" ? selectedManagerData.leadsHot : t === "warm" ? selectedManagerData.leadsWarm : selectedManagerData.leadsCold;
                     const pct = selectedManagerData.totalLeads > 0 ? Math.round((count / selectedManagerData.totalLeads) * 100) : 0;
                     return (
                       <div key={t} className="rounded-lg bg-muted/50 p-2">
                         <div className="flex items-center justify-center gap-1.5 mb-1">
-                          <cfg.icon className={cn("w-4 h-4", cfg.color)} />
+                          <cfg.icon className={cn("w-4 h-4", cfg!.color)} />
                           <span className="text-lg font-bold">{count}</span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground">{cfg.label} ({pct}%)</p>
+                        <p className="text-[10px] text-muted-foreground">{cfg!.label} ({pct}%)</p>
                       </div>
                     );
                   })}
@@ -419,11 +419,11 @@ export default function GestoresPage() {
                   {(["activity", "message", "meeting", "call"] as const).map(type => {
                     const count = interactions.filter(i => i.type === type).length;
                     const cfg = INTERACTION_ICONS[type];
-                    const Icon = cfg.icon;
+                    const Icon = cfg!.icon;
                     const labels: Record<string, string> = { activity: "Atividades", message: "Mensagens", meeting: "Reuniões", call: "Chamadas" };
                     return (
                       <div key={type} className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
-                        <div className={cn("w-8 h-8 rounded-full flex items-center justify-center bg-background", cfg.color)}><Icon className="w-4 h-4" /></div>
+                        <div className={cn("w-8 h-8 rounded-full flex items-center justify-center bg-background", cfg!.color)}><Icon className="w-4 h-4" /></div>
                         <div><p className="text-lg font-bold">{count}</p><p className="text-[10px] text-muted-foreground">{labels[type]}</p></div>
                       </div>
                     );
@@ -454,7 +454,7 @@ export default function GestoresPage() {
               <div className="flex items-center gap-3 flex-wrap">
                 <div className="relative flex-1 min-w-[200px] max-w-md">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input value={detailEntitySearch} onChange={e => setDetailEntitySearch(e.target.value)} placeholder="Pesquisar entidade..." className="h-11 rounded-full border-border bg-card pl-11 pr-4 shadow-sm" />
+                  <Input value={detailEntitySearch} onChange={e => setDetailEntitySearch(e.target.value)} placeholder="Pesquisar entidade..." className="h-11 rounded-full border-border bg-card pl-11 pr-4 shadow-xs" />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {[
@@ -503,7 +503,7 @@ export default function GestoresPage() {
                           <div className="text-center"><Badge variant="outline" className="text-[10px]">{entity.type === "lead" ? "Lead" : entity.type === "contact" ? "Contacto" : entity.type === "opportunity" ? "Oport." : "Empresa"}</Badge></div>
                           <div className="text-center">
                             {entity.temperature && TEMP_CONFIG[entity.temperature] ? (
-                              <div className="flex items-center justify-center gap-1">{(() => { const Ic = TEMP_CONFIG[entity.temperature!].icon; return <Ic className={cn("w-3.5 h-3.5", TEMP_CONFIG[entity.temperature!].color)} />; })()}<span className={cn("text-xs font-medium", TEMP_CONFIG[entity.temperature].color)}>{TEMP_CONFIG[entity.temperature].label}</span></div>
+                              <div className="flex items-center justify-center gap-1">{(() => { const Ic = TEMP_CONFIG[entity.temperature!]!.icon; return <Ic className={cn("w-3.5 h-3.5", TEMP_CONFIG[entity.temperature!]!.color)} />; })()}<span className={cn("text-xs font-medium", TEMP_CONFIG[entity.temperature]!.color)}>{TEMP_CONFIG[entity.temperature]!.label}</span></div>
                             ) : <span className="text-xs text-muted-foreground">—</span>}
                           </div>
                           <div className="text-center">{entity.lastContactAt ? <span className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(entity.lastContactAt), { addSuffix: true, locale: pt })}</span> : <span className="text-xs text-muted-foreground">—</span>}</div>
@@ -523,11 +523,11 @@ export default function GestoresPage() {
                     {interactionsLoading ? <div className="py-12 text-center text-sm text-muted-foreground">A carregar...</div> : !interactions || interactions.length === 0 ? (
                       <div className="py-12 text-center text-sm text-muted-foreground"><Activity className="w-8 h-8 mx-auto mb-2 opacity-40" />Sem interações.</div>
                     ) : interactions.map(event => {
-                      const cfg = INTERACTION_ICONS[event.type] || INTERACTION_ICONS.activity;
-                      const Icon = cfg.icon;
+                      const cfg = INTERACTION_ICONS[event.type] || INTERACTION_ICONS["activity"];
+                      const Icon = cfg!.icon;
                       return (
                         <div key={event.id} className="flex items-start gap-3 px-4 py-3">
-                          <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-muted/60", cfg.color)}><Icon className="w-4 h-4" /></div>
+                          <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-muted/60", cfg!.color)}><Icon className="w-4 h-4" /></div>
                           <div className="flex-1 min-w-0"><p className="text-sm font-medium">{event.title}</p>{event.description && <p className="text-xs text-muted-foreground truncate">{event.description}</p>}{event.entityId && event.entityType && <Link to={`/dashboard/${event.entityType === "lead" ? "leads" : event.entityType === "contact" ? "contacts" : "companies"}/${event.entityId}`} className="text-xs text-primary hover:underline">Ver entidade →</Link>}</div>
                           <div className="text-right shrink-0"><p className="text-[11px] text-muted-foreground">{event.timestamp ? formatDistanceToNow(new Date(event.timestamp), { addSuffix: true, locale: pt }) : "—"}</p>{event.status && <Badge variant="outline" className="text-[9px] mt-0.5">{event.status}</Badge>}</div>
                         </div>
@@ -590,7 +590,7 @@ export default function GestoresPage() {
 
         {/* Health bar */}
         {health && (
-          <div className="rounded-2xl border border-border bg-card shadow-sm px-5 py-3 flex items-center gap-4">
+          <div className="rounded-2xl border border-border bg-card shadow-xs px-5 py-3 flex items-center gap-4">
             <div className="flex items-center gap-2 shrink-0"><Activity className="w-4 h-4 text-muted-foreground" /><span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Saúde</span></div>
             <div className="flex-1 flex items-center gap-3">
               <div className="flex-1"><Progress value={health.coveragePct} className="h-2" /></div>
@@ -626,7 +626,7 @@ export default function GestoresPage() {
           <TabsContent value="managers" className="space-y-4 mt-4">
             <div className="relative max-w-md">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Pesquisar gestor..." className="h-12 rounded-full border-border bg-card pl-11 pr-4 shadow-sm" />
+              <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Pesquisar gestor..." className="h-12 rounded-full border-border bg-card pl-11 pr-4 shadow-xs" />
             </div>
 
 
@@ -804,8 +804,8 @@ export default function GestoresPage() {
 // ─── Stat Cards ──────────────────────────────────────────────
 
 function StatCard({ label, value, icon: Icon, loading, subtitle, variant = "default" }: {
-  label: string; value: string | number; icon: React.ElementType; loading?: boolean; subtitle?: string;
-  variant?: "default" | "warning" | "danger";
+  label: string; value: string | number; icon: React.ElementType; loading?: boolean | undefined; subtitle?: string | undefined;
+  variant?: "default" | "warning" | "danger" | undefined;
 }) {
   const valueClass = cn(
     "text-xl font-bold leading-tight truncate",
@@ -813,7 +813,7 @@ function StatCard({ label, value, icon: Icon, loading, subtitle, variant = "defa
     variant === "warning" && "text-amber-600",
   );
   return (
-    <div className="rounded-2xl border border-border bg-card shadow-sm p-4 flex flex-col gap-2 min-w-0">
+    <div className="rounded-2xl border border-border bg-card shadow-xs p-4 flex flex-col gap-2 min-w-0">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
           {label}
@@ -823,7 +823,7 @@ function StatCard({ label, value, icon: Icon, loading, subtitle, variant = "defa
         </div>
       </div>
       {loading ? (
-        <div className="h-6 w-12 rounded bg-muted animate-pulse" />
+        <div className="h-6 w-12 rounded-xs bg-muted animate-pulse" />
       ) : (
         <p className={valueClass}>{value}</p>
       )}
@@ -839,7 +839,7 @@ function StatCardAlert({ label, value, detail, onClick }: { label: string; value
       type="button"
       onClick={onClick}
       className={cn(
-        "text-left rounded-2xl border bg-card shadow-sm p-4 flex flex-col gap-2 min-w-0 transition-colors hover:border-primary/40",
+        "text-left rounded-2xl border bg-card shadow-xs p-4 flex flex-col gap-2 min-w-0 transition-colors hover:border-primary/40",
         active ? "border-amber-300" : "border-border"
       )}
     >
@@ -860,7 +860,7 @@ function StatCardAlert({ label, value, detail, onClick }: { label: string; value
 
 function BulkAssignDialog({ open, onOpenChange, members, workspaceId, workspaceClient, onAssigned }: {
   open: boolean; onOpenChange: (v: boolean) => void;
-  members: Array<{ user_id: string; profile?: { full_name?: string | null; email?: string | null } | null; role: string }>;
+  members: Array<{ user_id: string; profile?: { full_name?: string | null | undefined; email?: string | null | undefined } | null | undefined; role: string }>;
   workspaceId: string; workspaceClient: any; onAssigned: () => void;
 }) {
   const [entityType, setEntityType] = useState<"leads" | "contacts" | "companies">("leads");
@@ -893,7 +893,7 @@ function BulkAssignDialog({ open, onOpenChange, members, workspaceId, workspaceC
     try {
       const { data: sessionData } = await supabase.auth.getUser();
       const userId = sessionData?.user?.id || "";
-      await executeBulkAssign(workspaceClient, entityTypeMap[entityType], selectedIds, targetManager, workspaceId, userId, "bulk");
+      await executeBulkAssign(workspaceClient, entityTypeMap[entityType]!, selectedIds, targetManager, workspaceId, userId, "bulk");
       toast.success(`${selectedIds.length} ${entityType === "leads" ? "leads" : entityType === "contacts" ? "contactos" : "empresas"} atribuídos com sucesso!`);
       setSelectedIds([]);
       setTargetManager("");
@@ -949,7 +949,7 @@ function BulkAssignDialog({ open, onOpenChange, members, workspaceId, workspaceC
 
 function RoundRobinDialog({ open, onOpenChange, members, workspaceId, workspaceClient, rotationGroups, onDone }: {
   open: boolean; onOpenChange: (v: boolean) => void;
-  members: Array<{ user_id: string; profile?: { full_name?: string | null; email?: string | null } | null }>;
+  members: Array<{ user_id: string; profile?: { full_name?: string | null | undefined; email?: string | null | undefined } | null | undefined }>;
   workspaceId: string; workspaceClient: any; rotationGroups: any[]; onDone: () => void;
 }) {
   const [entityType, setEntityType] = useState<EntityType>("lead");

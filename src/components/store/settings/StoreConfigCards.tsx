@@ -74,7 +74,7 @@ export function StoreAvailabilityDefaultCard({
   onChange,
   onLeadTimesChange,
 }: {
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   value: StoreAvailabilityDefaultConfig | null;
   leadTimes: StoreLeadTimesConfig;
   onChange: (v: StoreAvailabilityDefaultConfig | null) => void;

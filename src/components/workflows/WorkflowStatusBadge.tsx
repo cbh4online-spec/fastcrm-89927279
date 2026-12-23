@@ -18,8 +18,8 @@ type WorkflowStatus = 'pending' | 'queued' | 'running' | 'completed' | 'failed' 
 
 interface WorkflowStatusBadgeProps {
   status: WorkflowStatus;
-  className?: string;
-  showIcon?: boolean;
+  className?: string | undefined;
+  showIcon?: boolean | undefined;
 }
 
 const statusConfig: Record<WorkflowStatus, {
@@ -100,7 +100,7 @@ export function WorkflowStatusBadge({ status, className, showIcon = true }: Work
   );
 }
 
-export function WorkflowStepStatusIcon({ status, className }: { status: WorkflowStatus; className?: string }) {
+export function WorkflowStepStatusIcon({ status, className }: { status: WorkflowStatus; className?: string | undefined }) {
   const config = statusConfig[status] || statusConfig.pending;
   const Icon = config.icon;
   const isAnimated = status === 'running';

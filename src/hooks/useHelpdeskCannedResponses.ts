@@ -35,7 +35,7 @@ export function useHelpdeskCannedResponses() {
   });
 
   const createResponse = useMutation({
-    mutationFn: async (input: { title: string; content: string; category?: string; shortcut?: string }) => {
+    mutationFn: async (input: { title: string; content: string; category?: string | undefined; shortcut?: string | undefined }) => {
       if (!workspaceId) throw new Error("No workspace");
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await supabase
@@ -57,7 +57,7 @@ export function useHelpdeskCannedResponses() {
   });
 
   const updateResponse = useMutation({
-    mutationFn: async (input: { id: string; title?: string; content?: string; category?: string; shortcut?: string }) => {
+    mutationFn: async (input: { id: string; title?: string | undefined; content?: string | undefined; category?: string | undefined; shortcut?: string | undefined }) => {
       const { id, ...updates } = input;
       const { error } = await supabase
         .from("support_canned_responses")

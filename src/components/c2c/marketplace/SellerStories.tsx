@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
@@ -93,7 +93,7 @@ function StoryViewer({
   const [slideIdx, setSlideIdx] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval>>();
+  const timerRef = useRef<ReturnType<typeof setInterval>>(undefined);
   const DURATION = 5000;
 
   const story = stories[sellerIdx];
@@ -203,7 +203,7 @@ function StoryViewer({
               )}
             </div>
             <div className="flex flex-col items-start">
-              <span className="text-white text-[13px] font-semibold leading-tight drop-shadow">{story.seller_name}</span>
+              <span className="text-white text-[13px] font-semibold leading-tight drop-shadow-sm">{story.seller_name}</span>
               <span className="text-white/50 text-[10px]">
                 {new Date(slide.created_at).toLocaleDateString("pt-PT", { day: "numeric", month: "short" })}
               </span>
@@ -290,7 +290,7 @@ function StoryViewer({
         {sellerIdx > 0 && (
           <button
             onClick={(e) => { e.stopPropagation(); setSellerIdx((i) => i - 1); setSlideIdx(0); setProgress(0); }}
-            className="absolute left-[-56px] top-1/2 -translate-y-1/2 z-30 hidden md:flex w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 items-center justify-center transition-colors backdrop-blur-sm"
+            className="absolute left-[-56px] top-1/2 -translate-y-1/2 z-30 hidden md:flex w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 items-center justify-center transition-colors backdrop-blur-xs"
           >
             <ChevronLeft className="h-5 w-5 text-white" />
           </button>
@@ -298,7 +298,7 @@ function StoryViewer({
         {sellerIdx < stories.length - 1 && (
           <button
             onClick={(e) => { e.stopPropagation(); setSellerIdx((i) => i + 1); setSlideIdx(0); setProgress(0); }}
-            className="absolute right-[-56px] top-1/2 -translate-y-1/2 z-30 hidden md:flex w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 items-center justify-center transition-colors backdrop-blur-sm"
+            className="absolute right-[-56px] top-1/2 -translate-y-1/2 z-30 hidden md:flex w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 items-center justify-center transition-colors backdrop-blur-xs"
           >
             <ChevronRight className="h-5 w-5 text-white" />
           </button>

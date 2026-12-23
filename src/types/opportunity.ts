@@ -30,21 +30,21 @@ export interface OpportunityLead {
   id: string;
   name: string;
   email: string | null;
-  phone?: string | null;
+  phone?: string | null | undefined;
 }
 
 export interface OpportunityContact {
   id: string;
   name: string;
   email: string | null;
-  phone?: string | null;
-  company?: string | null;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
 }
 
 export interface OpportunityCompany {
   id: string;
   name: string;
-  website?: string | null;
+  website?: string | null | undefined;
 }
 
 // Partial stage info returned from joins
@@ -52,9 +52,9 @@ export interface OpportunityStage {
   id: string;
   name: string;
   color: string;
-  probability?: number;
-  position?: number;
-  description?: string | null;
+  probability?: number | undefined;
+  position?: number | undefined;
+  description?: string | null | undefined;
 }
 
 export interface Opportunity {
@@ -78,10 +78,10 @@ export interface Opportunity {
   lead_id: string | null;
   contact_id: string | null;
   company_id: string | null;
-  lead?: OpportunityLead | null;
-  contact?: OpportunityContact | null;
-  company?: OpportunityCompany | null;
-  stage?: OpportunityStage | null;
+  lead?: OpportunityLead | null | undefined;
+  contact?: OpportunityContact | null | undefined;
+  company?: OpportunityCompany | null | undefined;
+  stage?: OpportunityStage | null | undefined;
   // AI fields
   ai_insight: string | null;
   ai_next_action: string | null;
@@ -96,27 +96,27 @@ export interface Opportunity {
 
 export interface CreateOpportunityInput {
   title: string;
-  lead_id?: string | null;
-  contact_id?: string | null;
-  company_id?: string | null;
-  value?: number;
-  currency?: string;
+  lead_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  company_id?: string | null | undefined;
+  value?: number | undefined;
+  currency?: string | undefined;
   stage_id: string;
-  probability?: number;
-  source?: string;
-  status?: OpportunityStatus;
-  expected_close_date?: string;
-  notes?: string;
+  probability?: number | undefined;
+  source?: string | undefined;
+  status?: OpportunityStatus | undefined;
+  expected_close_date?: string | undefined;
+  notes?: string | undefined;
 }
 
 export interface UpdateOpportunityInput extends Partial<Omit<CreateOpportunityInput, "stage_id">> {
   id: string;
-  stage_id?: string;
-  lost_reason?: string;
-  commission_percentage?: number;
-  commission_amount?: number;
-  commission_notes?: string;
-  priority_level?: string;
+  stage_id?: string | undefined;
+  lost_reason?: string | undefined;
+  commission_percentage?: number | undefined;
+  commission_amount?: number | undefined;
+  commission_notes?: string | undefined;
+  priority_level?: string | undefined;
 }
 
 // KPI Types

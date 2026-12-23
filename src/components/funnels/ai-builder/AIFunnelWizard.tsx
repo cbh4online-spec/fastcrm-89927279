@@ -15,7 +15,7 @@ interface WizardStep {
   id: string;
   question: string;
   type: "text" | "single" | "multi";
-  options?: { value: string; label: string; description?: string }[];
+  options?: { value: string; label: string; description?: string | undefined }[] | undefined;
 }
 
 const WIZARD_STEPS: WizardStep[] = [
@@ -102,19 +102,19 @@ export function AIFunnelWizard({ onRecommendation }: Props) {
   const progress = ((currentStep + 1) / WIZARD_STEPS.length) * 100;
 
   const handleAnswer = (value: string) => {
-    if (step.type === "multi") {
-      const current = (answers[step.id] as string[]) || [];
+    if (step!.type === "multi") {
+      const current = (answers[step!.id] as string[]) || [];
       const updated = current.includes(value)
         ? current.filter((v) => v !== value)
         : [...current, value];
-      setAnswers({ ...answers, [step.id]: updated });
+      setAnswers({ ...answers, [step!.id]: updated });
     } else {
-      setAnswers({ ...answers, [step.id]: value });
+      setAnswers({ ...answers, [step!.id]: value });
     }
   };
 
   const canProceed = () => {
-    const val = answers[step.id];
+    const val = answers[step!.id];
     if (!val) return false;
     if (Array.isArray(val)) return val.length > 0;
     return val.trim().length > 0;
@@ -141,7 +141,7 @@ export function AIFunnelWizard({ onRecommendation }: Props) {
   };
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur">
+    <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
       <CardContent className="p-6">
         {/* Progress */}
         <div className="mb-6">
@@ -161,12 +161,12 @@ export function AIFunnelWizard({ onRecommendation }: Props) {
 
         {/* Question */}
         <div className="mb-6">
-          <h3 className="text-lg font-semibold mb-4">{step.question}</h3>
+          <h3 className="text-lg font-semibold mb-4">{step!.question}</h3>
 
-          {step.type === "text" && (
+          {step!.type === "text" && (
             <Input
-              value={(answers[step.id] as string) || ""}
-              onChange={(e) => setAnswers({ ...answers, [step.id]: e.target.value })}
+              value={(answers[step!.id] as string) || ""}
+              onChange={(e) => setAnswers({ ...answers, [step!.id]: e.target.value })}
               placeholder="Escreve a tua resposta..."
               className="text-base"
               onKeyDown={(e) => {
@@ -178,17 +178,17 @@ export function AIFunnelWizard({ onRecommendation }: Props) {
             />
           )}
 
-          {step.type === "single" && step.options && (
+          {step!.type === "single" && step!.options && (
             <RadioGroup
-              value={(answers[step.id] as string) || ""}
+              value={(answers[step!.id] as string) || ""}
               onValueChange={(val) => handleAnswer(val)}
               className="grid gap-3"
             >
-              {step.options.map((opt) => (
+              {step!.options.map((opt) => (
                 <label
                   key={opt.value}
                   className={`flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all ${
-                    answers[step.id] === opt.value
+                    answers[step!.id] === opt.value
                       ? "border-primary bg-primary/5"
                       : "border-border/50 hover:border-border"
                   }`}
@@ -205,10 +205,10 @@ export function AIFunnelWizard({ onRecommendation }: Props) {
             </RadioGroup>
           )}
 
-          {step.type === "multi" && step.options && (
+          {step!.type === "multi" && step!.options && (
             <div className="grid gap-3 sm:grid-cols-2">
-              {step.options.map((opt) => {
-                const selected = ((answers[step.id] as string[]) || []).includes(opt.value);
+              {step!.options.map((opt) => {
+                const selected = ((answers[step!.id] as string[]) || []).includes(opt.value);
                 return (
                   <label
                     key={opt.value}

@@ -20,7 +20,7 @@ export function GeneratingStep() {
     return () => clearInterval(interval);
   }, []);
 
-  const CurrentIcon = steps[currentStep].icon;
+  const CurrentIcon = steps[currentStep]!.icon;
 
   return (
     <div className="flex flex-col items-center justify-center py-16 space-y-8">
@@ -38,7 +38,7 @@ export function GeneratingStep() {
           A criar a tua configuração personalizada
         </h2>
         <p className="text-muted-foreground animate-fade-in" key={currentStep}>
-          {steps[currentStep].label}
+          {steps[currentStep]!.label}
         </p>
       </div>
 

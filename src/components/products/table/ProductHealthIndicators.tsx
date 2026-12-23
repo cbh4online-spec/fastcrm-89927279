@@ -4,7 +4,7 @@ interface HealthIndicator {
   label: string;
   value: number;
   icon: React.ReactNode;
-  filter?: string;
+  filter?: string | undefined;
   variant: "default" | "destructive" | "warning";
 }
 
@@ -17,7 +17,7 @@ interface ProductHealthIndicatorsProps {
     lowMargin: number;
     noImage: number;
   };
-  activeFilterId?: string;
+  activeFilterId?: string | undefined;
   onFilterSelect: (filterId: string) => void;
 }
 

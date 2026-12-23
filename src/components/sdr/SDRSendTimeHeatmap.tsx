@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Clock } from "lucide-react";
 
 interface SDRSendTimeHeatmapProps {
-  campaignId?: string | null;
+  campaignId?: string | null | undefined;
 }
 
 const DAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
@@ -55,7 +55,7 @@ export function SDRSendTimeHeatmap({ campaignId }: SDRSendTimeHeatmapProps) {
       const d = new Date(log.opened_at);
       const day = (d.getDay() + 6) % 7; // Mon=0
       const hour = d.getHours();
-      g[day][hour]++;
+      g[day]![hour]!++;
     }
     return g;
   }, [heatmapData]);
@@ -107,8 +107,8 @@ export function SDRSendTimeHeatmap({ campaignId }: SDRSendTimeHeatmapProps) {
                 <span className="text-[10px] text-muted-foreground w-8 text-right">{day}</span>
                 <div className="flex flex-1 gap-px">
                   {HOURS.map((h) => {
-                    const val = grid[di][h];
-                    const intensity = val / maxVal;
+                    const val = grid[di]![h];
+                    const intensity = val! / maxVal;
                     return (
                       <div
                         key={h}

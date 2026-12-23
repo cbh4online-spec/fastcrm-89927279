@@ -18,7 +18,7 @@ export default defineTool({
     let ok = false;
     let auditWs: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWs = workspace_id;
       const [cRes, gRes] = await Promise.all([
         supabase.from("whatsapp_communities").select("community_id, name, description").eq("workspace_id", workspace_id).order("name").limit(200),

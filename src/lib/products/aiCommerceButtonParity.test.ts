@@ -39,12 +39,12 @@ describe("buildButtonParityUpdate", () => {
       suggestion,
       categories,
     );
-    expect(update.name).toBe("Câmara IP Hikvision ColorVu 4 MP bullet");
-    expect(update.short_description).toBe("Câmara bullet a cores de dia e de noite.");
-    expect(update.commercial_description).toBe("Descrição comercial longa.");
-    expect(update.main_benefits).toEqual(["Cores à noite"]);
-    expect(update.features).toEqual(["4 MP"]);
-    expect(update.seo_title).toBe("Câmara ColorVu 4 MP");
+    expect(update["name"]).toBe("Câmara IP Hikvision ColorVu 4 MP bullet");
+    expect(update["short_description"]).toBe("Câmara bullet a cores de dia e de noite.");
+    expect(update["commercial_description"]).toBe("Descrição comercial longa.");
+    expect(update["main_benefits"]).toEqual(["Cores à noite"]);
+    expect(update["features"]).toEqual(["4 MP"]);
+    expect(update["seo_title"]).toBe("Câmara ColorVu 4 MP");
   });
 
   it("não substitui um MPN já preenchido", () => {
@@ -54,8 +54,8 @@ describe("buildButtonParityUpdate", () => {
 
   it("só aceita a categoria quando corresponde a uma existente e grava o id", () => {
     const update = buildButtonParityUpdate({ name: "x", sku: "y" }, suggestion, categories);
-    expect(update.category).toBe("Câmaras Bullet");
-    expect(update.store_category_id).toBe("c1");
+    expect(update["category"]).toBe("Câmaras Bullet");
+    expect(update["store_category_id"]).toBe("c1");
 
     const none = buildButtonParityUpdate({ name: "x", sku: "y" }, { ...suggestion, ai_category: "Nova categoria" }, categories);
     expect(none).not.toHaveProperty("category");
@@ -69,9 +69,9 @@ describe("buildButtonParityUpdate", () => {
       categories,
     );
     expect(update).not.toHaveProperty("brand");
-    expect(update.model).toBe("DS-2CD2T47G2");
-    expect(update.specifications).toEqual({ Resolução: "8 MP", Lente: "2,8 mm" });
-    expect(update.mpn).toBe("y");
+    expect(update["model"]).toBe("DS-2CD2T47G2");
+    expect(update["specifications"]).toEqual({ Resolução: "8 MP", Lente: "2,8 mm" });
+    expect(update["mpn"]).toBe("y");
     for (const key of ["price", "public_price", "cost_price", "stock", "gtin"]) {
       expect(update).not.toHaveProperty(key);
     }

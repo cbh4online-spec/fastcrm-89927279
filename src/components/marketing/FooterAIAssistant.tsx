@@ -92,7 +92,7 @@ export function FooterAIAssistant({ current, onApply }: Props) {
         <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
           <Sparkles className="h-4 w-4 mr-2" /> Gerar com IA
         </Button>
-        <Select onValueChange={(v) => onApply(TEMPLATES[v])}>
+        <Select onValueChange={(v) => onApply(TEMPLATES[v]!)}>
           <SelectTrigger className="h-9 w-[220px]" aria-label="Modelo rápido por setor">
             <SelectValue placeholder="Modelo rápido por setor" />
           </SelectTrigger>

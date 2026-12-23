@@ -13,7 +13,7 @@ import { User } from "@supabase/supabase-js";
 interface Props {
   livestreamId: string;
   isLive: boolean;
-  startedAt?: string | null;
+  startedAt?: string | null | undefined;
 }
 
 // ---------- Simulated messages ----------
@@ -99,10 +99,10 @@ function useSimulatedMessages(isLive: boolean, livestreamId: string, startedAt?:
       const isSystem = rng() < 0.2;
       const name = SIMULATED_NAMES[Math.floor(rng() * SIMULATED_NAMES.length)];
       sequence.push({
-        user_name: name,
-        message: isSystem
+        user_name: name!,
+        message: (isSystem
           ? `${name} ${SIMULATED_SYSTEM_MESSAGES[Math.floor(rng() * SIMULATED_SYSTEM_MESSAGES.length)]}`
-          : SIMULATED_MESSAGES[Math.floor(rng() * SIMULATED_MESSAGES.length)],
+          : SIMULATED_MESSAGES[Math.floor(rng() * SIMULATED_MESSAGES.length)])!,
         message_type: isSystem ? "system" : "chat",
         is_pinned: false,
       });
@@ -119,7 +119,7 @@ function useSimulatedMessages(isLive: boolean, livestreamId: string, startedAt?:
           ...sequence[i],
           id: `sim-${i}`,
           created_at: new Date(origin + i * SLOT_MS).toISOString(),
-        });
+        } as never);
       }
       // Keep only the last 80
       return msgs.slice(-80);
@@ -217,7 +217,7 @@ export function LiveChat({ livestreamId, isLive, startedAt }: Props) {
       {/* Pinned message */}
       {pinnedMessage && (
         <div className="px-3 py-2 bg-primary/5 border-b flex items-center gap-2 text-xs">
-          <Pin className="h-3 w-3 text-primary flex-shrink-0" />
+          <Pin className="h-3 w-3 text-primary shrink-0" />
           <span className="font-medium text-foreground truncate">{pinnedMessage.message}</span>
         </div>
       )}
@@ -262,7 +262,7 @@ export function LiveChat({ livestreamId, isLive, startedAt }: Props) {
             </form>
           ) : (
             <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2.5">
-              <LogIn className="h-4 w-4 flex-shrink-0" />
+              <LogIn className="h-4 w-4 shrink-0" />
               <span>Faz login para participar no chat</span>
             </div>
           )}
@@ -272,7 +272,7 @@ export function LiveChat({ livestreamId, isLive, startedAt }: Props) {
   );
 }
 
-function ChatMessage({ message, isLocal }: { message: LivestreamMessage; isLocal?: boolean }) {
+function ChatMessage({ message, isLocal }: { message: LivestreamMessage; isLocal?: boolean | undefined }) {
   if (message.message_type === "system") {
     return (
       <motion.div
@@ -292,7 +292,7 @@ function ChatMessage({ message, isLocal }: { message: LivestreamMessage; isLocal
         animate={{ opacity: 1, scale: 1 }}
         className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2 flex items-center gap-2"
       >
-        <ShoppingBag className="h-4 w-4 text-amber-600 flex-shrink-0" />
+        <ShoppingBag className="h-4 w-4 text-amber-600 shrink-0" />
         <span className="text-xs font-medium text-amber-800 dark:text-amber-200">{message.message}</span>
       </motion.div>
     );
@@ -304,9 +304,9 @@ function ChatMessage({ message, isLocal }: { message: LivestreamMessage; isLocal
       animate={{ opacity: 1, x: 0 }}
       className="flex items-start gap-2 group"
     >
-      <Avatar className="h-6 w-6 flex-shrink-0">
+      <Avatar className="h-6 w-6 shrink-0">
         <AvatarFallback className={`text-[10px] ${isLocal ? "bg-primary/20 text-primary" : "bg-muted"}`}>
-          {(message.user_name || "U")[0].toUpperCase()}
+          {(message.user_name || "U")[0]!.toUpperCase()}
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0">

@@ -30,11 +30,11 @@ export default function B2BFunnelPage() {
   const carts = useAbandonedPartnerCarts();
 
   const counts = funnel.data || {};
-  const viewCart = counts.view_cart || 0;
-  const startCheckout = counts.start_checkout || 0;
-  const complete = counts.complete_order || 0;
-  const recovered = counts.cart_recovered || 0;
-  const emailsSent = counts.recovery_email_sent || 0;
+  const viewCart = counts["view_cart"] || 0;
+  const startCheckout = counts["start_checkout"] || 0;
+  const complete = counts["complete_order"] || 0;
+  const recovered = counts["cart_recovered"] || 0;
+  const emailsSent = counts["recovery_email_sent"] || 0;
   const checkoutRate = viewCart > 0 ? ((startCheckout / viewCart) * 100).toFixed(1) : "0";
   const conversionRate = startCheckout > 0 ? ((complete / startCheckout) * 100).toFixed(1) : "0";
 
@@ -59,8 +59,8 @@ export default function B2BFunnelPage() {
 
         {/* Funnel KPIs */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <KpiCard label="Vistas catálogo" value={counts.view_catalog || 0}/>
-          <KpiCard label="Add to cart" value={counts.add_to_cart || 0}/>
+          <KpiCard label="Vistas catálogo" value={counts["view_catalog"] || 0}/>
+          <KpiCard label="Add to cart" value={counts["add_to_cart"] || 0}/>
           <KpiCard label="Vistas carrinho" value={viewCart}/>
           <KpiCard label="Checkout iniciado" value={startCheckout}/>
           <KpiCard label="Encomendas" value={complete} highlight/>
@@ -138,7 +138,7 @@ export default function B2BFunnelPage() {
   );
 }
 
-function KpiCard({ label, value, highlight }: { label: string; value: number; highlight?: boolean }) {
+function KpiCard({ label, value, highlight }: { label: string; value: number; highlight?: boolean | undefined }) {
   return (
     <Card className={highlight ? "border-primary" : ""}>
       <CardContent className="pt-6">

@@ -6,15 +6,15 @@ export function communityGroupKey(id: unknown): string | null {
 
 export interface GroupCommunity { communityId: string; communityName: string | null; isAnnouncement: boolean }
 
-export function conversationGroupKey(conv: { channel_metadata?: unknown; external_thread_id?: string | null }): string | null {
+export function conversationGroupKey(conv: { channel_metadata?: unknown; external_thread_id?: string | null | undefined }): string | null {
   const meta = (conv.channel_metadata ?? null) as Record<string, unknown> | null;
-  if (!meta || meta.is_group !== true) return null;
-  return communityGroupKey(meta.group_id ?? conv.external_thread_id);
+  if (!meta || meta["is_group"] !== true) return null;
+  return communityGroupKey(meta["group_id"] ?? conv.external_thread_id);
 }
 
 /** "all" = sem filtro; caso contrário, só grupos dessa comunidade. */
 export function matchesCommunity(
-  conv: { channel_metadata?: unknown; external_thread_id?: string | null },
+  conv: { channel_metadata?: unknown; external_thread_id?: string | null | undefined },
   filter: string,
   byGroup: Map<string, GroupCommunity>,
 ): boolean {

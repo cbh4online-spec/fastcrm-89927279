@@ -18,9 +18,9 @@ interface Props {
   isPublisher: boolean;
   isLive: boolean;
   title: string;
-  sellerName?: string;
-  thumbnailUrl?: string;
-  onViewerCountChange?: (count: number) => void;
+  sellerName?: string | undefined;
+  thumbnailUrl?: string | undefined;
+  onViewerCountChange?: ((count: number) => void) | undefined;
 }
 
 export function LiveKitVideoRoom({
@@ -68,9 +68,9 @@ function VideoStage({
 }: {
   isPublisher: boolean;
   title: string;
-  sellerName?: string;
-  thumbnailUrl?: string;
-  onViewerCountChange?: (count: number) => void;
+  sellerName?: string | undefined;
+  thumbnailUrl?: string | undefined;
+  onViewerCountChange?: ((count: number) => void) | undefined;
 }) {
   const tracks = useTracks(
     [
@@ -135,8 +135,8 @@ function PlaceholderFeed({
 }: {
   isLive: boolean;
   title: string;
-  sellerName?: string;
-  thumbnailUrl?: string;
+  sellerName?: string | undefined;
+  thumbnailUrl?: string | undefined;
 }) {
   if (isLive) {
     return (

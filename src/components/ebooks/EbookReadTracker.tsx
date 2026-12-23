@@ -8,14 +8,14 @@ interface EbookReadTrackerProps {
   viewId: string;
   currentPage: number;
   totalPages: number;
-  contactId?: string;
-  leadId?: string;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
 }
 
 export function EbookReadTracker({ ebookId, workspaceId, viewId, currentPage, totalPages, contactId, leadId }: EbookReadTrackerProps) {
   const lastPageRef = useRef(currentPage);
   const pageTimerRef = useRef<number>(Date.now());
-  const heartbeatRef = useRef<ReturnType<typeof setInterval>>();
+  const heartbeatRef = useRef<ReturnType<typeof setInterval>>(undefined);
   const startTimeRef = useRef<number>(Date.now());
   const pagesViewedSet = useRef<Set<number>>(new Set([0]));
   const maxPageRef = useRef(0);

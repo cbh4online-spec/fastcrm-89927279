@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 import { useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 
 export function useBoostWallet() {
   const { user } = useAuth();
@@ -86,7 +86,7 @@ export function useBoostWallet() {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      return data as { success: boolean; credits?: number; already_processed?: boolean };
+      return data as { success: boolean; credits?: number | undefined; already_processed?: boolean | undefined };
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["boost-wallet"] });
@@ -146,8 +146,8 @@ export function useBoostWallet() {
     }: {
       listingId: string;
       boostType: "highlight" | "cpc" | "both";
-      days?: number;
-      cpcBudget?: number;
+      days?: number | undefined;
+      cpcBudget?: number | undefined;
     }) => {
       if (!wallet || !wsId) throw new Error("Wallet não encontrada");
 
@@ -176,7 +176,7 @@ export function useBoostWallet() {
       });
 
       if (error) throw error;
-      const result = data as unknown as { success: boolean; error?: string; new_balance?: number };
+      const result = data as unknown as { success: boolean; error?: string | undefined; new_balance?: number | undefined };
       if (!result.success) {
         throw new Error(
           result.error === "insufficient_credits"

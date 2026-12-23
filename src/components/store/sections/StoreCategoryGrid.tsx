@@ -5,7 +5,7 @@ import type { StoreCategory } from "@/hooks/useStoreProducts";
 
 interface StoreCategoryGridProps {
   categories: StoreCategory[];
-  productCountByCategory?: Map<string, number>;
+  productCountByCategory?: Map<string, number> | undefined;
   onSelectCategory: (id: string) => void;
 }
 

@@ -22,7 +22,7 @@ export interface OutreachWizardStep {
   description: string;
   status: OutreachStepStatus;
   /** Motivo do bloqueio, em linguagem simples. Vazio quando não está bloqueado. */
-  blockedReason?: string;
+  blockedReason?: string | undefined;
   /** Etiqueta e destino do CTA (tab interna do módulo). */
   ctaLabel: string;
   ctaTarget: "validation" | "draft" | "channels" | "limits" | "audit";
@@ -36,7 +36,7 @@ export interface WizardInput {
   /** Checks de elegibilidade já avaliados para o canal. */
   checks: OutreachCheck[];
   /** Última tentativa registada (simulada/bloqueada), se existir. */
-  lastAttemptOutcome?: "blocked" | "simulated" | "sent" | "error" | null;
+  lastAttemptOutcome?: "blocked" | "simulated" | "sent" | "error" | null | undefined;
 }
 
 const STOP_REASONS: Record<string, string> = {
@@ -48,7 +48,7 @@ const STOP_REASONS: Record<string, string> = {
 
 export function activeStopReason(suppressions: OutreachSuppression[]): string | null {
   const found = suppressions.find((s) => STOP_REASONS[s.reason]);
-  return found ? STOP_REASONS[found.reason] : null;
+  return found ? STOP_REASONS[found.reason]! : null;
 }
 
 export function buildOutreachWizard(input: WizardInput): {
@@ -163,8 +163,8 @@ export function resolveConnectionState(input: {
   linkEnabled: boolean;
   linkMode: "disabled" | "simulation" | "live";
   providerConfigured: boolean;
-  providerStatus?: string | null;
-  lastProviderError?: string | null;
+  providerStatus?: string | null | undefined;
+  lastProviderError?: string | null | undefined;
 }): { state: OutreachConnectionState; label: string; hint: string } {
   if (input.lastProviderError) {
     return {

@@ -8,9 +8,9 @@ export interface SubTab {
 
 interface EntitySubTabsProps {
   tabs: SubTab[];
-  defaultTab?: string;
-  activeTab?: string;
-  onTabChange?: (tabId: string) => void;
+  defaultTab?: string | undefined;
+  activeTab?: string | undefined;
+  onTabChange?: ((tabId: string) => void) | undefined;
   children: (activeTab: string) => React.ReactNode;
 }
 
@@ -33,7 +33,7 @@ export function EntitySubTabs({ tabs, defaultTab, activeTab: controlledTab, onTa
             className={cn(
               'px-3 py-1.5 text-sm font-medium rounded-md transition-all',
               activeTab === tab.id
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'bg-background text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

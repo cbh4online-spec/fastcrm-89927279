@@ -16,7 +16,7 @@ export interface VisibilityNode {
   parent_id: string | null;
   store_visible: boolean | null;
   /** Ausente = ativa (a RPC pública já só devolve categorias ativas). */
-  is_active?: boolean | null;
+  is_active?: boolean | null | undefined;
 }
 
 /** IDs das categorias visíveis na loja do workspace (protegido contra ciclos). */

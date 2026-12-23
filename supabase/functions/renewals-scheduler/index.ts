@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     // Get items renewing in next 30 days or overdue
     const { data: items, error } = await supabase
       .from("renewal_items")
-      .select("*, contract:renewal_contracts(id, workspace_id, company_id, owner_user_id, status)")
+      .select("*, contract:renewal_contracts(id, workspace_id, company_id, owner_user_id, status, stripe_subscription_id, stripe_state, alert_settings)")
       .lte("next_renewal_date", in30Days.toISOString().split("T")[0])
       .in("status", ["active", "pending_renewal"]);
 
@@ -35,7 +35,9 @@ Deno.serve(async (req) => {
 
     for (const item of (items || [])) {
       const contract = item.contract as any;
-      if (!contract || contract.status === "cancelled" || contract.status === "expired") continue;
+      // Pausado, terminado ou com fim marcado no Stripe: não há renovação a avisar
+      if (!contract || contract.status !== "active") continue;
+      if (contract.stripe_state?.cancel_at || contract.alert_settings?.stripe_cancel_at) continue;
 
       const renewalDate = new Date(item.next_renewal_date);
       const daysUntil = Math.ceil((renewalDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
@@ -45,6 +47,9 @@ Deno.serve(async (req) => {
       // Update status based on days
       let newStatus = item.status;
       if (daysUntil < 0 && now > graceEnd) {
+        // Nos contratos do Stripe é o Stripe que diz se falta pagar; sem isso, só falta sincronizar
+        const unpaidInStripe = !!contract.stripe_state?.open_invoice || ["past_due", "unpaid"].includes(contract.stripe_state?.status);
+        if (contract.stripe_subscription_id && !unpaidInStripe) continue;
         newStatus = "overdue";
       } else if (daysUntil <= 7) {
         newStatus = "pending_renewal";

@@ -21,7 +21,7 @@ export interface InvoiceProduct {
     product_type: string | null;
     consumption_model: string | null;
     is_trackable: boolean | null;
-  } | null;
+  } | null | undefined;
 }
 
 interface InvoiceLookup {
@@ -30,7 +30,7 @@ interface InvoiceLookup {
   issue_date: string | null;
   invoice_number: string | null;
   contact_id: string | null;
-  contact?: { id: string; name: string } | { id: string; name: string }[] | null;
+  contact?: { id: string; name: string } | { id: string; name: string }[] | null | undefined;
 }
 
 const INCLUDED_INVOICE_STATUSES = ["sent", "paid", "partially_paid", "overdue"];

@@ -31,7 +31,7 @@ export function useContextDependencies(blockId?: string) {
       source_block_id: string;
       target_block_id: string;
       relation: string;
-      strength?: number;
+      strength?: number | undefined;
     }) => {
       if (!workspaceId) throw new Error('No workspace');
       const { error } = await supabase.from('context_dependencies').insert([{

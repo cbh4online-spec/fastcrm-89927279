@@ -19,11 +19,11 @@ export interface PendingAttachment {
   status: PendingAttachmentStatus;
   /** 0–100 durante o carregamento. */
   progress: number;
-  error?: string;
+  error?: string | undefined;
   /** Caminho no bucket privado, guardado depois de carregar (uma nova tentativa não volta a carregar). */
-  storagePath?: string;
+  storagePath?: string | undefined;
   /** Endereço local (blob:) para pré-visualizar imagens e vídeos; nunca sai do browser. */
-  previewUrl?: string | null;
+  previewUrl?: string | null | undefined;
 }
 
 export interface RejectedFile {

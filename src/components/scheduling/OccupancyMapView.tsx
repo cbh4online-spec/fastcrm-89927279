@@ -10,7 +10,7 @@ import { Loader2 } from 'lucide-react';
 interface OccupancyMapViewProps {
   calendars: Calendar[];
   events: CalendarEvent[];
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const HOURS = Array.from({ length: 13 }, (_, i) => i + 7); // 7h to 19h
@@ -107,7 +107,7 @@ export function OccupancyMapView({ calendars, events, isLoading }: OccupancyMapV
       <div>
         <h3 className="text-lg font-semibold">Mapa de Ocupação</h3>
         <p className="text-sm text-muted-foreground">
-          Visão semanal da carga de todos os calendários — {format(weekDays[0], "d MMM", { locale: pt })} a {format(weekDays[4], "d MMM yyyy", { locale: pt })}
+          Visão semanal da carga de todos os calendários — {format(weekDays[0]!, "d MMM", { locale: pt })} a {format(weekDays[4]!, "d MMM yyyy", { locale: pt })}
         </p>
       </div>
 

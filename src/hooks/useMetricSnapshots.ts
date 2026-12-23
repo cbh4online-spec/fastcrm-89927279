@@ -6,9 +6,9 @@ import type { MetricPeriod, MetricSnapshot } from "./usePipelineMetrics";
 const sb = supabase as any;
 
 interface UseMetricSnapshotsOpts {
-  metricId?: string;
-  period?: MetricPeriod;
-  limit?: number;
+  metricId?: string | undefined;
+  period?: MetricPeriod | undefined;
+  limit?: number | undefined;
 }
 
 export function useMetricSnapshots({ metricId, period = "daily", limit = 30 }: UseMetricSnapshotsOpts = {}) {

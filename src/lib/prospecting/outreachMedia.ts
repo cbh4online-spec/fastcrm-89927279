@@ -24,10 +24,10 @@ export interface OutreachMedia {
   size_bytes: number | null;
   url_expires_at: string | null;
   created_by: string;
-  updated_at?: string | null;
+  updated_at?: string | null | undefined;
 }
 
-export type ShareUrlResult = { ok: boolean; url?: string; error?: string };
+export type ShareUrlResult = { ok: boolean; url?: string | undefined; error?: string | undefined };
 
 /** Só https; rejeita javascript:, data:, file:, http:, credenciais e espaços. Sem fetch. */
 export function validateShareUrl(raw: string | null | undefined): ShareUrlResult {
@@ -92,7 +92,7 @@ export function composeMessageWithLink(message: string, rawUrl: string | null | 
   return text ? `${text}\n\n${url}` : url;
 }
 
-export type VideoFileResult = { ok: boolean; error?: string };
+export type VideoFileResult = { ok: boolean; error?: string | undefined };
 
 export function validateVideoFile(file: { name: string; type: string; size: number }): VideoFileResult {
   if (file.type !== PROSPECTING_VIDEO_MIME || !/\.mp4$/i.test(file.name)) {

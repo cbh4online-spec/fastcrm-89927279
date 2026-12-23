@@ -38,7 +38,7 @@ type AudienceMode = "manual" | "contacts" | "leads" | "companies";
 export function WhatsAppCampaignWizard({ open, onOpenChange }: Props) {
   const { create } = useWhatsAppCampaigns();
   const { data: templates } = useWhatsAppTemplates();
-  const approvedTemplates = (templates || []).filter(t => (t.status || "draft") === "approved" && t.is_active !== false);
+  const approvedTemplates = (templates || []).filter((t: any) => (t.status || "draft") === "approved" && t.is_active !== false);
   const [templateId, setTemplateId] = useState<string>("");
   const { currentWorkspace } = useWorkspace();
   const [step, setStep] = useState(1);
@@ -76,7 +76,7 @@ export function WhatsAppCampaignWizard({ open, onOpenChange }: Props) {
       .filter(Boolean)
       .map((line) => {
         const [phone, ...rest] = line.split(/[|\t]/);
-        const e164 = toE164(phone.trim());
+        const e164 = toE164(phone!.trim());
         return { phone: e164?.replace(/\D/g, "") ?? "", contact_name: rest.join(" ").trim() || null };
       })
       .filter((r) => r.phone.length > 0);
@@ -117,7 +117,7 @@ export function WhatsAppCampaignWizard({ open, onOpenChange }: Props) {
     setLoadingPreview(true);
     try {
       const table = source;
-      const records: Array<{ id: string; name: string | null; phone: string | null; tags?: string[] | null }> = [];
+      const records: Array<{ id: string; name: string | null; phone: string | null; tags?: string[] | null | undefined }> = [];
       const pageSize = 1000;
       let from = 0;
 
@@ -139,7 +139,7 @@ export function WhatsAppCampaignWizard({ open, onOpenChange }: Props) {
         }
         const { data, error } = await query;
         if (error) throw error;
-        const page = (data ?? []) as unknown as Array<{ id: string; name: string | null; phone: string | null; tags?: string[] | null }>;
+        const page = (data ?? []) as unknown as Array<{ id: string; name: string | null; phone: string | null; tags?: string[] | null | undefined }>;
         records.push(...page);
         if (page.length < pageSize) break;
         from += pageSize;
@@ -275,13 +275,13 @@ export function WhatsAppCampaignWizard({ open, onOpenChange }: Props) {
                   value={templateId}
                   onValueChange={(v) => {
                     setTemplateId(v);
-                    const t = approvedTemplates.find(x => x.id === v);
+                    const t = approvedTemplates.find((x: any) => x.id === v);
                     if (t) setMessageText(t.body);
                   }}
                 >
                   <SelectTrigger><SelectValue placeholder="Selecionar template…" /></SelectTrigger>
                   <SelectContent>
-                    {approvedTemplates.map(t => (
+                    {approvedTemplates.map((t: any) => (
                       <SelectItem key={t.id} value={t.id}>{t.name} ({t.language})</SelectItem>
                     ))}
                   </SelectContent>
@@ -464,9 +464,9 @@ export function WhatsAppCampaignWizard({ open, onOpenChange }: Props) {
   );
 }
 
-function Stat({ label, value, strong }: { label: string; value: number; strong?: boolean }) {
+function Stat({ label, value, strong }: { label: string; value: number; strong?: boolean | undefined }) {
   return (
-    <div className="rounded border bg-muted/30 px-2 py-1.5">
+    <div className="rounded-xs border bg-muted/30 px-2 py-1.5">
       <p className="text-muted-foreground">{label}</p>
       <p className={strong ? "text-sm font-semibold text-foreground" : "text-sm text-foreground"}>{value}</p>
     </div>

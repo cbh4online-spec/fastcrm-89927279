@@ -96,7 +96,7 @@ export function MCPImportResult({ normalized }: MCPImportResultProps) {
               <CardContent className="pt-0 pb-3 px-4">
                 <div className="space-y-2">
                   {sections.map((s, i) => {
-                    const typeConfig = SECTION_TYPE_CONFIG[s.section_type] || SECTION_TYPE_CONFIG.content;
+                    const typeConfig = SECTION_TYPE_CONFIG[s.section_type] || SECTION_TYPE_CONFIG["content"];
                     return (
                       <div
                         key={i}
@@ -104,8 +104,8 @@ export function MCPImportResult({ normalized }: MCPImportResultProps) {
                       >
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-muted-foreground w-6">{s.order + 1}</span>
-                          <Badge variant="secondary" className={`text-xs ${typeConfig.color}`}>
-                            {typeConfig.label}
+                          <Badge variant="secondary" className={`text-xs ${typeConfig!.color}`}>
+                            {typeConfig!.label}
                           </Badge>
                           <span className="text-sm font-medium truncate max-w-[200px]">
                             {s.section_name}

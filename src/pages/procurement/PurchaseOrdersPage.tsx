@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trophy, Loader2, ShoppingCart, FileText, Download } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { PurchaseOrderForm } from "@/components/procurement/PurchaseOrderForm";
 import { PageHeader } from "@/components/common/PageHeader";
 import { ProcurementStatusBadge } from "@/components/procurement/ProcurementStatusBadge";

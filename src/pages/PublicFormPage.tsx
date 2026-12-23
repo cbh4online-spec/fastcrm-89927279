@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { supabase } from '@/integrations/supabase/client';
 import { ConversationalFormRenderer } from '@/components/smart-forms/ConversationalFormRenderer';
 import { StandardFormRenderer } from '@/components/smart-forms/StandardFormRenderer';
@@ -96,7 +96,7 @@ export default function PublicFormPage() {
     if (!form) return;
 
     const { __whatsapp_consent: whatsappConsent, ...payload } = data as Record<string, unknown> & {
-      __whatsapp_consent?: boolean;
+      __whatsapp_consent?: boolean | undefined;
     };
 
     setIsSubmitting(true);

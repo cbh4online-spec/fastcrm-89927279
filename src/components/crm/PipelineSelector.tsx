@@ -10,8 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { GitBranch } from "lucide-react";
 
 interface PipelineSelectorProps {
-  className?: string;
-  showIcon?: boolean;
+  className?: string | undefined;
+  showIcon?: boolean | undefined;
 }
 
 export function PipelineSelector({ className, showIcon = true }: PipelineSelectorProps) {

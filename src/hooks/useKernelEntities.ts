@@ -64,9 +64,9 @@ export function useKernelLinks() {
   });
 
   const addLink = useMutation({
-    mutationFn: async (link: { from_kind: string; from_id: string; to_kind: string; to_id: string; relation_type?: string; confidence?: number }) => {
+    mutationFn: async (link: { from_kind: string; from_id: string; to_kind: string; to_id: string; relation_type?: string | undefined; confidence?: number | undefined }) => {
       if (!workspaceId) throw new Error('No workspace');
-      const { error } = await supabase.from('kernel_links').insert({ workspace_id: workspaceId, ...link });
+      const { error } = await supabase.from('kernel_links').insert({ workspace_id: workspaceId, ...link } as never);
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['kernel-links'] }),

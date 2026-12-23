@@ -67,15 +67,15 @@ function Sparkline({ data, color }: { data: number[]; color: SparkColor }) {
 interface KpiProps {
   label: string;
   value: string;
-  delta?: number;
-  hint?: string;
+  delta?: number | undefined;
+  hint?: string | undefined;
   icon: any;
   iconBg: string;
   iconShadow: string;
   spark: SparkColor;
   series: number[];
-  loading?: boolean;
-  index?: number;
+  loading?: boolean | undefined;
+  index?: number | undefined;
 }
 
 function KpiCard({ label, value, delta, hint, icon: Icon, iconBg, iconShadow, spark, series, loading, index = 0 }: KpiProps) {
@@ -123,7 +123,7 @@ function KpiCard({ label, value, delta, hint, icon: Icon, iconBg, iconShadow, sp
   );
 }
 
-function PanelHeader({ title, hint, action }: { title: string; hint?: string; action?: React.ReactNode }) {
+function PanelHeader({ title, hint, action }: { title: string; hint?: string | undefined; action?: React.ReactNode | undefined }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-3">
       <div>
@@ -296,7 +296,7 @@ export default function BackofficeOverviewV2() {
                       key={p}
                       className={cn(
                         "rounded-md px-2.5 py-1 font-medium transition",
-                        i === 2 ? "bg-white text-navy shadow-sm" : "text-navy/55 hover:text-navy/80"
+                        i === 2 ? "bg-white text-navy shadow-xs" : "text-navy/55 hover:text-navy/80"
                       )}
                     >
                       {p}

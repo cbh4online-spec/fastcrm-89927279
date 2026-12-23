@@ -16,7 +16,7 @@ import { Form } from "@/components/ui/form";
 import { RHFormField, RHSelectField, RHFormActions } from "@/components/hr/form";
 import { candidateSchema, type CandidateFormValues } from "@/schemas/hr/candidateSchema";
 import { Plus, Search, Trash2, ExternalLink, Sparkles } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 

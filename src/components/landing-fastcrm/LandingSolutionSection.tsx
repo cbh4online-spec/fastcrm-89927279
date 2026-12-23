@@ -34,7 +34,7 @@ export function LandingSolutionSection() {
   const glowScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1.2, 0.8]);
 
   const pillars = [1, 2, 3, 4].map((n, i) => ({
-    icon: pillarIcons[i],
+    icon: pillarIcons[i]!,
     headline: t(`solution.pillar${n}Headline`),
     name: t(`solution.pillar${n}Name`),
     desc: t(`solution.pillar${n}Desc`),

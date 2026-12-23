@@ -49,7 +49,7 @@ export function useInviteCommunityMember() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (invites: { email: string; name: string; contactId?: string }[]) => {
+    mutationFn: async (invites: { email: string; name: string; contactId?: string | undefined }[]) => {
       if (!currentWorkspace || !user) throw new Error("Not authenticated");
 
       // Get community settings for slug

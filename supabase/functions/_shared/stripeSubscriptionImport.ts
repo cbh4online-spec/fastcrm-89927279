@@ -30,7 +30,7 @@ export function taxIdIsCompany(taxId?: string | null): boolean {
   const raw = (taxId || "").replace(/[\s.-]/g, "").toUpperCase();
   if (!raw) return false;
   const pt = /^(?:PT)?(\d{9})$/.exec(raw);
-  if (pt) return /^[5679]/.test(pt[1]);
+  if (pt) return /^[5679]/.test(pt[1]!);
   return /^[A-Z]{2}[A-Z0-9]{6,}$/.test(raw);
 }
 

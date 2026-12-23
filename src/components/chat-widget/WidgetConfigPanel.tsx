@@ -42,8 +42,8 @@ interface WidgetConfig {
 }
 
 interface WidgetConfigPanelProps {
-  widgetId?: string;
-  onClose?: () => void;
+  widgetId?: string | undefined;
+  onClose?: (() => void) | undefined;
 }
 
 export function WidgetConfigPanel({ widgetId, onClose }: WidgetConfigPanelProps) {
@@ -320,7 +320,7 @@ export function WidgetConfigPanel({ widgetId, onClose }: WidgetConfigPanelProps)
                             type="color"
                             value={(formData[field] as string) || def}
                             onChange={(e) => updateField(field, e.target.value)}
-                            className="h-10 w-10 rounded border cursor-pointer"
+                            className="h-10 w-10 rounded-xs border cursor-pointer"
                           />
                           <Input
                             value={(formData[field] as string) || ""}
@@ -579,25 +579,25 @@ export function WidgetConfigPanel({ widgetId, onClose }: WidgetConfigPanelProps)
                 {/* Messages */}
                 <div className="p-4 space-y-3" style={{ backgroundColor: formData.secondary_color || '#f1f5f9', minHeight: '220px' }}>
                   <div className="flex gap-2">
-                    <div className="h-7 w-7 rounded-full flex-shrink-0 flex items-center justify-center" style={{ backgroundColor: formData.primary_color || '#6366f1' }}>
+                    <div className="h-7 w-7 rounded-full shrink-0 flex items-center justify-center" style={{ backgroundColor: formData.primary_color || '#6366f1' }}>
                       <MessageCircle className="h-3.5 w-3.5 text-white" />
                     </div>
-                    <div className="rounded-lg rounded-tl-none p-3 max-w-[85%] shadow-sm bg-white">
+                    <div className="rounded-lg rounded-tl-none p-3 max-w-[85%] shadow-xs bg-white">
                       <p className="text-sm" style={{ color: formData.text_color || '#1e293b' }}>
                         {formData.welcome_message || "Olá! Como posso ajudar?"}
                       </p>
                     </div>
                   </div>
                   <div className="flex gap-2 justify-end">
-                    <div className="rounded-lg rounded-tr-none p-3 max-w-[85%] shadow-sm" style={{ backgroundColor: formData.primary_color || '#6366f1' }}>
+                    <div className="rounded-lg rounded-tr-none p-3 max-w-[85%] shadow-xs" style={{ backgroundColor: formData.primary_color || '#6366f1' }}>
                       <p className="text-sm text-white">Olá, gostaria de saber mais informações.</p>
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <div className="h-7 w-7 rounded-full flex-shrink-0 flex items-center justify-center" style={{ backgroundColor: formData.primary_color || '#6366f1' }}>
+                    <div className="h-7 w-7 rounded-full shrink-0 flex items-center justify-center" style={{ backgroundColor: formData.primary_color || '#6366f1' }}>
                       <MessageCircle className="h-3.5 w-3.5 text-white" />
                     </div>
-                    <div className="rounded-lg rounded-tl-none p-3 max-w-[85%] shadow-sm bg-white">
+                    <div className="rounded-lg rounded-tl-none p-3 max-w-[85%] shadow-xs bg-white">
                       <p className="text-sm" style={{ color: formData.text_color || '#1e293b' }}>Claro! Estou aqui para ajudar. 😊</p>
                     </div>
                   </div>

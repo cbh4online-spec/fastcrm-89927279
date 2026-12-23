@@ -1,6 +1,6 @@
 import { format, isPast, isFuture, isToday, differenceInMinutes } from 'date-fns';
 import { pt } from 'date-fns/locale';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { 
   Video, 
   MapPin, 
@@ -38,13 +38,13 @@ import type { Meeting, MeetingStatus, MeetingCategory, MeetingMode, MeetingOutco
 
 interface MeetingCardProps {
   meeting: Meeting;
-  compact?: boolean;
+  compact?: boolean | undefined;
   onStatusChange: (id: string, status: MeetingStatus, reason?: string) => void;
   onClick: (meeting: Meeting) => void;
-  onRegisterOutcome?: (meeting: Meeting) => void;
-  onPublishToTeam?: (meetingId: string) => void;
-  onPrepare?: (meeting: Meeting) => void;
-  onNoShow?: (meeting: Meeting) => void;
+  onRegisterOutcome?: ((meeting: Meeting) => void) | undefined;
+  onPublishToTeam?: ((meetingId: string) => void) | undefined;
+  onPrepare?: ((meeting: Meeting) => void) | undefined;
+  onNoShow?: ((meeting: Meeting) => void) | undefined;
 }
 
 const statusConfig: Record<MeetingStatus, { label: string; color: string; icon: typeof Check }> = {
@@ -100,7 +100,7 @@ export function MeetingCard({ meeting, compact, onStatusChange, onClick, onRegis
         onClick={() => onClick(meeting)}
       >
         {/* Time */}
-        <div className="w-16 text-center flex-shrink-0">
+        <div className="w-16 text-center shrink-0">
           <div className="text-sm font-semibold">
             {format(startTime, 'HH:mm')}
           </div>

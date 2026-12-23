@@ -45,8 +45,8 @@ const PRODUCT_FIELDS = [
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  supplierId?: string;
-  feed?: SupplierFeed | null;
+  supplierId?: string | undefined;
+  feed?: SupplierFeed | null | undefined;
 }
 
 export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed }: Props) {
@@ -125,8 +125,8 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       }
     }
     if (attributesFormat !== "generic") mapping[ATTRIBUTES_FORMAT_KEY] = attributesFormat;
-    if (mapping.image_url && !mapping.image_details && (previewHeaders.length || feed?.column_mapping?.image_details === "")) {
-      mapping.image_details = "";
+    if (mapping["image_url"] && !mapping["image_details"] && (previewHeaders.length || feed?.column_mapping?.["image_details"] === "")) {
+      mapping["image_details"] = "";
     }
     return mapping;
   };
@@ -183,9 +183,9 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
         else if (/^(model)/i.test(lower)) mapped = 'model';
         else if (/^(garant|warranty)/i.test(lower)) mapped = 'warranty';
         else if (/^(ficha|datasheet|spec|technical)/i.test(lower)) mapped = 'datasheet_url';
-        else mapped = suggestImageField(h, result.sample_rows.map(row => row[h])) ?? "";
+        else mapped = suggestImageField(h, result.sample_rows.map(row => row[h]) as never) ?? "";
 
-        if (mapped === "image_details" && feed?.column_mapping?.image_details === "") continue;
+        if (mapped === "image_details" && feed?.column_mapping?.["image_details"] === "") continue;
         if (mapped && !usedFields.has(mapped)) {
           usedFields.add(mapped);
           autoInverted[h] = mapped;
@@ -276,7 +276,7 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       toast.error("Sem nomes de produtos no preview");
       return;
     }
-    categorySuggestions.suggestCategories.mutate(names);
+    categorySuggestions.suggestCategories.mutate(names as never);
   };
 
   const selectedCount = selectedColumns.size;
@@ -366,7 +366,7 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
                 </span>
               </div>
               <ScrollArea className="w-full">
-                <div className="overflow-x-auto border rounded max-h-[200px]">
+                <div className="overflow-x-auto border rounded-xs max-h-[200px]">
                   <table className="text-xs w-max min-w-full">
                     <thead>
                       <tr className="bg-muted/50">

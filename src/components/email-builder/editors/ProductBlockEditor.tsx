@@ -15,7 +15,7 @@ import type { Product } from '@/types/product';
 interface ProductBlockEditorProps {
   content: ProductBlockContent;
   onUpdate: (updates: Partial<ProductBlockContent>) => void;
-  onOpenImageUploader?: () => void;
+  onOpenImageUploader?: (() => void) | undefined;
 }
 
 function getProductImage(product: Product): string {
@@ -124,10 +124,10 @@ export function ProductBlockEditor({ content, onUpdate, onOpenImageUploader }: P
                           <img
                             src={img}
                             alt={product.name}
-                            className="h-10 w-10 rounded object-cover border flex-shrink-0"
+                            className="h-10 w-10 rounded-xs object-cover border shrink-0"
                           />
                         ) : (
-                          <div className="h-10 w-10 rounded border bg-muted flex items-center justify-center flex-shrink-0">
+                          <div className="h-10 w-10 rounded-xs border bg-muted flex items-center justify-center shrink-0">
                             <Package className="h-4 w-4 text-muted-foreground" />
                           </div>
                         )}
@@ -139,7 +139,7 @@ export function ProductBlockEditor({ content, onUpdate, onOpenImageUploader }: P
                           </p>
                         </div>
                         {isSelected && (
-                          <Check className="h-4 w-4 text-primary flex-shrink-0" />
+                          <Check className="h-4 w-4 text-primary shrink-0" />
                         )}
                       </button>
                     );

@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 
 interface TicketCSATStarsProps {
   rating: number | null;
-  onChange?: (rating: number) => void;
-  readonly?: boolean;
+  onChange?: ((rating: number) => void) | undefined;
+  readonly?: boolean | undefined;
 }
 
 export function TicketCSATStars({ rating, onChange, readonly }: TicketCSATStarsProps) {

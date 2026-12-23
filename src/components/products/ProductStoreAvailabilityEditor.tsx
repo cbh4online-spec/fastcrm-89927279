@@ -89,7 +89,7 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
   useEffect(() => {
     if (!data) return;
     const meta = data.metadata && typeof data.metadata === "object" ? (data.metadata as Record<string, unknown>) : null;
-    const setting = parseStoreAvailability(meta?.store_availability);
+    const setting = parseStoreAvailability(meta?.["store_availability"]);
     setChoice(setting?.mode ?? "auto");
     setLeadTime(setting?.leadTime ?? "");
   }, [data]);
@@ -168,7 +168,7 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">{selected.hint}</p>
+              <p className="text-xs text-muted-foreground">{selected!.hint}</p>
             </div>
 
             {isLeadTimeMode(choice) && (
@@ -182,7 +182,7 @@ export function ProductStoreAvailabilityEditor({ productId }: Props) {
                   onChange={(e) => setLeadTime(e.target.value)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Vazio = usa o prazo da loja para «{selected.label}»
+                  Vazio = usa o prazo da loja para «{selected!.label}»
                   {storeDefault?.leadTimes?.[choice] ? ` (${storeDefault.leadTimes[choice]})` : " (não definido)"}.
                 </p>
               </div>

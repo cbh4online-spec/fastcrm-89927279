@@ -61,7 +61,7 @@ export function RegisterPaymentDialog({
     await registerPayment.mutateAsync({
       invoice_id: invoiceId,
       amount: parsedAmount,
-      payment_date: paymentDate,
+      payment_date: paymentDate!,
       payment_method: paymentMethod || undefined,
       reference: reference || undefined,
       notes: notes || undefined,

@@ -10,8 +10,8 @@ import { SDRSendTimeHeatmap } from "./SDRSendTimeHeatmap";
 import { SDRABTestResults } from "./SDRABTestResults";
 
 interface SDRAnalyticsDashboardProps {
-  campaignId?: string | null;
-  campaigns?: any[];
+  campaignId?: string | null | undefined;
+  campaigns?: any[] | undefined;
 }
 
 export function SDRAnalyticsDashboard({ campaignId, campaigns = [] }: SDRAnalyticsDashboardProps) {

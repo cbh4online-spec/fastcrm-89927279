@@ -27,21 +27,21 @@ export function ClarifyingQuestions({ questions, onSubmit, isLoading }: Clarifyi
   const hasAnswer = currentQuestion && answers[currentQuestion.id];
 
   const handleSingleAnswer = (value: string) => {
-    setAnswers(prev => ({ ...prev, [currentQuestion.id]: value }));
+    setAnswers(prev => ({ ...prev, [currentQuestion!.id]: value }));
   };
 
   const handleMultipleAnswer = (value: string, checked: boolean) => {
     setAnswers(prev => {
-      const current = (prev[currentQuestion.id] as string[]) || [];
+      const current = (prev[currentQuestion!.id] as string[]) || [];
       if (checked) {
-        return { ...prev, [currentQuestion.id]: [...current, value] };
+        return { ...prev, [currentQuestion!.id]: [...current, value] };
       }
-      return { ...prev, [currentQuestion.id]: current.filter(v => v !== value) };
+      return { ...prev, [currentQuestion!.id]: current.filter(v => v !== value) };
     });
   };
 
   const handleTextAnswer = (value: string) => {
-    setAnswers(prev => ({ ...prev, [currentQuestion.id]: value }));
+    setAnswers(prev => ({ ...prev, [currentQuestion!.id]: value }));
   };
 
   const handleNext = () => {

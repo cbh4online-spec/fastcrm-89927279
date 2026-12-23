@@ -22,7 +22,7 @@ interface AIPrioritiesProps {
   onComplete: (id: string) => void;
   onDefer: (id: string) => void;
   onIgnore: (id: string) => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const typeIcons: Record<string, typeof Phone> = {
@@ -61,7 +61,7 @@ export function AIPriorities({
     return (
       <Card className="border-0 shadow-lg bg-gradient-to-br from-background to-muted/20">
         <CardHeader className="pb-2">
-          <div className="animate-pulse h-6 w-48 bg-muted rounded" />
+          <div className="animate-pulse h-6 w-48 bg-muted rounded-xs" />
         </CardHeader>
         <CardContent className="space-y-3">
           {[1, 2, 3].map(i => (
@@ -125,8 +125,8 @@ export function AIPriorities({
                       <div className="flex items-center gap-2 mb-1">
                         <Icon className="h-4 w-4 text-muted-foreground" />
                         <h4 className="font-medium truncate">{priority.title}</h4>
-                        <Badge variant={badge.variant} className="text-[10px] px-1.5 py-0">
-                          {badge.label}
+                        <Badge variant={badge!.variant} className="text-[10px] px-1.5 py-0">
+                          {badge!.label}
                         </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground">{priority.description}</p>

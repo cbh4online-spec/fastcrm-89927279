@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Menu, LogOut, User, Settings, Search, ShieldCheck, Sparkles } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { GlobalSearch } from "./GlobalSearch";
 import { useUserRole } from "@/hooks/useUserRole";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -43,11 +43,11 @@ export function TopBar({ onMenuClick }: TopBarProps) {
     navigate("/login");
   };
 
-  const initials = user?.user_metadata?.full_name
+  const initials = user?.user_metadata?.["full_name"]
     ?.split(" ")
     .map((n: string) => n[0])
     .join("")
-    .toUpperCase() || user?.email?.[0].toUpperCase() || "U";
+    .toUpperCase() || user?.email?.[0]!.toUpperCase() || "U";
 
   return (
     <header className="sticky top-0 z-30 h-14 bg-background border-b border-border/50 flex items-center justify-between px-4 lg:px-6">
@@ -131,7 +131,7 @@ export function TopBar({ onMenuClick }: TopBarProps) {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-9 w-9 rounded-full ring-2 ring-transparent hover:ring-primary/20 transition-all">
               <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.user_metadata?.avatar_url} />
+                <AvatarImage src={user?.user_metadata?.["avatar_url"]} />
                 <AvatarFallback className="gradient-gold text-gold-foreground text-xs font-medium">
                   {initials}
                 </AvatarFallback>
@@ -141,14 +141,14 @@ export function TopBar({ onMenuClick }: TopBarProps) {
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <div className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg mx-1 mt-1">
               <Avatar className="h-10 w-10 ring-2 ring-primary/20">
-                <AvatarImage src={user?.user_metadata?.avatar_url} />
+                <AvatarImage src={user?.user_metadata?.["avatar_url"]} />
                 <AvatarFallback className="gradient-gold text-gold-foreground text-sm font-medium">
                   {initials}
                 </AvatarFallback>
               </Avatar>
               <div className="flex flex-col space-y-0.5 min-w-0">
                 <p className="text-sm font-semibold truncate">
-                  {user?.user_metadata?.full_name || "User"}
+                  {user?.user_metadata?.["full_name"] || "User"}
                 </p>
                 <p className="text-xs text-muted-foreground truncate">
                   {user?.email}

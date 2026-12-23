@@ -19,58 +19,58 @@ interface EbookBrandingPanelProps {
   onProtectionChange: (val: boolean) => void;
   onLeadGateChange: (val: boolean) => void;
   // Lead magnet (granular)
-  leadGateTrigger?: LeadGateTrigger;
-  leadGateAfterPages?: number;
-  leadGateRequireName?: boolean;
-  leadGateRequireEmail?: boolean;
-  leadGateRequirePhone?: boolean;
-  leadGateTitle?: string;
-  leadGateDescription?: string;
-  leadGateSubtitle?: string;
-  leadGateBenefits?: string[];
-  leadGateCtaLabel?: string;
-  welcomeEmailEnabled?: boolean;
-  welcomeEmailSubject?: string;
-  welcomeEmailBody?: string;
-  notifyManagerEnabled?: boolean;
-  notifyManagerThresholdPct?: number;
-  onLeadGateTriggerChange?: (val: LeadGateTrigger) => void;
-  onLeadGateAfterPagesChange?: (val: number) => void;
-  onLeadGateRequireNameChange?: (val: boolean) => void;
-  onLeadGateRequireEmailChange?: (val: boolean) => void;
-  onLeadGateRequirePhoneChange?: (val: boolean) => void;
-  onLeadGateTitleChange?: (val: string) => void;
-  onLeadGateDescriptionChange?: (val: string) => void;
-  onLeadGateSubtitleChange?: (val: string) => void;
-  onLeadGateBenefitsChange?: (val: string[]) => void;
-  onLeadGateCtaLabelChange?: (val: string) => void;
-  onWelcomeEmailEnabledChange?: (val: boolean) => void;
-  onWelcomeEmailSubjectChange?: (val: string) => void;
-  onWelcomeEmailBodyChange?: (val: string) => void;
-  onNotifyManagerEnabledChange?: (val: boolean) => void;
-  onNotifyManagerThresholdPctChange?: (val: number) => void;
+  leadGateTrigger?: LeadGateTrigger | undefined;
+  leadGateAfterPages?: number | undefined;
+  leadGateRequireName?: boolean | undefined;
+  leadGateRequireEmail?: boolean | undefined;
+  leadGateRequirePhone?: boolean | undefined;
+  leadGateTitle?: string | undefined;
+  leadGateDescription?: string | undefined;
+  leadGateSubtitle?: string | undefined;
+  leadGateBenefits?: string[] | undefined;
+  leadGateCtaLabel?: string | undefined;
+  welcomeEmailEnabled?: boolean | undefined;
+  welcomeEmailSubject?: string | undefined;
+  welcomeEmailBody?: string | undefined;
+  notifyManagerEnabled?: boolean | undefined;
+  notifyManagerThresholdPct?: number | undefined;
+  onLeadGateTriggerChange?: ((val: LeadGateTrigger) => void) | undefined;
+  onLeadGateAfterPagesChange?: ((val: number) => void) | undefined;
+  onLeadGateRequireNameChange?: ((val: boolean) => void) | undefined;
+  onLeadGateRequireEmailChange?: ((val: boolean) => void) | undefined;
+  onLeadGateRequirePhoneChange?: ((val: boolean) => void) | undefined;
+  onLeadGateTitleChange?: ((val: string) => void) | undefined;
+  onLeadGateDescriptionChange?: ((val: string) => void) | undefined;
+  onLeadGateSubtitleChange?: ((val: string) => void) | undefined;
+  onLeadGateBenefitsChange?: ((val: string[]) => void) | undefined;
+  onLeadGateCtaLabelChange?: ((val: string) => void) | undefined;
+  onWelcomeEmailEnabledChange?: ((val: boolean) => void) | undefined;
+  onWelcomeEmailSubjectChange?: ((val: string) => void) | undefined;
+  onWelcomeEmailBodyChange?: ((val: string) => void) | undefined;
+  onNotifyManagerEnabledChange?: ((val: boolean) => void) | undefined;
+  onNotifyManagerThresholdPctChange?: ((val: number) => void) | undefined;
   // Consent fields
-  consentRequired?: boolean;
-  consentText?: string;
-  privacyPolicyUrl?: string;
-  marketingOptInEnabled?: boolean;
-  marketingOptInLabel?: string;
-  onConsentRequiredChange?: (val: boolean) => void;
-  onConsentTextChange?: (val: string) => void;
-  onPrivacyPolicyUrlChange?: (val: string) => void;
-  onMarketingOptInEnabledChange?: (val: boolean) => void;
-  onMarketingOptInLabelChange?: (val: string) => void;
+  consentRequired?: boolean | undefined;
+  consentText?: string | undefined;
+  privacyPolicyUrl?: string | undefined;
+  marketingOptInEnabled?: boolean | undefined;
+  marketingOptInLabel?: string | undefined;
+  onConsentRequiredChange?: ((val: boolean) => void) | undefined;
+  onConsentTextChange?: ((val: string) => void) | undefined;
+  onPrivacyPolicyUrlChange?: ((val: string) => void) | undefined;
+  onMarketingOptInEnabledChange?: ((val: boolean) => void) | undefined;
+  onMarketingOptInLabelChange?: ((val: string) => void) | undefined;
   // SEO fields
-  seoTitle?: string;
-  seoDescription?: string;
-  ogImageUrl?: string;
-  canonicalUrl?: string;
-  noindex?: boolean;
-  onSeoTitleChange?: (val: string) => void;
-  onSeoDescriptionChange?: (val: string) => void;
-  onOgImageUrlChange?: (val: string) => void;
-  onCanonicalUrlChange?: (val: string) => void;
-  onNoindexChange?: (val: boolean) => void;
+  seoTitle?: string | undefined;
+  seoDescription?: string | undefined;
+  ogImageUrl?: string | undefined;
+  canonicalUrl?: string | undefined;
+  noindex?: boolean | undefined;
+  onSeoTitleChange?: ((val: string) => void) | undefined;
+  onSeoDescriptionChange?: ((val: string) => void) | undefined;
+  onOgImageUrlChange?: ((val: string) => void) | undefined;
+  onCanonicalUrlChange?: ((val: string) => void) | undefined;
+  onNoindexChange?: ((val: boolean) => void) | undefined;
 }
 
 export function EbookBrandingPanel({
@@ -143,7 +143,7 @@ export function EbookBrandingPanel({
             <Shield className="h-3.5 w-3.5 text-muted-foreground" /> Proteção de Documento
           </span>
           <label className="flex items-center gap-2 mt-2 cursor-pointer">
-            <input type="checkbox" checked={protectionEnabled} onChange={(e) => onProtectionChange(e.target.checked)} className="rounded border-border" />
+            <input type="checkbox" checked={protectionEnabled} onChange={(e) => onProtectionChange(e.target.checked)} className="rounded-xs border-border" />
             <span className="text-xs text-muted-foreground">Ativar proteção anti-cópia e marca d'água na página pública</span>
           </label>
         </div>
@@ -154,7 +154,7 @@ export function EbookBrandingPanel({
             <Users className="h-3.5 w-3.5 text-muted-foreground" /> Captura de Leads
           </span>
           <label className="flex items-center gap-2 mt-2 cursor-pointer">
-            <input type="checkbox" checked={leadGateEnabled} onChange={(e) => onLeadGateChange(e.target.checked)} className="rounded border-border" />
+            <input type="checkbox" checked={leadGateEnabled} onChange={(e) => onLeadGateChange(e.target.checked)} className="rounded-xs border-border" />
             <span className="text-xs text-muted-foreground">Ativar formulário de captura no leitor público</span>
           </label>
           <p className="text-[10px] text-muted-foreground/60 mt-1 ml-5">Os leitores identificados aparecem nas estatísticas do eBook</p>
@@ -196,15 +196,15 @@ export function EbookBrandingPanel({
               <div className="pt-1">
                 <p className="text-[10px] text-muted-foreground/80 mb-1">Campos obrigatórios</p>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={leadGateRequireName} onChange={(e) => onLeadGateRequireNameChange?.(e.target.checked)} className="rounded border-border" />
+                  <input type="checkbox" checked={leadGateRequireName} onChange={(e) => onLeadGateRequireNameChange?.(e.target.checked)} className="rounded-xs border-border" />
                   <span className="text-xs text-muted-foreground">Nome</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={leadGateRequireEmail} onChange={(e) => onLeadGateRequireEmailChange?.(e.target.checked)} className="rounded border-border" />
+                  <input type="checkbox" checked={leadGateRequireEmail} onChange={(e) => onLeadGateRequireEmailChange?.(e.target.checked)} className="rounded-xs border-border" />
                   <span className="text-xs text-muted-foreground">Email</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
-                  <input type="checkbox" checked={leadGateRequirePhone} onChange={(e) => onLeadGateRequirePhoneChange?.(e.target.checked)} className="rounded border-border" />
+                  <input type="checkbox" checked={leadGateRequirePhone} onChange={(e) => onLeadGateRequirePhoneChange?.(e.target.checked)} className="rounded-xs border-border" />
                   <span className="text-xs text-muted-foreground">Telemóvel</span>
                 </label>
                 <p className="text-[10px] text-muted-foreground/60 mt-1">É preciso pelo menos email ou telemóvel obrigatório.</p>
@@ -273,7 +273,7 @@ export function EbookBrandingPanel({
               <Sparkles className="h-3.5 w-3.5 text-muted-foreground" /> Email Automático de Boas-vindas
             </span>
             <label className="flex items-center gap-2 mt-2 cursor-pointer">
-              <input type="checkbox" checked={welcomeEmailEnabled} onChange={(e) => onWelcomeEmailEnabledChange?.(e.target.checked)} className="rounded border-border" />
+              <input type="checkbox" checked={welcomeEmailEnabled} onChange={(e) => onWelcomeEmailEnabledChange?.(e.target.checked)} className="rounded-xs border-border" />
               <span className="text-xs text-muted-foreground">Enviar email com link do eBook após captura</span>
             </label>
             {welcomeEmailEnabled && (
@@ -303,7 +303,7 @@ export function EbookBrandingPanel({
               <BellRing className="h-3.5 w-3.5 text-muted-foreground" /> Notificação de Lead Quente
             </span>
             <label className="flex items-center gap-2 mt-2 cursor-pointer">
-              <input type="checkbox" checked={notifyManagerEnabled} onChange={(e) => onNotifyManagerEnabledChange?.(e.target.checked)} className="rounded border-border" />
+              <input type="checkbox" checked={notifyManagerEnabled} onChange={(e) => onNotifyManagerEnabledChange?.(e.target.checked)} className="rounded-xs border-border" />
               <span className="text-xs text-muted-foreground">Notificar gestor ao atingir o threshold</span>
             </label>
             {notifyManagerEnabled && (
@@ -335,7 +335,7 @@ export function EbookBrandingPanel({
                   type="checkbox"
                   checked={consentRequired || false}
                   onChange={(e) => onConsentRequiredChange?.(e.target.checked)}
-                  className="rounded border-border"
+                  className="rounded-xs border-border"
                 />
                 <span className="text-xs text-muted-foreground">Consentimento obrigatório</span>
               </label>
@@ -356,7 +356,7 @@ export function EbookBrandingPanel({
                   type="checkbox"
                   checked={marketingOptInEnabled || false}
                   onChange={(e) => onMarketingOptInEnabledChange?.(e.target.checked)}
-                  className="rounded border-border"
+                  className="rounded-xs border-border"
                 />
                 <span className="text-xs text-muted-foreground">Mostrar opt-in de comunicações marketing</span>
               </label>
@@ -410,7 +410,7 @@ export function EbookBrandingPanel({
                 type="checkbox"
                 checked={noindex || false}
                 onChange={(e) => onNoindexChange?.(e.target.checked)}
-                className="rounded border-border"
+                className="rounded-xs border-border"
               />
               <span className="text-xs text-muted-foreground">Não indexar nos motores de busca (noindex)</span>
             </label>

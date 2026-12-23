@@ -23,8 +23,8 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   messages: Message[];
-  leadName?: string | null;
-  onInsertReply?: (text: string) => void;
+  leadName?: string | null | undefined;
+  onInsertReply?: ((text: string) => void) | undefined;
 }
 
 export function InboxAIAssistant({ messages, leadName, onInsertReply }: Props) {
@@ -51,7 +51,7 @@ export function InboxAIAssistant({ messages, leadName, onInsertReply }: Props) {
       setReplies(result.suggestions);
       // Set AI reasoning
       if (result.suggestions.length > 0) {
-        setAiReason(`Baseado na conversa, o cliente parece interessado. Sugiro uma resposta ${result.suggestions[0].tone}.`);
+        setAiReason(`Baseado na conversa, o cliente parece interessado. Sugiro uma resposta ${result.suggestions[0]!.tone}.`);
       }
     }
   };
@@ -121,7 +121,7 @@ export function InboxAIAssistant({ messages, leadName, onInsertReply }: Props) {
 
         {/* AI Notice */}
         <div className="flex items-start gap-2 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">
-          <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700">
             O AI sugere, mas nunca envia mensagens automaticamente. Revise sempre antes de enviar.
           </p>
@@ -145,7 +145,7 @@ export function InboxAIAssistant({ messages, leadName, onInsertReply }: Props) {
         {/* AI Reasoning */}
         {aiReason && (
           <div className="flex items-start gap-2 p-2 bg-primary/5 rounded-lg">
-            <Lightbulb className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+            <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <p className="text-xs text-muted-foreground">{aiReason}</p>
           </div>
         )}

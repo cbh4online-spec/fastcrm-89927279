@@ -373,9 +373,9 @@ export function StoreCartsTab() {
                           <span className="text-sm font-medium">{cart.customer_name || cart.customer_email || "Visitante anónimo"}</span>
                           <Badge variant={status.variant} className="text-xs">{status.label}</Badge>
                           {cart.outreach_status && cart.outreach_status !== "pending" && (
-                            <Badge variant={outreach.variant} className="text-xs gap-1">
+                            <Badge variant={outreach!.variant} className="text-xs gap-1">
                               <Zap className="h-3 w-3" />
-                              {outreach.label}
+                              {outreach!.label}
                               {cart.outreach_step > 0 && <span>· Step {cart.outreach_step}</span>}
                             </Badge>
                           )}
@@ -415,9 +415,9 @@ export function StoreCartsTab() {
                             {(!cart.outreach_status || cart.outreach_status === "pending") && cart.customer_email && activeSequences.length > 0 && (
                               <>
                                 {activeSequences.length === 1 ? (
-                                  <DropdownMenuItem onClick={() => enrollInSequence.mutate({ cartId: cart.id, sequenceId: activeSequences[0].id })}>
+                                  <DropdownMenuItem onClick={() => enrollInSequence.mutate({ cartId: cart.id, sequenceId: activeSequences[0]!.id })}>
                                     <Play className="h-4 w-4 mr-2" />
-                                    Inscrever em "{activeSequences[0].name}"
+                                    Inscrever em "{activeSequences[0]!.name}"
                                   </DropdownMenuItem>
                                 ) : (
                                   activeSequences.slice(0, 5).map((seq) => (

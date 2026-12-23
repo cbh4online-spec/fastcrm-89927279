@@ -19,7 +19,7 @@ interface StoreProductQAProps {
   productId: string;
   workspaceId: string;
   /** Permitir submissão de novas perguntas (mantém moderação). */
-  allowQuestions?: boolean;
+  allowQuestions?: boolean | undefined;
 }
 
 /** Perguntas e respostas públicas do produto. Novas perguntas ficam por moderar. */
@@ -36,7 +36,8 @@ export function StoreProductQA({ productId, workspaceId, allowQuestions = true }
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from("product_qa")
-        .select("id, question, answer, asker_name, created_at")
+        // Sem asker_name: os visitantes não têm leitura dessa coluna e pedi-la recusa o pedido inteiro.
+        .select("id, question, answer, created_at")
         .eq("product_id", productId)
         .eq("is_approved", true)
         .order("created_at", { ascending: false })
@@ -46,7 +47,6 @@ export function StoreProductQA({ productId, workspaceId, allowQuestions = true }
         id: string;
         question: string;
         answer: string | null;
-        asker_name: string | null;
         created_at: string;
       }>;
     },
@@ -132,9 +132,9 @@ export function StoreProductQA({ productId, workspaceId, allowQuestions = true }
               maxLength={500}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ex.: este produto é compatível com…?"
-              aria-invalid={!!errors.question}
+              aria-invalid={!!errors["question"]}
             />
-            {errors.question && <p className="text-xs text-destructive">{errors.question}</p>}
+            {errors["question"] && <p className="text-xs text-destructive">{errors["question"]}</p>}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="qa-name">Nome (opcional)</Label>
@@ -144,9 +144,9 @@ export function StoreProductQA({ productId, workspaceId, allowQuestions = true }
               maxLength={60}
               onChange={(e) => setName(e.target.value)}
               placeholder="Como quer ser identificado"
-              aria-invalid={!!errors.asker_name}
+              aria-invalid={!!errors["asker_name"]}
             />
-            {errors.asker_name && <p className="text-xs text-destructive">{errors.asker_name}</p>}
+            {errors["asker_name"] && <p className="text-xs text-destructive">{errors["asker_name"]}</p>}
           </div>
           <Button type="submit" disabled={ask.isPending}>
             {ask.isPending ? "A enviar…" : "Enviar pergunta"}

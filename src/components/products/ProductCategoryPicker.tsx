@@ -10,18 +10,18 @@ import {
 import { compareCategoryNames } from "@/lib/products/categoryMove";
 
 interface ProductCategoryPickerProps {
-  id?: string;
+  id?: string | undefined;
   /** Nome da categoria (products.category). */
   value: string;
   /** Categoria ligada (products.store_category_id), quando conhecida. */
-  categoryId?: string | null;
+  categoryId?: string | null | undefined;
   onChange: (name: string, categoryId: string | null) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 const SELECT_CLASS =
   "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background " +
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 " +
+  "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 " +
   "disabled:cursor-not-allowed disabled:opacity-50";
 
 function levelLabel(level: number): string {
@@ -93,8 +93,8 @@ export function ProductCategoryPicker({ id, value, categoryId, onChange, disable
     { options: alpha(tree), chosen: chain[0] },
   ];
   for (let i = 0; i < chain.length; i++) {
-    if (chain[i].children.length === 0) break;
-    levels.push({ options: alpha(chain[i].children), chosen: chain[i + 1] });
+    if (chain[i]!.children.length === 0) break;
+    levels.push({ options: alpha(chain[i]!.children), chosen: chain[i + 1] });
   }
 
   const pick = (level: number, nextId: string) => {

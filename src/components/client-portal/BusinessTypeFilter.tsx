@@ -27,10 +27,10 @@ const businessTypeOptions: BusinessTypeOption[] = [
 ];
 
 interface BusinessTypeFilterProps {
-  clientBusinessType?: BusinessType | null;
+  clientBusinessType?: BusinessType | null | undefined;
   value: BusinessType | "all";
   onChange: (value: BusinessType | "all") => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 const STORAGE_KEY = "client_catalog_business_filter";
@@ -66,7 +66,7 @@ export function BusinessTypeFilter({
           onClick={() => handleChange(option.value)}
           className={cn(
             "gap-2 transition-all",
-            value === option.value && "shadow-sm"
+            value === option.value && "shadow-xs"
           )}
         >
           {option.icon}

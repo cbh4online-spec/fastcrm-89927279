@@ -10,11 +10,11 @@ import { cn } from "@/lib/utils";
 interface Props {
   value: unknown;
   fieldType: string;
-  options?: string[];
+  options?: string[] | undefined;
   onSave: (value: unknown) => void;
-  placeholder?: string;
-  className?: string;
-  isAIGenerated?: boolean;
+  placeholder?: string | undefined;
+  className?: string | undefined;
+  isAIGenerated?: boolean | undefined;
 }
 
 export function InlineFieldEditor({ value, fieldType, options, onSave, placeholder = "—", className, isAIGenerated = false }: Props) {
@@ -81,7 +81,7 @@ export function InlineFieldEditor({ value, fieldType, options, onSave, placehold
     return (
       <div className={cn("space-y-1", className)}>
         {options.map((opt) => (
-          <label key={opt} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted/50 rounded px-1.5 py-0.5">
+          <label key={opt} className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted/50 rounded-xs px-1.5 py-0.5">
             <Checkbox
               checked={selected.includes(opt)}
               onCheckedChange={(checked) => {

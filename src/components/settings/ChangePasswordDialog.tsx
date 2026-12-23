@@ -153,7 +153,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 autoComplete="current-password"
                 disabled={isLoading}
-                className={errors.currentPassword ? "border-destructive" : ""}
+                className={errors["currentPassword"] ? "border-destructive" : ""}
               />
               <button
                 type="button"
@@ -164,8 +164,8 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
                 {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            {errors.currentPassword && (
-              <p className="text-xs text-destructive">{errors.currentPassword}</p>
+            {errors["currentPassword"] && (
+              <p className="text-xs text-destructive">{errors["currentPassword"]}</p>
             )}
           </div>
 
@@ -180,7 +180,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
                 onChange={(e) => setNewPassword(e.target.value)}
                 autoComplete="new-password"
                 disabled={isLoading}
-                className={errors.newPassword ? "border-destructive" : ""}
+                className={errors["newPassword"] ? "border-destructive" : ""}
               />
               <button
                 type="button"
@@ -191,8 +191,8 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
                 {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            {errors.newPassword ? (
-              <p className="text-xs text-destructive">{errors.newPassword}</p>
+            {errors["newPassword"] ? (
+              <p className="text-xs text-destructive">{errors["newPassword"]}</p>
             ) : (
               <p className="text-xs text-muted-foreground">
                 Mínimo 8 caracteres, com maiúscula, minúscula e número.
@@ -211,7 +211,7 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"
                 disabled={isLoading}
-                className={errors.confirmPassword ? "border-destructive" : ""}
+                className={errors["confirmPassword"] ? "border-destructive" : ""}
               />
               <button
                 type="button"
@@ -222,8 +222,8 @@ export function ChangePasswordDialog({ open, onOpenChange }: ChangePasswordDialo
                 {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
-            {errors.confirmPassword && (
-              <p className="text-xs text-destructive">{errors.confirmPassword}</p>
+            {errors["confirmPassword"] && (
+              <p className="text-xs text-destructive">{errors["confirmPassword"]}</p>
             )}
           </div>
 

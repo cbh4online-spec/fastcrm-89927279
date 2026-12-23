@@ -12,7 +12,7 @@ import { Plus } from "lucide-react";
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreated?: (id: string) => void;
+  onCreated?: ((id: string) => void) | undefined;
 }
 
 const CLIENT_TYPES = ["particular", "empresa", "condominio"] as const;

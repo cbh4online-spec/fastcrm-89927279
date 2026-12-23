@@ -1,12 +1,12 @@
 import { ArrowLeft } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 
 interface ProspectingBackButtonProps {
   /** Rota de destino. Por omissão, o hub de Prospecção. */
-  to?: string;
-  label?: string;
-  className?: string;
+  to?: string | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
 }
 
 /**

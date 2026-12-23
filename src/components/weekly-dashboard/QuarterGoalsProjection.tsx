@@ -115,7 +115,7 @@ export function QuarterGoalsProjection({ metrics, isLoading }: Props) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-medium text-foreground">{goal.label}</span>
-                  <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded", sc.bg, sc.color)}>
+                  <span className={cn("text-[9px] font-semibold px-1.5 py-0.5 rounded-xs", sc.bg, sc.color)}>
                     {sc.label}
                   </span>
                 </div>

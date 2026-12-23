@@ -30,7 +30,7 @@ export interface CalendarAssignment {
     id: string;
     name: string;
     color: string;
-  };
+  } | undefined;
 }
 
 export interface UserAvailability {
@@ -43,16 +43,16 @@ export interface UserAvailability {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-  slots?: AvailabilitySlot[];
-  exceptions?: AvailabilityException[];
-  calendar_assignments?: CalendarAssignment[];
+  slots?: AvailabilitySlot[] | undefined;
+  exceptions?: AvailabilityException[] | undefined;
+  calendar_assignments?: CalendarAssignment[] | undefined;
 }
 
 export interface CreateAvailabilityData {
   name: string;
   timezone: string;
-  is_default?: boolean;
-  is_active?: boolean;
+  is_default?: boolean | undefined;
+  is_active?: boolean | undefined;
 }
 
 export interface CreateSlotData {
@@ -64,9 +64,9 @@ export interface CreateSlotData {
 export interface CreateExceptionData {
   exception_date: string;
   exception_type: 'unavailable' | 'custom';
-  start_time?: string;
-  end_time?: string;
-  reason?: string;
+  start_time?: string | undefined;
+  end_time?: string | undefined;
+  reason?: string | undefined;
 }
 
 const TIMEZONES = [
@@ -157,7 +157,7 @@ export function useAvailability() {
           ...data,
           workspace_id: currentWorkspace.id,
           user_id: user.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -189,7 +189,7 @@ export function useAvailability() {
 
       const { error: updateError } = await supabase
         .from('user_availability')
-        .update(data)
+        .update(data as never)
         .eq('id', id);
 
       if (updateError) throw updateError;
@@ -304,7 +304,7 @@ export function useAvailability() {
         .insert({
           availability_id: availabilityId,
           ...data,
-        });
+        } as never);
 
       if (insertError) throw insertError;
 

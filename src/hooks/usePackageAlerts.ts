@@ -20,10 +20,10 @@ interface EntitlementWithDetails {
   unit_name: string;
   status: EntitlementStatus;
   expiry_date: string | null;
-  product?: { id: string; name: string };
-  contact?: { id: string; name: string };
-  company?: { id: string; name: string };
-  last_consumption_date?: string;
+  product?: { id: string; name: string } | undefined;
+  contact?: { id: string; name: string } | undefined;
+  company?: { id: string; name: string } | undefined;
+  last_consumption_date?: string | undefined;
 }
 
 function generateAlertsForEntitlement(ent: EntitlementWithDetails): PackageAlert[] {
@@ -194,7 +194,7 @@ export function useAllPackageAlerts() {
           ...ent,
           status: ent.status as EntitlementStatus,
           last_consumption_date: lastConsumptions[ent.id],
-        };
+        } as never;
         allAlerts.push(...generateAlertsForEntitlement(entWithDetails));
       });
 
@@ -218,7 +218,7 @@ export function useProductPackageAlerts(productId: string | undefined) {
 }
 
 // Fetch alerts for a specific client
-export function useClientPackageAlerts(params: { contactId?: string; companyId?: string }) {
+export function useClientPackageAlerts(params: { contactId?: string | undefined; companyId?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -273,7 +273,7 @@ export function useClientPackageAlerts(params: { contactId?: string; companyId?:
           ...ent,
           status: ent.status as EntitlementStatus,
           last_consumption_date: lastConsumptions[ent.id],
-        };
+        } as never;
         allAlerts.push(...generateAlertsForEntitlement(entWithDetails));
       });
 

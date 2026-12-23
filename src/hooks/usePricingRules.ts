@@ -101,7 +101,7 @@ export function useTogglePricingRule() {
 }
 
 /** Calcula o preço final aplicando regras por prioridade */
-export function applyPricingRules(basePrice: number, rules: PricingRule[], context?: { qty?: number; categoryId?: string }): { finalPrice: number; appliedRule?: PricingRule } {
+export function applyPricingRules(basePrice: number, rules: PricingRule[], context?: { qty?: number | undefined; categoryId?: string | undefined }): { finalPrice: number; appliedRule?: PricingRule | undefined } {
   const now = new Date();
   const activeRules = rules
     .filter(r => r.is_active)
@@ -111,10 +111,10 @@ export function applyPricingRules(basePrice: number, rules: PricingRule[], conte
 
   for (const rule of activeRules) {
     const cond = rule.condition_json;
-    if (rule.rule_type === "volume" && context?.qty && context.qty >= (cond.min_qty || 0)) {
+    if (rule.rule_type === "volume" && context?.qty && context.qty >= (cond["min_qty"] || 0)) {
       return { finalPrice: calcDiscount(basePrice, rule), appliedRule: rule };
     }
-    if (rule.rule_type === "category" && context?.categoryId && cond.category_id === context.categoryId) {
+    if (rule.rule_type === "category" && context?.categoryId && cond["category_id"] === context.categoryId) {
       return { finalPrice: calcDiscount(basePrice, rule), appliedRule: rule };
     }
     if (rule.rule_type === "period") {

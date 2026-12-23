@@ -201,9 +201,9 @@ export function useTrackCartAbandonment() {
   return useMutation({
     mutationFn: async (cart: {
       sessionId: string;
-      contactId?: string;
-      customerEmail?: string;
-      customerName?: string;
+      contactId?: string | undefined;
+      customerEmail?: string | undefined;
+      customerName?: string | undefined;
       items: Array<{ product_id: string; name: string; quantity: number; price: number }>;
       subtotal: number;
     }) => {
@@ -244,7 +244,7 @@ export function useSendCartRecovery() {
     mutationFn: async (cartId: string) => {
       // Log event for automation engine
       const { error } = await supabase.from('store_automation_events').insert({
-        workspace_id: currentWorkspace?.id,
+        workspace_id: currentWorkspace?.id!,
         event_type: 'cart_abandoned',
         abandoned_cart_id: cartId,
         event_data: { recovery_attempt: true },
@@ -255,7 +255,7 @@ export function useSendCartRecovery() {
       await supabase
         .from('store_abandoned_carts')
         .update({
-          recovery_attempts: supabase.rpc ? 1 : 1, // Will be incremented
+          recovery_attempts: 1, // Will be incremented
           last_recovery_at: new Date().toISOString(),
           recovery_status: 'contacted',
           updated_at: new Date().toISOString(),

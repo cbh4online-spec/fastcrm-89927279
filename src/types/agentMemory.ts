@@ -67,30 +67,30 @@ export interface EntityMemory {
   
   // Scoring
   relevanceScore: number;      // 0-1, base relevance
-  semanticScore?: number;      // 0-1, similarity to query
-  combinedScore?: number;      // Weighted combination
+  semanticScore?: number | undefined;      // 0-1, similarity to query
+  combinedScore?: number | undefined;      // Weighted combination
   
   // Provenance
   sourceType: MemorySource;
-  sourceExecutionId?: string;
+  sourceExecutionId?: string | undefined;
   
   // Validation
   isValidated: boolean;
-  validatedBy?: string;
-  validatedAt?: string;
+  validatedBy?: string | undefined;
+  validatedAt?: string | undefined;
   
   // Versioning
   version: number;
-  supersededBy?: string;
+  supersededBy?: string | undefined;
   
   // Usage tracking
   accessCount: number;
-  lastAccessedAt?: string;
+  lastAccessedAt?: string | undefined;
   
   // Lifecycle
-  expiresAt?: string;
+  expiresAt?: string | undefined;
   createdAt: string;
-  createdBy?: string;
+  createdBy?: string | undefined;
 }
 
 // =============================================================================
@@ -129,7 +129,7 @@ export interface StrategicMemory {
   
   // Lifecycle
   isActive: boolean;
-  expiresAt?: string;
+  expiresAt?: string | undefined;
   createdAt: string;
   updatedAt: string;
 }
@@ -143,33 +143,33 @@ export interface MemoryRetrievalRequest {
   entityType: string;
   
   // Filtering
-  memoryTypes?: MemoryType[];
-  minRelevance?: number;
-  includeExpired?: boolean;
+  memoryTypes?: MemoryType[] | undefined;
+  minRelevance?: number | undefined;
+  includeExpired?: boolean | undefined;
   
   // Semantic search
-  queryText?: string;           // Will be embedded for semantic search
-  queryEmbedding?: number[];    // Pre-computed embedding
+  queryText?: string | undefined;           // Will be embedded for semantic search
+  queryEmbedding?: number[] | undefined;    // Pre-computed embedding
   
   // Limits
-  maxResults?: number;
+  maxResults?: number | undefined;
   
   // Options
-  includeStrategic?: boolean;   // Include workspace-level patterns
-  onlyValidated?: boolean;      // Only validated memories
+  includeStrategic?: boolean | undefined;   // Include workspace-level patterns
+  onlyValidated?: boolean | undefined;      // Only validated memories
 }
 
 export interface MemoryRetrievalResponse {
   success: boolean;
   memories: EntityMemory[];
-  strategicMemories?: StrategicMemory[];
+  strategicMemories?: StrategicMemory[] | undefined;
   promptContext: MemoryPromptContext;
   
   // Metadata
   metadata: {
     totalRetrieved: number;
     usedSemanticSearch: boolean;
-    queryText?: string;
+    queryText?: string | undefined;
   };
 }
 
@@ -187,7 +187,7 @@ export interface MemoryPromptContext {
   
   // Confidence
   overallConfidence: 'high' | 'medium' | 'low';
-  staleDataWarning?: string;
+  staleDataWarning?: string | undefined;
 }
 
 // =============================================================================
@@ -200,17 +200,17 @@ export interface StoreMemoryRequest {
   entityType: string;
   memoryType: MemoryType;
   content: string;
-  relevanceScore?: number;
-  memoryCategory?: MemoryCategory;
-  sourceExecutionId?: string;
-  expiresInDays?: number;
+  relevanceScore?: number | undefined;
+  memoryCategory?: MemoryCategory | undefined;
+  sourceExecutionId?: string | undefined;
+  expiresInDays?: number | undefined;
 }
 
 export interface StoreMemoryResponse {
   success: boolean;
   memoryId: string;
-  message?: string;
-  error?: string;
+  message?: string | undefined;
+  error?: string | undefined;
 }
 
 // =============================================================================
@@ -223,8 +223,8 @@ export interface MemoryStats {
   validatedMemories: number;
   averageRelevance: number;
   memoryTypes: Record<string, number>;
-  oldestMemory?: string;
-  newestMemory?: string;
+  oldestMemory?: string | undefined;
+  newestMemory?: string | undefined;
 }
 
 // =============================================================================
@@ -238,8 +238,8 @@ export interface ValidateMemoryRequest {
 
 export interface ValidateMemoryResponse {
   success: boolean;
-  message?: string;
-  error?: string;
+  message?: string | undefined;
+  error?: string | undefined;
 }
 
 // =============================================================================
@@ -248,15 +248,15 @@ export interface ValidateMemoryResponse {
 
 export interface ConsolidateRequest {
   workspaceId: string;
-  entityId?: string;
-  entityType?: string;
+  entityId?: string | undefined;
+  entityType?: string | undefined;
 }
 
 export interface ConsolidateResponse {
   success: boolean;
   consolidated: number;
-  message?: string;
-  error?: string;
+  message?: string | undefined;
+  error?: string | undefined;
 }
 
 // =============================================================================

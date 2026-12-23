@@ -56,7 +56,7 @@ export function ObjectiveDetail({ objectiveId, open, onOpenChange }: Props) {
     : 0;
 
   const typeLabel = OBJECTIVE_TYPES.find(t => t.value === objective?.objective_type)?.label || objective?.objective_type;
-  const statusCfg = STATUS_CONFIG[objective?.status || "draft"] || STATUS_CONFIG.draft;
+  const statusCfg = STATUS_CONFIG[objective?.status || "draft"] || STATUS_CONFIG["draft"];
   const activePlan = plans.find(p => p.status === "active");
   const isProcessing = generatePlan.isPending || executePlan.isPending || recalculate.isPending;
 
@@ -75,7 +75,7 @@ export function ObjectiveDetail({ objectiveId, open, onOpenChange }: Props) {
             <div className="space-y-6">
               {/* Status & Type */}
               <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant={statusCfg.variant}>{statusCfg.label}</Badge>
+                <Badge variant={statusCfg!.variant}>{statusCfg!.label}</Badge>
                 <Badge variant="outline">{typeLabel}</Badge>
                 <Badge variant="outline">{objective.priority}</Badge>
               </div>
@@ -210,7 +210,7 @@ export function ObjectiveDetail({ objectiveId, open, onOpenChange }: Props) {
                 ) : (
                   <div className="space-y-1">
                     {actionLinks.slice(0, 20).map(link => (
-                      <div key={link.id} className="flex justify-between items-center text-xs bg-muted/30 rounded p-2">
+                      <div key={link.id} className="flex justify-between items-center text-xs bg-muted/30 rounded-xs p-2">
                         <span className="truncate">
                           {link.action_execution_id ? `Execução` : link.task_id ? `Tarefa` : "Link"}
                         </span>

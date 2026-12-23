@@ -45,11 +45,11 @@ interface EntryDetailSheetProps {
   entry: KnowledgeEntry | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onUpdate?: (entryId: string, data: Partial<KnowledgeEntry>) => Promise<void>;
-  onValidate?: (entryId: string) => Promise<void>;
-  onArchive?: (entryId: string) => Promise<void>;
-  onDelete?: (entryId: string) => Promise<void>;
-  isLoading?: boolean;
+  onUpdate?: ((entryId: string, data: Partial<KnowledgeEntry>) => Promise<void>) | undefined;
+  onValidate?: ((entryId: string) => Promise<void>) | undefined;
+  onArchive?: ((entryId: string) => Promise<void>) | undefined;
+  onDelete?: ((entryId: string) => Promise<void>) | undefined;
+  isLoading?: boolean | undefined;
 }
 
 export function EntryDetailSheet({

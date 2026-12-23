@@ -19,24 +19,24 @@ export interface SlideItem {
 export interface SlideStat {
   value: string;
   label: string;
-  sub?: string;
+  sub?: string | undefined;
 }
 
 export interface SlideContent {
-  eyebrow?: string;
-  title?: string;
-  subtitle?: string;
-  heroText?: string;
-  heroSubtitle?: string;
-  imageUrl?: string;
-  items?: SlideItem[];
-  bullets?: string[];
-  stats?: SlideStat[];
-  extraText?: string;
+  eyebrow?: string | undefined;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  heroText?: string | undefined;
+  heroSubtitle?: string | undefined;
+  imageUrl?: string | undefined;
+  items?: SlideItem[] | undefined;
+  bullets?: string[] | undefined;
+  stats?: SlideStat[] | undefined;
+  extraText?: string | undefined;
   /** Preço/investimento do módulo (ex: "€29 /mês", "€499 setup + €19/mês"). */
-  price?: string;
+  price?: string | undefined;
   /** Nota curta sobre o preço (ex: "por utilizador", "incluído no plano Grow"). */
-  priceNote?: string;
+  priceNote?: string | undefined;
 }
 
 export type SlideContentMap = Record<string, SlideContent>;
@@ -46,16 +46,16 @@ export interface SlideEditorSchema {
   id: string;
   title: string;
   fields: {
-    eyebrow?: boolean;
-    title?: boolean;
-    subtitle?: boolean;
-    heroText?: boolean;
-    heroSubtitle?: boolean;
-    imageUrl?: boolean;
-    items?: { count: number; titleLabel?: string; textLabel?: string };
-    bullets?: { count: number };
-    stats?: { count: number };
-    extraText?: { label?: string; multiline?: boolean };
+    eyebrow?: boolean | undefined;
+    title?: boolean | undefined;
+    subtitle?: boolean | undefined;
+    heroText?: boolean | undefined;
+    heroSubtitle?: boolean | undefined;
+    imageUrl?: boolean | undefined;
+    items?: { count: number; titleLabel?: string | undefined; textLabel?: string | undefined } | undefined;
+    bullets?: { count: number } | undefined;
+    stats?: { count: number } | undefined;
+    extraText?: { label?: string | undefined; multiline?: boolean | undefined } | undefined;
   };
 }
 
@@ -930,7 +930,7 @@ export const SLIDE_EDITOR_SCHEMAS: SlideEditorSchema[] = [
  * Preços indicativos por módulo opcional.
  * Format: "€XX /mês" ou "€XX setup + €YY/mês". Editável por slide.
  */
-export const DEFAULT_MODULE_PRICES: Record<string, { price: string; priceNote?: string }> = {
+export const DEFAULT_MODULE_PRICES: Record<string, { price: string; priceNote?: string | undefined }> = {
   // Módulos opcionais base
   'mod-revenue':       { price: '€29 /mês',  priceNote: 'incluído no Grow' },
   'mod-procurement':   { price: '€39 /mês',  priceNote: 'por workspace' },
@@ -978,7 +978,7 @@ import { convertPriceString, type PitchCurrency, type PitchBillingInterval, type
 export function resolveSlideContent(
   id: string,
   overrides: SlideContentMap | undefined,
-  pricing?: { currency?: PitchCurrency; interval?: PitchBillingInterval; tier?: PitchTier }
+  pricing?: { currency?: PitchCurrency | undefined; interval?: PitchBillingInterval | undefined; tier?: PitchTier | undefined }
 ): SlideContent {
   const base = DEFAULT_SLIDE_CONTENT[id] || {};
   const ov = overrides?.[id] || {};
@@ -1027,7 +1027,7 @@ export function resolveSlideContent(
 /** Replace {company}, {contact}, {presenter} tokens inline. */
 export function interpolate(
   text: string | undefined,
-  vars: { company?: string; contact?: string; presenter?: string }
+  vars: { company?: string | undefined; contact?: string | undefined; presenter?: string | undefined }
 ): string {
   if (!text) return '';
   return text

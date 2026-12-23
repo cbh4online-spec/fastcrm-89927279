@@ -149,7 +149,7 @@ const PLAN_PRICES: Record<string, number> = {
 };
 
 interface BillingSectionProps {
-  initialTab?: "subscriptions" | "payments" | "events" | "sync";
+  initialTab?: "subscriptions" | "payments" | "events" | "sync" | undefined;
 }
 
 export function BillingSection({ initialTab = "subscriptions" }: BillingSectionProps) {
@@ -634,9 +634,9 @@ export function BillingSection({ initialTab = "subscriptions" }: BillingSectionP
               <div className="rounded-lg border p-4 bg-muted/30">
                 <h4 className="font-medium mb-2">Como funciona</h4>
                 <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• Chama a edge function <code className="bg-muted px-1 rounded">check-subscription</code> para cada workspace pago</li>
+                  <li>• Chama a edge function <code className="bg-muted px-1 rounded-xs">check-subscription</code> para cada workspace pago</li>
                   <li>• Verifica o estado da subscrição no Stripe via email do proprietário</li>
-                  <li>• Actualiza <code className="bg-muted px-1 rounded">workspace_subscriptions</code> com os IDs e estado do Stripe</li>
+                  <li>• Actualiza <code className="bg-muted px-1 rounded-xs">workspace_subscriptions</code> com os IDs e estado do Stripe</li>
                 </ul>
               </div>
 

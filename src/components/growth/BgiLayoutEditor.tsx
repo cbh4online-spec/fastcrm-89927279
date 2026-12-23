@@ -32,7 +32,7 @@ export function BgiLayoutEditor({ indicators, layout }: Props) {
 
   const move = (from: number, to: number) => {
     if (to < 0 || to >= order.length) return;
-    setOrder((o) => { const n = [...o]; const [x] = n.splice(from, 1); n.splice(to, 0, x); return n; });
+    setOrder((o) => { const n = [...o]; const [x] = n.splice(from, 1); n.splice(to, 0, x!); return n; });
   };
   const close = (next: boolean) => {
     if (!next && dirty && !window.confirm("Tem alterações por guardar. Sair sem guardar?")) return;

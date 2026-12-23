@@ -13,7 +13,7 @@ interface SectionBlockEditorProps {
   section: BuilderBlock;
   onSave: (id: string, content: Record<string, unknown>, sectionName?: string) => void;
   onDelete: (id: string) => void;
-  isSaving?: boolean;
+  isSaving?: boolean | undefined;
 }
 
 export function SectionBlockEditor({ section, onSave, onDelete, isSaving }: SectionBlockEditorProps) {
@@ -111,19 +111,19 @@ function renderBlockFields(
     case "hero":
       return (
         <div className="space-y-3">
-          <Field label="Headline" value={content.headline as string} onChange={v => update("headline", v)} />
-          <Field label="Subheadline" value={content.subheadline as string} onChange={v => update("subheadline", v)} multiline />
-          <Field label="CTA Principal" value={(content.primary_cta as Record<string, string>)?.label || ""} onChange={v => update("primary_cta", { ...(content.primary_cta as Record<string, string> || {}), label: v })} />
-          <Field label="Media URL" value={content.media as string} onChange={v => update("media", v)} />
+          <Field label="Headline" value={content["headline"] as string} onChange={v => update("headline", v)} />
+          <Field label="Subheadline" value={content["subheadline"] as string} onChange={v => update("subheadline", v)} multiline />
+          <Field label="CTA Principal" value={(content["primary_cta"] as Record<string, string>)?.["label"] || ""} onChange={v => update("primary_cta", { ...(content["primary_cta"] as Record<string, string> || {}), label: v })} />
+          <Field label="Media URL" value={content["media"] as string} onChange={v => update("media", v)} />
         </div>
       );
     case "features_grid":
       return (
         <div className="space-y-3">
-          <Field label="Título da Secção" value={content.title as string} onChange={v => update("title", v)} />
+          <Field label="Título da Secção" value={content["title"] as string} onChange={v => update("title", v)} />
           <ItemList
             label="Features"
-            items={(content.items as Array<Record<string, string>>) || []}
+            items={(content["items"] as Array<Record<string, string>>) || []}
             fields={["title", "description"]}
             onUpdate={(i, f, v) => updateItem("items", i, f, v)}
             onAdd={() => addItem("items", { title: "", description: "" })}
@@ -134,19 +134,19 @@ function renderBlockFields(
     case "cta_banner":
       return (
         <div className="space-y-3">
-          <Field label="Headline" value={content.headline as string} onChange={v => update("headline", v)} />
-          <Field label="Texto de suporte" value={content.supporting_text as string} onChange={v => update("supporting_text", v)} multiline />
-          <Field label="Texto do botão" value={content.button_label as string} onChange={v => update("button_label", v)} />
-          <Field label="Link do botão" value={content.button_link as string} onChange={v => update("button_link", v)} />
+          <Field label="Headline" value={content["headline"] as string} onChange={v => update("headline", v)} />
+          <Field label="Texto de suporte" value={content["supporting_text"] as string} onChange={v => update("supporting_text", v)} multiline />
+          <Field label="Texto do botão" value={content["button_label"] as string} onChange={v => update("button_label", v)} />
+          <Field label="Link do botão" value={content["button_link"] as string} onChange={v => update("button_link", v)} />
         </div>
       );
     case "testimonials":
       return (
         <div className="space-y-3">
-          <Field label="Título" value={content.title as string} onChange={v => update("title", v)} />
+          <Field label="Título" value={content["title"] as string} onChange={v => update("title", v)} />
           <ItemList
             label="Testemunhos"
-            items={(content.items as Array<Record<string, string>>) || []}
+            items={(content["items"] as Array<Record<string, string>>) || []}
             fields={["name", "role", "quote"]}
             onUpdate={(i, f, v) => updateItem("items", i, f, v)}
             onAdd={() => addItem("items", { name: "", role: "", quote: "" })}
@@ -157,10 +157,10 @@ function renderBlockFields(
     case "faq_accordion":
       return (
         <div className="space-y-3">
-          <Field label="Título" value={content.title as string} onChange={v => update("title", v)} />
+          <Field label="Título" value={content["title"] as string} onChange={v => update("title", v)} />
           <ItemList
             label="Perguntas"
-            items={(content.items as Array<Record<string, string>>) || []}
+            items={(content["items"] as Array<Record<string, string>>) || []}
             fields={["question", "answer"]}
             onUpdate={(i, f, v) => updateItem("items", i, f, v)}
             onAdd={() => addItem("items", { question: "", answer: "" })}
@@ -171,10 +171,10 @@ function renderBlockFields(
     case "pricing_cards":
       return (
         <div className="space-y-3">
-          <Field label="Título" value={content.title as string} onChange={v => update("title", v)} />
+          <Field label="Título" value={content["title"] as string} onChange={v => update("title", v)} />
           <ItemList
             label="Planos"
-            items={(content.plans as Array<Record<string, string>>) || []}
+            items={(content["plans"] as Array<Record<string, string>>) || []}
             fields={["name", "price", "cta"]}
             onUpdate={(i, f, v) => updateItem("plans", i, f, v)}
             onAdd={() => addItem("plans", { name: "", price: "", cta: "Select" })}
@@ -185,37 +185,37 @@ function renderBlockFields(
     case "lead_form":
       return (
         <div className="space-y-3">
-          <Field label="Título" value={content.title as string} onChange={v => update("title", v)} />
-          <Field label="Descrição" value={content.description as string} onChange={v => update("description", v)} multiline />
-          <Field label="Texto do botão" value={content.cta as string} onChange={v => update("cta", v)} />
+          <Field label="Título" value={content["title"] as string} onChange={v => update("title", v)} />
+          <Field label="Descrição" value={content["description"] as string} onChange={v => update("description", v)} multiline />
+          <Field label="Texto do botão" value={content["cta"] as string} onChange={v => update("cta", v)} />
         </div>
       );
     case "split_content":
       return (
         <div className="space-y-3">
-          <Field label="Headline" value={content.headline as string} onChange={v => update("headline", v)} />
-          <Field label="Corpo" value={content.body as string} onChange={v => update("body", v)} multiline />
-          <Field label="Media URL" value={content.media as string} onChange={v => update("media", v)} />
+          <Field label="Headline" value={content["headline"] as string} onChange={v => update("headline", v)} />
+          <Field label="Corpo" value={content["body"] as string} onChange={v => update("body", v)} multiline />
+          <Field label="Media URL" value={content["media"] as string} onChange={v => update("media", v)} />
         </div>
       );
     case "logo_strip":
       return (
         <div className="space-y-3">
-          <Field label="Título" value={content.title as string} onChange={v => update("title", v)} />
+          <Field label="Título" value={content["title"] as string} onChange={v => update("title", v)} />
         </div>
       );
     case "rich_text":
     default:
       return (
         <div className="space-y-3">
-          <Field label="Título" value={content.title as string} onChange={v => update("title", v)} />
-          <Field label="Corpo" value={content.body as string} onChange={v => update("body", v)} multiline />
+          <Field label="Título" value={content["title"] as string} onChange={v => update("title", v)} />
+          <Field label="Corpo" value={content["body"] as string} onChange={v => update("body", v)} multiline />
         </div>
       );
   }
 }
 
-function Field({ label, value, onChange, multiline }: { label: string; value: string | undefined; onChange: (v: string) => void; multiline?: boolean }) {
+function Field({ label, value, onChange, multiline }: { label: string; value: string | undefined; onChange: (v: string) => void; multiline?: boolean | undefined }) {
   const Component = multiline ? Textarea : Input;
   return (
     <div className="space-y-1">

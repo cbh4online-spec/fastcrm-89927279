@@ -33,10 +33,10 @@ export function useTicketCannedResponses() {
   });
 
   const create = useMutation({
-    mutationFn: async (input: { title: string; content: string; category?: string; shortcut?: string }) => {
+    mutationFn: async (input: { title: string; content: string; category?: string | undefined; shortcut?: string | undefined }) => {
       const { data, error } = await supabase
         .from("ticket_canned_responses")
-        .insert({ ...input, workspace_id: workspaceId! })
+        .insert({ ...input, workspace_id: workspaceId! } as never)
         .select()
         .single();
       if (error) throw error;

@@ -65,17 +65,17 @@ export function useStartEbookGeneration() {
       chapterCount: number;
       tone: string;
       mode: string;
-      audience?: string;
-      objective?: string;
-      depth?: string;
-      specialElements?: string[];
-      contentKeywords?: string[];
-      theme?: string;
-      imageStyle?: string;
-      imageKeywords?: string[];
-      generateImages?: boolean;
-      templateId?: string;
-      templateStyles?: Record<string, unknown>;
+      audience?: string | undefined;
+      objective?: string | undefined;
+      depth?: string | undefined;
+      specialElements?: string[] | undefined;
+      contentKeywords?: string[] | undefined;
+      theme?: string | undefined;
+      imageStyle?: string | undefined;
+      imageKeywords?: string[] | undefined;
+      generateImages?: boolean | undefined;
+      templateId?: string | undefined;
+      templateStyles?: Record<string, unknown> | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("No workspace");
 

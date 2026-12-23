@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -600,7 +600,7 @@ export default function SJProfileDetail() {
                     <div className="space-y-3">
                       {openTasks.map((task) => (
                         <div key={task.id} className="flex items-center gap-3 p-3 border rounded-lg">
-                          <div className="h-5 w-5 rounded border-2 border-primary" />
+                          <div className="h-5 w-5 rounded-xs border-2 border-primary" />
                           <div className="flex-1">
                             <p className="font-medium">{task.title}</p>
                             {task.due_date && (

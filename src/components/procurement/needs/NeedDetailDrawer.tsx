@@ -13,7 +13,7 @@ interface NeedDetailDrawerProps {
   onClose: () => void;
   onIgnore: (id: string) => void;
   onCreatePO: (id: string) => void;
-  onChooseSupplier?: (needId: string, supplierId: string, unitPrice: number) => void;
+  onChooseSupplier?: ((needId: string, supplierId: string, unitPrice: number) => void) | undefined;
 }
 
 const SOURCE_ICONS: Record<string, any> = {
@@ -85,7 +85,7 @@ export function NeedDetailDrawer({ need, onClose, onIgnore, onCreatePO, onChoose
               {sources.map((source: any, i: number) => {
                 const Icon = SOURCE_ICONS[source.type] || FileText;
                 return (
-                  <div key={i} className="flex items-center justify-between p-2 rounded border text-sm">
+                  <div key={i} className="flex items-center justify-between p-2 rounded-xs border text-sm">
                     <div className="flex items-center gap-2">
                       <Icon className="h-4 w-4 text-muted-foreground" />
                       <span>{SOURCE_LABELS[source.type] || source.type}</span>

@@ -23,7 +23,7 @@ export function useWhatsAppProviderInstance() {
         .order("created_at", { ascending: true })
         .limit(1)
         .maybeSingle();
-      if (error && (error as { code?: string }).code !== "PGRST116") throw error;
+      if (error && (error as { code?: string | undefined }).code !== "PGRST116") throw error;
       return (data ?? null) as {
         id: string;
         workspace_id: string;
@@ -98,7 +98,7 @@ export function useWhatsAppProSend() {
 /**
  * Histórico de produtos partilhados por WhatsApp.
  */
-export function useWhatsAppProductShares(opts?: { contactId?: string; limit?: number }) {
+export function useWhatsAppProductShares(opts?: { contactId?: string | undefined; limit?: number | undefined }) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
     queryKey: ["whatsapp-product-shares", currentWorkspace?.id, opts?.contactId, opts?.limit],
@@ -205,10 +205,10 @@ export function useRegisterWhatsAppProductShare() {
   return useMutation({
     mutationFn: async (input: {
       productId: string;
-      contactId?: string | null;
-      conversationId?: string | null;
-      messageId?: string | null;
-      providerMessageId?: string | null;
+      contactId?: string | null | undefined;
+      conversationId?: string | null | undefined;
+      messageId?: string | null | undefined;
+      providerMessageId?: string | null | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data: userRes } = await supabase.auth.getUser();

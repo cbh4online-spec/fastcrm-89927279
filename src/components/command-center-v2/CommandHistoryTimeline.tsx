@@ -61,7 +61,7 @@ export function CommandHistoryTimeline({ history, onReplay }: CommandHistoryTime
         <AnimatePresence initial={false}>
           <div className="space-y-2">
             {items.map((item, i) => {
-              const emoji = intentEmoji[item.response.intent] || intentEmoji.general;
+              const emoji = intentEmoji[item.response.intent] || intentEmoji["general"];
               const confidence = item.response.result?.confidence;
               const summary = item.response.result?.summary;
               const timeAgo = formatDistanceToNow(item.timestamp, { addSuffix: true, locale: pt });

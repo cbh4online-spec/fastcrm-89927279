@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 
 interface InlineMessageTranslatorProps {
   text: string;
-  className?: string;
-  defaultTargetLanguage?: string;
+  className?: string | undefined;
+  defaultTargetLanguage?: string | undefined;
 }
 
 const LANGS: { code: string; label: string }[] = [

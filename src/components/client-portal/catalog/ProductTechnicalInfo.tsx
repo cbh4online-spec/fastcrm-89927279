@@ -10,13 +10,13 @@ import {
 } from "lucide-react";
 
 interface ProductSpecifications {
-  composition?: string | string[];
-  usage?: string;
-  active_ingredients?: string[];
-  expected_results?: string;
-  duration?: string;
-  contraindications?: string;
-  storage?: string;
+  composition?: string | string[] | undefined;
+  usage?: string | undefined;
+  active_ingredients?: string[] | undefined;
+  expected_results?: string | undefined;
+  duration?: string | undefined;
+  contraindications?: string | undefined;
+  storage?: string | undefined;
   [key: string]: unknown;
 }
 

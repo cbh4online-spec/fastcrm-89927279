@@ -225,8 +225,8 @@ export function useSendC2CMessage(workspaceId: string | undefined) {
       listingId: string;
       receiverId: string;
       content: string;
-      messageType?: string;
-      metadata?: Record<string, unknown>;
+      messageType?: string | undefined;
+      metadata?: Record<string, unknown> | undefined;
     }) => {
       if (!workspaceId || !user) throw new Error("Sem sessão");
       const { data, error } = await supabase.from("c2c_messages").insert({
@@ -276,7 +276,7 @@ export function useSendC2COfferMessage(workspaceId: string | undefined) {
       listingId: string;
       sellerId: string;
       offerPrice: number;
-      message?: string;
+      message?: string | undefined;
     }) => {
       if (!workspaceId || !user) throw new Error("Sem sessão");
 
@@ -362,7 +362,7 @@ export function useRespondToOfferInChat(workspaceId: string | undefined) {
     }: {
       offerId: string;
       action: "accepted" | "rejected" | "countered";
-      counterPrice?: number;
+      counterPrice?: number | undefined;
       buyerId: string;
       listingId: string;
     }) => {
@@ -370,12 +370,12 @@ export function useRespondToOfferInChat(workspaceId: string | undefined) {
 
       const updates: Record<string, unknown> = { status: action, updated_at: new Date().toISOString() };
       if (action === "countered" && counterPrice) {
-        updates.counter_price = counterPrice;
+        updates["counter_price"] = counterPrice;
       }
 
       const { error } = await supabase
         .from("c2c_offers")
-        .update(updates)
+        .update(updates as never)
         .eq("id", offerId);
       if (error) throw error;
 
@@ -410,7 +410,7 @@ export function useRespondToOfferInChat(workspaceId: string | undefined) {
         workspace_id: workspaceId,
         user_id: buyerId,
         type: action === "accepted" ? "offer_accepted" : action === "rejected" ? "offer_rejected" : "new_offer",
-        title: titleMap[action],
+        title: titleMap[action]!,
         listing_id: listingId,
         related_user_id: user.id,
       });

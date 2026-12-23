@@ -20,7 +20,7 @@ interface ModuleUpgradeModalProps {
   onClose: () => void;
   moduleId: string;
   moduleName: string;
-  modulePrice?: number;
+  modulePrice?: number | undefined;
   trialStatus: TrialStatus | null;
 }
 
@@ -116,7 +116,7 @@ export function ModuleUpgradeModal({
           {/* Trial Exhausted Warning */}
           {trialStatus?.uses_remaining === 0 && (
             <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
-              <Clock className="w-4 h-4 text-amber-600 flex-shrink-0" />
+              <Clock className="w-4 h-4 text-amber-600 shrink-0" />
               <p className="text-sm text-amber-700 dark:text-amber-300">
                 O teu trial terminou. Ativa para continuar a usar.
               </p>
@@ -147,7 +147,7 @@ export function ModuleUpgradeModal({
                 "Dados históricos mantidos",
               ].map((benefit) => (
                 <li key={benefit} className="flex items-center gap-2 text-sm">
-                  <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                  <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                   {benefit}
                 </li>
               ))}

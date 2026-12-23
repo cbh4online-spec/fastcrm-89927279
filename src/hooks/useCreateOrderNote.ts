@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
 import type { AddressData, OrderNoteStatus } from "@/types/order-note";
@@ -22,13 +22,13 @@ interface CreateOrderNoteInput {
   client_user_id: string;
   status: OrderNoteStatus;
   items: OrderLineItem[];
-  billing_address?: AddressData;
-  shipping_address?: AddressData;
-  client_notes?: string;
-  admin_notes?: string;
-  installment_requested?: boolean;
-  installment_count?: number;
-  installment_notes?: string;
+  billing_address?: AddressData | undefined;
+  shipping_address?: AddressData | undefined;
+  client_notes?: string | undefined;
+  admin_notes?: string | undefined;
+  installment_requested?: boolean | undefined;
+  installment_count?: number | undefined;
+  installment_notes?: string | undefined;
 }
 
 function generateOrderNumber(): string {

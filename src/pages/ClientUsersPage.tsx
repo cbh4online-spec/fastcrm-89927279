@@ -7,7 +7,7 @@ import { InviteClientDialog } from "@/components/client-users/InviteClientDialog
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Users, ExternalLink, Settings, BarChart3, ShoppingCart } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { getPublicBaseUrl } from "@/utils/getPublicDomain";
 import { portalModeFor } from "@/lib/clientPortal/portalMode";

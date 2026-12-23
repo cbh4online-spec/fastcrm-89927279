@@ -5,8 +5,8 @@ export interface SearchableItem {
   category: SettingsCategory;
   sectionTitle: string;
   sectionDescription: string;
-  itemTitle?: string;
-  itemDescription?: string;
+  itemTitle?: string | undefined;
+  itemDescription?: string | undefined;
   keywords: string[];
 }
 

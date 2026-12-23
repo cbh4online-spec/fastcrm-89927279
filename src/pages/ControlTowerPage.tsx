@@ -66,7 +66,7 @@ function InterventionCard({ item }: { item: Intervention }) {
       <div className="flex-1 min-w-0 space-y-1">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-sm font-medium">{item.title}</span>
-          <Badge variant="outline" className={`text-[10px] ${urgencyColor[item.urgency] ?? urgencyColor.low}`}>
+          <Badge variant="outline" className={`text-[10px] ${urgencyColor[item.urgency] ?? urgencyColor["low"]}`}>
             {item.urgency}
           </Badge>
         </div>
@@ -89,7 +89,7 @@ export default function ControlTowerPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const status = state?.overall_status ?? "stable";
-  const sc = statusConfig[status] ?? statusConfig.stable;
+  const sc = statusConfig[status] ?? statusConfig["stable"];
 
   return (
     <DashboardLayout>
@@ -104,8 +104,8 @@ export default function ControlTowerPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className={`gap-1.5 ${sc.color}`}>
-              {sc.icon} {sc.label}
+            <Badge variant="outline" className={`gap-1.5 ${sc!.color}`}>
+              {sc!.icon} {sc!.label}
             </Badge>
             <Button size="sm" variant="outline" onClick={() => refresh.mutate()} disabled={refresh.isPending}>
               <RefreshCw className={`h-4 w-4 mr-1.5 ${refresh.isPending ? "animate-spin" : ""}`} />
@@ -239,7 +239,7 @@ export default function ControlTowerPage() {
                 ) : (
                   <div className="space-y-1.5 max-h-72 overflow-y-auto">
                     {events.slice(0, 15).map((evt: any) => (
-                      <div key={evt.id} className="flex items-center gap-2 text-xs p-2 rounded hover:bg-muted/50">
+                      <div key={evt.id} className="flex items-center gap-2 text-xs p-2 rounded-xs hover:bg-muted/50">
                         <span className="text-muted-foreground w-28 shrink-0">
                           {new Date(evt.created_at).toLocaleString("pt-PT", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}
                         </span>
@@ -294,7 +294,7 @@ export default function ControlTowerPage() {
                 ) : (
                   <div className="space-y-1.5 max-h-72 overflow-y-auto">
                     {chains.slice(0, 15).map((ch: any) => (
-                      <div key={ch.id} className="flex items-center gap-2 text-xs p-2 rounded hover:bg-muted/50">
+                      <div key={ch.id} className="flex items-center gap-2 text-xs p-2 rounded-xs hover:bg-muted/50">
                         <Badge variant="outline" className="text-[10px]">{ch.chain_type}</Badge>
                         <Badge variant="outline" className={`text-[10px] ${
                           ch.status === "completed" ? "text-emerald-600" :

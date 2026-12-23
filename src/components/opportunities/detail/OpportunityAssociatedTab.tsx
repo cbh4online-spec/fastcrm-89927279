@@ -3,15 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Building2, User, Plus, ExternalLink } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface Entity {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  website?: string | null;
-  company?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  website?: string | null | undefined;
+  company?: string | null | undefined;
 }
 
 interface OpportunityAssociatedTabProps {

@@ -84,7 +84,7 @@ export function useAgentTeams() {
   });
 
   const create = useMutation({
-    mutationFn: async (input: { name: string; description?: string; objective_type?: string }) => {
+    mutationFn: async (input: { name: string; description?: string | undefined; objective_type?: string | undefined }) => {
       if (!wsId) throw new Error("No workspace");
       const { data, error } = await (supabase as any)
         .from("agent_teams")
@@ -102,7 +102,7 @@ export function useAgentTeams() {
   });
 
   const update = useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; name?: string; description?: string; objective_type?: string; is_active?: boolean }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; name?: string | undefined; description?: string | undefined; objective_type?: string | undefined; is_active?: boolean | undefined }) => {
       const { error } = await (supabase as any)
         .from("agent_teams")
         .update(updates)
@@ -132,7 +132,7 @@ export function useAgentTeams() {
 }
 
 // ─── Work Items ──────────────────────────────────────────────────
-export function useAgentWorkItems(filters?: { status?: string; work_type?: string; bot_id?: string }) {
+export function useAgentWorkItems(filters?: { status?: string | undefined; work_type?: string | undefined; bot_id?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;
 
@@ -158,7 +158,7 @@ export function useAgentWorkItems(filters?: { status?: string; work_type?: strin
 }
 
 // ─── Handoffs ────────────────────────────────────────────────────
-export function useAgentHandoffs(filters?: { status?: string }) {
+export function useAgentHandoffs(filters?: { status?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;
 
@@ -333,24 +333,24 @@ export function useAgentPerformanceStats() {
       for (const wi of items || []) {
         if (!wi.bot_id || !map[wi.bot_id]) continue;
         const m = map[wi.bot_id];
-        m.total++;
+        m!.total++;
         if (wi.status === "completed") {
-          m.completed++;
+          m!.completed++;
           if (wi.assigned_at && wi.completed_at) {
             const ms = new Date(wi.completed_at).getTime() - new Date(wi.assigned_at).getTime();
-            if (ms > 0) completionTimes[wi.bot_id].push(ms);
+            if (ms > 0) completionTimes[wi.bot_id]!.push(ms);
           }
         } else if (wi.status === "failed") {
-          m.failed++;
+          m!.failed++;
         } else if (["pending", "assigned", "in_progress"].includes(wi.status)) {
-          m.open++;
+          m!.open++;
         }
       }
 
       for (const id of botIds) {
         const times = completionTimes[id];
-        if (times.length > 0) {
-          map[id].avgCompletionMs = times.reduce((a, b) => a + b, 0) / times.length;
+        if (times!.length > 0) {
+          map[id]!.avgCompletionMs = times!.reduce((a, b) => a + b, 0) / times!.length;
         }
       }
 
@@ -369,12 +369,12 @@ export function useCreateWorkItem() {
 
   return useMutation({
     mutationFn: async (input: {
-      bot_id?: string;
+      bot_id?: string | undefined;
       entity_type: string;
-      entity_id?: string;
+      entity_id?: string | undefined;
       work_type: string;
-      priority?: number;
-      payload_json?: Record<string, unknown>;
+      priority?: number | undefined;
+      payload_json?: Record<string, unknown> | undefined;
     }) => {
       if (!wsId) throw new Error("No workspace");
       const { data, error } = await (supabase as any)
@@ -425,12 +425,12 @@ export function useCompleteWorkItem() {
   const wsId = currentWorkspace?.id;
 
   return useMutation({
-    mutationFn: async ({ id, status, error_message }: { id: string; status: "completed" | "failed"; error_message?: string }) => {
+    mutationFn: async ({ id, status, error_message }: { id: string; status: "completed" | "failed"; error_message?: string | undefined }) => {
       const updates: Record<string, unknown> = { status, updated_at: new Date().toISOString() };
-      if (status === "completed") updates.completed_at = new Date().toISOString();
+      if (status === "completed") updates["completed_at"] = new Date().toISOString();
       if (status === "failed") {
-        updates.failed_at = new Date().toISOString();
-        updates.error_message = error_message || null;
+        updates["failed_at"] = new Date().toISOString();
+        updates["error_message"] = error_message || null;
       }
       const { error } = await (supabase as any)
         .from("agent_work_items")
@@ -472,14 +472,14 @@ export function useCreateHandoff() {
 
   return useMutation({
     mutationFn: async (input: {
-      from_bot_id?: string;
-      to_bot_id?: string;
-      to_user_id?: string;
+      from_bot_id?: string | undefined;
+      to_bot_id?: string | undefined;
+      to_user_id?: string | undefined;
       entity_type: string;
-      entity_id?: string;
+      entity_id?: string | undefined;
       trigger_type: string;
-      trigger_reason?: string;
-      context_snapshot?: Record<string, unknown>;
+      trigger_reason?: string | undefined;
+      context_snapshot?: Record<string, unknown> | undefined;
     }) => {
       if (!wsId) throw new Error("No workspace");
       const { data, error } = await (supabase as any)

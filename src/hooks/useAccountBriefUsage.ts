@@ -98,7 +98,7 @@ export function useAccountBriefUsage() {
 
   const recordUsage = useMutation({
     mutationFn: async ({ metricKey, units = 1, accountId, sourceAction }: {
-      metricKey: string; units?: number; accountId?: string; sourceAction?: string;
+      metricKey: string; units?: number | undefined; accountId?: string | undefined; sourceAction?: string | undefined;
     }) => {
       if (!workspaceId) throw new Error("No workspace");
       // Upsert counter

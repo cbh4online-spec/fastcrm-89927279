@@ -20,7 +20,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Pré-filtra os templates por tipo. */
-  defaultType?: BuilderAssetType | "all";
+  defaultType?: BuilderAssetType | "all" | undefined;
   /** Chamado quando o utilizador escolhe um template. */
   onSelect: (template: BuilderTemplate) => void;
 }

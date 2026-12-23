@@ -24,7 +24,7 @@ export default defineTool({
     let ok = false;
     let auditWs: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWs = workspace_id;
       const { data: convs, error: convErr } = await supabase
         .from("conversations")
@@ -57,8 +57,8 @@ export default defineTool({
           message_id: typeof m.external_message_id === "string" && m.external_message_id ? m.external_message_id : null,
           sent_at: m.sent_at as string,
           direction: m.direction as string,
-          sender_name: typeof meta.participant_name === "string" ? meta.participant_name : null,
-          sender_phone: typeof meta.participant_phone === "string" ? meta.participant_phone : null,
+          sender_name: typeof meta["participant_name"] === "string" ? meta["participant_name"] : null,
+          sender_phone: typeof meta["participant_phone"] === "string" ? meta["participant_phone"] : null,
           type: readable.messageType,
           text: readable.content,
           media_url: readable.mediaUrl,
@@ -72,7 +72,7 @@ export default defineTool({
       ok = true;
       return jsonResult({
         group_id,
-        name: typeof meta.group_name === "string" ? meta.group_name : null,
+        name: typeof meta["group_name"] === "string" ? meta["group_name"] : null,
         total,
         next_offset: next < total && messages.length > 0 ? next : null,
         messages,

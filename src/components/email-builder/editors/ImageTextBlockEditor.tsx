@@ -15,7 +15,7 @@ import type { ImageTextBlockContent } from '@/types/emailBuilder';
 interface ImageTextBlockEditorProps {
   content: ImageTextBlockContent;
   onUpdate: (updates: Partial<ImageTextBlockContent>) => void;
-  onOpenImageUploader?: () => void;
+  onOpenImageUploader?: (() => void) | undefined;
 }
 
 export function ImageTextBlockEditor({ content, onUpdate, onOpenImageUploader }: ImageTextBlockEditorProps) {

@@ -14,6 +14,6 @@ export async function isWhatsAppStopped(workspaceId: string, phone: string): Pro
       .order("updated_at", { ascending: false }).limit(1),
   ]);
   if (opt.error || cons.error) throw new Error("Não foi possível confirmar a oposição do contacto.");
-  const last = (cons.data ?? [])[0] as { status?: string } | undefined;
+  const last = (cons.data ?? [])[0] as { status?: string | undefined } | undefined;
   return (opt.data ?? []).length > 0 || last?.status === "revoked";
 }

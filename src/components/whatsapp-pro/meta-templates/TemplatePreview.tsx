@@ -14,7 +14,7 @@ function renderWa(text: string) {
   });
 }
 
-export function TemplatePreview({ draft, mediaPreviewUrl }: { draft: MetaTemplateDraft; mediaPreviewUrl?: string | null }) {
+export function TemplatePreview({ draft, mediaPreviewUrl }: { draft: MetaTemplateDraft; mediaPreviewUrl?: string | null | undefined }) {
   const [mode, setMode] = useState<"mobile" | "desktop">("mobile");
   const isAuth = draft.category === "AUTHENTICATION";
   const body = isAuth
@@ -35,7 +35,7 @@ export function TemplatePreview({ draft, mediaPreviewUrl }: { draft: MetaTemplat
         </div>
       </div>
       <div className={`rounded-xl bg-muted p-4 mx-auto ${mode === "mobile" ? "max-w-[320px]" : "w-full"}`}>
-        <div className={`rounded-lg bg-card shadow-sm overflow-hidden ${mode === "mobile" ? "max-w-[280px]" : "max-w-[480px]"}`}>
+        <div className={`rounded-lg bg-card shadow-xs overflow-hidden ${mode === "mobile" ? "max-w-[280px]" : "max-w-[480px]"}`}>
           {ht === "TEXT" && draft.header && <p className="px-3 pt-3 font-semibold text-sm">{draft.header}</p>}
           {ht !== "NONE" && ht !== "TEXT" && (
             mediaPreviewUrl && ht === "IMAGE"

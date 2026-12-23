@@ -24,13 +24,13 @@ interface NetworkDefinition {
   /** Prefixo para construir o endereço do perfil. */
   profilePrefix: string;
   /** Prefixo para abrir a conversa; ausente = plataforma sem link de mensagens. */
-  messagePrefix?: string;
+  messagePrefix?: string | undefined;
   /** Prefixo a manter no handle apresentado (ex.: YouTube usa `@`). */
-  handlePrefix?: string;
+  handlePrefix?: string | undefined;
   /** Segmentos de caminho a ignorar ao extrair o handle (ex.: linkedin `in`). */
-  ignoredSegments?: string[];
+  ignoredSegments?: string[] | undefined;
   /** Handle é um número de telefone (WhatsApp). */
-  isPhone?: boolean;
+  isPhone?: boolean | undefined;
 }
 
 export const SOCIAL_NETWORKS: Record<SocialNetwork, NetworkDefinition> = {
@@ -104,7 +104,7 @@ function stripUrlNoise(value: string): string {
     .trim()
     .replace(/^https?:\/\//i, '')
     .replace(/^www\./i, '')
-    .split(/[?#]/)[0]
+    .split(/[?#]/)[0]!
     .replace(/\/+$/, '');
 }
 
@@ -116,7 +116,7 @@ function extractHandle(def: NetworkDefinition, value: string): string | null {
 
   if (looksLikeUrl) {
     const [host, ...segments] = cleaned.split('/');
-    const hostLower = host.toLowerCase();
+    const hostLower = host!.toLowerCase();
     const matchesDomain = def.domains.some(
       (d) => hostLower === d || hostLower.endsWith(`.${d}`),
     );

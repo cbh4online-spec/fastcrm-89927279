@@ -75,7 +75,7 @@ const AUTO_MAP: Record<string, string> = {
 function autoDetectMapping(headers: string[], rows: ParsedRow[]): ColumnMapping[] {
   return headers.map(h => {
     const normalized = h.toLowerCase().trim();
-    const target = AUTO_MAP[normalized] || suggestImageField(h, rows.slice(0, 5).map(row => row[h])) || "skip";
+    const target = AUTO_MAP[normalized] || suggestImageField(h, rows.slice(0, 5).map(row => row[h]) as never) || "skip";
     return { source: h, target };
   });
 }
@@ -263,12 +263,12 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
           }
         });
         const images = parseProductImages(mainImages, detailImages);
-        if (images.length) record.images = images;
+        if (images.length) record["images"] = images;
         return record;
       });
 
       // Use returned IDs and arrays, so a missing SKU or reordered response cannot mix products.
-      const withImages = records.some(record => record.images?.length);
+      const withImages = records.some(record => record["images"]?.length);
       const insert = supabase.from("products").insert(records as any);
       const { data, error } = withImages ? await insert.select("id, images") : await insert;
       if (error) {
@@ -345,7 +345,7 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
                 {mappings.map(m => (
                   <div key={m.source} className="flex items-center gap-3">
                     <span className="text-sm font-medium min-w-[140px] truncate">{m.source}</span>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                     <Select value={m.target} onValueChange={val => updateMapping(m.source, val)}>
                       <SelectTrigger className="w-[200px]">
                         <SelectValue />
@@ -470,7 +470,7 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
           )}
         </div>
 
-        <DialogFooter className="flex-shrink-0">
+        <DialogFooter className="shrink-0">
           {step === "mapping" && (
             <>
               <Button variant="outline" onClick={() => setStep("upload")}>

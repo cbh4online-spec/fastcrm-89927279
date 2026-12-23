@@ -161,7 +161,7 @@ export function AIProfileCard({
           {profile.fallbackMessage && (
             <div className="pt-2 border-t">
               <p className="text-xs text-muted-foreground mb-1">Mensagem de fallback:</p>
-              <p className="text-xs italic bg-muted/50 rounded p-2">
+              <p className="text-xs italic bg-muted/50 rounded-xs p-2">
                 "{profile.fallbackMessage.slice(0, 80)}..."
               </p>
             </div>

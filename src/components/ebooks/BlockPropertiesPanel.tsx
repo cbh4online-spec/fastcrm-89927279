@@ -235,7 +235,7 @@ function Section({ icon: Icon, label, children }: { icon: any; label: string; ch
   );
 }
 
-function SpacingSlider({ label, value, onChange }: { label: string; value?: string; onChange: (v: string) => void }) {
+function SpacingSlider({ label, value, onChange }: { label: string; value?: string | undefined; onChange: (v: string) => void }) {
   const px = parsePx(value);
   return (
     <div>

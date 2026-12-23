@@ -15,17 +15,17 @@ import {
   TrendingUp, Pause, Crown, ChevronRight, MoreHorizontal,
   ArrowRightCircle, Phone, MessageCircle, Mail
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { JourneyProfile, JourneyState } from "@/types/sjJourney";
 import { JOURNEY_STATE_CONFIG } from "@/types/sjJourney";
 
 interface JourneyStateCardProps {
   journeyProfile: JourneyProfile;
-  onTransition?: (profileId: string, newState: JourneyState) => void;
-  compact?: boolean;
+  onTransition?: ((profileId: string, newState: JourneyState) => void) | undefined;
+  compact?: boolean | undefined;
 }
 
-const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   UserPlus,
   UserCheck,
   BookOpen,
@@ -35,7 +35,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Crown
 };
 
-const CHANNEL_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+const CHANNEL_ICONS: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   phone: Phone,
   whatsapp: MessageCircle,
   email: Mail
@@ -66,7 +66,7 @@ export function JourneyStateCard({
   if (compact) {
     return (
       <div className={cn(
-        "flex items-center justify-between p-3 rounded-lg border transition-all hover:shadow-sm",
+        "flex items-center justify-between p-3 rounded-lg border transition-all hover:shadow-xs",
         config.bgColor,
         config.borderColor
       )}>

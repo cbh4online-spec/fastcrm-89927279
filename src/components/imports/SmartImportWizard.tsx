@@ -131,14 +131,14 @@ export function SmartImportWizard({ file, importType, onClose, onComplete }: Sma
     tableName: string,
     insertData: Record<string, unknown>,
     workspaceId: string
-  ): Promise<{ isDuplicate: boolean; existingId?: string; matchField?: string }> => {
+  ): Promise<{ isDuplicate: boolean; existingId?: string | undefined; matchField?: string | undefined }> => {
     // Check by tax_id (NIF) first - strongest identifier
-    if (insertData.tax_id && String(insertData.tax_id).trim()) {
+    if (insertData["tax_id"] && String(insertData["tax_id"]).trim()) {
       const { data } = await (supabase
         .from(tableName as any)
         .select("id")
         .eq("workspace_id", workspaceId)
-        .eq("tax_id", String(insertData.tax_id).trim())
+        .eq("tax_id", String(insertData["tax_id"]).trim())
         .limit(1) as any);
       if (data && (data as any[]).length > 0) {
         return { isDuplicate: true, existingId: (data as any[])[0].id, matchField: "NIF" };
@@ -146,12 +146,12 @@ export function SmartImportWizard({ file, importType, onClose, onComplete }: Sma
     }
 
     // Check by email
-    if (insertData.email && String(insertData.email).trim()) {
+    if (insertData["email"] && String(insertData["email"]).trim()) {
       const { data } = await (supabase
         .from(tableName as any)
         .select("id")
         .eq("workspace_id", workspaceId)
-        .eq("email", String(insertData.email).trim().toLowerCase())
+        .eq("email", String(insertData["email"]).trim().toLowerCase())
         .limit(1) as any);
       if (data && (data as any[]).length > 0) {
         return { isDuplicate: true, existingId: (data as any[])[0].id, matchField: "Email" };
@@ -159,8 +159,8 @@ export function SmartImportWizard({ file, importType, onClose, onComplete }: Sma
     }
 
     // Check by phone
-    if (insertData.phone && String(insertData.phone).trim()) {
-      const normalizedPhone = String(insertData.phone).replace(/\s+/g, "").replace(/^(\+351|00351)/, "");
+    if (insertData["phone"] && String(insertData["phone"]).trim()) {
+      const normalizedPhone = String(insertData["phone"]).replace(/\s+/g, "").replace(/^(\+351|00351)/, "");
       const { data } = await (supabase
         .from(tableName as any)
         .select("id, phone")
@@ -237,7 +237,7 @@ export function SmartImportWizard({ file, importType, onClose, onComplete }: Sma
         for (const mapping of mappedColumns) {
           if (!mapping.targetField || mapping.isNewField) continue;
           
-          let value = row[mapping.sourceColumn] || "";
+          let value = row![mapping.sourceColumn] || "";
           
           for (const transform of mapping.transformations) {
             if (transform.enabled && value) {
@@ -255,18 +255,18 @@ export function SmartImportWizard({ file, importType, onClose, onComplete }: Sma
           }
         }
 
-        if (!insertData.name) {
+        if (!insertData["name"]) {
           result.errors++;
           result.errorDetails.push({ row: i + 1, error: "Nome obrigatório" });
           continue;
         }
 
-        if (importType === "leads" && !insertData.status) {
-          insertData.status = "new";
+        if (importType === "leads" && !insertData["status"]) {
+          insertData["status"] = "new";
         }
 
-        if (insertData.email) {
-          insertData.email = String(insertData.email).trim().toLowerCase();
+        if (insertData["email"]) {
+          insertData["email"] = String(insertData["email"]).trim().toLowerCase();
         }
 
         // Check for duplicates (batch duplicate checks every 50 rows to reduce API load)
@@ -302,8 +302,8 @@ export function SmartImportWizard({ file, importType, onClose, onComplete }: Sma
             }
           } else if (conflictPolicy === "always_update") {
             const updateData = { ...insertData };
-            delete updateData.workspace_id;
-            delete updateData.created_by;
+            delete updateData["workspace_id"];
+            delete updateData["created_by"];
             const { error } = await (supabase.from(tableName as any).update(updateData as never).eq("id", duplicate.existingId) as any);
             if (!error) { result.duplicatesUpdated++; result.success++; }
             else { result.errors++; result.errorDetails.push({ row: i + 1, error: `Erro ao atualizar: ${error.message}` }); }
@@ -354,7 +354,7 @@ export function SmartImportWizard({ file, importType, onClose, onComplete }: Sma
         }
       } catch (err) {
         result.errors += batch.length;
-        result.errorDetails.push({ row: batch[0].index, error: `Batch error: ${String(err)}` });
+        result.errorDetails.push({ row: batch[0]!.index, error: `Batch error: ${String(err)}` });
       }
     }
 

@@ -14,15 +14,15 @@ export interface RecordUsageInput {
   workspaceId: string;
   sourceModule: SourceModule;
   usageType: UsageType;
-  quantity?: number;
-  unit?: "event" | "message" | "token" | "second" | "minute" | "mb" | "gb" | "request" | "run";
-  providerName?: string;
-  providerInstanceId?: string;
-  userId?: string;
-  entityType?: string;
-  entityId?: string;
-  country?: string;
-  metadata?: Record<string, unknown>;
+  quantity?: number | undefined;
+  unit?: "event" | "message" | "token" | "second" | "minute" | "mb" | "gb" | "request" | "run" | undefined;
+  providerName?: string | undefined;
+  providerInstanceId?: string | undefined;
+  userId?: string | undefined;
+  entityType?: string | undefined;
+  entityId?: string | undefined;
+  country?: string | undefined;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 export interface UsageCheckResult {
@@ -33,14 +33,14 @@ export interface UsageCheckResult {
   percentage: number;
   warning: boolean;
   blocked: boolean;
-  period?: string;
+  period?: string | undefined;
 }
 
 /**
  * Verifica limite + regista evento de consumo. Não lança — falha-segura.
  */
 export async function recordUsageEvent(input: RecordUsageInput): Promise<{
-  recorded: boolean; blocked: boolean; check?: UsageCheckResult; eventId?: string;
+  recorded: boolean; blocked: boolean; check?: UsageCheckResult | undefined; eventId?: string | undefined;
 }> {
   try {
     const { data, error } = await supabase.functions.invoke("cost-guard-record", {

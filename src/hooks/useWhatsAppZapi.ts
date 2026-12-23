@@ -11,19 +11,19 @@ import { toast } from "sonner";
 
 
 export interface SendZapiMessagePayload {
-  phone?: string;
-  groupId?: string;
-  conversationId?: string;
-  message?: string;
+  phone?: string | undefined;
+  groupId?: string | undefined;
+  conversationId?: string | undefined;
+  message?: string | undefined;
   media?: {
     type: "image" | "audio" | "video" | "document";
     url: string;
-    caption?: string;
-    fileName?: string;
-  };
-  buttons?: { id?: string; label: string }[];
-  buttonHeader?: string;
-  buttonFooter?: string;
+    caption?: string | undefined;
+    fileName?: string | undefined;
+  } | undefined;
+  buttons?: { id?: string | undefined; label: string }[] | undefined;
+  buttonHeader?: string | undefined;
+  buttonFooter?: string | undefined;
 }
 
 export type WhatsAppGroupStatus =

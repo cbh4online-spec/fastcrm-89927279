@@ -30,9 +30,9 @@ describe("preços do site", () => {
       ["Grow", "179 €"],
       ["Pro", "349 €"],
     ]);
-    expect(MARKETING_PLANS[1].highlight).toBe(true);
-    expect(MARKETING_PLANS[0].sub).toBe("/mês · 2 utilizadores incluídos · 12 € por utilizador extra");
-    expect(MARKETING_PLANS[2].annualNote).toBe("ou 3 560 €/ano com faturação anual");
+    expect(MARKETING_PLANS[1]!.highlight).toBe(true);
+    expect(MARKETING_PLANS[0]!.sub).toBe("/mês · 2 utilizadores incluídos · 12 € por utilizador extra");
+    expect(MARKETING_PLANS[2]!.annualNote).toBe("ou 3 560 €/ano com faturação anual");
     expect(MARKETING_PLANS.every((p) => !p.features.some((f) => /utilizadores incluídos/i.test(f)))).toBe(true);
     expect(MARKETING_PACKS).toHaveLength(6);
   });
@@ -46,9 +46,9 @@ describe("preços do site", () => {
 
   it("usa os valores da tabela quando chegam e o recurso quando não há planos", () => {
     const rows = FALLBACK_PRICING_ROWS.map((r) => (r.config_key === "starter" ? { ...r, price_monthly: 89 } : r));
-    expect(pricingFromRows(rows).plans[0].price).toBe("89 €");
+    expect(pricingFromRows(rows).plans[0]!.price).toBe("89 €");
     expect(pricingFromRows([]).plans).toBe(MARKETING_PLANS);
     expect(pricingFromRows(undefined).packs).toBe(MARKETING_PACKS);
-    expect(planFromPricingConfig({ ...FALLBACK_PRICING_ROWS[0], price_monthly: null })).toBeNull();
+    expect(planFromPricingConfig({ ...FALLBACK_PRICING_ROWS[0], price_monthly: null } as never)).toBeNull();
   });
 });

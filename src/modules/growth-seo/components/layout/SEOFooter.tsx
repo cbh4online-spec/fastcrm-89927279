@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Zap } from 'lucide-react';
 import { usePublicCompanyData } from '../../hooks/usePublicCompanyData';
 

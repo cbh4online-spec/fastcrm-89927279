@@ -29,8 +29,8 @@ const toneStyles: Record<DocumentStatusTone, string> = {
 
 interface DocumentStatusBadgeProps {
   label: string;
-  tone?: DocumentStatusTone;
-  className?: string;
+  tone?: DocumentStatusTone | undefined;
+  className?: string | undefined;
 }
 
 export function DocumentStatusBadge({

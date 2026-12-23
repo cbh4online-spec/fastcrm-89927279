@@ -95,12 +95,12 @@ export function ContextActionsPanel() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className={cn("h-6 w-6 rounded flex items-center justify-center flex-shrink-0", cat.color)}>
+                    <div className={cn("h-6 w-6 rounded-xs flex items-center justify-center shrink-0", cat.color)}>
                       <CatIcon className="h-3.5 w-3.5" />
                     </div>
                     <span className="text-sm font-medium text-foreground">{a.title}</span>
                   </div>
-                  <Badge variant="secondary" className={cn("text-[10px] flex-shrink-0", PRIORITY_COLORS[a.priority])}>
+                  <Badge variant="secondary" className={cn("text-[10px] shrink-0", PRIORITY_COLORS[a.priority])}>
                     {a.priority === 'high' ? 'Alta' : a.priority === 'medium' ? 'Média' : 'Baixa'}
                   </Badge>
                 </div>

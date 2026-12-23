@@ -112,7 +112,7 @@ export function useConnectWhatsAppZapi() {
       });
       if (error) throw error;
       if (data?.error) {
-        const e = new Error(data.error) as Error & { requires_byo?: boolean };
+        const e = new Error(data.error) as Error & { requires_byo?: boolean | undefined };
         if (data.requires_byo) e.requires_byo = true;
         throw e;
       }
@@ -122,7 +122,7 @@ export function useConnectWhatsAppZapi() {
       queryClient.invalidateQueries({ queryKey: ["whatsapp-zapi-connection", currentWorkspace?.id] });
       toast.success("Instância Z-API criada — escaneie o QR code");
     },
-    onError: (err: Error & { requires_byo?: boolean }) => {
+    onError: (err: Error & { requires_byo?: boolean | undefined }) => {
       if (!err.requires_byo) {
         toast.error(err.message, { duration: 8000 });
       }

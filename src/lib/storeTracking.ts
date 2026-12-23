@@ -4,25 +4,11 @@
  * Fires events to `store_tracking_events` table, respecting GDPR consent.
  * Can be called from any store component or hook.
  */
+import { currentStorePathname } from "@/lib/store/storeShortPath";
 import { supabase } from "@/integrations/supabase/client";
+import { storeAnalyticsAllowed } from "@/lib/store/storeConsent";
 
 const SESSION_KEY = "store_view_session_id";
-const CONSENT_STORAGE_KEY = "gdpr_consent";
-
-interface ConsentState {
-  necessary: boolean;
-  analytics: boolean;
-  marketing: boolean;
-  hasConsented: boolean;
-}
-
-function getConsent(): ConsentState {
-  try {
-    const stored = localStorage.getItem(CONSENT_STORAGE_KEY);
-    if (stored) return JSON.parse(stored);
-  } catch {}
-  return { necessary: true, analytics: false, marketing: false, hasConsented: false };
-}
 
 function getSessionId(): string | null {
   return localStorage.getItem(SESSION_KEY);
@@ -30,16 +16,14 @@ function getSessionId(): string | null {
 
 /**
  * Track a store interaction event.
- * Only fires if analytics consent is granted (or consent hasn't been asked yet — necessary cookies).
+ * Only fires after the visitor accepts analytics in the store cookie notice.
  */
 export function trackStoreEvent(
   workspaceId: string,
   eventType: string,
   eventData: Record<string, unknown> = {},
 ) {
-  const consent = getConsent();
-  // Allow tracking if analytics consent granted, or if user hasn't been asked yet (necessary-only mode)
-  if (consent.hasConsented && !consent.analytics) return;
+  if (!storeAnalyticsAllowed()) return;
 
   const sessionId = getSessionId();
   if (!sessionId || !workspaceId) return;
@@ -60,7 +44,7 @@ export function trackStoreEvent(
       session_id: sessionId,
       event_type: eventType,
       event_data: clean,
-      page_url: window.location.pathname,
+      page_url: currentStorePathname(),
     })
     .then(({ error }: any) => {
       if (error) console.warn("[ECOMMERCE] TRACK_EVENT_FAILED", error.message);

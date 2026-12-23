@@ -269,7 +269,7 @@ export function CopilotDrawer() {
                   onKeyDown={handleKeyDown}
                   placeholder="Escreva a sua pergunta..."
                   rows={1}
-                  className="flex-1 bg-transparent border-0 resize-none text-sm text-foreground placeholder:text-muted-foreground focus:outline-none min-h-[36px] max-h-[120px]"
+                  className="flex-1 bg-transparent border-0 resize-none text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden min-h-[36px] max-h-[120px]"
                 />
                 <Button
                   size="icon"

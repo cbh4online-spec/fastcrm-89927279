@@ -101,7 +101,7 @@ export function useSaveMyWhatsAppCallSettings() {
   const { user } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { from_number: string | null; preferred_device?: "auto" | "desktop" | "mobile" }) => {
+    mutationFn: async (input: { from_number: string | null; preferred_device?: "auto" | "desktop" | "mobile" | undefined }) => {
       if (!currentWorkspace?.id || !user?.id) throw new Error("Sem sessão ou workspace");
       const normalized = input.from_number ? normalizeWhatsAppNumber(input.from_number) : null;
       if (input.from_number && !normalized) throw new Error("Número inválido. Use o formato +351 9xx xxx xxx");
@@ -128,8 +128,8 @@ interface StartCallInput {
   toNumber: string;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string;
-  fromNumber?: string | null;
+  entityName?: string | undefined;
+  fromNumber?: string | null | undefined;
 }
 
 /** Cria o registo no momento do clique (estado "ringing"). */
@@ -162,9 +162,9 @@ export function useStartWhatsAppCall() {
           entity_name: input.entityName ?? null,
         },
       };
-      if (input.entityType === "contact") payload.contact_id = input.entityId;
-      if (input.entityType === "lead") payload.lead_id = input.entityId;
-      if (input.entityType === "company") payload.customer_id = input.entityId;
+      if (input.entityType === "contact") payload["contact_id"] = input.entityId;
+      if (input.entityType === "lead") payload["lead_id"] = input.entityId;
+      if (input.entityType === "company") payload["customer_id"] = input.entityId;
 
       const { data, error } = await supabase
         .from("voice_call_logs")
@@ -185,12 +185,12 @@ interface FinishCallInput {
   callId: string;
   durationSeconds: number;
   outcome: string;
-  notes?: string;
+  notes?: string | undefined;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string;
-  toNumber?: string | null;
-  fromNumber?: string | null;
+  entityName?: string | undefined;
+  toNumber?: string | null | undefined;
+  fromNumber?: string | null | undefined;
 }
 
 /** Fecha o registo e espelha na timeline de atividade da ficha. */

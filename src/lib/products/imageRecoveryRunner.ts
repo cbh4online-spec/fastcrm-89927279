@@ -17,12 +17,12 @@ export type RecoveryRunOutcome = "completed" | "stopped" | "busy";
 export interface RunImageRecoveryOptions {
   runBatch: () => Promise<RecoveryBatchResult>;
   /** Pedidos em paralelo (1–4). */
-  concurrency?: number;
-  signal?: AbortSignal;
-  onBatch?: (result: RecoveryBatchResult) => void;
+  concurrency?: number | undefined;
+  signal?: AbortSignal | undefined;
+  onBatch?: ((result: RecoveryBatchResult) => void) | undefined;
   /** Erros seguidos (rede, timeout) tolerados por pedido antes de desistir. */
-  maxConsecutiveErrors?: number;
-  wait?: (ms: number) => Promise<void>;
+  maxConsecutiveErrors?: number | undefined;
+  wait?: ((ms: number) => Promise<void>) | undefined;
 }
 
 export const RECOVERY_BATCH_SIZE = 100;
@@ -72,16 +72,16 @@ export async function runImageRecovery(options: RunImageRecoveryOptions): Promis
 
 export interface RecoveryReportItem {
   status: string;
-  product_name?: string | null;
-  product_sku?: string | null;
-  match_field?: string | null;
-  match_kind?: string | null;
-  match_value?: string | null;
-  supplier_ref?: string | null;
-  cover_url?: string | null;
-  gallery_urls?: string[] | null;
-  inserted_count?: number | null;
-  message?: string | null;
+  product_name?: string | null | undefined;
+  product_sku?: string | null | undefined;
+  match_field?: string | null | undefined;
+  match_kind?: string | null | undefined;
+  match_value?: string | null | undefined;
+  supplier_ref?: string | null | undefined;
+  cover_url?: string | null | undefined;
+  gallery_urls?: string[] | null | undefined;
+  inserted_count?: number | null | undefined;
+  message?: string | null | undefined;
 }
 
 export const RECOVERY_STATUS_LABELS: Record<string, string> = {

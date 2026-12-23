@@ -1,19 +1,19 @@
 import { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface IXFormLayoutProps {
   title: string;
-  backTo?: string;
-  onCancel?: () => void;
-  onSubmit?: () => void;
-  submitLabel?: string;
-  isSubmitting?: boolean;
-  canSubmit?: boolean;
+  backTo?: string | undefined;
+  onCancel?: (() => void) | undefined;
+  onSubmit?: (() => void) | undefined;
+  submitLabel?: string | undefined;
+  isSubmitting?: boolean | undefined;
+  canSubmit?: boolean | undefined;
   /** Conteúdo extra no cabeçalho (ex.: navegação entre registos) */
-  headerExtra?: ReactNode;
+  headerExtra?: ReactNode | undefined;
   children: ReactNode;
 }
 
@@ -59,7 +59,7 @@ export function IXFormLayout({
       >
         {children}
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur-sm">
           <div className="mx-auto flex max-w-5xl items-center justify-end gap-3 px-6 py-4">
             <Button
               type="button"

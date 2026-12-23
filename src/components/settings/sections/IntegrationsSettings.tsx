@@ -26,8 +26,8 @@ import { useUserRole } from "@/hooks/useUserRole";
 import { BillingIntegrationsPanel } from "@/components/settings/billing/BillingIntegrationsPanel";
 
 interface IntegrationsSettingsProps {
-  searchQuery?: string;
-  matchedSections?: Set<string>;
+  searchQuery?: string | undefined;
+  matchedSections?: Set<string> | undefined;
 }
 
 export function IntegrationsSettings({ searchQuery = "", matchedSections }: IntegrationsSettingsProps) {

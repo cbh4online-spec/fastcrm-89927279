@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -6,7 +7,7 @@ import { useAIRecommendations } from '@/hooks/useAIRecommendations';
 import type { AICampaignRecommendation } from '@/types/marketing';
 
 interface Props {
-  campaignId?: string;
+  campaignId?: string | undefined;
 }
 
 const TYPE_LABELS: Record<string, { label: string; icon: React.ReactNode }> = {
@@ -85,7 +86,7 @@ export function AIOptimizationPanel({ campaignId }: Props) {
           <div className="space-y-2">
             <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Histórico</h4>
             {history.map((rec) => (
-              <div key={rec.id} className="flex items-center gap-2 text-xs text-muted-foreground p-2 rounded bg-muted/30">
+              <div key={rec.id} className="flex items-center gap-2 text-xs text-muted-foreground p-2 rounded-xs bg-muted/30">
                 {TYPE_LABELS[rec.recommendationType]?.icon}
                 <span className="flex-1">{TYPE_LABELS[rec.recommendationType]?.label}: {rec.reasoning?.substring(0, 60) || 'Sem detalhe'}...</span>
                 <Badge variant="outline" className={rec.status === 'accepted' ? 'text-green-600' : 'text-muted-foreground'}>
@@ -122,12 +123,12 @@ function RecommendationCard({ rec, onAccept, onDismiss }: { rec: AICampaignRecom
       </div>
 
       {/* Display recommendation data */}
-      {data?.suggestion && (
-        <p className="text-sm font-medium">{String(data.suggestion)}</p>
-      )}
-      {data?.variants && Array.isArray(data.variants) && (
+      {data?.["suggestion"] ? (
+        <p className="text-sm font-medium">{String(data["suggestion"])}</p>
+      ) : null}
+      {Array.isArray(data?.["variants"]) && (
         <ul className="text-xs space-y-1">
-          {(data.variants as any[]).slice(0, 3).map((v: any, i: number) => (
+          {(data["variants"] as any[]).slice(0, 3).map((v: any, i: number) => (
             <li key={i} className="flex items-center gap-2">
               <span className="font-medium">{v.subject || v.value || v.label}</span>
               {v.score && <Badge variant="outline" className="text-[10px]">{v.score}/100</Badge>}

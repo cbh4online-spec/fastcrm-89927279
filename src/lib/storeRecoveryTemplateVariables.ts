@@ -4,18 +4,18 @@
  */
 
 export interface CartForVariables {
-  customer_name?: string | null;
-  customer_email?: string | null;
-  subtotal?: number | null;
-  items?: Array<{ name?: string; quantity?: number; price?: number }> | null;
-  abandoned_at?: string | null;
-  recovery_token?: string | null;
+  customer_name?: string | null | undefined;
+  customer_email?: string | null | undefined;
+  subtotal?: number | null | undefined;
+  items?: Array<{ name?: string | undefined; quantity?: number | undefined; price?: number | undefined }> | null | undefined;
+  abandoned_at?: string | null | undefined;
+  recovery_token?: string | null | undefined;
 }
 
 export interface StoreForVariables {
-  store_name?: string | null;
-  store_slug?: string | null;
-  workspace_id?: string;
+  store_name?: string | null | undefined;
+  store_slug?: string | null | undefined;
+  workspace_id?: string | undefined;
 }
 
 export function buildRecoveryTemplateVariables(
@@ -23,7 +23,7 @@ export function buildRecoveryTemplateVariables(
   store: StoreForVariables,
   baseUrl?: string,
 ): Record<string, string> {
-  const items = (cart.items || []) as Array<{ name?: string; quantity?: number; price?: number }>;
+  const items = (cart.items || []) as Array<{ name?: string | undefined; quantity?: number | undefined; price?: number | undefined }>;
 
   const cartItemsSummary = items
     .map((i) => `${i.name || "Produto"} ×${i.quantity || 1}`)

@@ -75,31 +75,31 @@ export interface WorkflowStepConfig {
   code: string;
   type: WorkflowStepType;
   name: string;
-  description?: string;
+  description?: string | undefined;
   
   // Input configuration
   input: Record<string, unknown>;
   
   // Execution settings
-  timeout_ms?: number;
-  max_retries?: number;
-  retry_delay_ms?: number;
+  timeout_ms?: number | undefined;
+  max_retries?: number | undefined;
+  retry_delay_ms?: number | undefined;
   
   // Dependencies (for parallel execution)
-  depends_on?: string[];  // Step codes this step depends on
-  is_parallel?: boolean;
-  parallel_group?: string;
+  depends_on?: string[] | undefined;  // Step codes this step depends on
+  is_parallel?: boolean | undefined;
+  parallel_group?: string | undefined;
   
   // Conditions
   condition?: {
     field: string;
     operator: 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'contains' | 'exists';
     value: unknown;
-  };
+  } | undefined;
   
   // Error handling
-  on_error?: 'fail' | 'skip' | 'retry' | 'continue';
-  fallback_step?: string;
+  on_error?: 'fail' | 'skip' | 'retry' | 'continue' | undefined;
+  fallback_step?: string | undefined;
 }
 
 // =============================================================================
@@ -113,7 +113,7 @@ export interface WorkflowDefinition {
   // Metadata
   name: string;
   code: string;
-  description?: string;
+  description?: string | undefined;
   version: number;
   is_active: boolean;
   is_system: boolean;
@@ -121,10 +121,10 @@ export interface WorkflowDefinition {
   // Trigger configuration
   trigger_type: TriggerType;
   trigger_config: {
-    event_type?: string;
-    entity_types?: string[];
-    schedule?: string;  // Cron expression
-    conditions?: Record<string, unknown>;
+    event_type?: string | undefined;
+    entity_types?: string[] | undefined;
+    schedule?: string | undefined;  // Cron expression
+    conditions?: Record<string, unknown> | undefined;
   };
   
   // Steps
@@ -138,7 +138,7 @@ export interface WorkflowDefinition {
   // Timestamps
   created_at: string;
   updated_at: string;
-  created_by?: string;
+  created_by?: string | undefined;
 }
 
 // =============================================================================
@@ -148,7 +148,7 @@ export interface WorkflowDefinition {
 export interface WorkflowExecution {
   id: string;
   workspace_id: string;
-  definition_id?: string;
+  definition_id?: string | undefined;
   
   // Execution identity
   workflow_code: string;
@@ -156,15 +156,15 @@ export interface WorkflowExecution {
   
   // Trigger context
   trigger_type: TriggerType;
-  trigger_source?: TriggerSource;
-  recommendation_id?: string;
+  trigger_source?: TriggerSource | undefined;
+  recommendation_id?: string | undefined;
   
   // Entity context
-  entity_type?: string;
-  entity_id?: string;
+  entity_type?: string | undefined;
+  entity_id?: string | undefined;
   
   // User context
-  initiated_by?: string;
+  initiated_by?: string | undefined;
   
   // Execution state
   status: WorkflowStatus;
@@ -176,25 +176,25 @@ export interface WorkflowExecution {
   context: Record<string, unknown>;
   
   // Checkpointing
-  last_checkpoint_at?: string;
+  last_checkpoint_at?: string | undefined;
   checkpoint_data: {
-    step_index?: number;
-    context?: Record<string, unknown>;
-    timestamp?: string;
+    step_index?: number | undefined;
+    context?: Record<string, unknown> | undefined;
+    timestamp?: string | undefined;
   };
   
   // Error tracking
-  error_message?: string;
-  error_details?: Record<string, unknown>;
+  error_message?: string | undefined;
+  error_details?: Record<string, unknown> | undefined;
   retry_count: number;
   max_retries: number;
   
   // Timing
-  scheduled_for?: string;
-  started_at?: string;
-  completed_at?: string;
-  timeout_at?: string;
-  total_duration_ms?: number;
+  scheduled_for?: string | undefined;
+  started_at?: string | undefined;
+  completed_at?: string | undefined;
+  timeout_at?: string | undefined;
+  total_duration_ms?: number | undefined;
   
   // Timestamps
   created_at: string;
@@ -224,20 +224,20 @@ export interface WorkflowStepExecution {
   output_data: Record<string, unknown>;
   
   // Error tracking
-  error_message?: string;
-  error_details?: Record<string, unknown>;
+  error_message?: string | undefined;
+  error_details?: Record<string, unknown> | undefined;
   retry_count: number;
   max_retries: number;
   
   // Dependencies
-  depends_on?: string[];
+  depends_on?: string[] | undefined;
   is_parallel: boolean;
-  parallel_group?: string;
+  parallel_group?: string | undefined;
   
   // Timing
-  started_at?: string;
-  completed_at?: string;
-  duration_ms?: number;
+  started_at?: string | undefined;
+  completed_at?: string | undefined;
+  duration_ms?: number | undefined;
   timeout_ms: number;
   
   // Timestamps
@@ -254,15 +254,15 @@ export interface WorkflowIdempotencyKey {
   workspace_id: string;
   
   idempotency_key: string;
-  execution_id?: string;
-  step_id?: string;
+  execution_id?: string | undefined;
+  step_id?: string | undefined;
   
   action_type: string;
-  action_target?: string;
+  action_target?: string | undefined;
   
   executed_at: string;
-  result_status?: 'success' | 'failed';
-  result_data?: Record<string, unknown>;
+  result_status?: 'success' | 'failed' | undefined;
+  result_data?: Record<string, unknown> | undefined;
   
   expires_at: string;
 }
@@ -279,17 +279,17 @@ export interface WorkflowQueueItem {
   priority: number;
   scheduled_for: string;
   
-  locked_at?: string;
-  locked_by?: string;
-  lock_expires_at?: string;
+  locked_at?: string | undefined;
+  locked_by?: string | undefined;
+  lock_expires_at?: string | undefined;
   
   attempts: number;
   max_attempts: number;
-  last_attempt_at?: string;
-  next_attempt_at?: string;
+  last_attempt_at?: string | undefined;
+  next_attempt_at?: string | undefined;
   
   status: 'pending' | 'processing' | 'completed' | 'failed' | 'dead_letter';
-  last_error?: string;
+  last_error?: string | undefined;
   
   created_at: string;
 }
@@ -303,8 +303,8 @@ export interface StepExecutorContext {
   step: WorkflowStepExecution;
   stepConfig: WorkflowStepConfig;
   workspaceId: string;
-  entityType?: string;
-  entityId?: string;
+  entityType?: string | undefined;
+  entityId?: string | undefined;
   accumulatedContext: Record<string, unknown>;
 }
 
@@ -313,11 +313,11 @@ export interface StepExecutorResult {
   output: Record<string, unknown>;
   error?: {
     message: string;
-    code?: string;
-    details?: Record<string, unknown>;
+    code?: string | undefined;
+    details?: Record<string, unknown> | undefined;
     retryable: boolean;
-  };
-  contextUpdates?: Record<string, unknown>;
+  } | undefined;
+  contextUpdates?: Record<string, unknown> | undefined;
 }
 
 export type StepExecutor = (
@@ -343,11 +343,11 @@ export interface WorkflowEvent {
   
   execution_id: string;
   workflow_code: string;
-  step_code?: string;
-  step_index?: number;
+  step_code?: string | undefined;
+  step_index?: number | undefined;
   
-  data?: Record<string, unknown>;
-  error?: string;
+  data?: Record<string, unknown> | undefined;
+  error?: string | undefined;
   
   timestamp: string;
 }
@@ -363,7 +363,7 @@ export interface WorkflowTemplate {
   category: 'lead' | 'opportunity' | 'client' | 'task' | 'communication';
   trigger_type: TriggerType;
   steps: WorkflowStepConfig[];
-  recommended_for?: string[];
+  recommended_for?: string[] | undefined;
 }
 
 export const WORKFLOW_TEMPLATES: WorkflowTemplate[] = [

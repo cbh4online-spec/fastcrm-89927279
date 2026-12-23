@@ -139,12 +139,12 @@ export function DomainManager() {
                 <p className="text-sm font-medium mb-2">Instruções DNS</p>
                 <div className="space-y-2 text-xs text-muted-foreground">
                   <p>Adiciona os seguintes registos DNS no teu provedor:</p>
-                  <div className="bg-background rounded p-2 font-mono">
+                  <div className="bg-background rounded-xs p-2 font-mono">
                     <p>Tipo: A</p>
                     <p>Nome: {newSubdomain || "@"}</p>
                     <p>Valor: 185.158.133.1</p>
                   </div>
-                  <div className="bg-background rounded p-2 font-mono">
+                  <div className="bg-background rounded-xs p-2 font-mono">
                     <p>Tipo: TXT</p>
                     <p>Nome: _fastcrm</p>
                     <p>Valor: fastcrm_verify=pending</p>

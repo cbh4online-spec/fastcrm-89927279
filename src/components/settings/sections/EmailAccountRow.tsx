@@ -15,32 +15,32 @@ interface EmailAccountRowProps {
   isDefault: boolean;
   onSetDefault: (id: string) => void;
   onDisconnect: (id: string) => void;
-  onOpenSettings?: (id: string) => void;
+  onOpenSettings?: ((id: string) => void) | undefined;
 }
 
 function ProviderIcon({ provider }: { provider: string }) {
   switch (provider) {
     case "gmail":
       return (
-        <div className="h-9 w-9 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
+        <div className="h-9 w-9 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
           <span className="text-sm font-bold text-red-600 dark:text-red-400">G</span>
         </div>
       );
     case "outlook":
       return (
-        <div className="h-9 w-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+        <div className="h-9 w-9 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center shrink-0">
           <span className="text-sm font-bold text-blue-600 dark:text-blue-400">M</span>
         </div>
       );
     case "hostinger":
       return (
-        <div className="h-9 w-9 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center flex-shrink-0">
+        <div className="h-9 w-9 rounded-lg bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center shrink-0">
           <span className="text-sm font-bold text-purple-600 dark:text-purple-400">H</span>
         </div>
       );
     default:
       return (
-        <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+        <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
           <Mail className="h-4 w-4 text-muted-foreground" />
         </div>
       );
@@ -112,7 +112,7 @@ export function EmailAccountRow({
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
+          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
             <MoreHorizontal className="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>

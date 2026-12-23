@@ -5,8 +5,8 @@ import { useUserProgression, getLevelInfo } from "@/hooks/useUserProgression";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  variant?: "compact" | "full";
-  className?: string;
+  variant?: "compact" | "full" | undefined;
+  className?: string | undefined;
 }
 
 export function UserProgressionWidget({ variant = "compact", className }: Props) {
@@ -50,7 +50,7 @@ export function UserProgressionWidget({ variant = "compact", className }: Props)
   return (
     <Card className={cn("p-5 space-y-4", className)}>
       <div className="flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground text-xl font-bold shadow">
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground text-xl font-bold shadow-sm">
           {progression.current_level}
         </div>
         <div className="flex-1">

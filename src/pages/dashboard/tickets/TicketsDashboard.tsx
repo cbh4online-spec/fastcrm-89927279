@@ -7,7 +7,7 @@ import { Headphones, Clock, CheckCircle, AlertTriangle, Star, TrendingUp, Ticket
 import CountUp from "react-countup";
 import { motion } from "framer-motion";
 import TimeAgo from "react-timeago";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Legend,
@@ -195,9 +195,9 @@ function KPICard({ icon: Icon, label, value, suffix, color, isText }: {
   icon: any;
   label: string;
   value: any;
-  suffix?: string;
-  color?: string;
-  isText?: boolean;
+  suffix?: string | undefined;
+  color?: string | undefined;
+  isText?: boolean | undefined;
 }) {
   return (
     <Card>

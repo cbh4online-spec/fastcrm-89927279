@@ -16,7 +16,7 @@ export function TrustBadges() {
             key={b.label}
             className="flex items-start gap-2.5 rounded-lg border border-border/50 bg-muted/20 p-3"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 flex-shrink-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 shrink-0">
               <b.icon className="h-4 w-4 text-primary" />
             </div>
             <div className="min-w-0">

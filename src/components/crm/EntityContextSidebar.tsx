@@ -24,7 +24,7 @@ interface SidebarItem {
   label: string;
   icon: React.ReactNode;
   count: number;
-  color?: string;
+  color?: string | undefined;
 }
 
 interface EntityContextSidebarProps {
@@ -129,7 +129,7 @@ export function EntityContextSidebar({
   ];
 
   return (
-    <aside className="w-60 border-r bg-muted/30 flex-shrink-0">
+    <aside className="w-60 border-r bg-muted/30 shrink-0">
       <ScrollArea className="h-full">
         <div className="p-4">
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-2">

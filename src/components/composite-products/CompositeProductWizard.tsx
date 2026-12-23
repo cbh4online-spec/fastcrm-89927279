@@ -13,7 +13,7 @@ import { useCreateCompositeProduct, type CompositionType, type PricingMode } fro
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  onCreated?: (id: string) => void;
+  onCreated?: ((id: string) => void) | undefined;
 }
 
 const STEPS = [
@@ -94,7 +94,7 @@ export function CompositeProductWizard({ open, onOpenChange, onCreated }: Props)
       requires_approval: form.requires_approval,
       sales_channels: form.sales_channels,
       status: "draft",
-    });
+    } as never);
     if (result?.id) {
       onCreated?.(result.id);
       onOpenChange(false);

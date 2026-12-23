@@ -15,8 +15,8 @@ export interface PublicBusinessPage {
 
 export interface StoreBusinessPageResult {
   enabled: boolean;
-  store_name?: string | null;
-  page?: PublicBusinessPage;
+  store_name?: string | null | undefined;
+  page?: PublicBusinessPage | undefined;
 }
 
 /** Configuração pública da página «Para empresas» (validada na edge function). Falha em silêncio. */

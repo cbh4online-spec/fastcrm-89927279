@@ -7,18 +7,18 @@ import { Loader2 } from "lucide-react";
 
 interface CheckoutFormProps {
   onSubmit: (data: CheckoutFormData) => void;
-  isLoading?: boolean;
-  showShipping?: boolean;
+  isLoading?: boolean | undefined;
+  showShipping?: boolean | undefined;
 }
 
 export interface CheckoutFormData {
   email: string;
   name: string;
-  phone?: string;
-  address?: string;
-  city?: string;
-  postalCode?: string;
-  country?: string;
+  phone?: string | undefined;
+  address?: string | undefined;
+  city?: string | undefined;
+  postalCode?: string | undefined;
+  country?: string | undefined;
 }
 
 export function CheckoutForm({ onSubmit, isLoading, showShipping = true }: CheckoutFormProps) {

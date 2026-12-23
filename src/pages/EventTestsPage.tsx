@@ -48,10 +48,10 @@ const resultConfig: Record<string, { icon: typeof CheckCircle2; className: strin
 
 // Map expected_result to display — handle both old and new conventions
 const getResultDisplay = (result: string) => {
-  if (result.includes("failure") || result.includes("error")) return resultConfig.error;
-  if (result.includes("schema_validation") || result.includes("reject")) return resultConfig.reject;
-  if (result.includes("without") || result.includes("skip") || result.includes("single_") || result.includes("once")) return resultConfig.skip;
-  return resultConfig.accept;
+  if (result.includes("failure") || result.includes("error")) return resultConfig["error"];
+  if (result.includes("schema_validation") || result.includes("reject")) return resultConfig["reject"];
+  if (result.includes("without") || result.includes("skip") || result.includes("single_") || result.includes("once")) return resultConfig["skip"];
+  return resultConfig["accept"];
 };
 
 const statusConfig: Record<string, { label: string; variant: "default" | "destructive" | "secondary" | "outline" }> = {
@@ -216,7 +216,7 @@ export default function EventTestsPage() {
                 ) : (
                   filtered.map((t) => {
                     const rc = getResultDisplay(t.expected_result);
-                    const ResultIcon = rc.icon;
+                    const ResultIcon = rc!.icon;
                     return (
                       <TableRow key={t.id}>
                         <TableCell className="font-mono text-xs max-w-[180px] truncate">{t.event_name}</TableCell>
@@ -230,7 +230,7 @@ export default function EventTestsPage() {
                         <TableCell className="text-xs text-muted-foreground">{t.expected_decision ?? "—"}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{t.expected_action ?? "—"}</TableCell>
                         <TableCell>
-                          <span className={`inline-flex items-center gap-1 text-xs font-medium ${rc.className}`}>
+                          <span className={`inline-flex items-center gap-1 text-xs font-medium ${rc!.className}`}>
                             <ResultIcon className="h-3.5 w-3.5" />
                             {t.expected_result}
                           </span>

@@ -32,22 +32,22 @@ interface ConversationData {
     direction: string;
     sent_at: string;
     content: string;
-  }>;
-  last_message_at?: string | null;
+  }> | undefined;
+  last_message_at?: string | null | undefined;
   created_at: string;
   unread_count: number;
-  ai_intent?: string | null;
-  user_intent?: string | null;
+  ai_intent?: string | null | undefined;
+  user_intent?: string | null | undefined;
   lead?: {
-    status?: string;
-  } | null;
+    status?: string | undefined;
+  } | null | undefined;
   opportunities?: Array<{
     status: string;
-    value?: number | null;
-  }>;
+    value?: number | null | undefined;
+  }> | undefined;
   // Proposal interaction tracking
-  proposal_views?: number;
-  proposal_replies?: number;
+  proposal_views?: number | undefined;
+  proposal_replies?: number | undefined;
 }
 
 export function calculateTemperature(conv: ConversationData): TemperatureResult {
@@ -133,10 +133,10 @@ function calculateResponseSpeed(conv: ConversationData, factors: TemperatureFact
     const previous = messages[i - 1];
     
     // Check if this is an inbound message following an outbound
-    if (current.direction === "inbound" && previous.direction === "outbound") {
+    if (current!.direction === "inbound" && previous!.direction === "outbound") {
       const responseMinutes = differenceInMinutes(
-        new Date(current.sent_at),
-        new Date(previous.sent_at)
+        new Date(current!.sent_at),
+        new Date(previous!.sent_at)
       );
       if (responseMinutes > 0 && responseMinutes < 1440) { // Within 24 hours
         totalResponseTime += responseMinutes;

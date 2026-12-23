@@ -27,7 +27,7 @@ export function resolveCadenceChannel(stepIndex: number, phone: string | null | 
 }
 
 /** Registo criado só depois de o utilizador confirmar que enviou a primeira DM. */
-export function buildInitialOutreachRow(params: { workspaceId: string; profileId: string; now?: Date }) {
+export function buildInitialOutreachRow(params: { workspaceId: string; profileId: string; now?: Date | undefined }) {
   const now = params.now ?? new Date();
   return {
     workspace_id: params.workspaceId,
@@ -38,7 +38,7 @@ export function buildInitialOutreachRow(params: { workspaceId: string; profileId
   };
 }
 
-export function buildFollowUpRows(params: { workspaceId: string; profileId: string; now?: Date }) {
+export function buildFollowUpRows(params: { workspaceId: string; profileId: string; now?: Date | undefined }) {
   const now = params.now ?? new Date();
   return CADENCE_FOLLOW_UPS.map((s) => ({
     workspace_id: params.workspaceId,

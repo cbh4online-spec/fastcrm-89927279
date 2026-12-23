@@ -5,11 +5,11 @@ import { StoreProductCard } from "@/components/store/StoreProductCard";
 import type { StoreFilters } from "@/components/store/StoreFilterSidebar";
 
 interface StoreCatalogEmptyStateProps {
-  search?: string;
+  search?: string | undefined;
   isFiltering: boolean;
   onClearFilters: () => void;
-  onClearSearch?: () => void;
-  suggestions?: any[];
+  onClearSearch?: (() => void) | undefined;
+  suggestions?: any[] | undefined;
   wsSlug: string;
   tierPricing?: any;
 }

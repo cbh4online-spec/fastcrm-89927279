@@ -127,10 +127,10 @@ export function useCreditWallet() {
       metadata,
     }: {
       actionKey: string;
-      idempotencyKey?: string;
-      referenceType?: string;
-      referenceId?: string;
-      metadata?: Record<string, unknown>;
+      idempotencyKey?: string | undefined;
+      referenceType?: string | undefined;
+      referenceId?: string | undefined;
+      metadata?: Record<string, unknown> | undefined;
     }) => {
       if (!workspaceId || !user) throw new Error("Não autenticado");
 

@@ -29,7 +29,7 @@ export interface GenerateSuggestionsResult {
   suggestions: Array<{
     fieldName: string;
     fieldType: "standard" | "custom";
-    customFieldId?: string;
+    customFieldId?: string | undefined;
     suggestedValue: unknown;
     confidence: number;
     explanation: string;

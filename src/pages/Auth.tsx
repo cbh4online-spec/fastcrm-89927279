@@ -3,7 +3,7 @@ import { AuthLayout } from "@/components/auth/AuthLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { useAuth } from "@/contexts/AuthContext";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { LogIn, Plus, LogOut, Loader2 } from "lucide-react";
@@ -57,7 +57,7 @@ export default function Auth() {
     return (
       <AuthLayout
         title="Sessão iniciada"
-        subtitle={`Olá, ${user.user_metadata?.full_name?.split(" ")[0] || user.email}!`}
+        subtitle={`Olá, ${user.user_metadata?.["full_name"]?.split(" ")[0] || user.email}!`}
       >
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground text-center">

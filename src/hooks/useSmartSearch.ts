@@ -9,11 +9,11 @@ interface UseSmartSearchOptions<T> {
   /** Keys to search on (dot-notation supported) */
   keys: string[];
   /** Debounce delay in ms (default 200) */
-  debounce?: number;
+  debounce?: number | undefined;
   /** Max results (default 50) */
-  limit?: number;
+  limit?: number | undefined;
   /** Fuse.js threshold (0 = exact, 1 = anything; default 0.4) */
-  threshold?: number;
+  threshold?: number | undefined;
 }
 
 /**

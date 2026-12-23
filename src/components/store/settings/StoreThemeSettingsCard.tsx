@@ -19,7 +19,7 @@ const OPTIONS: Array<{ value: StoreThemeMode; label: string; hint: string; Icon:
  * Tema claro/escuro da loja online desta loja (workspace). Não muda o tema da área CRM
  * de ninguém nem as outras lojas.
  */
-export function StoreThemeSettingsCard({ workspaceId: wsProp }: { workspaceId?: string } = {}) {
+export function StoreThemeSettingsCard({ workspaceId: wsProp }: { workspaceId?: string | undefined } = {}) {
   const { currentWorkspace } = useWorkspace();
   const wsId = wsProp || currentWorkspace?.id;
   const { data, isLoading, isPlaceholderData } = useProductPageConfig(wsId);

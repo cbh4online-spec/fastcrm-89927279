@@ -1,5 +1,5 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { usePublicWorkspace, usePublicJobs, usePublicExternalJobs } from "@/hooks/hr/usePublicJobs";
 import { usePublicPortalJobs } from "@/hooks/hr/usePortalCompany";
 import { usePublicWorkerListings, type PortalWorkerListing } from "@/hooks/hr/usePortalWorker";
@@ -70,12 +70,12 @@ type UnifiedJob = {
   remote_option: string | null;
   slug: string | null;
   source: "internal" | "external" | "portal";
-  source_platform?: string | null;
-  source_url?: string | null;
-  logo_url?: string | null;
-  company_name?: string | null;
+  source_platform?: string | null | undefined;
+  source_url?: string | null | undefined;
+  logo_url?: string | null | undefined;
+  company_name?: string | null | undefined;
   published_at: string | null;
-  skills?: string[];
+  skills?: string[] | undefined;
 };
 
 export default function CareersPage() {
@@ -100,10 +100,10 @@ export default function CareersPage() {
     }));
     const external: UnifiedJob[] = externalJobs.map(j => ({
       id: j.id, title: j.title || "Sem título", description: j.description, location: j.location,
-      employment_type: j.extracted_data?.employment_type || null, remote_option: null,
+      employment_type: j.extracted_data?.["employment_type"] || null, remote_option: null,
       slug: null, source: "external" as const, source_platform: j.source_platform,
       source_url: j.source_url, published_at: j.created_at,
-      logo_url: getFaviconUrl(j.source_url, j.source_platform), company_name: j.extracted_data?.company || j.source_platform,
+      logo_url: getFaviconUrl(j.source_url, j.source_platform), company_name: j.extracted_data?.["company"] || j.source_platform,
       skills: j.skills,
     }));
     const portal: UnifiedJob[] = portalJobs.map(j => ({

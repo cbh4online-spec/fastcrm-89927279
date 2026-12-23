@@ -47,11 +47,11 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface CrmDataSettingsProps {
-  searchQuery?: string;
-  matchedSections?: Set<string>;
+  searchQuery?: string | undefined;
+  matchedSections?: Set<string> | undefined;
 }
 
 type DialogType = 

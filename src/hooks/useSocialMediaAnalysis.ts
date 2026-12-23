@@ -10,40 +10,40 @@ export interface SocialMediaAnalysis {
     followers: number | null;
     employeeCount: number | null;
     recentActivity: string[];
-    keyPeople: Array<{ name: string; role: string; profileUrl?: string }>;
+    keyPeople: Array<{ name: string; role: string; profileUrl?: string | undefined }>;
     industries: string[];
     specialties: string[];
     description: string | null;
-  };
+  } | undefined;
   instagramData?: {
     followers: number | null;
     postsCount: number | null;
     contentType: string;
     recentActivity: string[];
-  };
+  } | undefined;
   facebookData?: {
     followers: number | null;
     rating: number | null;
     reviewsCount: number | null;
     recentActivity: string[];
-  };
+  } | undefined;
   salesInsights: {
     preferredChannel: "linkedin" | "email" | "phone" | "instagram";
     approachStrategy: string;
-    keyDecisionMakers: Array<{ name: string; role: string; linkedinUrl?: string }>;
+    keyDecisionMakers: Array<{ name: string; role: string; linkedinUrl?: string | undefined }>;
     engagementOpportunities: string[];
-    bestTimeToContact?: string;
+    bestTimeToContact?: string | undefined;
   };
   warnings: string[];
-  analyzedAt?: string;
+  analyzedAt?: string | undefined;
 }
 
 interface AnalyzeSocialMediaInput {
   companyId: string;
   companyName: string;
-  linkedinUrl?: string | null;
-  instagramUrl?: string | null;
-  facebookUrl?: string | null;
+  linkedinUrl?: string | null | undefined;
+  instagramUrl?: string | null | undefined;
+  facebookUrl?: string | null | undefined;
 }
 
 interface PersistedAnalysis {
@@ -194,8 +194,8 @@ export function useBulkSocialMediaAnalysis() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (companies: Array<{ id: string; name: string; linkedin_url?: string | null }>) => {
-      const results: Array<{ companyId: string; success: boolean; error?: string }> = [];
+    mutationFn: async (companies: Array<{ id: string; name: string; linkedin_url?: string | null | undefined }>) => {
+      const results: Array<{ companyId: string; success: boolean; error?: string | undefined }> = [];
       
       for (const company of companies) {
         if (!company.linkedin_url) {

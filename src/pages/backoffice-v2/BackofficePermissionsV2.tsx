@@ -190,7 +190,7 @@ export default function BackofficePermissionsV2() {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder={tab === "Utilizadores" ? "Procurar utilizador…" : "Procurar recurso…"}
-                    className="h-9 w-full rounded-lg border border-navy-100 bg-brand-ice/50 pl-9 pr-3 text-sm text-navy placeholder:text-navy-300 transition-all focus:border-brand focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/15"
+                    className="h-9 w-full rounded-lg border border-navy-100 bg-brand-ice/50 pl-9 pr-3 text-sm text-navy placeholder:text-navy-300 transition-all focus:border-brand focus:bg-white focus:outline-hidden focus:ring-4 focus:ring-brand/15"
                   />
                 </div>
                 <button className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-navy-100 bg-white px-3 text-xs font-semibold text-navy-500 transition-all duration-200 hover:-translate-y-[1px] hover:border-brand/40 hover:text-brand hover:shadow-[0_8px_18px_-12px_hsl(216_100%_52%/0.4)] active:translate-y-0 active:scale-[0.98]">
@@ -242,7 +242,7 @@ export default function BackofficePermissionsV2() {
 
 /* ───────────── Skeletons ───────────── */
 
-function Shimmer({ className }: { className?: string }) {
+function Shimmer({ className }: { className?: string | undefined }) {
   return <span className={cn("block rounded-md bg-navy-100/70 v2-shimmer", className)} />;
 }
 
@@ -273,7 +273,7 @@ function TabSkeleton({ variant }: { variant: "matrix" | "users" }) {
   );
 }
 
-function SidePanelSkeleton({ lines = 4 }: { lines?: number }) {
+function SidePanelSkeleton({ lines = 4 }: { lines?: number | undefined }) {
   return (
     <div className="space-y-3 rounded-2xl border border-navy-100 bg-white p-5 shadow-[0_10px_30px_-20px_hsl(213_65%_12%/0.18)]" aria-busy="true">
       <div className="flex items-center gap-3">
@@ -334,7 +334,7 @@ function PermissionsMatrix() {
                 </div>
               </td>
               {ROLES.map((role) => {
-                const allowed = MATRIX[res.key][role.key];
+                const allowed = MATRIX[res.key]![role.key];
                 return (
                   <td key={role.key} className="px-3 py-3.5 text-center">
                     {allowed ? (

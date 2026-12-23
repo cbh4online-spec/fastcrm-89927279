@@ -124,7 +124,7 @@ export function StoreIdentitySettings({ form, setForm, slugError }: StoreIdentit
             placeholder="loja.minhaempresa.pt"
           />
           <p className="text-xs text-muted-foreground">
-            Para usar um domínio próprio, configure um registo A no seu DNS a apontar para <code className="bg-muted px-1 rounded">185.158.133.1</code>. Deixe vazio para usar o domínio padrão.
+            Para usar um domínio próprio, configure um registo A no seu DNS a apontar para <code className="bg-muted px-1 rounded-xs">185.158.133.1</code>. Deixe vazio para usar o domínio padrão.
           </p>
         </div>
         <Separator />

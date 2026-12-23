@@ -3,50 +3,50 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 
 interface AIImproveGoals {
-  tone?: string;
-  language?: string;
-  seo?: boolean;
+  tone?: string | undefined;
+  language?: string | undefined;
+  seo?: boolean | undefined;
   max_length?: {
-    short_description?: number;
-    seo_snippet?: number;
-  };
+    short_description?: number | undefined;
+    seo_snippet?: number | undefined;
+  } | undefined;
 }
 
 interface AIImproveGenerate {
-  short_description?: boolean;
-  long_description?: boolean;
-  bullets?: boolean;
-  tags?: boolean;
-  seo_snippet?: boolean;
+  short_description?: boolean | undefined;
+  long_description?: boolean | undefined;
+  bullets?: boolean | undefined;
+  tags?: boolean | undefined;
+  seo_snippet?: boolean | undefined;
 }
 
 interface AIImproveInputsOverride {
-  key_features?: string[];
-  materials?: string | null;
-  dimensions?: string | null;
-  target_audience?: string | null;
+  key_features?: string[] | undefined;
+  materials?: string | null | undefined;
+  dimensions?: string | null | undefined;
+  target_audience?: string | null | undefined;
 }
 
 interface AIImproveOptions {
-  write_back?: boolean;
-  create_embeddings?: boolean;
-  channel?: string;
+  write_back?: boolean | undefined;
+  create_embeddings?: boolean | undefined;
+  channel?: string | undefined;
 }
 
 interface AIImproveRequest {
   productId: string;
-  goals?: AIImproveGoals;
-  generate?: AIImproveGenerate;
-  inputsOverride?: AIImproveInputsOverride;
-  options?: AIImproveOptions;
+  goals?: AIImproveGoals | undefined;
+  generate?: AIImproveGenerate | undefined;
+  inputsOverride?: AIImproveInputsOverride | undefined;
+  options?: AIImproveOptions | undefined;
 }
 
 interface AIImproveGenerated {
-  short_description?: string;
-  long_description?: string;
-  bullets?: string[];
-  tags?: string[];
-  seo_snippet?: string;
+  short_description?: string | undefined;
+  long_description?: string | undefined;
+  bullets?: string[] | undefined;
+  tags?: string[] | undefined;
+  seo_snippet?: string | undefined;
 }
 
 interface AIImproveResult {

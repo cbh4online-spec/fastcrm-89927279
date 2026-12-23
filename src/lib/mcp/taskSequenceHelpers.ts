@@ -10,7 +10,7 @@ export function mapEnrollmentResult(value: unknown) {
   const row = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
   const count = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0;
   const ids = (v: unknown) => Array.isArray(v) ? v.filter((id): id is string => typeof id === "string") : [];
-  return { created: count(row.created), skipped: count(row.skipped), created_task_ids: ids(row.created_task_ids), skipped_related_ids: ids(row.skipped_related_ids) };
+  return { created: count(row["created"]), skipped: count(row["skipped"]), created_task_ids: ids(row["created_task_ids"]), skipped_related_ids: ids(row["skipped_related_ids"]) };
 }
 export function nextTaskOffset(total: number, offset: number, count: number): number | null {
   return count > 0 && offset + count < total ? offset + count : null;

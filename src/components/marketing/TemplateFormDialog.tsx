@@ -33,7 +33,7 @@ import { MissingImagesHelper } from './MissingImagesHelper';
 interface TemplateFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  template?: MarketingTemplate | null;
+  template?: MarketingTemplate | null | undefined;
   onClose: () => void;
 }
 
@@ -79,7 +79,7 @@ export function TemplateFormDialog({
           name: '',
           description: '',
           subject: '',
-          bodyHtml: defaultTemplate.bodyHtml,
+          bodyHtml: defaultTemplate!.bodyHtml,
           bodyText: '',
           category: 'general',
           isActive: true,

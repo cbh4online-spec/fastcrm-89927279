@@ -55,7 +55,7 @@ export function useSyncCompanyContacts() {
 
         // Create company if it doesn't exist
         if (!companyId) {
-          const displayName = contactGroup[0].company!.trim();
+          const displayName = contactGroup[0]!.company!.trim();
           const firstContact = contactGroup[0];
 
           const { data: newCompany, error: createErr } = await supabase
@@ -63,9 +63,9 @@ export function useSyncCompanyContacts() {
             .insert({
               name: displayName,
               workspace_id: currentWorkspace.id,
-              created_by: firstContact.created_by,
-              email: firstContact.email || null,
-              phone: firstContact.phone || null,
+              created_by: firstContact!.created_by,
+              email: firstContact!.email || null,
+              phone: firstContact!.phone || null,
             })
             .select("id")
             .single();

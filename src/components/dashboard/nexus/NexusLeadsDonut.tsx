@@ -10,7 +10,7 @@ import {
 } from "recharts";
 
 interface NexusLeadsDonutProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const statusConfig: Record<string, { label: string; color: string }> = {

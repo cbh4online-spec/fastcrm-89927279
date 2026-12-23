@@ -37,7 +37,7 @@ export interface CreateBuilderVersionInput {
   assetId: string;
   workspaceId: string;
   html: string;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export function useCreateBuilderVersion() {

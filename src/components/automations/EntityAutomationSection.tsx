@@ -176,7 +176,7 @@ function TemplatesGrid({ entityType, entityId }: TemplatesGridProps) {
         return (
           <div
             key={template.id}
-            className="p-4 rounded-lg border bg-card hover:shadow-sm hover:border-primary/30 transition-all"
+            className="p-4 rounded-lg border bg-card hover:shadow-xs hover:border-primary/30 transition-all"
           >
             <div className="flex items-start gap-3">
               <div className={`p-2 rounded-lg ${catColors.bg} ${catColors.text}`}>

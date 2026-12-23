@@ -3,23 +3,23 @@ import { supabase } from "@/integrations/supabase/client";
 
 export interface BarcodeLookupResult {
   found: boolean;
-  product_id?: string;
-  name?: string;
-  sku?: string;
-  barcode?: string;
-  images?: string[];
-  stock_on_hand?: number;
-  base_price?: number;
-  status?: string;
-  category?: string;
+  product_id?: string | undefined;
+  name?: string | undefined;
+  sku?: string | undefined;
+  barcode?: string | undefined;
+  images?: string[] | undefined;
+  stock_on_hand?: number | undefined;
+  base_price?: number | undefined;
+  status?: string | undefined;
+  category?: string | undefined;
 }
 
 export interface ExternalLookupResult {
   found: boolean;
-  name?: string;
-  brand?: string;
-  image_url?: string;
-  category?: string;
+  name?: string | undefined;
+  brand?: string | undefined;
+  image_url?: string | undefined;
+  category?: string | undefined;
 }
 
 export function useBarcodeLookup(workspaceId?: string) {

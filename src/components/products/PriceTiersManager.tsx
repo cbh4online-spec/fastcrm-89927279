@@ -292,7 +292,7 @@ export function PriceTiersManager() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                    <code className="text-xs bg-muted px-1.5 py-0.5 rounded-xs">
                       {tier.code}
                     </code>
                   </TableCell>

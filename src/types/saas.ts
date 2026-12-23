@@ -79,11 +79,11 @@ export interface BillingEvent {
 export interface PlanInfo {
   name: string;
   price: number;
-  yearlyPrice?: number;
+  yearlyPrice?: number | undefined;
   description: string;
   features: string[];
-  highlighted?: boolean;
-  badge?: string;
+  highlighted?: boolean | undefined;
+  badge?: string | undefined;
 }
 
 export interface PlanLimits {

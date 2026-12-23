@@ -27,25 +27,25 @@ import {
 
 // Base Entity Card Props
 interface EntityCardBaseProps {
-  className?: string;
-  onClick?: () => void;
+  className?: string | undefined;
+  onClick?: (() => void) | undefined;
   actions?: Array<{
     label: string;
-    icon?: ReactNode;
+    icon?: ReactNode | undefined;
     onClick: () => void;
-    variant?: "default" | "destructive";
-  }>;
+    variant?: "default" | "destructive" | undefined;
+  }> | undefined;
 }
 
 // Lead Card
 interface LeadCardProps extends EntityCardBaseProps {
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  company?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
   status: "new" | "in_progress" | "completed";
-  temperature?: "hot" | "warm" | "cold" | null;
-  score?: number | null;
+  temperature?: "hot" | "warm" | "cold" | null | undefined;
+  score?: number | null | undefined;
 }
 
 export function LeadCard({ 
@@ -147,11 +147,11 @@ export function LeadCard({
 // Contact Card
 interface ContactCardProps extends EntityCardBaseProps {
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  company?: string | null;
-  jobTitle?: string | null;
-  avatar?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
+  jobTitle?: string | null | undefined;
+  avatar?: string | null | undefined;
 }
 
 export function ContactCard({ 
@@ -245,10 +245,10 @@ export function ContactCard({
 // Company Card
 interface CompanyCardProps extends EntityCardBaseProps {
   name: string;
-  industry?: string | null;
-  website?: string | null;
-  size?: string | null;
-  contactCount?: number;
+  industry?: string | null | undefined;
+  website?: string | null | undefined;
+  size?: string | null | undefined;
+  contactCount?: number | undefined;
 }
 
 export function CompanyCard({ 
@@ -340,12 +340,12 @@ export function CompanyCard({
 // Opportunity Card (for Kanban)
 interface OpportunityCardProps extends EntityCardBaseProps {
   title: string;
-  value?: number | null;
-  currency?: string;
+  value?: number | null | undefined;
+  currency?: string | undefined;
   stage: "prospecting" | "qualification" | "proposal" | "negotiation" | "won" | "lost";
-  probability?: number | null;
-  expectedCloseDate?: string | null;
-  leadName?: string | null;
+  probability?: number | null | undefined;
+  expectedCloseDate?: string | null | undefined;
+  leadName?: string | null | undefined;
 }
 
 export function OpportunityCard({ 

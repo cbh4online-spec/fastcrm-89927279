@@ -14,22 +14,22 @@ import { cn } from "@/lib/utils";
 interface EntityOption {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  company?: string | null;
-  website?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
+  website?: string | null | undefined;
 }
 
 interface InlineEntitySelectProps {
   label: string;
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   value: string | null | undefined;
-  displayValue?: string | null;
-  secondaryInfo?: string | null;
+  displayValue?: string | null | undefined;
+  secondaryInfo?: string | null | undefined;
   options: EntityOption[];
   onChange: (id: string | null) => void;
-  placeholder?: string;
-  isLoading?: boolean;
+  placeholder?: string | undefined;
+  isLoading?: boolean | undefined;
 }
 
 export function InlineEntitySelect({

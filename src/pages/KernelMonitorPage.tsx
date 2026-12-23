@@ -198,7 +198,7 @@ export default function KernelMonitorPage() {
                         key={f}
                         onClick={() => setEventFilter(f)}
                         className={cn(
-                          "px-2 py-0.5 rounded text-[10px] font-medium transition-colors",
+                          "px-2 py-0.5 rounded-xs text-[10px] font-medium transition-colors",
                           eventFilter === f ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"
                         )}
                       >
@@ -225,7 +225,7 @@ export default function KernelMonitorPage() {
                     <div className="space-y-1">
                       {filteredEvents.map((evt) => (
                         <div key={evt.id} className="flex items-center gap-2.5 py-2 px-2 rounded-md hover:bg-muted/40 transition-colors">
-                          {STATUS_ICON[evt.status] ?? STATUS_ICON.pending}
+                          {STATUS_ICON[evt.status] ?? STATUS_ICON["pending"]}
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-medium truncate">{evt.event_name || evt.type}</p>
                             <p className="text-[10px] text-muted-foreground truncate">
@@ -233,7 +233,7 @@ export default function KernelMonitorPage() {
                               {evt.source_module ? ` · ${evt.source_module}` : ""}
                             </p>
                           </div>
-                          <span className={cn("text-[10px] font-medium px-1.5 py-0.5 rounded border", STATUS_BADGE_VARIANT[evt.status] || "text-muted-foreground")}>
+                          <span className={cn("text-[10px] font-medium px-1.5 py-0.5 rounded-xs border", STATUS_BADGE_VARIANT[evt.status] || "text-muted-foreground")}>
                             {evt.status}
                           </span>
                           <span className="text-[10px] text-muted-foreground whitespace-nowrap">
@@ -273,9 +273,9 @@ export default function KernelMonitorPage() {
                       {decisions.map((d) => (
                         <div key={d.id} className="p-3 rounded-lg border border-border/30 hover:border-primary/20 transition-colors space-y-2">
                           <div className="flex items-center gap-2">
-                            {STATUS_ICON[d.status] ?? STATUS_ICON.open}
+                            {STATUS_ICON[d.status] ?? STATUS_ICON["open"]}
                             <Badge variant="outline" className="text-[10px]">{d.type}</Badge>
-                            <span className={cn("text-[10px] font-medium px-1.5 py-0.5 rounded border", STATUS_BADGE_VARIANT[d.status] || "text-muted-foreground")}>
+                            <span className={cn("text-[10px] font-medium px-1.5 py-0.5 rounded-xs border", STATUS_BADGE_VARIANT[d.status] || "text-muted-foreground")}>
                               {d.status}
                             </span>
                             {d.priority > 7 && <Badge variant="destructive" className="text-[9px] h-4">Urgente</Badge>}
@@ -363,12 +363,12 @@ export default function KernelMonitorPage() {
                           "flex items-center gap-2.5 py-2 px-2 rounded-md hover:bg-muted/40 transition-colors",
                           run.status === "failed" && "bg-destructive/5"
                         )}>
-                          {STATUS_ICON[run.status] ?? STATUS_ICON.queued}
+                          {STATUS_ICON[run.status] ?? STATUS_ICON["queued"]}
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-medium truncate">{run.action_key}</p>
                             {run.error && <p className="text-[10px] text-destructive truncate">{run.error}</p>}
                           </div>
-                          <span className={cn("text-[10px] font-medium px-1.5 py-0.5 rounded border", STATUS_BADGE_VARIANT[run.status] || "text-muted-foreground")}>
+                          <span className={cn("text-[10px] font-medium px-1.5 py-0.5 rounded-xs border", STATUS_BADGE_VARIANT[run.status] || "text-muted-foreground")}>
                             {run.status}
                           </span>
                           <span className="text-[10px] text-muted-foreground whitespace-nowrap">

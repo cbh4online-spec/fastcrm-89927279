@@ -93,9 +93,9 @@ export function StoreInventoryTab({ inventoryAlerts }: StoreInventoryTabProps) {
                         isOut ? "border-destructive/30 bg-destructive/5" : "border-warning/30 bg-warning/5"
                       )}>
                         {a.image ? (
-                          <img src={a.image} alt={a.name} className="h-10 w-10 rounded object-cover flex-shrink-0" />
+                          <img src={a.image} alt={a.name} className="h-10 w-10 rounded-xs object-cover shrink-0" />
                         ) : (
-                          <div className="h-10 w-10 rounded bg-muted flex items-center justify-center flex-shrink-0">
+                          <div className="h-10 w-10 rounded-xs bg-muted flex items-center justify-center shrink-0">
                             <PackageX className="h-4 w-4 text-muted-foreground" />
                           </div>
                         )}

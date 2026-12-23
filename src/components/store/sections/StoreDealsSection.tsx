@@ -1,5 +1,6 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Flame, Package } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -64,7 +65,7 @@ export function StoreDealsSection({ products, workspaceSlug }: StoreDealsSection
                 <Link
                   key={p.id}
                   to={`/store/${workspaceSlug}/product/${(p as any).store_slug || p.id}`}
-                  className="flex-shrink-0 w-44 group"
+                  className="shrink-0 w-44 group"
                 >
                   <div className="relative h-44 w-44 rounded-xl overflow-hidden bg-muted border transition-shadow group-hover:shadow-md">
                     {img ? (
@@ -81,7 +82,7 @@ export function StoreDealsSection({ products, workspaceSlug }: StoreDealsSection
                   </div>
                   <div className="mt-2 space-y-0.5">
                     <p className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">{p.name}</p>
-                    <p className="text-sm font-bold text-primary">€{p.base_price.toFixed(2)} <StoreVatLabel /></p>
+                    <p className="text-sm font-bold text-primary">{formatStorePrice(p.base_price)} <StoreVatLabel /></p>
                   </div>
                 </Link>
               );

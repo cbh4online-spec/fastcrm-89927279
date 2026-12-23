@@ -49,7 +49,7 @@ interface CustomRule {
 }
 
 interface Props {
-  onSegmentSelect?: (contactIds: string[], segmentName: string) => void;
+  onSegmentSelect?: ((contactIds: string[], segmentName: string) => void) | undefined;
 }
 
 export function DynamicSegmentsPanel({ onSegmentSelect }: Props) {
@@ -244,7 +244,7 @@ export function DynamicSegmentsPanel({ onSegmentSelect }: Props) {
               </div>
 
               {selectedSegment === 'custom' && segmentResult && (
-                <div className="p-2 bg-primary/5 rounded text-sm text-center">
+                <div className="p-2 bg-primary/5 rounded-xs text-sm text-center">
                   Este segmento tem <strong>{segmentResult.count}</strong> contactos
                 </div>
               )}

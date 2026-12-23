@@ -25,14 +25,14 @@ export function useUpsertSellerTier() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (tier: {
-      id?: string;
+      id?: string | undefined;
       workspace_id: string;
       tier_name: string;
       max_active_listings: number;
       max_photos_per_listing: number;
       commission_rate: number;
-      features?: Record<string, any>;
-      price_monthly?: number;
+      features?: Record<string, any> | undefined;
+      price_monthly?: number | undefined;
     }) => {
       if (tier.id) {
         const { id, ...rest } = tier;

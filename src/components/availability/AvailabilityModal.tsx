@@ -59,35 +59,35 @@ interface PendingException {
   id: string;
   exception_date: string;
   exception_type: 'unavailable' | 'custom';
-  start_time?: string;
-  end_time?: string;
-  reason?: string;
+  start_time?: string | undefined;
+  end_time?: string | undefined;
+  reason?: string | undefined;
 }
 
 interface PendingCalendarAssignment {
   id: string;
   calendar_id: string;
-  calendar?: CalendarType;
+  calendar?: CalendarType | undefined;
 }
 
 interface AvailabilityModalProps {
   isOpen: boolean;
   onClose: () => void;
-  availability?: UserAvailability | null;
+  availability?: UserAvailability | null | undefined;
   calendars: CalendarType[];
   onSave: (data: {
     name: string;
     timezone: string;
     is_default: boolean;
     slots: CreateSlotData[];
-    pendingExceptions?: CreateExceptionData[];
-    pendingCalendarIds?: string[];
+    pendingExceptions?: CreateExceptionData[] | undefined;
+    pendingCalendarIds?: string[] | undefined;
   }) => Promise<void>;
-  onUpdateSlots?: (availabilityId: string, slots: CreateSlotData[]) => Promise<void>;
-  onAddException?: (availabilityId: string, data: CreateExceptionData) => Promise<void>;
-  onRemoveException?: (exceptionId: string) => Promise<void>;
-  onAssignCalendar?: (availabilityId: string, calendarId: string) => Promise<void>;
-  onRemoveCalendarAssignment?: (assignmentId: string) => Promise<void>;
+  onUpdateSlots?: ((availabilityId: string, slots: CreateSlotData[]) => Promise<void>) | undefined;
+  onAddException?: ((availabilityId: string, data: CreateExceptionData) => Promise<void>) | undefined;
+  onRemoveException?: ((exceptionId: string) => Promise<void>) | undefined;
+  onAssignCalendar?: ((availabilityId: string, calendarId: string) => Promise<void>) | undefined;
+  onRemoveCalendarAssignment?: ((assignmentId: string) => Promise<void>) | undefined;
 }
 
 export function AvailabilityModal({
@@ -196,7 +196,7 @@ export function AvailabilityModal({
 
   const updateSlot = (index: number, field: keyof CreateSlotData, value: string | number) => {
     const newSlots = [...slots];
-    newSlots[index] = { ...newSlots[index], [field]: value };
+    newSlots[index] = { ...newSlots[index], [field]: value } as never;
     setSlots(newSlots);
   };
 

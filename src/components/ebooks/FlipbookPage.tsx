@@ -6,35 +6,35 @@ function isHtmlContent(content: string): boolean {
 }
 
 export interface ContactPageData {
-  email?: string;
-  phone?: string;
-  website?: string;
-  slogan?: string;
-  logo_url?: string;
-  social_links?: { label: string; url: string }[];
+  email?: string | undefined;
+  phone?: string | undefined;
+  website?: string | undefined;
+  slogan?: string | undefined;
+  logo_url?: string | undefined;
+  social_links?: { label: string; url: string }[] | undefined;
 }
 
 export type FlipbookPageData =
-  | { type: "cover"; title: string; subtitle?: string; author?: string; coverUrl?: string }
+  | { type: "cover"; title: string; subtitle?: string | undefined; author?: string | undefined; coverUrl?: string | undefined }
   | { type: "toc"; chapters: { title: string; pageStart: number }[] }
-  | { type: "chapter-title"; chapterIndex: number; title: string; coverImage?: string }
-  | { type: "content"; chapterIndex: number; chapterTitle: string; content: string; pageNumber: number; totalPages: number; headerText?: string; footerText?: string }
+  | { type: "chapter-title"; chapterIndex: number; title: string; coverImage?: string | undefined }
+  | { type: "content"; chapterIndex: number; chapterTitle: string; content: string; pageNumber: number; totalPages: number; headerText?: string | undefined; footerText?: string | undefined }
   | { type: "contact"; contactData: ContactPageData; title: string };
 
 export interface HighlightMark {
-  id?: string;
+  id?: string | undefined;
   text: string;
   color: string;
-  note?: string;
+  note?: string | undefined;
 }
 
 interface FlipbookPageProps {
   page: FlipbookPageData;
-  pageWidth?: number;
-  pageHeight?: number;
-  onGoToPage?: (page: number) => void;
-  highlights?: HighlightMark[];
-  onHighlightClick?: (id: string, position: { x: number; y: number }) => void;
+  pageWidth?: number | undefined;
+  pageHeight?: number | undefined;
+  onGoToPage?: ((page: number) => void) | undefined;
+  highlights?: HighlightMark[] | undefined;
+  onHighlightClick?: ((id: string, position: { x: number; y: number }) => void) | undefined;
 }
 
 function useScaleFactor(pageHeight?: number) {
@@ -157,7 +157,7 @@ export function FlipbookPage({ page, pageWidth, pageHeight, onGoToPage, highligh
               <span className="flex-1 truncate group-hover/toc-item:underline" style={{ fontSize: "1em", fontFamily: v.bodyFont, color: v.primary, minWidth: 0 }}>
                 {ch.title || `Capítulo ${i + 1}`}
               </span>
-              <span className="flex-shrink-0 tabular-nums font-mono opacity-40" style={{ fontSize: "0.8em", color: v.accent }}>
+              <span className="shrink-0 tabular-nums font-mono opacity-40" style={{ fontSize: "0.8em", color: v.accent }}>
                 {ch.pageStart}
               </span>
             </button>

@@ -125,13 +125,13 @@ export function distributeTargetTotal<T extends ReverseTotalsLine>(
       const diff = round2(computeTotals(next, discountAmount).total - round2(targetTotal));
       if (diff === 0) break;
       const anchor = next[anchorIndex];
-      const perUnit = grossFactorPerUnit(anchor);
+      const perUnit = grossFactorPerUnit(anchor!);
       let adjusted = round6(
-        toMoney(anchor.unit_price).minus(toMoney(diff).dividedBy(perUnit)).toNumber()
+        toMoney(anchor!.unit_price).minus(toMoney(diff).dividedBy(perUnit)).toNumber()
       );
-      if (adjusted === anchor.unit_price) {
+      if (adjusted === anchor!.unit_price) {
         // The exact correction is smaller than the smallest representable unit price step.
-        adjusted = round6(anchor.unit_price + (diff > 0 ? -0.000001 : 0.000001));
+        adjusted = round6(anchor!.unit_price + (diff > 0 ? -0.000001 : 0.000001));
       }
       if (adjusted < 0) break;
       const candidate = next.map((item, index) =>

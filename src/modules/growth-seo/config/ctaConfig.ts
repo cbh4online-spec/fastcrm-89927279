@@ -6,10 +6,10 @@ import type { EntityType } from '../types';
 
 export interface CTAConfig {
   primary: CTAItem;
-  secondary?: CTAItem;
-  inline?: CTAItem;
-  exit?: CTAItem;
-  sticky?: CTAItem;
+  secondary?: CTAItem | undefined;
+  inline?: CTAItem | undefined;
+  exit?: CTAItem | undefined;
+  sticky?: CTAItem | undefined;
 }
 
 export interface CTAItem {
@@ -17,7 +17,7 @@ export interface CTAItem {
   type: 'signup' | 'try_tool' | 'export' | 'install' | 'contact' | 'upgrade';
   variant: 'primary' | 'secondary' | 'outline';
   url: string;
-  placement?: 'hero' | 'inline' | 'sidebar' | 'footer' | 'sticky';
+  placement?: 'hero' | 'inline' | 'sidebar' | 'footer' | 'sticky' | undefined;
 }
 
 // Dynamic placeholder replacements: {keyword}, {category}, {topic}, {tool}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { ListPlus, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -77,7 +77,7 @@ function WhatsAppAction({ kind, item }: { kind: ActionKind; item: ActionItem }) 
   );
 }
 
-interface Col<T> { head: string; cell: (i: T) => React.ReactNode; right?: boolean }
+interface Col<T> { head: string; cell: (i: T) => React.ReactNode; right?: boolean | undefined }
 
 function ActionList<T extends ActionItem>({ kind, items, summary, cols }: { kind: ActionKind; items: T[]; summary: string; cols: Col<T>[] }) {
   const [shown, setShown] = useState(PAGE);

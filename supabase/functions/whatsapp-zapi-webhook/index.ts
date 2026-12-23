@@ -12,6 +12,7 @@ import { resolveZapiTargetWorkspace } from '../_shared/zapiSharedInstanceRouting
 import { parseZapiChatIdentity, zapiContactName } from '../_shared/zapiChatIdentity.ts';
 import { resolveZapiInstancePhone } from '../_shared/zapiInstancePhone.ts';
 import { extractZapiContent, zapiContentPayload, zapiDatabaseType, ZAPI_CONTENT_VERSION } from '../_shared/zapiMessageContent.ts';
+import { existingLeadIdFromPhoneConflict, findExistingContact, findExistingLead, resolveInboundWhatsAppParty, whatsappDigitsToPhone } from '../_shared/leadLookup.ts';
 
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
@@ -273,17 +274,33 @@ Deno.serve(async (req) => {
 
     // Find or create lead (only for DMs from unknown numbers, never for groups)
     let leadId: string | null = null;
+    let contactId: string | null = null;
     if (!isGroup && direction === 'inbound' && senderPhone) {
-      const { data: existingLead } = await admin
-        .from('leads')
-        .select('id')
-        .eq('workspace_id', targetWorkspaceId)
-        .or(`phone.eq.${senderPhone},phone.eq.+${senderPhone}`)
-        .limit(1)
-        .maybeSingle();
+      // Contacto com este telefone (em qualquer formato): a conversa liga-se ao
+      // contacto e não se cria lead; se também existir lead, fica ligada na mesma.
+      const foundContact = await findExistingContact(admin, targetWorkspaceId, whatsappDigitsToPhone(senderPhone));
+      if (foundContact.error) console.warn(`[zapi-webhook] contact lookup failed: ${foundContact.error}`);
+      // Telefone normalizado: encontra a lead mesmo que o número esteja gravado
+      // com espaços, sem indicativo ou com 00 (e segue leads fundidas até à principal).
+      const found = await findExistingLead(admin, targetWorkspaceId, { phone: whatsappDigitsToPhone(senderPhone) });
+      if (found.error) console.warn(`[zapi-webhook] lead lookup failed: ${found.error}`);
+      let existingLead: { id: string } | null = found.lead;
+      if (!existingLead) {
+        const { data } = await admin
+          .from('leads')
+          .select('id')
+          .eq('workspace_id', targetWorkspaceId)
+          .or(`phone.eq.${senderPhone},phone.eq.+${senderPhone}`)
+          .limit(1)
+          .maybeSingle();
+        existingLead = data ?? null;
+      }
 
-      if (existingLead) {
-        leadId = existingLead.id;
+      const party = resolveInboundWhatsAppParty(foundContact.contact, existingLead);
+      contactId = party.contactId;
+      if (!party.createLead) {
+        leadId = party.leadId;
+        if (contactId) console.log(`[zapi-webhook] CONTACT_MATCHED ws=${targetWorkspaceId} lead_linked=${leadId ? 'yes' : 'no'}`);
       } else {
         const { data: newLead, error: leadErr } = await admin
           .from('leads')
@@ -299,6 +316,9 @@ Deno.serve(async (req) => {
         if (!leadErr) {
           leadId = newLead.id;
           console.log(`[zapi-webhook] LEAD_CREATED id=${leadId} phone=${senderPhone}`);
+        } else {
+          // A base de dados recusou por o telefone já pertencer a uma lead ativa: usa essa.
+          leadId = existingLeadIdFromPhoneConflict(leadErr);
         }
       }
     }
@@ -343,12 +363,12 @@ Deno.serve(async (req) => {
     // Mensagens só com LID vão para a conversa que já tem esse LID; quando
     // chega o número e o LID juntos, uma conversa antiga só com o LID é
     // juntada à conversa do número.
-    type ConvRow = { id: string; unread_count: number | null; channel_metadata: Record<string, unknown> | null; external_thread_id: string | null };
+    type ConvRow = { id: string; unread_count: number | null; channel_metadata: Record<string, unknown> | null; external_thread_id: string | null; contact_id: string | null };
     const findConv = async (apply: (q: any) => any): Promise<ConvRow | null> => {
       const { data } = await apply(
         admin
           .from('conversations')
-          .select('id, unread_count, channel_metadata, external_thread_id')
+          .select('id, unread_count, channel_metadata, external_thread_id, contact_id')
           .eq('workspace_id', targetWorkspaceId)
           .eq('channel', 'whatsapp'),
       )
@@ -399,6 +419,8 @@ Deno.serve(async (req) => {
         updatePayload.status = 'open';
       }
       if (leadId) updatePayload.lead_id = leadId;
+      // Nunca troca um contacto já associado à conversa (pode ter sido escolhido à mão).
+      if (contactId && !existingConv.contact_id) updatePayload.contact_id = contactId;
 
       await admin.from('conversations').update(updatePayload).eq('id', conversationId);
     } else {
@@ -416,6 +438,7 @@ Deno.serve(async (req) => {
           channel: 'whatsapp',
           external_thread_id: channelKey,
           lead_id: leadId,
+          ...(contactId ? { contact_id: contactId } : {}),
           status: 'open',
           unread_count: direction === 'inbound' ? 1 : 0,
           last_message_at: messageTimestamp,

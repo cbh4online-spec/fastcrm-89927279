@@ -27,11 +27,11 @@ interface CustomFieldWithSuggestionProps {
   field: CustomField;
   value: unknown;
   onChange: (value: unknown) => void;
-  suggestion?: FieldSuggestion;
-  onAcceptSuggestion?: (value: unknown) => Promise<void>;
-  onRejectSuggestion?: () => void;
-  isAcceptingSuggestion?: boolean;
-  isEditing?: boolean;
+  suggestion?: FieldSuggestion | undefined;
+  onAcceptSuggestion?: ((value: unknown) => Promise<void>) | undefined;
+  onRejectSuggestion?: (() => void) | undefined;
+  isAcceptingSuggestion?: boolean | undefined;
+  isEditing?: boolean | undefined;
 }
 
 export function CustomFieldWithSuggestion({
@@ -112,7 +112,7 @@ export function CustomFieldWithSuggestion({
 
   return (
     <div className="flex items-start py-3 border-b border-border/50 last:border-0">
-      <div className="w-32 flex-shrink-0 text-sm text-muted-foreground">
+      <div className="w-32 shrink-0 text-sm text-muted-foreground">
         {field.name}
         {field.required && <span className="text-destructive ml-1">*</span>}
       </div>
@@ -128,7 +128,7 @@ export function CustomFieldWithSuggestion({
               <PopoverTrigger asChild>
                 <button
                   className={cn(
-                    "inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium",
+                    "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs text-xs font-medium",
                     "bg-primary/10 text-primary border border-primary/20",
                     "hover:bg-primary/20 transition-colors cursor-pointer"
                   )}

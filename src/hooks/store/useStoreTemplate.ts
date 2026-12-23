@@ -1,5 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { publicStoreTemplateQuery } from "@/lib/store/storefrontReads";
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import {
   parseTemplateConfig,
   resolveStorefrontConfig,
@@ -19,7 +21,7 @@ export interface StoreTemplateRow extends TemplateRowState {
 
 export const storeTemplateKeys = {
   admin: (ws: string | undefined) => ["store-template-admin", ws] as const,
-  public: (ws: string | undefined) => ["store-template-public", ws] as const,
+  public: (ws: string | undefined) => publicStoreTemplateQuery(ws).queryKey,
   preview: (ws: string | undefined) => ["store-template-preview", ws] as const,
 };
 
@@ -36,6 +38,32 @@ export function useStoreTemplateAdmin(workspaceId: string | undefined) {
         .maybeSingle();
       if (error) throw error;
       return (data as StoreTemplateRow | null) ?? null;
+    },
+  });
+}
+
+/**
+ * Backoffice: um produto publicado da loja (slug ou id) para pré-visualizar a página de produto.
+ * null = a loja ainda não tem produtos publicados.
+ */
+export function useStoreTemplateSampleProduct(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: ["store-template-sample-product", workspaceId],
+    enabled: !!workspaceId,
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<string | null> => {
+      const { data, error } = await publicStoreProducts()
+        .select("id, store_slug")
+        .eq("workspace_id", workspaceId!)
+        .eq("store_published", true)
+        .eq("status", "active")
+        .eq("ai_commerce_gate_blocked", false)
+        .order("store_featured", { ascending: false, nullsFirst: false })
+        .order("id")
+        .limit(1);
+      if (error) throw error;
+      const row = data?.[0] as { id: string; store_slug: string | null } | undefined;
+      return row ? row.store_slug || row.id : null;
     },
   });
 }
@@ -82,7 +110,7 @@ export function usePublishStoreTemplate(workspaceId: string | undefined) {
 }
 
 export function publishErrorMessage(error: unknown): string {
-  const e = error as { code?: string; message?: string } | null;
+  const e = error as { code?: string | undefined; message?: string | undefined } | null;
   if (e?.code === "40001") return "A configuração publicada mudou entretanto. Recarregue a página e confirme de novo.";
   if (e?.code === "42501") return "Não tem permissão para publicar o template desta loja.";
   if (e?.code === "P0002") return "Guarde primeiro um rascunho.";
@@ -97,15 +125,8 @@ export function publishErrorMessage(error: unknown): string {
  */
 export function useStorefrontTemplate(workspaceId: string | undefined, preview: PreviewRequest) {
   const publishedQ = useQuery({
-    queryKey: storeTemplateKeys.public(workspaceId),
+    ...publicStoreTemplateQuery(workspaceId),
     enabled: !!workspaceId,
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { data, error } = await sb.rpc("get_public_store_template", { p_workspace_id: workspaceId });
-      // Falha suave: se a função ainda não existir (migração por aplicar), a loja fica como está.
-      if (error) return null;
-      return (data ?? null) as unknown;
-    },
   });
   const draftQ = useQuery({
     queryKey: storeTemplateKeys.preview(workspaceId),

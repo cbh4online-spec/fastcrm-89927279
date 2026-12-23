@@ -10,9 +10,9 @@ import {
 import { Globe } from 'lucide-react';
 
 interface LanguageSelectorProps {
-  variant?: 'ghost' | 'outline';
-  showLabel?: boolean;
-  className?: string;
+  variant?: 'ghost' | 'outline' | undefined;
+  showLabel?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function LanguageSelector({ variant = 'ghost', showLabel = false, className }: LanguageSelectorProps) {

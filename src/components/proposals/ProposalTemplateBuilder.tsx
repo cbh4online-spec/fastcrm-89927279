@@ -1,5 +1,6 @@
+import type { ReactNode } from "react";
 import { useState, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -75,7 +76,7 @@ export function ProposalTemplateBuilder() {
   const { generateCopy, isLoading: aiLoading } = useGenerateProposalCopy();
   const [aiLoadingBlockId, setAiLoadingBlockId] = useState<string | null>(null);
 
-  const existingTemplate = !isNew && templates?.find((t) => t.id === id);
+  const existingTemplate = isNew ? undefined : templates?.find((t) => t.id === id);
 
   const [name, setName] = useState(existingTemplate?.name || "");
   const [description, setDescription] = useState(existingTemplate?.description || "");
@@ -130,7 +131,7 @@ export function ProposalTemplateBuilder() {
       if ((direction === "up" && idx === 0) || (direction === "down" && idx === prev.length - 1)) return prev;
       const newBlocks = [...prev];
       const swapIdx = direction === "up" ? idx - 1 : idx + 1;
-      [newBlocks[idx], newBlocks[swapIdx]] = [newBlocks[swapIdx], newBlocks[idx]];
+      [newBlocks[idx], newBlocks[swapIdx]] = [newBlocks[swapIdx]!, newBlocks[idx]!];
       return newBlocks.map((b, i) => ({ ...b, order: i }));
     });
   }, []);
@@ -141,7 +142,7 @@ export function ProposalTemplateBuilder() {
       if (idx === -1) return prev;
       const dup = { ...prev[idx], id: generateId() };
       const next = [...prev];
-      next.splice(idx + 1, 0, dup);
+      next.splice(idx + 1, 0, dup as never);
       return next.map((b, i) => ({ ...b, order: i }));
     });
   }, []);
@@ -284,7 +285,7 @@ export function ProposalTemplateBuilder() {
                   <Input value={ctaText} onChange={(e) => setCtaText(e.target.value)} className="h-8 text-xs" />
                   <Label className="text-xs">Cor CTA</Label>
                   <div className="flex items-center gap-2">
-                    <input type="color" value={ctaColor} onChange={(e) => setCtaColor(e.target.value)} className="w-8 h-8 rounded border cursor-pointer" />
+                    <input type="color" value={ctaColor} onChange={(e) => setCtaColor(e.target.value)} className="w-8 h-8 rounded-xs border cursor-pointer" />
                     <Input value={ctaColor} onChange={(e) => setCtaColor(e.target.value)} className="h-8 text-xs flex-1" />
                   </div>
                 </div>
@@ -407,24 +408,24 @@ function BuilderBlockEditor({ block, onUpdate }: { block: ContentBlock; onUpdate
     case "text":
       return (
         <div className="space-y-2">
-          <Input placeholder="Título" value={(c.title as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
-          <Textarea placeholder="Corpo do texto... Use {{variavel}} para dados dinâmicos" value={(c.body as string) || ""} onChange={(e) => onUpdate({ ...c, body: e.target.value })} rows={3} className="text-sm" />
+          <Input placeholder="Título" value={(c["title"] as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
+          <Textarea placeholder="Corpo do texto... Use {{variavel}} para dados dinâmicos" value={(c["body"] as string) || ""} onChange={(e) => onUpdate({ ...c, body: e.target.value })} rows={3} className="text-sm" />
         </div>
       );
     case "image":
       return (
         <div className="space-y-2">
-          <Input placeholder="URL da imagem" value={(c.url as string) || ""} onChange={(e) => onUpdate({ ...c, url: e.target.value })} className="h-8 text-sm" />
-          <Input placeholder="Texto alternativo" value={(c.alt as string) || ""} onChange={(e) => onUpdate({ ...c, alt: e.target.value })} className="h-8 text-sm" />
+          <Input placeholder="URL da imagem" value={(c["url"] as string) || ""} onChange={(e) => onUpdate({ ...c, url: e.target.value })} className="h-8 text-sm" />
+          <Input placeholder="Texto alternativo" value={(c["alt"] as string) || ""} onChange={(e) => onUpdate({ ...c, alt: e.target.value })} className="h-8 text-sm" />
         </div>
       );
     case "offer":
       return (
         <div className="space-y-2">
-          <Input placeholder="Título da oferta" value={(c.title as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
-          <Textarea placeholder="Descrição" value={(c.description as string) || ""} onChange={(e) => onUpdate({ ...c, description: e.target.value })} rows={2} className="text-sm" />
-          <Input placeholder="Preço" value={(c.price as string) || ""} onChange={(e) => onUpdate({ ...c, price: e.target.value })} className="h-8 text-sm" />
-          <InlineListEditor items={(c.features as string[]) || []} onChange={(features) => onUpdate({ ...c, features })} placeholder="Adicionar feature" />
+          <Input placeholder="Título da oferta" value={(c["title"] as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
+          <Textarea placeholder="Descrição" value={(c["description"] as string) || ""} onChange={(e) => onUpdate({ ...c, description: e.target.value })} rows={2} className="text-sm" />
+          <Input placeholder="Preço" value={(c["price"] as string) || ""} onChange={(e) => onUpdate({ ...c, price: e.target.value })} className="h-8 text-sm" />
+          <InlineListEditor items={(c["features"] as string[]) || []} onChange={(features) => onUpdate({ ...c, features })} placeholder="Adicionar feature" />
         </div>
       );
     case "pricing_table":
@@ -434,15 +435,15 @@ function BuilderBlockEditor({ block, onUpdate }: { block: ContentBlock; onUpdate
     case "guarantee":
       return (
         <div className="space-y-2">
-          <Input placeholder="Título da garantia" value={(c.title as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
-          <Textarea placeholder="Texto da garantia / SLA..." value={(c.text as string) || ""} onChange={(e) => onUpdate({ ...c, text: e.target.value })} rows={2} className="text-sm" />
+          <Input placeholder="Título da garantia" value={(c["title"] as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
+          <Textarea placeholder="Texto da garantia / SLA..." value={(c["text"] as string) || ""} onChange={(e) => onUpdate({ ...c, text: e.target.value })} rows={2} className="text-sm" />
         </div>
       );
     case "video":
       return (
         <div className="space-y-2">
-          <Input placeholder="URL do vídeo (YouTube/Vimeo)" value={(c.url as string) || ""} onChange={(e) => onUpdate({ ...c, url: e.target.value })} className="h-8 text-sm" />
-          <Input placeholder="Legenda (opcional)" value={(c.caption as string) || ""} onChange={(e) => onUpdate({ ...c, caption: e.target.value })} className="h-8 text-sm" />
+          <Input placeholder="URL do vídeo (YouTube/Vimeo)" value={(c["url"] as string) || ""} onChange={(e) => onUpdate({ ...c, url: e.target.value })} className="h-8 text-sm" />
+          <Input placeholder="Legenda (opcional)" value={(c["caption"] as string) || ""} onChange={(e) => onUpdate({ ...c, caption: e.target.value })} className="h-8 text-sm" />
         </div>
       );
     case "metrics":
@@ -450,39 +451,39 @@ function BuilderBlockEditor({ block, onUpdate }: { block: ContentBlock; onUpdate
     case "testimonials":
       return (
         <div className="space-y-2">
-          <Input placeholder="Título da secção" value={(c.title as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
-          {((c.items as Array<{ author: string; text: string; role?: string }>) || []).map((item, i) => (
+          <Input placeholder="Título da secção" value={(c["title"] as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
+          {((c["items"] as Array<{ author: string; text: string; role?: string | undefined }>) || []).map((item, i) => (
             <Card key={i} className="p-2 space-y-1">
               <div className="flex gap-2">
-                <Input placeholder="Nome" value={item.author} onChange={(e) => { const items = [...(c.items as any[])]; items[i] = { ...item, author: e.target.value }; onUpdate({ ...c, items }); }} className="h-7 text-xs" />
-                <Input placeholder="Cargo" value={item.role || ""} onChange={(e) => { const items = [...(c.items as any[])]; items[i] = { ...item, role: e.target.value }; onUpdate({ ...c, items }); }} className="h-7 text-xs" />
+                <Input placeholder="Nome" value={item.author} onChange={(e) => { const items = [...(c["items"] as any[])]; items[i] = { ...item, author: e.target.value }; onUpdate({ ...c, items }); }} className="h-7 text-xs" />
+                <Input placeholder="Cargo" value={item.role || ""} onChange={(e) => { const items = [...(c["items"] as any[])]; items[i] = { ...item, role: e.target.value }; onUpdate({ ...c, items }); }} className="h-7 text-xs" />
               </div>
-              <Textarea placeholder="Testemunho" value={item.text} onChange={(e) => { const items = [...(c.items as any[])]; items[i] = { ...item, text: e.target.value }; onUpdate({ ...c, items }); }} rows={2} className="text-xs" />
-              <Button variant="ghost" size="sm" className="h-6 text-[10px] text-destructive" onClick={() => { const items = (c.items as any[]).filter((_, idx) => idx !== i); onUpdate({ ...c, items }); }}>Remover</Button>
+              <Textarea placeholder="Testemunho" value={item.text} onChange={(e) => { const items = [...(c["items"] as any[])]; items[i] = { ...item, text: e.target.value }; onUpdate({ ...c, items }); }} rows={2} className="text-xs" />
+              <Button variant="ghost" size="sm" className="h-6 text-[10px] text-destructive" onClick={() => { const items = (c["items"] as any[]).filter((_, idx) => idx !== i); onUpdate({ ...c, items }); }}>Remover</Button>
             </Card>
           ))}
-          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => onUpdate({ ...c, items: [...((c.items as any[]) || []), { author: "", text: "", role: "" }] })}>+ Depoimento</Button>
+          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => onUpdate({ ...c, items: [...((c["items"] as any[]) || []), { author: "", text: "", role: "" }] })}>+ Depoimento</Button>
         </div>
       );
     case "faq":
       return (
         <div className="space-y-2">
-          <Input placeholder="Título" value={(c.title as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
-          {((c.items as Array<{ question: string; answer: string }>) || []).map((item, i) => (
+          <Input placeholder="Título" value={(c["title"] as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
+          {((c["items"] as Array<{ question: string; answer: string }>) || []).map((item, i) => (
             <Card key={i} className="p-2 space-y-1">
-              <Input placeholder="Pergunta" value={item.question} onChange={(e) => { const items = [...(c.items as any[])]; items[i] = { ...item, question: e.target.value }; onUpdate({ ...c, items }); }} className="h-7 text-xs" />
-              <Textarea placeholder="Resposta" value={item.answer} onChange={(e) => { const items = [...(c.items as any[])]; items[i] = { ...item, answer: e.target.value }; onUpdate({ ...c, items }); }} rows={2} className="text-xs" />
-              <Button variant="ghost" size="sm" className="h-6 text-[10px] text-destructive" onClick={() => { const items = (c.items as any[]).filter((_, idx) => idx !== i); onUpdate({ ...c, items }); }}>Remover</Button>
+              <Input placeholder="Pergunta" value={item.question} onChange={(e) => { const items = [...(c["items"] as any[])]; items[i] = { ...item, question: e.target.value }; onUpdate({ ...c, items }); }} className="h-7 text-xs" />
+              <Textarea placeholder="Resposta" value={item.answer} onChange={(e) => { const items = [...(c["items"] as any[])]; items[i] = { ...item, answer: e.target.value }; onUpdate({ ...c, items }); }} rows={2} className="text-xs" />
+              <Button variant="ghost" size="sm" className="h-6 text-[10px] text-destructive" onClick={() => { const items = (c["items"] as any[]).filter((_, idx) => idx !== i); onUpdate({ ...c, items }); }}>Remover</Button>
             </Card>
           ))}
-          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => onUpdate({ ...c, items: [...((c.items as any[]) || []), { question: "", answer: "" }] })}>+ Pergunta</Button>
+          <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => onUpdate({ ...c, items: [...((c["items"] as any[]) || []), { question: "", answer: "" }] })}>+ Pergunta</Button>
         </div>
       );
     case "divider":
       return (
         <div className="flex gap-1">
           {["line", "dots", "space"].map((style) => (
-            <Button key={style} variant={c.style === style ? "default" : "outline"} size="sm" className="h-7 text-xs" onClick={() => onUpdate({ style })}>
+            <Button key={style} variant={c["style"] === style ? "default" : "outline"} size="sm" className="h-7 text-xs" onClick={() => onUpdate({ style })}>
               {style === "line" ? "Linha" : style === "dots" ? "Pontos" : "Espaço"}
             </Button>
           ))}
@@ -491,10 +492,10 @@ function BuilderBlockEditor({ block, onUpdate }: { block: ContentBlock; onUpdate
     case "cta":
       return (
         <div className="space-y-2">
-          <Input placeholder="Texto do botão" value={(c.text as string) || ""} onChange={(e) => onUpdate({ ...c, text: e.target.value })} className="h-8 text-sm" />
+          <Input placeholder="Texto do botão" value={(c["text"] as string) || ""} onChange={(e) => onUpdate({ ...c, text: e.target.value })} className="h-8 text-sm" />
           <div className="flex gap-1">
             {["primary", "secondary", "outline"].map((style) => (
-              <Button key={style} variant={c.style === style ? "default" : "outline"} size="sm" className="h-7 text-xs flex-1" onClick={() => onUpdate({ ...c, style })}>
+              <Button key={style} variant={c["style"] === style ? "default" : "outline"} size="sm" className="h-7 text-xs flex-1" onClick={() => onUpdate({ ...c, style })}>
                 {style === "primary" ? "Primário" : style === "secondary" ? "Secundário" : "Contorno"}
               </Button>
             ))}
@@ -504,8 +505,8 @@ function BuilderBlockEditor({ block, onUpdate }: { block: ContentBlock; onUpdate
     case "signature":
       return (
         <div className="space-y-2">
-          <Input placeholder="Título" value={(c.title as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
-          <Input placeholder="Label do signatário" value={(c.signerLabel as string) || ""} onChange={(e) => onUpdate({ ...c, signerLabel: e.target.value })} className="h-8 text-sm" />
+          <Input placeholder="Título" value={(c["title"] as string) || ""} onChange={(e) => onUpdate({ ...c, title: e.target.value })} className="h-8 text-sm" />
+          <Input placeholder="Label do signatário" value={(c["signerLabel"] as string) || ""} onChange={(e) => onUpdate({ ...c, signerLabel: e.target.value })} className="h-8 text-sm" />
         </div>
       );
     default:
@@ -534,12 +535,12 @@ function InlineListEditor({ items, onChange, placeholder }: { items: string[]; o
 }
 
 function PricingTableEditor({ content, onUpdate }: { content: Record<string, unknown>; onUpdate: (c: Record<string, unknown>) => void }) {
-  const items = (content.items as Array<{ description: string; qty: number; unitPrice: number }>) || [];
-  const vatRate = (content.vatRate as number) || 23;
+  const items = (content["items"] as Array<{ description: string; qty: number; unitPrice: number }>) || [];
+  const vatRate = (content["vatRate"] as number) || 23;
 
   return (
     <div className="space-y-2">
-      <Input placeholder="Título" value={(content.title as string) || ""} onChange={(e) => onUpdate({ ...content, title: e.target.value })} className="h-8 text-sm" />
+      <Input placeholder="Título" value={(content["title"] as string) || ""} onChange={(e) => onUpdate({ ...content, title: e.target.value })} className="h-8 text-sm" />
       <div className="space-y-1">
         <div className="grid grid-cols-[1fr_60px_80px_30px] gap-1 text-[10px] font-medium text-muted-foreground px-1">
           <span>Descrição</span><span>Qtd</span><span>Preço Unit.</span><span />
@@ -563,10 +564,10 @@ function PricingTableEditor({ content, onUpdate }: { content: Record<string, unk
 }
 
 function TeamEditor({ content, onUpdate }: { content: Record<string, unknown>; onUpdate: (c: Record<string, unknown>) => void }) {
-  const members = (content.members as Array<{ name: string; role: string; photoUrl: string }>) || [];
+  const members = (content["members"] as Array<{ name: string; role: string; photoUrl: string }>) || [];
   return (
     <div className="space-y-2">
-      <Input placeholder="Título" value={(content.title as string) || ""} onChange={(e) => onUpdate({ ...content, title: e.target.value })} className="h-8 text-sm" />
+      <Input placeholder="Título" value={(content["title"] as string) || ""} onChange={(e) => onUpdate({ ...content, title: e.target.value })} className="h-8 text-sm" />
       {members.map((m, i) => (
         <div key={i} className="flex gap-1">
           <Input placeholder="Nome" value={m.name} onChange={(e) => { const u = [...members]; u[i] = { ...m, name: e.target.value }; onUpdate({ ...content, members: u }); }} className="h-7 text-xs" />
@@ -580,10 +581,10 @@ function TeamEditor({ content, onUpdate }: { content: Record<string, unknown>; o
 }
 
 function MetricsEditor({ content, onUpdate }: { content: Record<string, unknown>; onUpdate: (c: Record<string, unknown>) => void }) {
-  const items = (content.items as Array<{ value: string; label: string }>) || [];
+  const items = (content["items"] as Array<{ value: string; label: string }>) || [];
   return (
     <div className="space-y-2">
-      <Input placeholder="Título" value={(content.title as string) || ""} onChange={(e) => onUpdate({ ...content, title: e.target.value })} className="h-8 text-sm" />
+      <Input placeholder="Título" value={(content["title"] as string) || ""} onChange={(e) => onUpdate({ ...content, title: e.target.value })} className="h-8 text-sm" />
       {items.map((item, i) => (
         <div key={i} className="flex gap-1">
           <Input placeholder="Valor (ex: 500+)" value={item.value} onChange={(e) => { const u = [...items]; u[i] = { ...item, value: e.target.value }; onUpdate({ ...content, items: u }); }} className="h-7 text-xs w-24" />
@@ -605,36 +606,36 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
     case "text":
       return (
         <div>
-          {c.title && <h3 className="font-semibold text-base mb-1" style={{ fontFamily: styles.fontHeading }}>{c.title as string}</h3>}
-          <p className="text-sm opacity-80 whitespace-pre-wrap">{(c.body as string) || ""}</p>
+          {(c["title"] && <h3 className="font-semibold text-base mb-1" style={{ fontFamily: styles.fontHeading }}>{c["title"] as string}</h3>) as ReactNode}
+          <p className="text-sm opacity-80 whitespace-pre-wrap">{(c["body"] as string) || ""}</p>
         </div>
       );
     case "image":
-      return (c.url as string) ? (
-        <img src={c.url as string} alt={(c.alt as string) || ""} className="rounded-lg w-full object-cover max-h-48" />
+      return (c["url"] as string) ? (
+        <img src={c["url"] as string} alt={(c["alt"] as string) || ""} className="rounded-lg w-full object-cover max-h-48" />
       ) : (
         <div className="h-24 bg-muted/30 rounded-lg flex items-center justify-center text-xs text-muted-foreground">Imagem</div>
       );
     case "offer":
       return (
         <div className="border rounded-lg p-4" style={{ borderColor: styles.primaryColor + "40" }}>
-          <h3 className="font-semibold mb-1" style={{ fontFamily: styles.fontHeading, color: styles.primaryColor }}>{(c.title as string) || "Oferta"}</h3>
-          <p className="text-xs opacity-70 mb-2">{(c.description as string) || ""}</p>
-          {((c.features as string[]) || []).map((f, i) => (
+          <h3 className="font-semibold mb-1" style={{ fontFamily: styles.fontHeading, color: styles.primaryColor }}>{(c["title"] as string) || "Oferta"}</h3>
+          <p className="text-xs opacity-70 mb-2">{(c["description"] as string) || ""}</p>
+          {((c["features"] as string[]) || []).map((f, i) => (
             <div key={i} className="flex items-center gap-1.5 text-xs mb-0.5">
               <span style={{ color: styles.primaryColor }}>✓</span> {f}
             </div>
           ))}
-          {c.price && <p className="text-lg font-bold mt-2" style={{ color: styles.primaryColor }}>{c.price as string}</p>}
+          {(c["price"] && <p className="text-lg font-bold mt-2" style={{ color: styles.primaryColor }}>{c["price"] as string}</p>) as ReactNode}
         </div>
       );
     case "pricing_table": {
-      const items = (c.items as Array<{ description: string; qty: number; unitPrice: number }>) || [];
+      const items = (c["items"] as Array<{ description: string; qty: number; unitPrice: number }>) || [];
       const subtotal = items.reduce((sum, item) => sum + item.qty * item.unitPrice, 0);
-      const vat = subtotal * ((c.vatRate as number) || 23) / 100;
+      const vat = subtotal * ((c["vatRate"] as number) || 23) / 100;
       return (
         <div className="border rounded-lg overflow-hidden">
-          {c.title && <div className="px-3 py-2 font-semibold text-sm" style={{ backgroundColor: styles.primaryColor + "10", fontFamily: styles.fontHeading }}>{c.title as string}</div>}
+          {(c["title"] && <div className="px-3 py-2 font-semibold text-sm" style={{ backgroundColor: styles.primaryColor + "10", fontFamily: styles.fontHeading }}>{c["title"] as string}</div>) as ReactNode}
           <table className="w-full text-xs">
             <thead><tr className="border-b text-left text-muted-foreground"><th className="px-3 py-1.5">Item</th><th className="px-2 py-1.5 w-12">Qtd</th><th className="px-2 py-1.5 w-16 text-right">Preço</th><th className="px-3 py-1.5 w-16 text-right">Total</th></tr></thead>
             <tbody>
@@ -644,7 +645,7 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
             </tbody>
             <tfoot>
               <tr className="border-b"><td colSpan={3} className="px-3 py-1 text-right text-muted-foreground">Subtotal</td><td className="px-3 py-1 text-right">{subtotal.toFixed(2)}€</td></tr>
-              <tr className="border-b"><td colSpan={3} className="px-3 py-1 text-right text-muted-foreground">IVA ({(c.vatRate as number) || 23}%)</td><td className="px-3 py-1 text-right">{vat.toFixed(2)}€</td></tr>
+              <tr className="border-b"><td colSpan={3} className="px-3 py-1 text-right text-muted-foreground">IVA ({(c["vatRate"] as number) || 23}%)</td><td className="px-3 py-1 text-right">{vat.toFixed(2)}€</td></tr>
               <tr><td colSpan={3} className="px-3 py-1.5 text-right font-semibold">Total</td><td className="px-3 py-1.5 text-right font-bold" style={{ color: styles.primaryColor }}>{(subtotal + vat).toFixed(2)}€</td></tr>
             </tfoot>
           </table>
@@ -652,10 +653,10 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
       );
     }
     case "team": {
-      const members = (c.members as Array<{ name: string; role: string; photoUrl: string }>) || [];
+      const members = (c["members"] as Array<{ name: string; role: string; photoUrl: string }>) || [];
       return (
         <div>
-          {c.title && <h3 className="font-semibold text-sm mb-2" style={{ fontFamily: styles.fontHeading }}>{c.title as string}</h3>}
+          {(c["title"] && <h3 className="font-semibold text-sm mb-2" style={{ fontFamily: styles.fontHeading }}>{c["title"] as string}</h3>) as ReactNode}
           <div className="grid grid-cols-2 gap-2">
             {members.map((m, i) => (
               <div key={i} className="flex items-center gap-2 p-2 rounded-lg border">
@@ -677,18 +678,18 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
         <div className="flex items-start gap-3 p-3 rounded-lg border" style={{ borderColor: styles.primaryColor + "30", backgroundColor: styles.primaryColor + "05" }}>
           <Shield className="h-5 w-5 shrink-0 mt-0.5" style={{ color: styles.primaryColor }} />
           <div>
-            <h4 className="text-sm font-semibold" style={{ fontFamily: styles.fontHeading }}>{(c.title as string) || "Garantia"}</h4>
-            <p className="text-xs opacity-70 mt-0.5">{(c.text as string) || ""}</p>
+            <h4 className="text-sm font-semibold" style={{ fontFamily: styles.fontHeading }}>{(c["title"] as string) || "Garantia"}</h4>
+            <p className="text-xs opacity-70 mt-0.5">{(c["text"] as string) || ""}</p>
           </div>
         </div>
       );
     case "video":
       return (
         <div className="rounded-lg overflow-hidden bg-black/5 aspect-video flex items-center justify-center">
-          {(c.url as string) ? (
+          {(c["url"] as string) ? (
             <div className="text-center">
               <Video className="h-8 w-8 mx-auto text-muted-foreground mb-1" />
-              <p className="text-[10px] text-muted-foreground truncate max-w-[200px]">{c.url as string}</p>
+              <p className="text-[10px] text-muted-foreground truncate max-w-[200px]">{c["url"] as string}</p>
             </div>
           ) : (
             <Video className="h-8 w-8 text-muted-foreground" />
@@ -696,10 +697,10 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
         </div>
       );
     case "metrics": {
-      const items = (c.items as Array<{ value: string; label: string }>) || [];
+      const items = (c["items"] as Array<{ value: string; label: string }>) || [];
       return (
         <div>
-          {c.title && <h3 className="font-semibold text-sm mb-2" style={{ fontFamily: styles.fontHeading }}>{c.title as string}</h3>}
+          {(c["title"] && <h3 className="font-semibold text-sm mb-2" style={{ fontFamily: styles.fontHeading }}>{c["title"] as string}</h3>) as ReactNode}
           <div className="grid grid-cols-3 gap-2">
             {items.map((item, i) => (
               <div key={i} className="text-center p-2 rounded-lg border">
@@ -712,10 +713,10 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
       );
     }
     case "testimonials": {
-      const items = (c.items as Array<{ author: string; text: string; role?: string }>) || [];
+      const items = (c["items"] as Array<{ author: string; text: string; role?: string | undefined }>) || [];
       return (
         <div>
-          {c.title && <h3 className="font-semibold text-sm mb-2" style={{ fontFamily: styles.fontHeading }}>{c.title as string}</h3>}
+          {(c["title"] && <h3 className="font-semibold text-sm mb-2" style={{ fontFamily: styles.fontHeading }}>{c["title"] as string}</h3>) as ReactNode}
           {items.map((item, i) => (
             <div key={i} className="border-l-2 pl-3 mb-2" style={{ borderColor: styles.primaryColor }}>
               <p className="text-xs italic">"{item.text}"</p>
@@ -726,10 +727,10 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
       );
     }
     case "faq": {
-      const items = (c.items as Array<{ question: string; answer: string }>) || [];
+      const items = (c["items"] as Array<{ question: string; answer: string }>) || [];
       return (
         <div>
-          {c.title && <h3 className="font-semibold text-sm mb-2" style={{ fontFamily: styles.fontHeading }}>{c.title as string}</h3>}
+          {(c["title"] && <h3 className="font-semibold text-sm mb-2" style={{ fontFamily: styles.fontHeading }}>{c["title"] as string}</h3>) as ReactNode}
           {items.map((item, i) => (
             <div key={i} className="mb-2">
               <p className="text-xs font-medium">{item.question}</p>
@@ -740,9 +741,9 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
       );
     }
     case "divider":
-      return c.style === "dots" ? (
+      return c["style"] === "dots" ? (
         <div className="text-center text-muted-foreground tracking-widest">• • •</div>
-      ) : c.style === "space" ? (
+      ) : c["style"] === "space" ? (
         <div className="h-6" />
       ) : (
         <Separator />
@@ -751,22 +752,22 @@ function PreviewBlock({ block, styles, ctaText, ctaColor }: { block: ContentBloc
       return (
         <div className="text-center py-2">
           <button className="px-6 py-2 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: ctaColor }}>
-            {(c.text as string) || ctaText}
+            {(c["text"] as string) || ctaText}
           </button>
         </div>
       );
     case "signature":
       return (
         <div className="border-t pt-4 mt-4">
-          <p className="text-xs font-medium mb-4">{(c.title as string) || "Assinatura"}</p>
+          <p className="text-xs font-medium mb-4">{(c["title"] as string) || "Assinatura"}</p>
           <div className="flex gap-8">
             <div className="flex-1">
               <div className="h-12 border-b border-dashed" />
-              <p className="text-[10px] text-muted-foreground mt-1">{(c.signerLabel as string) || "O Cliente"}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">{(c["signerLabel"] as string) || "O Cliente"}</p>
             </div>
             <div className="w-32">
               <div className="h-12 border-b border-dashed" />
-              <p className="text-[10px] text-muted-foreground mt-1">{(c.dateLabel as string) || "Data"}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">{(c["dateLabel"] as string) || "Data"}</p>
             </div>
           </div>
         </div>

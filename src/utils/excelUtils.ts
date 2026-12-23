@@ -7,10 +7,10 @@ import type ExcelJS_NS from "exceljs";
 export async function parseExcelFile(
   buffer: ArrayBuffer,
   options?: {
-    expectedFields?: string[];
-    normalizeHeader?: (h: string) => string;
+    expectedFields?: string[] | undefined;
+    normalizeHeader?: ((h: string) => string) | undefined;
   }
-): Promise<{ headers: string[]; rows: Record<string, string>[]; sheetName?: string }> {
+): Promise<{ headers: string[]; rows: Record<string, string>[]; sheetName?: string | undefined }> {
   const ExcelJS = (await import("exceljs")).default;
   const workbook = new (ExcelJS as any).Workbook() as ExcelJS_NS.Workbook;
   await workbook.xlsx.load(buffer);
@@ -100,7 +100,7 @@ export async function exportToExcel(
   if (data.length === 0) return;
 
   // Set columns from keys of first row
-  const keys = Object.keys(data[0]);
+  const keys = Object.keys(data[0] as never);
   worksheet.columns = keys.map((key) => ({
     header: key,
     key,

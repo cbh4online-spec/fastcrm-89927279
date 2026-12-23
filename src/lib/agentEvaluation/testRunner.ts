@@ -23,7 +23,7 @@ import type {
 export interface TestExecutionContext {
   workspaceId: string;
   agentExecutor: AgentExecutor;
-  onProgress?: (progress: TestProgress) => void;
+  onProgress?: ((progress: TestProgress) => void) | undefined;
 }
 
 export interface AgentExecutor {
@@ -35,14 +35,14 @@ export interface AgentExecutor {
 
 export interface AgentExecutionResult {
   success: boolean;
-  output?: Record<string, unknown>;
+  output?: Record<string, unknown> | undefined;
   latencyMs: number;
-  tokensUsed?: number;
+  tokensUsed?: number | undefined;
   error?: {
     type: string;
     message: string;
-    stack?: string;
-  };
+    stack?: string | undefined;
+  } | undefined;
 }
 
 export interface TestProgress {
@@ -50,7 +50,7 @@ export interface TestProgress {
   currentRun: number;
   totalRuns: number;
   status: 'running' | 'completed';
-  partialResults?: SingleRunResult[];
+  partialResults?: SingleRunResult[] | undefined;
 }
 
 /**
@@ -283,7 +283,7 @@ function evaluateSingleExpectation(
         };
 
       case 'confidence_level':
-        const confidence = output?.confidenceLevel || output?.confidence_level;
+        const confidence = output?.["confidenceLevel"] || output?.["confidence_level"];
         const confValue = parseConfidence(confidence);
         const threshold = typeof value === 'number' ? value : 0.7;
         return {
@@ -307,7 +307,7 @@ function evaluateSingleExpectation(
         };
 
       case 'recommendation_valid':
-        const recommendation = output?.recommendedAction || output?.recommended_action;
+        const recommendation = output?.["recommendedAction"] || output?.["recommended_action"];
         const hasRecommendation = recommendation !== undefined && 
           recommendation !== null && 
           String(recommendation).trim().length > 0;
@@ -321,7 +321,7 @@ function evaluateSingleExpectation(
         };
 
       case 'reasoning_coherent':
-        const reasoning = output?.reasoningTrace || output?.reasoning_trace;
+        const reasoning = output?.["reasoningTrace"] || output?.["reasoning_trace"];
         const hasReasoning = reasoning !== undefined && 
           (Array.isArray(reasoning) ? reasoning.length > 0 : true);
         return {
@@ -419,8 +419,8 @@ function calculateStatistics(results: SingleRunResult[]): TestStatistics {
 
   // Expectation-level pass rates
   const expectationPassRates: Record<string, number> = {};
-  if (results.length > 0 && results[0].expectationResults.length > 0) {
-    const numExpectations = results[0].expectationResults.length;
+  if (results.length > 0 && results[0]!.expectationResults.length > 0) {
+    const numExpectations = results[0]!.expectationResults.length;
     for (let i = 0; i < numExpectations; i++) {
       const passCount = results.filter(r => r.expectationResults[i]?.passed).length;
       expectationPassRates[`expectation_${i}`] = passCount / total;
@@ -573,7 +573,7 @@ function parseConfidence(value: unknown): number {
 function percentile(sortedValues: number[], p: number): number {
   if (sortedValues.length === 0) return 0;
   const index = Math.ceil(p * sortedValues.length) - 1;
-  return sortedValues[Math.max(0, Math.min(index, sortedValues.length - 1))];
+  return sortedValues[Math.max(0, Math.min(index, sortedValues.length - 1))]!;
 }
 
 function calculateBinomialStdDev(p: number, n: number): number {
@@ -585,12 +585,12 @@ function normalizeAgentOutput(output: Record<string, unknown> | undefined): Sing
   if (!output) return undefined;
   
   return {
-    executiveSummary: output.executive_summary as string | undefined || output.executiveSummary as string | undefined,
-    statusAssessment: output.status_assessment as string | undefined || output.statusAssessment as string | undefined,
-    keySignals: output.key_signals as string[] | undefined || output.keySignals as string[] | undefined,
-    riskIndicators: output.risk_indicators as string[] | undefined || output.riskIndicators as string[] | undefined,
-    recommendedAction: output.recommended_action as string | undefined || output.recommendedAction as string | undefined,
-    confidenceLevel: output.confidence_level as string | undefined || output.confidenceLevel as string | undefined,
+    executiveSummary: output["executive_summary"] as string | undefined || output["executiveSummary"] as string | undefined,
+    statusAssessment: output["status_assessment"] as string | undefined || output["statusAssessment"] as string | undefined,
+    keySignals: output["key_signals"] as string[] | undefined || output["keySignals"] as string[] | undefined,
+    riskIndicators: output["risk_indicators"] as string[] | undefined || output["riskIndicators"] as string[] | undefined,
+    recommendedAction: output["recommended_action"] as string | undefined || output["recommendedAction"] as string | undefined,
+    confidenceLevel: output["confidence_level"] as string | undefined || output["confidenceLevel"] as string | undefined,
     rawOutput: output,
   };
 }

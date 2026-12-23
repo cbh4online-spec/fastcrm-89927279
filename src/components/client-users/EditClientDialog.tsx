@@ -60,7 +60,7 @@ interface EditClientDialogProps {
   client: ClientUser | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSuccess?: () => void;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function EditClientDialog({ 
@@ -127,12 +127,12 @@ export function EditClientDialog({
         updates: {
           name: data.name,
           email: data.email || null,
-          phone: data.phone || null,
-          tax_id: data.tax_id || null,
+          phone: (data.phone || null)!,
+          tax_id: (data.tax_id || null)!,
           credit_limit: data.credit_limit,
           payment_terms: data.payment_terms,
           status: data.status,
-          notes: data.notes || null,
+          notes: (data.notes || null)!,
           billing_address: {
             street: data.billing_street,
             city: data.billing_city,

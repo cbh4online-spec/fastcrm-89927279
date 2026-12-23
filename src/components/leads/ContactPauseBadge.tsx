@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { contactPauseBadgeLabel, contactPauseState, type LeadContactPauseFields } from "@/lib/leads/contactPauseDisplay";
 
-export function ContactPauseBadge({ pause, className }: { pause: LeadContactPauseFields | null | undefined; className?: string }) {
+export function ContactPauseBadge({ pause, className }: { pause: LeadContactPauseFields | null | undefined; className?: string | undefined }) {
   const label = contactPauseBadgeLabel(contactPauseState(pause));
   if (!label) return null;
   return (

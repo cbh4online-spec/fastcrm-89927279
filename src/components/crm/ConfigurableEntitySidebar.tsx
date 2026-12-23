@@ -157,7 +157,7 @@ export function ConfigurableEntitySidebar({
   };
 
   return (
-    <aside className="w-60 border-r bg-muted/30 flex-shrink-0">
+    <aside className="w-60 border-r bg-muted/30 shrink-0">
       <ScrollArea className="h-full">
         <div className="p-4 space-y-4">
           {renderGroup("Contexto", groupedModules.context)}

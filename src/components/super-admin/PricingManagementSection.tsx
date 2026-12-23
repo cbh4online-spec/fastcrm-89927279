@@ -127,7 +127,7 @@ function PlanEditor({ config, onSave }: { config: PlatformPricingConfig; onSave:
   };
 
   const metadata = config.metadata as Record<string, any>;
-  const color = metadata?.color || "hsl(221, 83%, 53%)";
+  const color = metadata?.["color"] || "hsl(221, 83%, 53%)";
 
   return (
     <Card className={`relative ${config.is_highlighted ? "ring-2 ring-primary" : ""}`}>
@@ -194,7 +194,7 @@ function PlanEditor({ config, onSave }: { config: PlatformPricingConfig; onSave:
             )}
           </div>
           <ul className="space-y-1">
-            {(editing ? features : config.features || []).map((f, i) => (
+            {(editing ? features : config.features || []).map((f: any, i: any) => (
               <li key={i} className="flex items-center gap-2 text-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
                 <span className="flex-1">{f}</span>

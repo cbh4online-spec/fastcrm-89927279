@@ -30,7 +30,7 @@ export function useAddStoreOrderEvent() {
       orderId: string;
       eventType: string;
       description: string;
-      metadata?: Record<string, unknown>;
+      metadata?: Record<string, unknown> | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { error } = await supabase.from("store_order_events").insert([{

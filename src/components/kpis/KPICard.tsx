@@ -12,15 +12,15 @@ import { TrendDirection } from "@/types/kpis";
 interface KPICardProps {
   label: string;
   value: string | number;
-  format?: "number" | "currency" | "percentage" | "time" | "days";
-  trend?: TrendDirection;
-  trendValue?: string;
-  icon?: ReactNode;
-  description?: string;
-  highlight?: boolean;
-  compact?: boolean;
-  className?: string;
-  onClick?: () => void;
+  format?: "number" | "currency" | "percentage" | "time" | "days" | undefined;
+  trend?: TrendDirection | undefined;
+  trendValue?: string | undefined;
+  icon?: ReactNode | undefined;
+  description?: string | undefined;
+  highlight?: boolean | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 function formatValue(
@@ -84,7 +84,7 @@ export const KPICard = memo(function KPICard({
       className={cn(
         "transition-all",
         highlight && "border-primary/50 bg-primary/5",
-        onClick && "cursor-pointer hover:border-primary/30 hover:shadow-sm",
+        onClick && "cursor-pointer hover:border-primary/30 hover:shadow-xs",
         compact && "p-0",
         className
       )}
@@ -174,10 +174,10 @@ export function KPIBadge({
   className,
 }: {
   value: number | string;
-  format?: KPICardProps["format"];
-  trend?: TrendDirection;
-  variant?: "default" | "success" | "warning" | "danger";
-  className?: string;
+  format?: KPICardProps["format"] | undefined;
+  trend?: TrendDirection | undefined;
+  variant?: "default" | "success" | "warning" | "danger" | undefined;
+  className?: string | undefined;
 }) {
   const formattedValue = formatValue(value, format);
   

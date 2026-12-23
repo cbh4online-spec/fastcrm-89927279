@@ -51,14 +51,14 @@ describe("Leitor incremental do catálogo", () => {
     const preview = previewCatalogue(text, undefined, 3);
     expect(preview.headers).toEqual(visiotechHeaders);
     expect(preview.samples).toHaveLength(3);
-    expect(preview.samples[0].name).toBe(sku);
+    expect(preview.samples[0]!["name"]).toBe(sku);
   });
 });
 
 describe("Mapeamento de imagens", () => {
   it("sugere o mapeamento da Visiotech a partir dos cabeçalhos", () => {
     const samples = [Object.fromEntries(visiotechHeaders.map((h, i) => [h, visiotechRow[i]]))];
-    const suggested = suggestImageMapping(visiotechHeaders, samples);
+    const suggested = suggestImageMapping(visiotechHeaders, samples as never);
     expect(suggested.cover_column).toBe("image_path");
     expect(suggested.gallery_column).toBe("extra_images_paths");
     expect(suggested.reference_columns).toEqual(["name"]);
@@ -104,7 +104,7 @@ describe("Linha do catálogo → imagens", () => {
     const stats = reader.end();
     expect(batches.map(b => b.length)).toEqual([2]);
     expect(stats).toMatchObject({ rows: 4, with_images: 2, without_reference: 1, without_images: 1, gallery_images: 6 });
-    expect(batches[0][1].n).toBe(2);
+    expect(batches[0]![1]!.n).toBe(2);
   });
 
   it("recusa um ficheiro cujo cabeçalho não tem as colunas escolhidas", () => {

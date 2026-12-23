@@ -80,7 +80,7 @@ export function FormBuilderMode({ fields, onFieldsChange }: FormBuilderModeProps
 
     const newFields = [...fields];
     const [removed] = newFields.splice(draggedIndex, 1);
-    newFields.splice(index, 0, removed);
+    newFields.splice(index, 0, removed!);
     onFieldsChange(newFields);
     setDraggedIndex(index);
   };
@@ -125,9 +125,9 @@ export function FormBuilderMode({ fields, onFieldsChange }: FormBuilderModeProps
                 onDragOver={(e) => handleDragOver(e, index)}
                 onDragEnd={handleDragEnd}
               >
-                <GripVertical className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
                 
-                <div className="h-8 w-8 rounded bg-muted flex items-center justify-center flex-shrink-0">
+                <div className="h-8 w-8 rounded-xs bg-muted flex items-center justify-center shrink-0">
                   <Icon className="h-4 w-4 text-muted-foreground" />
                 </div>
 

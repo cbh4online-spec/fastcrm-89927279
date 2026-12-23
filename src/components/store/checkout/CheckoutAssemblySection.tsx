@@ -1,5 +1,5 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Wrench } from "lucide-react";
-import { formatMoney } from "@/lib/money";
 import type { StoreAssemblyOffer } from "./useCheckoutPricing";
 
 export const ASSEMBLY_ON_REQUEST_LABEL = "Montagem sob orçamento";
@@ -42,9 +42,9 @@ export function CheckoutAssemblySection({ offers, selectedIds, onToggle }: Props
                   />
                   <span className="flex-1 text-sm">
                     Montagem de «{o.name}»
-                    {o.quantity > 1 ? ` (${o.quantity} un. × €${formatMoney(o.unitPrice as number)})` : ""}
+                    {o.quantity > 1 ? ` (${o.quantity} un. × ${formatStorePrice(o.unitPrice as number)})` : ""}
                   </span>
-                  <span className="text-sm font-medium">€{formatMoney((o.unitPrice as number) * o.quantity)}</span>
+                  <span className="text-sm font-medium">{formatStorePrice((o.unitPrice as number) * o.quantity)}</span>
                 </label>
               ) : (
                 <div className="flex items-start justify-between gap-2 text-sm" data-testid="checkout-assembly-on-request">

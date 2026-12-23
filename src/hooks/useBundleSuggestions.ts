@@ -23,7 +23,7 @@ function firstImage(images: unknown): string | null {
  * Sugestões de bundles AI Commerce — determinísticas, a partir dos produtos
  * reais e das relações comerciais já aprovadas no catálogo.
  */
-export function useBundleSuggestions(options?: { brand?: string | null; enabled?: boolean }) {
+export function useBundleSuggestions(options?: { brand?: string | null | undefined; enabled?: boolean | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery<BundleSuggestion[]>({

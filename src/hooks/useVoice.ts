@@ -30,7 +30,7 @@ export function useUpdateVoiceSettings() {
     mutationFn: async (updates: Partial<VoiceSettings>) => {
       const { data, error } = await supabase
         .from("voice_settings")
-        .upsert({ ...updates, workspace_id: currentWorkspace!.id })
+        .upsert({ ...updates, workspace_id: currentWorkspace!.id } as never)
         .select()
         .single();
       if (error) throw error;
@@ -117,9 +117,9 @@ export function useTTS() {
     }: {
       text: string;
       sourceType: "proposal" | "summary" | "copilot" | "custom";
-      sourceId?: string;
-      voiceId?: string;
-      useCache?: boolean;
+      sourceId?: string | undefined;
+      voiceId?: string | undefined;
+      useCache?: boolean | undefined;
     }): Promise<TTSResponse> => {
       const { data, error } = await supabase.functions.invoke(
         "elevenlabs-tts",
@@ -149,7 +149,7 @@ export function useProposalNarration(proposalId: string | undefined) {
     queryKey: ["proposal-narration", proposalId],
     queryFn: async (): Promise<{
       audio_url: string;
-      duration_seconds?: number;
+      duration_seconds?: number | undefined;
     } | null> => {
       if (!proposalId) return null;
 
@@ -173,7 +173,7 @@ export function useProposalNarration(proposalId: string | undefined) {
       return signedUrl?.signedUrl
         ? {
             audio_url: signedUrl.signedUrl,
-            duration_seconds: data.duration_seconds,
+            duration_seconds: data.duration_seconds!,
           }
         : null;
     },
@@ -182,7 +182,7 @@ export function useProposalNarration(proposalId: string | undefined) {
   });
 
   const generateNarration = useMutation({
-    mutationFn: async ({ forceRegenerate = false }: { forceRegenerate?: boolean } = {}) => {
+    mutationFn: async ({ forceRegenerate = false }: { forceRegenerate?: boolean | undefined } = {}) => {
       const { data, error } = await supabase.functions.invoke(
         "elevenlabs-proposal-token",
         {
@@ -197,7 +197,7 @@ export function useProposalNarration(proposalId: string | undefined) {
       return data as {
         audio_url: string;
         cached: boolean;
-        duration_seconds?: number;
+        duration_seconds?: number | undefined;
       };
     },
     onSuccess: () => {

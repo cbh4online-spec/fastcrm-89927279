@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { LeadContactPauseFields } from "@/lib/leads/contactPauseDisplay";
 
@@ -26,6 +26,8 @@ export function useLeadsContactPause(leadIds: (string | null | undefined)[]) {
     queryKey: ["lead-contact-pause-batch", ids],
     enabled: ids.length > 0,
     staleTime: 30_000,
+    // Ao pedir mais linhas, as pausas já lidas continuam visíveis.
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<Record<string, LeadPauseRow>> => {
       const out: Record<string, LeadPauseRow> = {};
       for (let i = 0; i < ids.length; i += 100) {

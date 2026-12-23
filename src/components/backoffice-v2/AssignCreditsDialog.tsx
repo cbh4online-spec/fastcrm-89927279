@@ -13,9 +13,9 @@ interface AssignCreditsDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workspaceId: string | null;
-  workspaceName?: string | null;
-  currentBalance?: number | null;
-  onSuccess?: () => void;
+  workspaceName?: string | null | undefined;
+  currentBalance?: number | null | undefined;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function AssignCreditsDialog({

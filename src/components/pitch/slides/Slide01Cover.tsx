@@ -29,7 +29,7 @@ export function Slide01Cover({ tokens }: { tokens: PitchTokens; pageNumber: numb
       </div>
 
       {tokens.companyLogoUrl && (
-        <div className="absolute top-20 right-20 bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+        <div className="absolute top-20 right-20 bg-white/10 backdrop-blur-xs rounded-2xl p-6 border border-white/20">
           <img src={tokens.companyLogoUrl} alt={company} className="max-h-24 max-w-[280px] object-contain" />
         </div>
       )}

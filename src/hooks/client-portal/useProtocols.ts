@@ -4,10 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import type { ProductProtocol } from "@/types/protocol";
 
 interface UseProtocolsOptions {
-  workspaceId?: string;
-  category?: string;
-  search?: string;
-  limit?: number;
+  workspaceId?: string | undefined;
+  category?: string | undefined;
+  search?: string | undefined;
+  limit?: number | undefined;
 }
 
 export function useProtocols(options: UseProtocolsOptions = {}) {
@@ -62,7 +62,7 @@ export function useProtocols(options: UseProtocolsOptions = {}) {
         ...protocol,
         products: protocol.products?.map((pp: Record<string, unknown>) => ({
           ...pp,
-          product: pp.product,
+          product: pp["product"],
         })),
       })) as ProductProtocol[];
     },
@@ -119,7 +119,7 @@ export function useProtocol(protocolId: string | undefined) {
         ...data,
         products: data.products?.map((pp: Record<string, unknown>) => ({
           ...pp,
-          product: pp.product,
+          product: pp["product"],
         })),
       } as ProductProtocol;
     },

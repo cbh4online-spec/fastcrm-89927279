@@ -2,7 +2,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { LayoutDashboard, MessageSquare, BarChart3, Zap } from "lucide-react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { useMemo } from "react";
 import { IntelligenceOverviewPanel } from "@/components/intelligence/IntelligenceOverviewPanel";
 import { AssistTab } from "@/components/intelligence/AssistTab";

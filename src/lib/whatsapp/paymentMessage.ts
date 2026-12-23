@@ -3,9 +3,9 @@
  * placeholders no formato {{name}}. Variáveis em falta caem para "".
  */
 export type PaymentMessageVars = {
-  customer_name?: string | null;
-  invoice_number?: string | null;
-  amount?: string | null;
+  customer_name?: string | null | undefined;
+  invoice_number?: string | null | undefined;
+  amount?: string | null | undefined;
   link: string;
 };
 

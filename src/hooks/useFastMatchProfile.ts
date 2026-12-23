@@ -79,7 +79,7 @@ export function useUpdateFastMatchProfile() {
       if (existing) {
         const { data, error } = await supabase
           .from("fastmatch_profiles")
-          .update(updates)
+          .update(updates as never)
           .eq("id", existing.id)
           .select()
           .single();

@@ -2,7 +2,7 @@ import { matchesDueFilter, DUE_FILTERS, DUE_FILTER_LABEL, type DueFilter } from 
 import { periodLabel } from "@/lib/dates/monthRange";
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { PageElementGate } from "@/components/shared/PageElementGate";
@@ -143,7 +143,7 @@ export default function Invoices() {
     return () => clearTimeout(t);
   }, [searchValue]);
   const invoiceFilters = useMemo(() => {
-    const f: { status?: InvoiceStatus; from?: string; to?: string; search?: string } = {};
+    const f: { status?: InvoiceStatus | undefined; from?: string | undefined; to?: string | undefined; search?: string | undefined } = {};
     if (debouncedSearch.trim().length >= 2) f.search = debouncedSearch.trim();
     if (statusFilter !== "all") f.status = statusFilter as InvoiceStatus;
     if (dateFrom) f.from = dateFrom;
@@ -305,7 +305,7 @@ export default function Invoices() {
                 onClick={clearPeriod}
                 aria-label="Remover filtro de período"
                 title="O gráfico do painel considera só faturas e recibos, sem IVA"
-                className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Período: {periodLabel(dateFrom, dateTo)}
                 <X className="h-3.5 w-3.5" />
@@ -316,7 +316,7 @@ export default function Invoices() {
                 type="button"
                 onClick={clearDue}
                 aria-label="Remover filtro de situação"
-                className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
               >
                 Situação: {DUE_FILTER_LABEL[dueFilter]}
                 <X className="h-3.5 w-3.5" />

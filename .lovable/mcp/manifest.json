@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sdk_version": "0.25.0",
+  "sdk_version": "0.25.1",
   "path": "/functions/v1/mcp",
   "auth": {
     "type": "oauth",
@@ -1389,7 +1389,7 @@
       {
         "name": "record_lead_outcome",
         "title": "Registar resultado do contacto com a lead",
-        "description": "Regista o resultado de um contacto com uma lead, como na faixa «Próximo passo» do FastCRM: guarda uma nota na ficha e ajusta o estado. «not_interested» para primeiro as sequências de tarefas da lead e passa-a a concluída; os outros resultados passam uma lead nova a «em progresso». Não envia mensagens nem arquiva.",
+        "description": "Regista o resultado de um contacto com uma lead, como na faixa «Próximo passo» do FastCRM: guarda uma nota na ficha e ajusta o estado. «not_interested» e «answered» param primeiro as sequências de tarefas da lead (para não sair o resto da sequência); «not_interested» passa-a a concluída; os outros resultados passam uma lead nova a «em progresso». Não envia mensagens nem arquiva.",
         "annotations": {
           "readOnlyHint": false,
           "destructiveHint": false,

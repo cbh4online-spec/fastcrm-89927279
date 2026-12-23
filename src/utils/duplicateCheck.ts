@@ -29,7 +29,7 @@ export async function checkDuplicate(
 
   const { data } = await query;
   if (data && data.length > 0) {
-    return data[0].name;
+    return data[0]!.name;
   }
   return null;
 }

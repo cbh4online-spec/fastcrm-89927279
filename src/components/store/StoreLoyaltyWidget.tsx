@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useLoyaltyBalance, usePublicLoyaltySettings } from "@/hooks/useStoreLoyalty";
@@ -6,8 +6,8 @@ import { useLoyaltyBalance, usePublicLoyaltySettings } from "@/hooks/useStoreLoy
 interface StoreLoyaltyWidgetProps {
   workspaceId: string;
   workspaceSlug: string;
-  productPrice?: number;
-  compact?: boolean;
+  productPrice?: number | undefined;
+  compact?: boolean | undefined;
 }
 
 export function StoreLoyaltyWidget({

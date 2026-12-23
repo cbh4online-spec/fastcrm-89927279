@@ -28,15 +28,15 @@ import { buildButtonParityUpdate, type CategoryRef } from "@/lib/products/aiComm
 export interface BulkEnrichTarget {
   id: string;
   name: string;
-  sku?: string | null;
+  sku?: string | null | undefined;
 }
 
 export type BulkEnrichItemStatus = "pending" | "running" | "done" | "skipped" | "error";
 
 export interface BulkEnrichItem extends BulkEnrichTarget {
   status: BulkEnrichItemStatus;
-  message?: string;
-  fieldsFilled?: number;
+  message?: string | undefined;
+  fieldsFilled?: number | undefined;
 }
 
 export interface BulkEnrichOptions {
@@ -45,9 +45,9 @@ export interface BulkEnrichOptions {
   /** Ativa a camada AI Commerce nos produtos processados. */
   enableAICommerce: boolean;
   /** Mapa id → data da última validação AI Commerce. */
-  alreadyEnriched?: Record<string, string>;
+  alreadyEnriched?: Record<string, string> | undefined;
   /** true = reprocessa também os já enriquecidos. */
-  forceReenrich?: boolean;
+  forceReenrich?: boolean | undefined;
 }
 
 const DELAY_MS = 300;
@@ -135,11 +135,11 @@ export function useBulkAICommerceEnrich() {
               const { data: found } = await supabase.functions.invoke("ai-product-assistant", {
                 body: { mode: "sku-search", sku: String(snapshot.sku).trim(), workspaceId: currentWorkspace.id },
               });
-              const result = (found as { success?: boolean; data?: CodeSearchResult } | null);
+              const result = (found as { success?: boolean | undefined; data?: CodeSearchResult | undefined } | null);
               if (result?.success && result.data) {
                 const codePatch = buildEditParityPatch(snapshot, result.data, null);
                 // A categoria vem do «Preencher com IA», só de entre as existentes.
-                delete codePatch.category;
+                delete codePatch["category"];
                 if (Object.keys(codePatch).length > 0) {
                   const { error: codeError } = await supabase.from("products").update(codePatch as never).eq("id", target.id);
                   if (!codeError) codeFields = Object.keys(codePatch).length;
@@ -154,8 +154,8 @@ export function useBulkAICommerceEnrich() {
             body: { productId: target.id, baseUrl },
           });
 
-          const code = (data as { error?: string } | null)?.error;
-          const suggestion = (data as { suggestion?: AICommerceSuggestion } | null)?.suggestion;
+          const code = (data as { error?: string | undefined } | null)?.error;
+          const suggestion = (data as { suggestion?: AICommerceSuggestion | undefined } | null)?.suggestion;
 
           if (fnError || code || !suggestion) {
             patchItem(target.id, {
@@ -197,7 +197,7 @@ export function useBulkAICommerceEnrich() {
 
           const { error: aiError } = await supabase.from("product_ai_commerce").upsert(
             {
-              workspace_id: (row.workspace_id as string) ?? currentWorkspace.id,
+              workspace_id: (row["workspace_id"] as string) ?? currentWorkspace.id,
               product_id: target.id,
               ...(options.enableAICommerce ? { ai_commerce_enabled: true } : {}),
               ai_title: suggestion.ai_title || null,
@@ -238,7 +238,7 @@ export function useBulkAICommerceEnrich() {
           const index = cursor;
           cursor += 1;
           if (index >= targets.length) return;
-          await processTarget(targets[index]);
+          await processTarget(targets[index]!);
           await sleep(DELAY_MS);
         }
       };

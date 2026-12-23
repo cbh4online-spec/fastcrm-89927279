@@ -8,7 +8,7 @@ import { TemplateGalleryFilters } from "@/components/ebooks/templates/TemplateGa
 import { TemplatePreviewModal } from "@/components/ebooks/templates/TemplatePreviewModal";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/common/PageHeader";
 import type { EbookTemplate, LayoutKey } from "@/types/ebook-templates";

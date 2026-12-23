@@ -11,9 +11,9 @@ interface StoreProductOptionsPickerProps {
   value: OptionSelection;
   onChange: (next: OptionSelection) => void;
   /** Mostra os avisos das escolhas obrigatórias em falta (depois de tentar adicionar). */
-  showErrors?: boolean;
-  disabled?: boolean;
-  currency?: string;
+  showErrors?: boolean | undefined;
+  disabled?: boolean | undefined;
+  currency?: string | undefined;
 }
 
 /** Até este número de valores mostram-se botões; acima, uma lista. */

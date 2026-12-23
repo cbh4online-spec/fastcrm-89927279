@@ -73,7 +73,7 @@ type WorkspaceRole = "admin" | "agency" | "agent" | "owner" | "viewer";
 
 const groupedMenus = MENUS.reduce((acc, menu) => {
   if (!acc[menu.group]) acc[menu.group] = [];
-  acc[menu.group].push(menu);
+  acc[menu.group]!.push(menu);
   return acc;
 }, {} as Record<string, typeof MENUS>);
 
@@ -119,7 +119,7 @@ export function MenuPermissionsSection() {
       supabase.rpc("log_admin_action", {
         p_action_type: "permissions_updated",
         p_target_type: "menu_permissions",
-        p_target_id: null,
+        p_target_id: null!,
         p_details: { changes_count: changes.length, changes },
       });
     },
@@ -170,7 +170,7 @@ export function MenuPermissionsSection() {
     
     pendingChanges.forEach((value, key) => {
       const [role, menu_key] = key.split(":");
-      changes.push({ role: role as WorkspaceRole, menu_key, ...value });
+      changes.push({ role: role as WorkspaceRole, menu_key: menu_key!, ...value });
     });
     
     if (changes.length > 0) {

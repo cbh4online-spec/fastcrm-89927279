@@ -14,7 +14,7 @@ import type {
 
 // Helper to normalize field data from DB
 function normalizeField(field: Record<string, unknown>): ManagedField {
-  const options = field.options;
+  const options = field["options"];
   let normalizedOptions: string[] = [];
   
   if (Array.isArray(options)) {
@@ -36,29 +36,29 @@ function normalizeField(field: Record<string, unknown>): ManagedField {
   }
 
   return {
-    id: field.id as string,
-    workspace_id: field.workspace_id as string,
-    entity_type: (field.entity_type as string) as FieldEntityType,
-    name: field.name as string,
-    label: (field.label as string) || (field.name as string),
-    internal_name: (field.internal_name as string) || (field.name as string).toLowerCase().replace(/\s+/g, '_'),
-    field_type: field.field_type as ManagedField['field_type'],
+    id: field["id"] as string,
+    workspace_id: field["workspace_id"] as string,
+    entity_type: (field["entity_type"] as string) as FieldEntityType,
+    name: field["name"] as string,
+    label: (field["label"] as string) || (field["name"] as string),
+    internal_name: (field["internal_name"] as string) || (field["name"] as string).toLowerCase().replace(/\s+/g, '_'),
+    field_type: field["field_type"] as ManagedField['field_type'],
     options: normalizedOptions,
-    required: (field.required as boolean) || false,
-    is_unique: (field.is_unique as boolean) || false,
-    position: (field.position as number) || 0,
-    origin: ((field.origin as string) || 'manual') as FieldOrigin,
-    is_visible: field.is_visible !== false,
-    section: (field.section as string) || 'general',
-    formatting_config: (field.formatting_config as FormattingConfig) || {},
-    auto_format: field.auto_format !== false,
-    industry_labels: (field.industry_labels as Record<string, string>) || {},
-    permissions: (field.permissions as FieldPermissions) || { view: [], edit: [] },
-    is_system: (field.is_system as boolean) || false,
-    is_archived: (field.is_archived as boolean) || false,
-    created_by: field.created_by as string | undefined,
-    created_at: field.created_at as string,
-    updated_at: field.updated_at as string,
+    required: (field["required"] as boolean) || false,
+    is_unique: (field["is_unique"] as boolean) || false,
+    position: (field["position"] as number) || 0,
+    origin: ((field["origin"] as string) || 'manual') as FieldOrigin,
+    is_visible: field["is_visible"] !== false,
+    section: (field["section"] as string) || 'general',
+    formatting_config: (field["formatting_config"] as FormattingConfig) || {},
+    auto_format: field["auto_format"] !== false,
+    industry_labels: (field["industry_labels"] as Record<string, string>) || {},
+    permissions: (field["permissions"] as FieldPermissions) || { view: [], edit: [] },
+    is_system: (field["is_system"] as boolean) || false,
+    is_archived: (field["is_archived"] as boolean) || false,
+    created_by: field["created_by"] as string | undefined,
+    created_at: field["created_at"] as string,
+    updated_at: field["updated_at"] as string,
   };
 }
 
@@ -164,7 +164,7 @@ export function useCreateManagedField() {
         action: 'created',
         new_values: data,
         performed_by: userId,
-      });
+      } as never);
 
       return normalizeField(data);
     },
@@ -204,26 +204,26 @@ export function useUpdateManagedField() {
       const updateData: Record<string, unknown> = {};
       
       // Copy simple fields
-      if (updates.name !== undefined) updateData.name = updates.name;
-      if (updates.label !== undefined) updateData.label = updates.label;
-      if (updates.options !== undefined) updateData.options = updates.options;
-      if (updates.required !== undefined) updateData.required = updates.required;
-      if (updates.is_unique !== undefined) updateData.is_unique = updates.is_unique;
-      if (updates.position !== undefined) updateData.position = updates.position;
-      if (updates.is_visible !== undefined) updateData.is_visible = updates.is_visible;
-      if (updates.section !== undefined) updateData.section = updates.section;
-      if (updates.auto_format !== undefined) updateData.auto_format = updates.auto_format;
-      if (updates.is_archived !== undefined) updateData.is_archived = updates.is_archived;
+      if (updates.name !== undefined) updateData["name"] = updates.name;
+      if (updates.label !== undefined) updateData["label"] = updates.label;
+      if (updates.options !== undefined) updateData["options"] = updates.options;
+      if (updates.required !== undefined) updateData["required"] = updates.required;
+      if (updates.is_unique !== undefined) updateData["is_unique"] = updates.is_unique;
+      if (updates.position !== undefined) updateData["position"] = updates.position;
+      if (updates.is_visible !== undefined) updateData["is_visible"] = updates.is_visible;
+      if (updates.section !== undefined) updateData["section"] = updates.section;
+      if (updates.auto_format !== undefined) updateData["auto_format"] = updates.auto_format;
+      if (updates.is_archived !== undefined) updateData["is_archived"] = updates.is_archived;
       
       // Handle JSONB fields with proper serialization
       if (updates.formatting_config) {
-        updateData.formatting_config = JSON.parse(JSON.stringify(updates.formatting_config));
+        updateData["formatting_config"] = JSON.parse(JSON.stringify(updates.formatting_config));
       }
       if (updates.industry_labels) {
-        updateData.industry_labels = JSON.parse(JSON.stringify(updates.industry_labels));
+        updateData["industry_labels"] = JSON.parse(JSON.stringify(updates.industry_labels));
       }
       if (updates.permissions) {
-        updateData.permissions = JSON.parse(JSON.stringify(updates.permissions));
+        updateData["permissions"] = JSON.parse(JSON.stringify(updates.permissions));
       }
 
       const { data, error } = await workspaceClient
@@ -244,7 +244,7 @@ export function useUpdateManagedField() {
           old_values: oldData,
           new_values: data,
           performed_by: userId,
-        });
+        } as never);
       }
 
       return normalizeField(data);
@@ -286,7 +286,7 @@ export function useArchiveField() {
           workspace_id: currentWorkspace.id,
           action: 'archived',
           performed_by: userId,
-        });
+        } as never);
       }
     },
     onSuccess: () => {
@@ -325,7 +325,7 @@ export function useRestoreField() {
           workspace_id: currentWorkspace.id,
           action: 'restored',
           performed_by: userId,
-        });
+        } as never);
       }
     },
     onSuccess: () => {

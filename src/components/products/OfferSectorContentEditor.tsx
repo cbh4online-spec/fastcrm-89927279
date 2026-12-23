@@ -114,8 +114,8 @@ function IngredientList({
   items,
   onChange,
 }: {
-  items: { name: string; role?: string }[];
-  onChange: (v: { name: string; role?: string }[]) => void;
+  items: { name: string; role?: string | undefined }[];
+  onChange: (v: { name: string; role?: string | undefined }[]) => void;
 }) {
   return (
     <Card className="p-4 space-y-3">
@@ -181,7 +181,7 @@ function StepList({
   placeholderTitle: string;
   items: OfferStepItem[];
   onChange: (v: OfferStepItem[]) => void;
-  footer?: React.ReactNode;
+  footer?: React.ReactNode | undefined;
 }) {
   return (
     <Card className="p-4 space-y-3">
@@ -245,8 +245,8 @@ function InstructorEditor({
   value,
   onChange,
 }: {
-  value: { name?: string; bio?: string; photoUrl?: string };
-  onChange: (v: { name?: string; bio?: string; photoUrl?: string }) => void;
+  value: { name?: string | undefined; bio?: string | undefined; photoUrl?: string | undefined };
+  onChange: (v: { name?: string | undefined; bio?: string | undefined; photoUrl?: string | undefined }) => void;
 }) {
   return (
     <Card className="p-4 space-y-3">
@@ -287,8 +287,8 @@ function SessionList({
   items,
   onChange,
 }: {
-  items: { date?: string; time?: string; location?: string; seats?: string }[];
-  onChange: (v: { date?: string; time?: string; location?: string; seats?: string }[]) => void;
+  items: { date?: string | undefined; time?: string | undefined; location?: string | undefined; seats?: string | undefined }[];
+  onChange: (v: { date?: string | undefined; time?: string | undefined; location?: string | undefined; seats?: string | undefined }[]) => void;
 }) {
   return (
     <Card className="p-4 space-y-3">

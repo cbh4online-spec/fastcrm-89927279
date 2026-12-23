@@ -20,7 +20,7 @@ export function useWhatsAppStopSignals(workspaceId?: string | null, phone?: stri
       ]);
       if (opt.error) throw opt.error;
       if (cons.error) throw cons.error;
-      const last = (cons.data ?? [])[0] as { status?: string } | undefined;
+      const last = (cons.data ?? [])[0] as { status?: string | undefined } | undefined;
       return { optedOut: (opt.data ?? []).length > 0, consentRevoked: last?.status === "revoked", consentGranted: last?.status === "granted" };
     },
   });

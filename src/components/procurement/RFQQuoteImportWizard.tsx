@@ -383,7 +383,7 @@ function ImportLineRow({
                     await onUpdateMatch(line.id, item.id);
                     setOpen(false);
                   }}
-                  className="w-full text-left p-2 rounded hover:bg-accent text-sm"
+                  className="w-full text-left p-2 rounded-xs hover:bg-accent text-sm"
                 >
                   <span className="font-medium">{item.products?.name || item.product_name || "Item"}</span>
                   {(item.products?.sku || item.sku) && (

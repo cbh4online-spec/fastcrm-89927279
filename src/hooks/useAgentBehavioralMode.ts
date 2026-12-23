@@ -149,11 +149,11 @@ export function useAgentBehavioralMode() {
     entityId: string,
     entityData?: Record<string, unknown>,
     overrides?: {
-      pipelineStage?: string;
-      dealValue?: number;
-      isPreAction?: boolean;
-      actionType?: string;
-      forceMode?: BehavioralMode;
+      pipelineStage?: string | undefined;
+      dealValue?: number | undefined;
+      isPreAction?: boolean | undefined;
+      actionType?: string | undefined;
+      forceMode?: BehavioralMode | undefined;
     }
   ): ModeSelectionResult => {
     // Build context
@@ -336,7 +336,7 @@ export function useUserModePreferences() {
   const setTemporaryOverride = useCallback(async (params: {
     mode: BehavioralMode;
     reason: string;
-    durationMinutes?: number;
+    durationMinutes?: number | undefined;
   }) => {
     if (!workspaceId || !userId) throw new Error('User/Workspace not found');
     

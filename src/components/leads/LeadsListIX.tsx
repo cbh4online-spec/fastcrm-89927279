@@ -14,7 +14,7 @@ import { EntityArchiveBlockActions, EntityArchiveBlockDialogs, type EntityAction
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreHorizontal, Pencil } from "lucide-react";
 import { RenameEntityDialog, type RenameEntityTarget } from "@/components/entity/RenameEntityDialog";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -421,7 +421,7 @@ export function LeadsListIX() {
           </Button>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="h-12 rounded-full bg-primary px-6 max-md:h-10 max-md:flex-1 text-sm font-semibold shadow-sm hover:bg-primary/90"
+            className="h-12 rounded-full bg-primary px-6 max-md:h-10 max-md:flex-1 text-sm font-semibold shadow-xs hover:bg-primary/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Criar Lead
@@ -459,7 +459,7 @@ export function LeadsListIX() {
             <div className="flex items-center gap-2">
               <EntityArchiveFilter value={archiveState} onChange={(v) => { setArchiveState(v); setPage(0); }} />
               <EntityFacetFilters facets={facets} />
-              <TableViewsMenu storageKey="leads-ix" getState={() => ({ visibleColumns: columns, columnOrder: columns, filters: { sourceFilter, tagFilter, statusFilter, temperatureFilter, icpFilter, presenceFilter }, sortValue: `${sortBy}:${sortDir}`, searchValue: search })} onApply={(v) => { const fv = v.filters as Record<string, unknown>; setSourceFilter(Array.isArray(fv.sourceFilter) ? fv.sourceFilter as string[] : []); setTagFilter(Array.isArray(fv.tagFilter) ? fv.tagFilter as string[] : []); setStatusFilter(Array.isArray(fv.statusFilter) ? fv.statusFilter as string[] : []); setTemperatureFilter(Array.isArray(fv.temperatureFilter) ? fv.temperatureFilter as string[] : []); setIcpFilter(Array.isArray(fv.icpFilter) ? fv.icpFilter as string[] : []); setPresenceFilter(Array.isArray(fv.presenceFilter) ? fv.presenceFilter as string[] : []); if (v.visibleColumns?.length) setColumns(v.visibleColumns as any); if (v.sortValue) { const [b, d] = v.sortValue.split(":"); setSortBy(b as SortKey); setSortDir(d === "desc" ? "desc" : "asc"); } setSearch(v.searchValue ?? ""); setPage(0); }} />
+              <TableViewsMenu storageKey="leads-ix" getState={() => ({ visibleColumns: columns, columnOrder: columns, filters: { sourceFilter, tagFilter, statusFilter, temperatureFilter, icpFilter, presenceFilter }, sortValue: `${sortBy}:${sortDir}`, searchValue: search })} onApply={(v) => { const fv = v.filters as Record<string, unknown>; setSourceFilter(Array.isArray(fv["sourceFilter"]) ? fv["sourceFilter"] as string[] : []); setTagFilter(Array.isArray(fv["tagFilter"]) ? fv["tagFilter"] as string[] : []); setStatusFilter(Array.isArray(fv["statusFilter"]) ? fv["statusFilter"] as string[] : []); setTemperatureFilter(Array.isArray(fv["temperatureFilter"]) ? fv["temperatureFilter"] as string[] : []); setIcpFilter(Array.isArray(fv["icpFilter"]) ? fv["icpFilter"] as string[] : []); setPresenceFilter(Array.isArray(fv["presenceFilter"]) ? fv["presenceFilter"] as string[] : []); if (v.visibleColumns?.length) setColumns(v.visibleColumns as any); if (v.sortValue) { const [b, d] = v.sortValue.split(":"); setSortBy(b as SortKey); setSortDir(d === "desc" ? "desc" : "asc"); } setSearch(v.searchValue ?? ""); setPage(0); }} />
               <div className="hidden md:block"><LeadsColumnsPicker value={columns} onChange={setColumns} /></div>
             </div>
           }
@@ -516,7 +516,7 @@ export function LeadsListIX() {
                 navigate(`/dashboard/leads/${lead.id}`);
               }}
               className={cn(
-                "flex cursor-pointer items-center gap-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 md:overflow-x-auto rounded-xl border border-border px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/40 hover:shadow-md",
+                "flex cursor-pointer items-center gap-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 md:overflow-x-auto rounded-xl border border-border px-4 py-3 shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/40 hover:shadow-md",
                 idx % 2 === 1 ? "bg-muted/20" : "bg-card",
                 ((lead as any).is_blocked || (lead as any).archived_at) && "opacity-60",
                 selection.isSelected(lead.id) && "border-primary/50 bg-primary/5",

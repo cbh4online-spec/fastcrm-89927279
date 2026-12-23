@@ -35,19 +35,19 @@ export interface CreateCustomFieldInput {
   entity_type: CustomFieldEntityType;
   name: string;
   field_type: CustomFieldType;
-  options?: string[];
-  required?: boolean;
-  is_unique?: boolean;
-  position?: number;
+  options?: string[] | undefined;
+  required?: boolean | undefined;
+  is_unique?: boolean | undefined;
+  position?: number | undefined;
 }
 
 export interface UpdateCustomFieldInput {
   id: string;
-  name?: string;
-  options?: string[];
-  required?: boolean;
-  is_unique?: boolean;
-  position?: number;
+  name?: string | undefined;
+  options?: string[] | undefined;
+  required?: boolean | undefined;
+  is_unique?: boolean | undefined;
+  position?: number | undefined;
 }
 
 
@@ -182,7 +182,7 @@ export function useUpdateCustomField() {
 
       const { data, error } = await workspaceClient
         .from("custom_fields")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();
@@ -280,7 +280,7 @@ export function useReorderCustomFields() {
           workspace_id: currentWorkspace.id,
           type: 'CUSTOM_FIELD.REORDERED',
           entity_kind: 'custom_field',
-          entity_id: fields[0].id,
+          entity_id: fields[0]!.id,
           source_module: 'core-custom-fields',
           payload: { count: fields.length },
         });
@@ -331,9 +331,9 @@ export function useSetCustomFieldValue() {
       customFieldId: string; 
       entityId: string; 
       value: unknown;
-      fieldName?: string;
-      isUnique?: boolean;
-      origin?: string;
+      fieldName?: string | undefined;
+      isUnique?: boolean | undefined;
+      origin?: string | undefined;
     }) => {
       // Check for uniqueness if the field requires it
       if (isUnique && value !== null && value !== undefined && value !== "") {
@@ -404,7 +404,7 @@ export function useCustomFieldValuesForEntities(entityIds: string[]) {
         if (!grouped[value.entity_id]) {
           grouped[value.entity_id] = [];
         }
-        grouped[value.entity_id].push(value as CustomFieldValue & { custom_field: CustomField });
+        grouped[value.entity_id]!.push(value as CustomFieldValue & { custom_field: CustomField });
       }
       
       return grouped;

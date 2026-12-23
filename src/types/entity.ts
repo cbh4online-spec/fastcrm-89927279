@@ -4,48 +4,48 @@ export type EntityType = 'lead' | 'contact' | 'company';
 export interface EntityBase {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  tags?: string[] | null;
-  notes?: string | null;
-  source?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  tags?: string[] | null | undefined;
+  notes?: string | null | undefined;
+  source?: string | null | undefined;
   created_at: string;
   updated_at: string;
   created_by: string;
   workspace_id: string;
   // AI fields
-  ai_temperature?: string | null;
-  ai_insight?: string | null;
-  ai_next_action?: string | null;
-  ai_next_action_type?: string | null;
-  ai_analyzed_at?: string | null;
+  ai_temperature?: string | null | undefined;
+  ai_insight?: string | null | undefined;
+  ai_next_action?: string | null | undefined;
+  ai_next_action_type?: string | null | undefined;
+  ai_analyzed_at?: string | null | undefined;
   // Scores
-  lead_score?: number | null;
-  contact_score?: number | null;
-  company_score?: number | null;
-  conversion_probability?: number | null;
-  estimated_value?: number | null;
+  lead_score?: number | null | undefined;
+  contact_score?: number | null | undefined;
+  company_score?: number | null | undefined;
+  conversion_probability?: number | null | undefined;
+  estimated_value?: number | null | undefined;
 }
 
 export interface LeadEntity extends EntityBase {
   status: 'new' | 'in_progress' | 'completed';
-  company?: string | null;
+  company?: string | null | undefined;
 }
 
 export interface ContactEntity extends EntityBase {
-  company?: string | null;
-  job_title?: string | null;
-  ai_contact_type?: string | null;
+  company?: string | null | undefined;
+  job_title?: string | null | undefined;
+  ai_contact_type?: string | null | undefined;
 }
 
 export interface CompanyEntity extends EntityBase {
-  website?: string | null;
-  industry?: string | null;
-  size?: string | null;
-  address?: string | null;
-  annual_revenue?: number | null;
-  employee_count?: number | null;
-  ai_company_type?: string | null;
+  website?: string | null | undefined;
+  industry?: string | null | undefined;
+  size?: string | null | undefined;
+  address?: string | null | undefined;
+  annual_revenue?: number | null | undefined;
+  employee_count?: number | null | undefined;
+  ai_company_type?: string | null | undefined;
 }
 
 export type Entity = LeadEntity | ContactEntity | CompanyEntity;
@@ -99,7 +99,7 @@ export interface MenuItemConfig {
   label: string;
   icon: string;
   visible: boolean;
-  emptyStateMessage?: string;
+  emptyStateMessage?: string | undefined;
 }
 
 // AI Suggestion action types
@@ -109,5 +109,5 @@ export interface AISuggestionAction {
   label: string;
   description: string;
   priority: 'high' | 'medium' | 'low';
-  data?: Record<string, unknown>;
+  data?: Record<string, unknown> | undefined;
 }

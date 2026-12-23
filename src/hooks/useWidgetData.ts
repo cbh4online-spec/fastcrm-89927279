@@ -8,15 +8,15 @@ import { getSourceLabel } from "@/lib/leadSourceLabels";
 export interface WidgetDataPoint {
   label: string;
   value: number;
-  group?: string;
+  group?: string | undefined;
 }
 
-async function fetchDatasetRows(dataset: string, workspaceId: string, filters: Record<string, any>, globalFilters?: { dateFrom?: string; dateTo?: string }) {
+async function fetchDatasetRows(dataset: string, workspaceId: string, filters: Record<string, any>, globalFilters?: { dateFrom?: string | undefined; dateTo?: string | undefined }) {
   const applyFilters = (q: any) => {
-    if (filters.status) q = q.eq("status", filters.status);
-    if (filters.date_range === "current_quarter") {
+    if (filters["status"]) q = q.eq("status", filters["status"]);
+    if (filters["date_range"] === "current_quarter") {
       q = q.gte("created_at", startOfQuarter(new Date()).toISOString());
-    } else if (filters.date_range === "last_quarter") {
+    } else if (filters["date_range"] === "last_quarter") {
       const lastQ = subQuarters(new Date(), 1);
       q = q.gte("created_at", startOfQuarter(lastQ).toISOString()).lt("created_at", startOfQuarter(new Date()).toISOString());
     }
@@ -37,7 +37,7 @@ async function fetchDatasetRows(dataset: string, workspaceId: string, filters: R
   return result.data || [];
 }
 
-export function useWidgetData(widget: ReportWidget | null, globalFilters?: { dateFrom?: string; dateTo?: string }) {
+export function useWidgetData(widget: ReportWidget | null, globalFilters?: { dateFrom?: string | undefined; dateTo?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({

@@ -19,10 +19,10 @@ export interface ServiceRetainer {
   status: "active" | "paused" | "ended";
   notes: string | null;
   created_at: string;
-  companies?: { name: string } | null;
+  companies?: { name: string } | null | undefined;
 }
 
-export type RetainerInput = Pick<ServiceRetainer, "name" | "company_id" | "monthly_fee" | "included_hours" | "overage_hourly_rate" | "start_date" | "status"> & { notes?: string | null; end_date?: string | null };
+export type RetainerInput = Pick<ServiceRetainer, "name" | "company_id" | "monthly_fee" | "included_hours" | "overage_hourly_rate" | "start_date" | "status"> & { notes?: string | null | undefined; end_date?: string | null | undefined };
 
 const KEY = "service-retainers";
 const db = supabase as any;
@@ -57,7 +57,7 @@ export function useSaveRetainer() {
   const { currentWorkspace: ws } = useWorkspace();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, input }: { id?: string; input: RetainerInput }) => {
+    mutationFn: async ({ id, input }: { id?: string | undefined; input: RetainerInput }) => {
       if (!ws?.id) throw new Error("Sem espaço de trabalho");
       if (id) {
         const { error } = await db.from("service_retainers").update(input).eq("id", id);
@@ -82,7 +82,7 @@ export function useRetainerEntries(retainerId: string | undefined, monthKey: str
     enabled: !!retainerId,
     queryFn: async (): Promise<RetainerEntry[]> => {
       const [y, m] = monthKey.split("-").map(Number);
-      const { from, to } = monthRange(y, m);
+      const { from, to } = monthRange(y!, m!);
       // margem de 1 dia para converter instantes UTC para datas de Lisboa
       const fromTs = new Date(`${from}T00:00:00Z`); fromTs.setUTCDate(fromTs.getUTCDate() - 1);
       const toTs = new Date(`${to}T23:59:59Z`); toTs.setUTCDate(toTs.getUTCDate() + 1);
@@ -184,7 +184,7 @@ export function useLogRetainerTime() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
-      retainer: ServiceRetainer; kind: "project" | "ticket"; parentId: string; taskId?: string | null;
+      retainer: ServiceRetainer; kind: "project" | "ticket"; parentId: string; taskId?: string | null | undefined;
       date: string; minutes: number; description: string; billable: boolean;
     }) => {
       if (input.minutes <= 0 || input.minutes > 24 * 60) throw new Error("Duração inválida (máx. 24h)");
@@ -312,7 +312,7 @@ export function useCreateRetainerDraftInvoice() {
         client_tax_id: company.tax_id || null,
         client_address: [company.address, company.postal_code, company.city, company.country].filter(Boolean).join(", ") || null,
         issue_date: today, due_date: lisbonDate(due.toISOString()),
-        subtotal, tax_rate: lines[0].tax_rate, tax_amount: taxAmount, discount_amount: 0, total: r2(subtotal + taxAmount), currency: "EUR",
+        subtotal, tax_rate: lines[0]!.tax_rate, tax_amount: taxAmount, discount_amount: 0, total: r2(subtotal + taxAmount), currency: "EUR",
         notes: `Avença ${retainer.name} — ${m}/${y}. Rascunho gerado a partir do extrato de horas. ${tag}`,
         created_by: u.user.id,
       }).select("id, invoice_number").single();
@@ -365,7 +365,7 @@ export function useProjectTasks(projectId: string | undefined) {
 export function useCreateTicketFromTask() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { task: { id: string; title: string; description?: string | null }; project: { id: string; workspace_id: string; company_id?: string | null; contact_id?: string | null; retainer_id?: string | null } }) => {
+    mutationFn: async (input: { task: { id: string; title: string; description?: string | null | undefined }; project: { id: string; workspace_id: string; company_id?: string | null | undefined; contact_id?: string | null | undefined; retainer_id?: string | null | undefined } }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Sessão expirada");
       const { data, error } = await db.from("support_tickets").insert({
@@ -386,7 +386,7 @@ export function useCreateTicketFromTask() {
 export function useCreateProjectTask() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { projectId: string; workspaceId: string; title: string; estimatedHours?: number | null; visible: boolean }) => {
+    mutationFn: async (input: { projectId: string; workspaceId: string; title: string; estimatedHours?: number | null | undefined; visible: boolean }) => {
       const t = input.title.trim();
       if (t.length < 3 || t.length > 200) throw new Error("Indique um nome entre 3 e 200 caracteres");
       const { data: { user } } = await supabase.auth.getUser();

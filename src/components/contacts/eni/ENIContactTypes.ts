@@ -29,7 +29,7 @@ export interface EmailEntry {
   email: string;
   primary: boolean;
   type: 'work' | 'personal' | 'other';
-  verified?: boolean;
+  verified?: boolean | undefined;
 }
 
 export interface PhoneEntry {
@@ -41,119 +41,119 @@ export interface PhoneEntry {
 export interface ENIContact {
   id: string;
   name: string;
-  first_name?: string | null;
-  last_name?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  emails?: EmailEntry[];
-  phones?: PhoneEntry[];
+  first_name?: string | null | undefined;
+  last_name?: string | null | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  emails?: EmailEntry[] | undefined;
+  phones?: PhoneEntry[] | undefined;
   
   // Entity Type
   entity_type: EntityType;
   
   // Identification
-  tax_id?: string | null;
-  birth_date?: string | null;
-  commercial_name?: string | null;
-  has_whatsapp?: boolean;
-  whatsapp_number?: string | null;
+  tax_id?: string | null | undefined;
+  birth_date?: string | null | undefined;
+  commercial_name?: string | null | undefined;
+  has_whatsapp?: boolean | undefined;
+  whatsapp_number?: string | null | undefined;
   
   // Address
-  address?: string | null;
-  address_number?: string | null;
-  address_floor?: string | null;
-  city?: string | null;
-  postal_code?: string | null;
-  region?: string | null;
-  country?: string | null;
-  is_fiscal_address?: boolean;
-  timezone?: string | null;
+  address?: string | null | undefined;
+  address_number?: string | null | undefined;
+  address_floor?: string | null | undefined;
+  city?: string | null | undefined;
+  postal_code?: string | null | undefined;
+  region?: string | null | undefined;
+  country?: string | null | undefined;
+  is_fiscal_address?: boolean | undefined;
+  timezone?: string | null | undefined;
   
   // Professional Profile (ENI)
-  cae_code?: string | null;
-  cae_description?: string | null;
-  business_area?: string | null;
-  fiscal_regime?: string | null;
-  activity_start_date?: string | null;
-  client_types?: ClientTypes | null;
+  cae_code?: string | null | undefined;
+  cae_description?: string | null | undefined;
+  business_area?: string | null | undefined;
+  fiscal_regime?: string | null | undefined;
+  activity_start_date?: string | null | undefined;
+  client_types?: ClientTypes | null | undefined;
   
   // Commercial Profile
-  client_status?: ClientStatus | null;
-  lead_status?: LeadStatus | null;
-  client_since?: string | null;
-  abc_category?: ABCCategory;
-  lead_source?: string | null;
-  source?: string | null;
-  assigned_to?: string | null;
-  price_tier_id?: string | null;
+  client_status?: ClientStatus | null | undefined;
+  lead_status?: LeadStatus | null | undefined;
+  client_since?: string | null | undefined;
+  abc_category?: ABCCategory | undefined;
+  lead_source?: string | null | undefined;
+  source?: string | null | undefined;
+  assigned_to?: string | null | undefined;
+  price_tier_id?: string | null | undefined;
   
   // Financial
-  payment_conditions?: string | null;
-  preferred_payment_method?: string | null;
-  credit_limit?: number | null;
-  credit_active?: boolean;
+  payment_conditions?: string | null | undefined;
+  preferred_payment_method?: string | null | undefined;
+  credit_limit?: number | null | undefined;
+  credit_active?: boolean | undefined;
   
   // Commercial History
-  total_revenue?: number | null;
-  sales_2023?: number | null;
-  sales_2024?: number | null;
-  sales_2025?: number | null;
-  sales_2026?: number | null;
-  average_ticket?: number | null;
-  last_purchase_date?: string | null;
-  commercial_history_updated_at?: string | null;
-  commercial_history_updated_by?: string | null;
+  total_revenue?: number | null | undefined;
+  sales_2023?: number | null | undefined;
+  sales_2024?: number | null | undefined;
+  sales_2025?: number | null | undefined;
+  sales_2026?: number | null | undefined;
+  average_ticket?: number | null | undefined;
+  last_purchase_date?: string | null | undefined;
+  commercial_history_updated_at?: string | null | undefined;
+  commercial_history_updated_by?: string | null | undefined;
   
   // Scores
-  icp_fit_score?: number | null;
-  engagement_score?: number | null;
-  pare_score?: number | null;
+  icp_fit_score?: number | null | undefined;
+  engagement_score?: number | null | undefined;
+  pare_score?: number | null | undefined;
   
   // AI Fields
-  ai_temperature?: string | null;
-  ai_insight?: string | null;
-  ai_next_action?: string | null;
-  ai_next_action_type?: string | null;
-  ai_analyzed_at?: string | null;
-  ai_summary?: string | null;
-  ai_tags?: string[] | null;
-  ai_pain_points?: Record<string, unknown> | null;
-  ai_recommendations?: Record<string, unknown> | null;
-  ai_risk_flags?: Record<string, unknown> | null;
-  ai_last_enriched_at?: string | null;
-  contact_score?: number | null;
-  conversion_probability?: number | null;
-  estimated_value?: number | null;
-  ai_contact_type?: string | null;
+  ai_temperature?: string | null | undefined;
+  ai_insight?: string | null | undefined;
+  ai_next_action?: string | null | undefined;
+  ai_next_action_type?: string | null | undefined;
+  ai_analyzed_at?: string | null | undefined;
+  ai_summary?: string | null | undefined;
+  ai_tags?: string[] | null | undefined;
+  ai_pain_points?: Record<string, unknown> | null | undefined;
+  ai_recommendations?: Record<string, unknown> | null | undefined;
+  ai_risk_flags?: Record<string, unknown> | null | undefined;
+  ai_last_enriched_at?: string | null | undefined;
+  contact_score?: number | null | undefined;
+  conversion_probability?: number | null | undefined;
+  estimated_value?: number | null | undefined;
+  ai_contact_type?: string | null | undefined;
   
   // Preferences & Consent
-  contact_preferences?: Record<string, boolean> | null;
-  marketing_opt_in?: boolean;
-  consent_record?: Record<string, unknown> | null;
+  contact_preferences?: Record<string, boolean> | null | undefined;
+  marketing_opt_in?: boolean | undefined;
+  consent_record?: Record<string, unknown> | null | undefined;
   
   // Follow-up
-  last_email_at?: string | null;
-  last_call_at?: string | null;
-  next_followup_at?: string | null;
+  last_email_at?: string | null | undefined;
+  last_call_at?: string | null | undefined;
+  next_followup_at?: string | null | undefined;
   
   // Extensibility
-  custom_fields?: Record<string, unknown> | null;
-  segments?: string[] | null;
+  custom_fields?: Record<string, unknown> | null | undefined;
+  segments?: string[] | null | undefined;
   
   // Other
-  job_title?: string | null;
-  company?: string | null;
-  company_id?: string | null;
-  notes?: string | null;
-  tags?: string[] | null;
+  job_title?: string | null | undefined;
+  company?: string | null | undefined;
+  company_id?: string | null | undefined;
+  notes?: string | null | undefined;
+  tags?: string[] | null | undefined;
   
   // Timestamps & Audit
   created_at: string;
   updated_at: string;
   workspace_id: string;
   created_by: string;
-  updated_by?: string | null;
-  deleted_at?: string | null;
+  updated_by?: string | null | undefined;
+  deleted_at?: string | null | undefined;
 }
 
 export interface ContactDocument {
@@ -162,10 +162,10 @@ export interface ContactDocument {
   workspace_id: string;
   document_type: string;
   file_name: string;
-  file_url?: string | null;
-  file_size?: number | null;
-  notes?: string | null;
-  uploaded_by?: string | null;
+  file_url?: string | null | undefined;
+  file_size?: number | null | undefined;
+  notes?: string | null | undefined;
+  uploaded_by?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -176,22 +176,22 @@ export interface ContactProduct {
   product_id: string;
   workspace_id: string;
   status: string;
-  acquisition_date?: string | null;
-  expiry_date?: string | null;
+  acquisition_date?: string | null | undefined;
+  expiry_date?: string | null | undefined;
   quantity: number;
-  unit_price?: number | null;
-  total_value?: number | null;
-  notes?: string | null;
+  unit_price?: number | null | undefined;
+  total_value?: number | null | undefined;
+  notes?: string | null | undefined;
   created_at: string;
   updated_at: string;
   // Joined product data
   product?: {
     id: string;
     name: string;
-    description?: string | null;
-    price?: number | null;
-    category?: string | null;
-  };
+    description?: string | null | undefined;
+    price?: number | null | undefined;
+    category?: string | null | undefined;
+  } | undefined;
 }
 
 export const ENTITY_TYPE_LABELS: Record<EntityType, string> = {

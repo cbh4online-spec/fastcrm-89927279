@@ -12,7 +12,7 @@ export interface StockAlert {
   last_notified_at: string | null;
   created_at: string;
   updated_at: string;
-  product?: { id: string; name: string; stock_quantity: number; sku: string | null; images: any };
+  product?: { id: string; name: string; stock_quantity: number; sku: string | null; images: any } | undefined;
 }
 
 export function useStockAlerts(statusFilter?: string) {
@@ -55,7 +55,7 @@ export function useCreateStockAlert() {
 export function useUpdateStockAlert() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; threshold?: number; status?: string }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; threshold?: number | undefined; status?: string | undefined }) => {
       const { error } = await supabase.from("stock_alerts").update(updates as any).eq("id", id);
       if (error) throw error;
     },

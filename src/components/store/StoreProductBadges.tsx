@@ -2,16 +2,16 @@ import { Badge } from "@/components/ui/badge";
 import { Flame, Clock, AlertTriangle, Sparkles, Tag } from "lucide-react";
 
 interface StoreProductBadgesProps {
-  createdAt?: string;
-  trackStock?: boolean | null;
-  stockQuantity?: number | null;
-  lowStockThreshold?: number;
-  isDiscounted?: boolean;
-  isFeatured?: boolean | null;
+  createdAt?: string | undefined;
+  trackStock?: boolean | null | undefined;
+  stockQuantity?: number | null | undefined;
+  lowStockThreshold?: number | undefined;
+  isDiscounted?: boolean | undefined;
+  isFeatured?: boolean | null | undefined;
   /** Show compact badges (for cards) or full badges (for product page) */
-  compact?: boolean;
+  compact?: boolean | undefined;
   /** Falso em produtos «Por encomenda»/indisponíveis: sem avisos de unidades restantes. */
-  stockUrgency?: boolean;
+  stockUrgency?: boolean | undefined;
 }
 
 export function StoreProductBadges({

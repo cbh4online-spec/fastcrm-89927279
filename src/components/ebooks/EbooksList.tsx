@@ -10,7 +10,7 @@ import { EbookAnalytics } from "./EbookAnalytics";
 
 interface EbooksListProps {
   onSelectEbook: (id: string) => void;
-  onOpenWizard?: () => void;
+  onOpenWizard?: (() => void) | undefined;
 }
 
 export function EbooksList({ onSelectEbook, onOpenWizard }: EbooksListProps) {

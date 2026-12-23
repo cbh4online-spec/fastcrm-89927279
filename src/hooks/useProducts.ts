@@ -1,8 +1,18 @@
-import { applySearchNormWords, resolveSearchNormWords } from "@/lib/search/searchNorm";
+import {
+  applySearchNormWords,
+  resolveSearchNormWords,
+} from "@/lib/search/searchNorm";
 import { sanitizeIlikeTerm } from "@/lib/contacts/searchFilter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { applyImportPrecedence, buildExistingProductPatch, type ExistingProductSnapshot } from "@/lib/products/existingProductPatch";
-import { importedImageRows, parseProductImages } from "../../supabase/functions/_shared/productImportImages";
+import {
+  applyImportPrecedence,
+  buildExistingProductPatch,
+  type ExistingProductSnapshot,
+} from "@/lib/products/existingProductPatch";
+import {
+  importedImageRows,
+  parseProductImages,
+} from "../../supabase/functions/_shared/productImportImages";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -10,32 +20,42 @@ import { toast } from "sonner";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
 import { fetchAllRows } from "@/lib/supabase/fetchAllRows";
 import { fetchAllProducts } from "@/lib/products/productReads";
-import type { Product, CreateProductInput, UpdateProductInput } from "@/types/product";
+import type {
+  Product,
+  CreateProductInput,
+  UpdateProductInput,
+} from "@/types/product";
 import { DEFAULT_SALES_PLAYBOOK } from "@/components/products/salesPlaybookTemplate";
 
 // Categorias: nunca criadas a partir do texto do produto (decisão de 12 dez 2026). O texto que
 // não corresponde a uma categoria existente fica por ligar e aparece na vista
 // product_category_link_review para uma pessoa escolher a categoria.
-async function findMissingCategoryNames(names: string[], workspaceId: string): Promise<string[]> {
+async function findMissingCategoryNames(
+  names: string[],
+  workspaceId: string,
+): Promise<string[]> {
   const wanted = [...new Set(names.map((n) => n.trim()).filter(Boolean))];
   if (wanted.length === 0) return [];
   const { data } = await supabase
     .from("product_categories")
     .select("name")
     .eq("workspace_id", workspaceId);
-  const existing = new Set((data ?? []).map((c: { name: string }) => c.name.trim().toLowerCase()));
+  const existing = new Set(
+    (data ?? []).map((c: { name: string }) => c.name.trim().toLowerCase()),
+  );
   return wanted.filter((n) => !existing.has(n.toLowerCase()));
 }
 
 export function useProducts(filters?: {
-  status?: string;
-  productType?: string;
-  category?: string;
-  search?: string;
-  billingType?: string;
-  storePublished?: boolean;
-  sortBy?: string;
-  sortDirection?: "asc" | "desc";
+  status?: string | undefined;
+  productType?: string | undefined;
+  category?: string | undefined;
+  categories?: string[] | undefined;
+  search?: string | undefined;
+  billingType?: string | undefined;
+  storePublished?: boolean | undefined;
+  sortBy?: string | undefined;
+  sortDirection?: "asc" | "desc" | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
 
@@ -47,16 +67,21 @@ export function useProducts(filters?: {
       // A API devolve no máximo 1.000 linhas por pedido: lê todos os blocos com
       // .range() e ordenação estável (coluna + id), sem repetidos. Pesquisa por
       // nome, SKU, código de barras e categoria em todo o catálogo do workspace.
-      const products = await fetchAllProducts<Product>(supabase, currentWorkspace.id, {
-        status: filters?.status,
-        productType: filters?.productType,
-        category: filters?.category,
-        billingType: filters?.billingType,
-        storePublished: filters?.storePublished,
-        search: filters?.search,
-        sortBy: filters?.sortBy || "updated_at",
-        sortDirection: filters?.sortDirection,
-      });
+      const products = await fetchAllProducts<Product>(
+        supabase,
+        currentWorkspace.id,
+        {
+          status: filters?.status,
+          productType: filters?.productType,
+          category: filters?.category,
+          categories: filters?.categories,
+          billingType: filters?.billingType,
+          storePublished: filters?.storePublished,
+          search: filters?.search,
+          sortBy: filters?.sortBy || "updated_at",
+          sortDirection: filters?.sortDirection,
+        },
+      );
 
       return products;
     },
@@ -83,14 +108,25 @@ export function useProduct(id: string | undefined) {
 
       if (error) throw error;
       const product = data as Product & {
-        product_images?: Array<{ url: string; position: number | null; is_cover?: boolean | null; created_at?: string | null }>;
+        product_images?:
+          | Array<{
+              url: string;
+              position: number | null;
+              is_cover?: boolean | null | undefined;
+              created_at?: string | null | undefined;
+            }>
+          | undefined;
       };
-      if ((!product.images || product.images.length === 0) && Array.isArray(product.product_images)) {
+      if (
+        (!product.images || product.images.length === 0) &&
+        Array.isArray(product.product_images)
+      ) {
         product.images = product.product_images
           .slice()
           .sort((a, b) => {
             // 1. capa primeiro
-            if ((b.is_cover ? 1 : 0) !== (a.is_cover ? 1 : 0)) return (b.is_cover ? 1 : 0) - (a.is_cover ? 1 : 0);
+            if ((b.is_cover ? 1 : 0) !== (a.is_cover ? 1 : 0))
+              return (b.is_cover ? 1 : 0) - (a.is_cover ? 1 : 0);
             // 2. position
             const pa = a.position ?? Number.MAX_SAFE_INTEGER;
             const pb = b.position ?? Number.MAX_SAFE_INTEGER;
@@ -127,7 +163,9 @@ export function useCreateProduct() {
           .ilike("sku", input.sku.trim())
           .limit(1);
         if (skuDup && skuDup.length > 0) {
-          throw new Error(`Já existe um produto com o SKU "${input.sku.trim()}": "${skuDup[0].name}"`);
+          throw new Error(
+            `Já existe um produto com o SKU "${input.sku.trim()}": "${skuDup[0]!.name}"`,
+          );
         }
       }
 
@@ -140,7 +178,9 @@ export function useCreateProduct() {
           .ilike("name", input.name.trim())
           .limit(1);
         if (nameDup && nameDup.length > 0) {
-          throw new Error(`Já existe um produto com o nome "${input.name.trim()}"`);
+          throw new Error(
+            `Já existe um produto com o nome "${input.name.trim()}"`,
+          );
         }
       }
 
@@ -158,7 +198,9 @@ export function useCreateProduct() {
           created_by: user.id,
           // Seed every new product with the standard playbook so the team has a
           // ready-to-edit baseline. User-provided playbook always wins.
-          sales_playbook: hasUserPlaybook ? inputAny.sales_playbook : DEFAULT_SALES_PLAYBOOK,
+          sales_playbook: hasUserPlaybook
+            ? inputAny.sales_playbook
+            : DEFAULT_SALES_PLAYBOOK,
         } as any)
         .select()
         .single();
@@ -174,10 +216,10 @@ export function useCreateProduct() {
       if (currentWorkspace?.id) {
         emitKernelEvent({
           workspace_id: currentWorkspace.id,
-          type: 'PRODUCT.CREATED',
-          entity_kind: 'product',
+          type: "PRODUCT.CREATED",
+          entity_kind: "product",
           entity_id: data.id,
-          source_module: 'sales-products',
+          source_module: "sales-products",
           payload: {
             has_sku: !!data.sku,
             has_price: (data.base_price ?? 0) > 0,
@@ -188,7 +230,7 @@ export function useCreateProduct() {
       }
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] CREATE_FAILED', error.message);
+      console.warn("[PRODUCTS] CREATE_FAILED", error.message);
       toast.error("Erro ao criar produto: " + error.message);
     },
   });
@@ -306,12 +348,12 @@ export function useDuplicateProduct() {
     },
     onError: (error: any) => {
       console.warn("[PRODUCTS] DUPLICATE_FAILED", error?.message);
-      toast.error("Erro ao duplicar produto: " + (error?.message ?? "desconhecido"));
+      toast.error(
+        "Erro ao duplicar produto: " + (error?.message ?? "desconhecido"),
+      );
     },
   });
 }
-
-
 
 export function useUpdateProduct() {
   const queryClient = useQueryClient();
@@ -324,74 +366,123 @@ export function useUpdateProduct() {
       };
 
       // Only include fields that are explicitly provided
-      if (input.name !== undefined) updateData.name = input.name;
-      if (input.product_type !== undefined) updateData.product_type = input.product_type;
-      if (input.status !== undefined) updateData.status = input.status;
-      if (input.category !== undefined) updateData.category = input.category;
-      if (input.store_category_id !== undefined) updateData.store_category_id = input.store_category_id;
-      if (input.base_price !== undefined) updateData.base_price = input.base_price;
-      if (input.currency !== undefined) updateData.currency = input.currency;
-      if (input.billing_type !== undefined) updateData.billing_type = input.billing_type;
-      if (input.short_description !== undefined) updateData.short_description = input.short_description;
-      if (input.sku !== undefined) updateData.sku = input.sku;
-      if (input.direct_cost !== undefined) updateData.direct_cost = input.direct_cost;
-      if (input.direct_cost_mode !== undefined) updateData.direct_cost_mode = input.direct_cost_mode;
-      if (input.operational_cost !== undefined) updateData.operational_cost = input.operational_cost;
-      if (input.operational_cost_mode !== undefined) updateData.operational_cost_mode = input.operational_cost_mode;
-      if (input.operational_cost_base !== undefined) updateData.operational_cost_base = input.operational_cost_base;
-      if (input.commission_default !== undefined) updateData.commission_default = input.commission_default;
-      if (input.commission_mode !== undefined) updateData.commission_mode = input.commission_mode;
-      if (input.commission_base !== undefined) updateData.commission_base = input.commission_base;
-      if (input.tax_rate_estimate_pct !== undefined) updateData.tax_rate_estimate_pct = input.tax_rate_estimate_pct;
-      if (input.tax_included !== undefined) updateData.tax_included = input.tax_included;
-      if (input.tax_rate_mode !== undefined) updateData.tax_rate_mode = input.tax_rate_mode;
-      if (input.target_margin_pct !== undefined) updateData.target_margin_pct = input.target_margin_pct;
-      if (input.target_margin_mode !== undefined) updateData.target_margin_mode = input.target_margin_mode;
-      if (input.images !== undefined) updateData.images = input.images;
-      if (input.bundle_price_mode !== undefined) updateData.bundle_price_mode = input.bundle_price_mode;
-      if (input.total_units !== undefined) updateData.total_units = input.total_units;
-      if (input.unit_name !== undefined) updateData.unit_name = input.unit_name;
-      if (input.setup_fee !== undefined) updateData.setup_fee = input.setup_fee;
-      if (input.recurring_fee !== undefined) updateData.recurring_fee = input.recurring_fee;
+      if (input.name !== undefined) updateData["name"] = input.name;
+      if (input.product_type !== undefined)
+        updateData["product_type"] = input.product_type;
+      if (input.status !== undefined) updateData["status"] = input.status;
+      if (input.category !== undefined) updateData["category"] = input.category;
+      if (input.store_category_id !== undefined)
+        updateData["store_category_id"] = input.store_category_id;
+      if (input.base_price !== undefined)
+        updateData["base_price"] = input.base_price;
+      if (input.currency !== undefined) updateData["currency"] = input.currency;
+      if (input.billing_type !== undefined)
+        updateData["billing_type"] = input.billing_type;
+      if (input.short_description !== undefined)
+        updateData["short_description"] = input.short_description;
+      if (input.sku !== undefined) updateData["sku"] = input.sku;
+      if (input.direct_cost !== undefined)
+        updateData["direct_cost"] = input.direct_cost;
+      if (input.direct_cost_mode !== undefined)
+        updateData["direct_cost_mode"] = input.direct_cost_mode;
+      if (input.operational_cost !== undefined)
+        updateData["operational_cost"] = input.operational_cost;
+      if (input.operational_cost_mode !== undefined)
+        updateData["operational_cost_mode"] = input.operational_cost_mode;
+      if (input.operational_cost_base !== undefined)
+        updateData["operational_cost_base"] = input.operational_cost_base;
+      if (input.commission_default !== undefined)
+        updateData["commission_default"] = input.commission_default;
+      if (input.commission_mode !== undefined)
+        updateData["commission_mode"] = input.commission_mode;
+      if (input.commission_base !== undefined)
+        updateData["commission_base"] = input.commission_base;
+      if (input.tax_rate_estimate_pct !== undefined)
+        updateData["tax_rate_estimate_pct"] = input.tax_rate_estimate_pct;
+      if (input.tax_included !== undefined)
+        updateData["tax_included"] = input.tax_included;
+      if (input.tax_rate_mode !== undefined)
+        updateData["tax_rate_mode"] = input.tax_rate_mode;
+      if (input.target_margin_pct !== undefined)
+        updateData["target_margin_pct"] = input.target_margin_pct;
+      if (input.target_margin_mode !== undefined)
+        updateData["target_margin_mode"] = input.target_margin_mode;
+      if (input.images !== undefined) updateData["images"] = input.images;
+      if (input.bundle_price_mode !== undefined)
+        updateData["bundle_price_mode"] = input.bundle_price_mode;
+      if (input.total_units !== undefined)
+        updateData["total_units"] = input.total_units;
+      if (input.unit_name !== undefined)
+        updateData["unit_name"] = input.unit_name;
+      if (input.setup_fee !== undefined)
+        updateData["setup_fee"] = input.setup_fee;
+      if (input.recurring_fee !== undefined)
+        updateData["recurring_fee"] = input.recurring_fee;
       // Consumption model fields
-      if (input.consumption_model !== undefined) updateData.consumption_model = input.consumption_model;
-      if (input.included_quantity !== undefined) updateData.included_quantity = input.included_quantity;
-      if (input.recommended_frequency !== undefined) updateData.recommended_frequency = input.recommended_frequency;
-      if (input.typical_duration_days !== undefined) updateData.typical_duration_days = input.typical_duration_days;
-      if (input.is_trackable !== undefined) updateData.is_trackable = input.is_trackable;
+      if (input.consumption_model !== undefined)
+        updateData["consumption_model"] = input.consumption_model;
+      if (input.included_quantity !== undefined)
+        updateData["included_quantity"] = input.included_quantity;
+      if (input.recommended_frequency !== undefined)
+        updateData["recommended_frequency"] = input.recommended_frequency;
+      if (input.typical_duration_days !== undefined)
+        updateData["typical_duration_days"] = input.typical_duration_days;
+      if (input.is_trackable !== undefined)
+        updateData["is_trackable"] = input.is_trackable;
       // Technical specifications
-      if (input.specifications !== undefined) updateData.specifications = input.specifications;
+      if (input.specifications !== undefined)
+        updateData["specifications"] = input.specifications;
+      if (input.package_contents !== undefined)
+        updateData["package_contents"] = input.package_contents;
       // Demo video
-      if (input.demo_video_url !== undefined) updateData.demo_video_url = input.demo_video_url;
+      if (input.demo_video_url !== undefined)
+        updateData["demo_video_url"] = input.demo_video_url;
       // Labor fields
-      if (input.labor_hours !== undefined) updateData.labor_hours = input.labor_hours;
-      if (input.labor_hourly_rate !== undefined) updateData.labor_hourly_rate = input.labor_hourly_rate;
-      if (input.labor_included_in_price !== undefined) updateData.labor_included_in_price = input.labor_included_in_price;
-      if (input.labor_notes !== undefined) updateData.labor_notes = input.labor_notes;
+      if (input.labor_hours !== undefined)
+        updateData["labor_hours"] = input.labor_hours;
+      if (input.labor_hourly_rate !== undefined)
+        updateData["labor_hourly_rate"] = input.labor_hourly_rate;
+      if (input.labor_included_in_price !== undefined)
+        updateData["labor_included_in_price"] = input.labor_included_in_price;
+      if (input.labor_notes !== undefined)
+        updateData["labor_notes"] = input.labor_notes;
       // B2B Portal visibility
-      if (input.b2b_published !== undefined) updateData.b2b_published = input.b2b_published;
+      if (input.b2b_published !== undefined)
+        updateData["b2b_published"] = input.b2b_published;
       // Barcode
-      if (input.barcode !== undefined) updateData.barcode = input.barcode;
+      if (input.barcode !== undefined) updateData["barcode"] = input.barcode;
       // Sheet / storefront publishing
-      if (input.sheet_published !== undefined) updateData.sheet_published = input.sheet_published;
-      if (input.sheet_slug !== undefined) updateData.sheet_slug = input.sheet_slug;
-      if (input.store_published !== undefined) updateData.store_published = input.store_published;
-      if (input.commercial_description !== undefined) updateData.commercial_description = input.commercial_description;
-      if (input.benefits !== undefined) updateData.benefits = input.benefits;
-      if (input.conditions !== undefined) updateData.conditions = input.conditions;
+      if (input.sheet_published !== undefined)
+        updateData["sheet_published"] = input.sheet_published;
+      if (input.sheet_slug !== undefined)
+        updateData["sheet_slug"] = input.sheet_slug;
+      if (input.store_published !== undefined)
+        updateData["store_published"] = input.store_published;
+      if (input.commercial_description !== undefined)
+        updateData["commercial_description"] = input.commercial_description;
+      if (input.benefits !== undefined) updateData["benefits"] = input.benefits;
+      if (input.conditions !== undefined)
+        updateData["conditions"] = input.conditions;
       // Physical attributes (frascos líquidos, peso, dimensões, embalagem)
-      if (input.weight_net !== undefined) updateData.weight_net = input.weight_net;
-      if (input.weight_gross !== undefined) updateData.weight_gross = input.weight_gross;
-      if (input.volume_value !== undefined) updateData.volume_value = input.volume_value;
-      if (input.volume_unit !== undefined) updateData.volume_unit = input.volume_unit;
-      if (input.length_cm !== undefined) updateData.length_cm = input.length_cm;
-      if (input.width_cm !== undefined) updateData.width_cm = input.width_cm;
-      if (input.height_cm !== undefined) updateData.height_cm = input.height_cm;
-      if (input.package_type !== undefined) updateData.package_type = input.package_type;
+      if (input.weight_net !== undefined)
+        updateData["weight_net"] = input.weight_net;
+      if (input.weight_gross !== undefined)
+        updateData["weight_gross"] = input.weight_gross;
+      if (input.volume_value !== undefined)
+        updateData["volume_value"] = input.volume_value;
+      if (input.volume_unit !== undefined)
+        updateData["volume_unit"] = input.volume_unit;
+      if (input.length_cm !== undefined)
+        updateData["length_cm"] = input.length_cm;
+      if (input.width_cm !== undefined) updateData["width_cm"] = input.width_cm;
+      if (input.height_cm !== undefined)
+        updateData["height_cm"] = input.height_cm;
+      if (input.package_type !== undefined)
+        updateData["package_type"] = input.package_type;
 
       const { data, error } = await supabase
         .from("products")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();
@@ -408,10 +499,10 @@ export function useUpdateProduct() {
       if (variables.base_price !== undefined && currentWorkspace?.id) {
         emitKernelEvent({
           workspace_id: currentWorkspace.id,
-          type: 'PRODUCT.PRICE_UPDATED',
-          entity_kind: 'product',
+          type: "PRODUCT.PRICE_UPDATED",
+          entity_kind: "product",
           entity_id: data.id,
-          source_module: 'sales-products',
+          source_module: "sales-products",
           payload: {
             product_id: data.id,
             new_price: data.base_price,
@@ -421,7 +512,7 @@ export function useUpdateProduct() {
       }
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] UPDATE_FAILED', error.message);
+      console.warn("[PRODUCTS] UPDATE_FAILED", error.message);
       toast.error("Erro ao atualizar produto: " + error.message);
     },
   });
@@ -448,15 +539,17 @@ export function useArchiveProduct() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
       queryClient.invalidateQueries({ queryKey: ["product", data.id] });
-      console.log(`[PRODUCTS] ${data.status === 'archived' ? 'Archived' : 'Reactivated'}: ${data.id}`);
+      console.log(
+        `[PRODUCTS] ${data.status === "archived" ? "Archived" : "Reactivated"}: ${data.id}`,
+      );
       toast.success(
         data.status === "archived"
           ? "Produto arquivado com sucesso!"
-          : "Produto reativado com sucesso!"
+          : "Produto reativado com sucesso!",
       );
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] ARCHIVE_FAILED', error.message);
+      console.warn("[PRODUCTS] ARCHIVE_FAILED", error.message);
       toast.error("Erro ao arquivar produto: " + error.message);
     },
   });
@@ -467,10 +560,7 @@ export function useDeleteProduct() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("products")
-        .delete()
-        .eq("id", id);
+      const { error } = await supabase.from("products").delete().eq("id", id);
 
       if (error) throw error;
       return id;
@@ -483,7 +573,7 @@ export function useDeleteProduct() {
       toast.success("Produto eliminado com sucesso!");
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] DELETE_FAILED', error.message);
+      console.warn("[PRODUCTS] DELETE_FAILED", error.message);
       toast.error("Erro ao eliminar produto: " + error.message);
     },
   });
@@ -495,12 +585,18 @@ export function useCreateProductsBatch() {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
 
-  const isUniqueViolation = (error: { code?: string; message?: string } | null) =>
-    error?.code === "23505" || error?.message?.toLowerCase().includes("duplicate key") === true;
+  const isUniqueViolation = (
+    error: { code?: string | undefined; message?: string | undefined } | null,
+  ) =>
+    error?.code === "23505" ||
+    error?.message?.toLowerCase().includes("duplicate key") === true;
 
   const getDuplicateReason = (
-    error: { message?: string } | null,
-    row: { sku?: string | null; barcode?: string | null }
+    error: { message?: string | undefined } | null,
+    row: {
+      sku?: string | null | undefined;
+      barcode?: string | null | undefined;
+    },
   ) => {
     const msg = error?.message?.toLowerCase() ?? "";
     if (msg.includes("barcode")) {
@@ -521,7 +617,7 @@ export function useCreateProductsBatch() {
       const workspaceId = currentWorkspace.id;
 
       // 1. Collect all SKUs and check existing ones in ONE query
-      const skus = items.map(i => i.sku?.trim()).filter(Boolean) as string[];
+      const skus = items.map((i) => i.sku?.trim()).filter(Boolean) as string[];
       // Map lowercase SKU → existing product id
       const existingSkuMap = new Map<string, string>();
       // Valores atuais dos produtos existentes, para a regra de precedência na reimportação
@@ -530,10 +626,16 @@ export function useCreateProductsBatch() {
         for (let i = 0; i < skus.length; i += 200) {
           const batch = skus.slice(i, i + 200);
           // O índice único de SKU ignora maiúsculas; procurar também as variantes de caixa.
-          const variants = [...new Set(batch.flatMap(s => [s, s.toUpperCase(), s.toLowerCase()]))];
+          const variants = [
+            ...new Set(
+              batch.flatMap((s) => [s, s.toUpperCase(), s.toLowerCase()]),
+            ),
+          ];
           const { data } = await supabase
             .from("products")
-            .select("id, sku, specifications, metadata, brand, category, subcategory")
+            .select(
+              "id, sku, specifications, metadata, brand, category, subcategory, package_contents",
+            )
             .eq("workspace_id", workspaceId)
             .in("sku", variants);
           if (data) {
@@ -547,7 +649,7 @@ export function useCreateProductsBatch() {
 
       // 2. Categorias: só se ligam às existentes; as que não existem ficam por ligar (não se criam)
       const missingCategories = await findMissingCategoryNames(
-        items.map(i => i.category ?? "").filter(Boolean),
+        items.map((i) => i.category ?? "").filter(Boolean),
         workspaceId,
       );
 
@@ -569,10 +671,18 @@ export function useCreateProductsBatch() {
           seenSkus.add(lower);
         }
 
-        const images = parseProductImages([item.image_url, ...(item.image_urls ?? [])]);
+        const images = parseProductImages([
+          item.image_url,
+          ...(item.image_urls ?? []),
+        ]);
         if (images.length && sku) imageUrlsBySku.set(sku.toLowerCase(), images);
 
-        const { image_url: _imgUrl, image_urls: _imgUrls, import_fill_only: fillOnly, ...itemWithoutImage } = item;
+        const {
+          image_url: _imgUrl,
+          image_urls: _imgUrls,
+          import_fill_only: fillOnly,
+          ...itemWithoutImage
+        } = item;
 
         if (sku && existingSkuMap.has(sku.toLowerCase())) {
           // Existing product → update
@@ -610,8 +720,14 @@ export function useCreateProductsBatch() {
           .eq("workspace_id", workspaceId);
         if (error) {
           failedUpdates.add(item.id);
-          console.warn(`[PRODUCTS] Failed to update product ${item.id}:`, error.message);
-          skipped.push({ sku: item.data.name ?? item.id, reason: `Erro ao atualizar: ${error.message}` });
+          console.warn(
+            `[PRODUCTS] Failed to update product ${item.id}:`,
+            error.message,
+          );
+          skipped.push({
+            sku: item.data["name"] ?? item.id,
+            reason: `Erro ao atualizar: ${error.message}`,
+          });
         } else {
           updated += 1;
         }
@@ -622,14 +738,12 @@ export function useCreateProductsBatch() {
       const createdSkus: string[] = [];
       for (let i = 0; i < toInsert.length; i += 500) {
         const batch = toInsert.slice(i, i + 500);
-        const { error } = await supabase
-          .from("products")
-          .insert(batch as any);
+        const { error } = await supabase.from("products").insert(batch as any);
 
         if (!error) {
           created += batch.length;
           for (const row of batch) {
-            if (row.sku) createdSkus.push(row.sku);
+            if (row["sku"]) createdSkus.push(row["sku"]);
           }
           continue;
         }
@@ -645,16 +759,16 @@ export function useCreateProductsBatch() {
 
           if (!rowError) {
             created += 1;
-            if (row.sku) createdSkus.push(row.sku);
+            if (row["sku"]) createdSkus.push(row["sku"]);
             continue;
           }
 
           if (isUniqueViolation(rowError)) {
             skipped.push({
-              sku: row.sku ?? row.name ?? "(sem SKU)",
+              sku: row["sku"] ?? row["name"] ?? "(sem SKU)",
               reason: getDuplicateReason(rowError, {
-                sku: row.sku ?? null,
-                barcode: row.barcode ?? null,
+                sku: row["sku"] ?? null,
+                barcode: row["barcode"] ?? null,
               }),
             });
             continue;
@@ -670,14 +784,21 @@ export function useCreateProductsBatch() {
         const id = existingSkuMap.get(key);
         if (id && !failedUpdates.has(id)) existingIds.push(id);
       }
-      const newSkus = createdSkus.filter(sku => imageUrlsBySku.has(sku.toLowerCase()));
+      const newSkus = createdSkus.filter((sku) =>
+        imageUrlsBySku.has(sku.toLowerCase()),
+      );
       let imageErrors = 0;
-      for (const [field, values] of [["id", existingIds], ["sku", newSkus]] as const) {
+      for (const [field, values] of [
+        ["id", existingIds],
+        ["sku", newSkus],
+      ] as const) {
         for (let i = 0; i < values.length; i += 100) {
           const batch = values.slice(i, i + 100);
           const { data: products, error } = await supabase
             .from("products")
-            .select("id, sku, images, primary_image_index, product_images(url, position)")
+            .select(
+              "id, sku, images, primary_image_index, product_images(url, position)",
+            )
             .eq("workspace_id", workspaceId)
             .in(field, batch);
           if (error || !products) {
@@ -685,15 +806,21 @@ export function useCreateProductsBatch() {
             continue;
           }
           imageErrors += Math.max(0, batch.length - products.length);
-          const gallery = products.flatMap(product => {
-            const urls = imageUrlsBySku.get(product.sku?.toLowerCase() ?? "") ?? [];
+          const gallery = products.flatMap((product) => {
+            const urls =
+              imageUrlsBySku.get(product.sku?.toLowerCase() ?? "") ?? [];
             return importedImageRows(workspaceId, product, urls);
           });
           if (!gallery.length) continue;
-          const { error: saveError } = await supabase.from("product_images").upsert(gallery, {
-            onConflict: "product_id,url", ignoreDuplicates: true,
-          });
-          if (saveError) imageErrors += new Set(gallery.map(image => image.product_id)).size;
+          const { error: saveError } = await supabase
+            .from("product_images")
+            .upsert(gallery, {
+              onConflict: "product_id,url",
+              ignoreDuplicates: true,
+            });
+          if (saveError)
+            imageErrors += new Set(gallery.map((image) => image.product_id))
+              .size;
         }
       }
 
@@ -704,36 +831,48 @@ export function useCreateProductsBatch() {
       queryClient.invalidateQueries({ queryKey: ["product"] });
       queryClient.invalidateQueries({ queryKey: ["product-images"] });
       if (result.imageErrors) {
-        toast.warning(`Não foi possível sincronizar a galeria de ${result.imageErrors} produto(s).`);
+        toast.warning(
+          `Não foi possível sincronizar a galeria de ${result.imageErrors} produto(s).`,
+        );
       }
       queryClient.invalidateQueries({ queryKey: ["product-categories"] });
       const parts: string[] = [];
       if (result.created > 0) parts.push(`${result.created} criado(s)`);
       if (result.updated > 0) parts.push(`${result.updated} atualizado(s)`);
-      if (result.skipped.length > 0) parts.push(`${result.skipped.length} ignorado(s)`);
+      if (result.skipped.length > 0)
+        parts.push(`${result.skipped.length} ignorado(s)`);
       const msg = parts.length > 0 ? parts.join(", ") : "Importação concluída";
       toast.success(msg);
       if (result.missingCategories.length > 0) {
         const shown = result.missingCategories.slice(0, 5).join(", ");
-        const more = result.missingCategories.length > 5 ? ` e mais ${result.missingCategories.length - 5}` : "";
+        const more =
+          result.missingCategories.length > 5
+            ? ` e mais ${result.missingCategories.length - 5}`
+            : "";
         toast.warning(
           `Categorias que não existem e não foram criadas: ${shown}${more}. Crie-as em «Categorias da Loja» e escolha-as nos produtos.`,
         );
       }
-      console.log(`[PRODUCTS] Batch import: ${result.created} created, ${result.updated} updated, ${result.skipped.length} skipped`);
+      console.log(
+        `[PRODUCTS] Batch import: ${result.created} created, ${result.updated} updated, ${result.skipped.length} skipped`,
+      );
       if (currentWorkspace?.id) {
         emitKernelEvent({
           workspace_id: currentWorkspace.id,
-          type: 'PRODUCT.BATCH_CREATED',
-          entity_kind: 'product',
-          entity_id: 'batch',
-          source_module: 'sales-products',
-          payload: { created: result.created, updated: result.updated, skipped: result.skipped.length },
+          type: "PRODUCT.BATCH_CREATED",
+          entity_kind: "product",
+          entity_id: "batch",
+          source_module: "sales-products",
+          payload: {
+            created: result.created,
+            updated: result.updated,
+            skipped: result.skipped.length,
+          },
         });
       }
     },
     onError: (error) => {
-      console.warn('[PRODUCTS] BATCH_CREATE_FAILED', error.message);
+      console.warn("[PRODUCTS] BATCH_CREATE_FAILED", error.message);
       toast.error("Erro ao criar produtos em lote: " + error.message);
     },
   });
@@ -748,7 +887,10 @@ export function useProductCategories() {
       if (!currentWorkspace?.id) return [];
 
       // Todas as linhas (em blocos): com .select() simples a API parava nas primeiras 1.000.
-      const { rows } = await fetchAllRows<{ id: string; category: string | null }>((withCount) =>
+      const { rows } = await fetchAllRows<{
+        id: string;
+        category: string | null;
+      }>((withCount) =>
         supabase
           .from("products")
           .select("id, category", withCount ? { count: "exact" } : undefined)
@@ -757,7 +899,9 @@ export function useProductCategories() {
           .order("id", { ascending: true }),
       );
 
-      const categories = [...new Set(rows.map((p) => p.category).filter(Boolean))] as string[];
+      const categories = [
+        ...new Set(rows.map((p) => p.category).filter(Boolean)),
+      ] as string[];
       return categories.sort();
     },
     enabled: !!currentWorkspace?.id,
@@ -784,7 +928,9 @@ export function useDeleteProductsBatch() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      toast.success(`${data.deleted} produto${data.deleted !== 1 ? "s" : ""} apagado${data.deleted !== 1 ? "s" : ""}`);
+      toast.success(
+        `${data.deleted} produto${data.deleted !== 1 ? "s" : ""} apagado${data.deleted !== 1 ? "s" : ""}`,
+      );
     },
     onError: (error: any) => {
       toast.error("Erro ao apagar produtos: " + error.message);

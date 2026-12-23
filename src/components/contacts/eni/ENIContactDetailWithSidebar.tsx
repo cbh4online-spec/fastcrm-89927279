@@ -9,7 +9,7 @@ import { useWhatsAppStopSignals } from "@/hooks/useWhatsAppStopSignals";
 import { resolveWhatsAppAvailability } from "@/lib/whatsapp/availability";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { socialMessageUrl } from '@/lib/social/socialProfiles';
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { useContacts } from "@/hooks/useContacts";
 import { Button } from "@/components/ui/button";
@@ -115,7 +115,7 @@ export function ENIContactDetailWithSidebar() {
   const navigate = useNavigate();
   const { contacts, isLoading, updateContact, deleteContact } = useContacts();
   const { currentWorkspace } = useWorkspace();
-  const waContact = contacts?.find((c) => c.id === id) as { phone?: string | null; whatsapp_number?: string | null } | undefined;
+  const waContact = contacts?.find((c) => c.id === id) as { phone?: string | null | undefined; whatsapp_number?: string | null | undefined } | undefined;
   const waSignals = useWhatsAppStopSignals(currentWorkspace?.id, waContact?.whatsapp_number || waContact?.phone);
   const analyzeContact = useAnalyzeContact();
   const { data: counts } = useEntityCounts('contact', id);
@@ -175,7 +175,7 @@ export function ENIContactDetailWithSidebar() {
     try {
       const updateData: Record<string, unknown> = { id: contact.id, [field]: value };
       if (commercialHistoryFields.includes(field)) {
-        updateData.commercial_history_updated_at = new Date().toISOString();
+        updateData["commercial_history_updated_at"] = new Date().toISOString();
       }
       await updateContact.mutateAsync(updateData as { id: string });
       toast.success(t('common:fieldUpdated'));
@@ -188,14 +188,14 @@ export function ENIContactDetailWithSidebar() {
   const handleNifDataReceived = useCallback(async (data: NifLookupResult) => {
     if (!contact) return;
     const updateData: Record<string, unknown> = { id: contact.id };
-    if (data.company_name && !contact.name) updateData.name = data.company_name;
-    if (data.address && !contact.address) updateData.address = data.address;
-    if (data.city && !contact.city) updateData.city = data.city;
-    if (data.postal_code && !contact.postal_code) updateData.postal_code = data.postal_code;
-    if (data.email && !contact.email) updateData.email = data.email;
-    if (data.phone && !contact.phone) updateData.phone = data.phone;
-    if (data.cae_codes?.[0] && !contact.cae_code) updateData.cae_code = data.cae_codes[0];
-    if (data.cae_description && !contact.cae_description) updateData.cae_description = data.cae_description;
+    if (data.company_name && !contact.name) updateData["name"] = data.company_name;
+    if (data.address && !contact.address) updateData["address"] = data.address;
+    if (data.city && !contact.city) updateData["city"] = data.city;
+    if (data.postal_code && !contact.postal_code) updateData["postal_code"] = data.postal_code;
+    if (data.email && !contact.email) updateData["email"] = data.email;
+    if (data.phone && !contact.phone) updateData["phone"] = data.phone;
+    if (data.cae_codes?.[0] && !contact.cae_code) updateData["cae_code"] = data.cae_codes[0];
+    if (data.cae_description && !contact.cae_description) updateData["cae_description"] = data.cae_description;
     if (Object.keys(updateData).length > 1) {
       try {
         await updateContact.mutateAsync(updateData as { id: string });
@@ -250,10 +250,10 @@ export function ENIContactDetailWithSidebar() {
     phone: contact.phone,
     whatsappNumber: contact.whatsapp_number,
     hasWhatsapp: contact.has_whatsapp,
-    isBlocked: (contact as { is_blocked?: boolean | null }).is_blocked,
+    isBlocked: (contact as { is_blocked?: boolean | null | undefined }).is_blocked,
     optedOut: waSignals.optedOut,
     consentRevoked: waSignals.consentRevoked,
-    preferenceOff: contact.contact_preferences?.whatsapp === false,
+    preferenceOff: contact.contact_preferences?.["whatsapp"] === false,
     checksPending: waSignals.pending,
   });
   const initials = contact.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2);
@@ -300,7 +300,7 @@ export function ENIContactDetailWithSidebar() {
               ].filter(Boolean) as Array<{ label: string; url: string }>}
             />
             <details className="group rounded-lg border border-border/60 bg-card">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
                 <span>Informação avançada</span>
                 <span className="text-xs text-muted-foreground">Pontuações, ciclo de vida, IA, recomendações e morada</span>
               </summary>
@@ -436,7 +436,7 @@ export function ENIContactDetailWithSidebar() {
                   return (
                     <EntityOpportunitiesSection
                       entityType="contact" entityId={id!} entityName={contact.name}
-                      entityIndustry={(contact as any).business_area} entityNotes={contact.notes}
+                      entityIndustry={(contact as any).business_area} entityNotes={contact.notes!}
                     />
                   );
                 case 'proposals':
@@ -464,7 +464,7 @@ export function ENIContactDetailWithSidebar() {
                 case 'profile':
                   return (
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      <CommercialProfileSection contact={contact} onFieldChange={handleFieldChange} />
+                      <CommercialProfileSection contact={contact} onFieldChange={handleFieldChange as never} />
                       <FinancialSection contact={contact} onFieldChange={handleFieldChange} />
                     </div>
                   );
@@ -563,11 +563,11 @@ export function ENIContactDetailWithSidebar() {
   return (
     <div
       className="flex flex-col lg:h-full -m-3 sm:-m-4 md:-m-6 min-w-0 max-w-[100vw] md:max-w-none overflow-x-clip"
-      onTouchStart={(e) => { const el = e.currentTarget as any; el._sx = e.touches[0].clientX; el._sy = e.touches[0].clientY; }}
+      onTouchStart={(e) => { const el = e.currentTarget as any; el._sx = e.touches[0]!.clientX; el._sy = e.touches[0]!.clientY; }}
       onTouchEnd={(e) => {
         const el = e.currentTarget as any;
-        const dx = e.changedTouches[0].clientX - (el._sx ?? 0);
-        const dy = e.changedTouches[0].clientY - (el._sy ?? 0);
+        const dx = e.changedTouches[0]!.clientX - (el._sx ?? 0);
+        const dy = e.changedTouches[0]!.clientY - (el._sy ?? 0);
         const target = e.target as HTMLElement;
         if (target.closest('input,textarea,[role="tablist"],[data-vaul-drawer],.overflow-x-auto')) return;
         if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 2) {
@@ -653,7 +653,7 @@ export function ENIContactDetailWithSidebar() {
                 <Link
                   to={`/dashboard/student-journey/profiles/${sjProfile.id}`}
                   aria-label="Abrir ficha do aluno"
-                  className="shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="shrink-0 rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Badge variant="secondary" className="gap-1 whitespace-nowrap">
                     <GraduationCap className="h-3 w-3" aria-hidden />

@@ -37,8 +37,8 @@ import {
 import { useAutomationGlobalPause, useToggleGlobalPause } from "@/hooks/useAutomationSafety";
 
 interface InboxSafetyIndicatorProps {
-  conversationId?: string;
-  compact?: boolean;
+  conversationId?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function InboxSafetyIndicator({
@@ -241,7 +241,7 @@ export function InboxSafetyIndicator({
                 {pendingActions.slice(0, 3).map((action) => (
                   <div
                     key={action.id}
-                    className="text-xs p-2 bg-muted rounded flex items-center justify-between"
+                    className="text-xs p-2 bg-muted rounded-xs flex items-center justify-between"
                   >
                     <span className="truncate flex-1">
                       {action.action === "send_message"

@@ -59,16 +59,16 @@ export function useSuppliers(workspaceId: string | undefined) {
 
 // ============ PURCHASE REQUESTS ============
 interface PurchaseRequestItemInput {
-  product_id?: string;
-  variant_id?: string;
+  product_id?: string | undefined;
+  variant_id?: string | undefined;
   description: string;
   quantity: number;
-  estimated_unit_price?: number;
-  suggested_supplier_id?: string;
-  suggested_unit_price?: number;
+  estimated_unit_price?: number | undefined;
+  suggested_supplier_id?: string | undefined;
+  suggested_unit_price?: number | undefined;
   suggestion_json?: any;
-  chosen_supplier_id?: string;
-  chosen_unit_price?: number;
+  chosen_supplier_id?: string | undefined;
+  chosen_unit_price?: number | undefined;
 }
 
 export function usePurchaseRequests(workspaceId: string | undefined) {
@@ -91,12 +91,12 @@ export function usePurchaseRequests(workspaceId: string | undefined) {
   const create = useMutation({
     mutationFn: async ({ items, ...values }: {
       items: PurchaseRequestItemInput[];
-      supplier_id?: string;
-      status?: string;
-      total_estimated?: number;
-      urgency?: string;
-      cost_center?: string;
-      notes?: string;
+      supplier_id?: string | undefined;
+      status?: string | undefined;
+      total_estimated?: number | undefined;
+      urgency?: string | undefined;
+      cost_center?: string | undefined;
+      notes?: string | undefined;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       const { data: req, error } = await supabase
@@ -110,7 +110,7 @@ export function usePurchaseRequests(workspaceId: string | undefined) {
           urgency: values.urgency || "medium",
           cost_center: values.cost_center,
           notes: values.notes,
-        })
+        } as never)
         .select()
         .single();
       if (error) throw error;
@@ -129,7 +129,7 @@ export function usePurchaseRequests(workspaceId: string | undefined) {
             suggestion_json: i.suggestion_json || null,
             chosen_supplier_id: i.chosen_supplier_id || null,
             chosen_unit_price: i.chosen_unit_price || null,
-          })));
+          })) as never);
         if (ie) throw ie;
       }
       return req;
@@ -139,15 +139,15 @@ export function usePurchaseRequests(workspaceId: string | undefined) {
   });
 
   const approve = useMutation({
-    mutationFn: async ({ id, notes }: { id: string; notes?: string }) => {
+    mutationFn: async ({ id, notes }: { id: string; notes?: string | undefined }) => {
       const { data: user } = await supabase.auth.getUser();
       const updateData: Record<string, unknown> = {
         status: "approved",
         approved_by: user.user?.id,
         approved_at: new Date().toISOString(),
       };
-      if (notes) updateData.notes = notes;
-      const { error } = await supabase.from("purchase_requests").update(updateData).eq("id", id);
+      if (notes) updateData["notes"] = notes;
+      const { error } = await supabase.from("purchase_requests").update(updateData as never).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["purchase-requests"] }); toast.success(t("requestApproved")); },
@@ -155,10 +155,10 @@ export function usePurchaseRequests(workspaceId: string | undefined) {
   });
 
   const reject = useMutation({
-    mutationFn: async ({ id, notes }: { id: string; notes?: string }) => {
+    mutationFn: async ({ id, notes }: { id: string; notes?: string | undefined }) => {
       const updateData: Record<string, unknown> = { status: "rejected" };
-      if (notes) updateData.notes = notes;
-      const { error } = await supabase.from("purchase_requests").update(updateData).eq("id", id);
+      if (notes) updateData["notes"] = notes;
+      const { error } = await supabase.from("purchase_requests").update(updateData as never).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["purchase-requests"] }); toast.success(t("requestRejected")); },
@@ -170,8 +170,8 @@ export function usePurchaseRequests(workspaceId: string | undefined) {
 
 // ============ PURCHASE ORDERS ============
 interface PurchaseOrderItemInput {
-  product_id?: string;
-  variant_id?: string;
+  product_id?: string | undefined;
+  variant_id?: string | undefined;
   description: string;
   quantity: number;
   unit_price: number;
@@ -198,10 +198,10 @@ export function usePurchaseOrders(workspaceId: string | undefined) {
     mutationFn: async ({ items, ...values }: {
       items: PurchaseOrderItemInput[];
       supplier_id: string;
-      request_id?: string;
-      total_amount?: number;
-      expected_delivery?: string;
-      notes?: string;
+      request_id?: string | undefined;
+      total_amount?: number | undefined;
+      expected_delivery?: string | undefined;
+      notes?: string | undefined;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       const { data: po, error } = await supabase
@@ -214,7 +214,7 @@ export function usePurchaseOrders(workspaceId: string | undefined) {
           expected_delivery: values.expected_delivery,
           notes: values.notes,
           created_by: user.user?.id,
-        })
+        } as never)
         .select()
         .single();
       if (error) throw error;
@@ -228,7 +228,7 @@ export function usePurchaseOrders(workspaceId: string | undefined) {
             description: i.description,
             quantity: i.quantity,
             unit_price: i.unit_price,
-          })));
+          })) as never);
         if (ie) throw ie;
       }
       return po;
@@ -271,7 +271,7 @@ export function useGoodsReceipts(workspaceId: string | undefined) {
     mutationFn: async ({ purchase_order_id, items, notes }: {
       purchase_order_id: string;
       items: { order_item_id: string; quantity_received: number }[];
-      notes?: string;
+      notes?: string | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke("procurement-receive-items", {
         body: {
@@ -318,13 +318,13 @@ export function useSupplierInvoices(workspaceId: string | undefined) {
   const create = useMutation({
     mutationFn: async (values: {
       supplier_id: string;
-      purchase_order_id?: string;
-      invoice_number?: string;
-      invoice_date?: string;
-      due_date?: string;
-      total?: number;
-      status?: string;
-      file_url?: string;
+      purchase_order_id?: string | undefined;
+      invoice_number?: string | undefined;
+      invoice_date?: string | undefined;
+      due_date?: string | undefined;
+      total?: number | undefined;
+      status?: string | undefined;
+      file_url?: string | undefined;
     }) => {
       const { error } = await supabase.from("supplier_invoices").insert({
         workspace_id: workspaceId!,
@@ -336,7 +336,7 @@ export function useSupplierInvoices(workspaceId: string | undefined) {
         total: values.total,
         status: values.status || "pending",
         file_url: values.file_url,
-      });
+      } as never);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["supplier-invoices"] }); toast.success(t("invoiceRegistered")); },
@@ -409,7 +409,7 @@ export function useSupplierProducts(workspaceId: string | undefined) {
 // ============ SUGGEST SUPPLIERS ============
 export function useSuggestSuppliers() {
   return useMutation({
-    mutationFn: async ({ workspaceId, items }: { workspaceId: string; items: { product_id: string; variant_id?: string; requested_qty: number }[] }) => {
+    mutationFn: async ({ workspaceId, items }: { workspaceId: string; items: { product_id: string; variant_id?: string | undefined; requested_qty: number }[] }) => {
       const { data, error } = await supabase.functions.invoke("procurement-suggest-suppliers", {
         body: { workspace_id: workspaceId, items },
       });
@@ -443,7 +443,7 @@ export function useConvertRequestToPO() {
 export function useConvertPOToInvoice(workspaceId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ orderId, supplierId, totalAmount, poNumber }: { orderId: string; supplierId: string; totalAmount: number; poNumber?: string }) => {
+    mutationFn: async ({ orderId, supplierId, totalAmount, poNumber }: { orderId: string; supplierId: string; totalAmount: number; poNumber?: string | undefined }) => {
       // Create supplier invoice linked to PO
       const { error: invErr } = await supabase.from("supplier_invoices").insert({
         workspace_id: workspaceId!,
@@ -453,7 +453,7 @@ export function useConvertPOToInvoice(workspaceId: string | undefined) {
         invoice_date: new Date().toISOString().split("T")[0],
         total: totalAmount,
         status: "pending",
-      });
+      } as never);
       if (invErr) throw invErr;
 
       // Update PO status to closed

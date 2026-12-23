@@ -6,9 +6,9 @@ interface EbookPreviewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   ebook: Ebook;
-  headerText?: string;
-  footerText?: string;
-  contactPage?: EbookContactPage;
+  headerText?: string | undefined;
+  footerText?: string | undefined;
+  contactPage?: EbookContactPage | undefined;
 }
 
 export function EbookPreviewDialog({ open, onOpenChange, ebook, headerText, footerText, contactPage }: EbookPreviewDialogProps) {

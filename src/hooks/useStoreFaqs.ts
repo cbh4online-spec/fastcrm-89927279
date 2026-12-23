@@ -54,7 +54,7 @@ export function useCreateStoreFaq() {
   const queryClient = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (faq: { question: string; answer: string; sort_order?: number }) => {
+    mutationFn: async (faq: { question: string; answer: string; sort_order?: number | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("No workspace");
       const { error } = await supabase.from("store_faqs").insert({
         workspace_id: currentWorkspace.id,

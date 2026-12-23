@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +34,7 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   archived: { label: "Arquivado", className: "border-border text-muted-foreground" },
 };
 
-function KpiTile({ icon: Icon, label, value, hint }: { icon: any; label: string; value: string | number; hint?: string }) {
+function KpiTile({ icon: Icon, label, value, hint }: { icon: any; label: string; value: string | number; hint?: string | undefined }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-start justify-between gap-3">
@@ -165,7 +165,7 @@ export default function CompositeProductsPage() {
         )}
 
         {/* List */}
-        <div className="rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+        <div className="rounded-2xl border border-border bg-card shadow-xs overflow-hidden">
           <IXEntityTabs
             tabs={[
               { id: "all", label: "Todos", count: counts.all },
@@ -236,7 +236,7 @@ export default function CompositeProductsPage() {
 
 function KitRow({ kit }: { kit: CompositeProduct }) {
   const guard = guardConfig[kit.margin_guard_level ?? "safe"] ?? guardConfig.safe;
-  const status = statusConfig[kit.status] ?? statusConfig.draft;
+  const status = statusConfig[kit.status] ?? statusConfig["draft"];
   const compType = (kit.composition_type ?? "fixed_kit").replace(/_/g, " ");
   return (
     <TableRow>
@@ -259,7 +259,7 @@ function KitRow({ kit }: { kit: CompositeProduct }) {
         <Badge variant="outline" className="font-normal">{compType}</Badge>
       </TableCell>
       <TableCell>
-        <Badge variant="outline" className={status.className}>{status.label}</Badge>
+        <Badge variant="outline" className={status!.className}>{status!.label}</Badge>
       </TableCell>
       <TableCell>
         <Badge variant="outline" className={guard.className}>{guard.label}</Badge>

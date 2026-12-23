@@ -40,7 +40,7 @@ export function ProposalActionConfig({
           <div className="space-y-2">
             <Label>Modelo de Proposta</Label>
             <Select
-              value={(config.proposal_template_id as string) || ""}
+              value={(config["proposal_template_id"] as string) || ""}
               onValueChange={(value) =>
                 onChange({ ...config, proposal_template_id: value })
               }
@@ -68,7 +68,7 @@ export function ProposalActionConfig({
             <Label>Título da Proposta</Label>
             <Input
               placeholder="Use {{opportunity.title}} para título dinâmico"
-              value={(config.title_template as string) || ""}
+              value={(config["title_template"] as string) || ""}
               onChange={(e) =>
                 onChange({ ...config, title_template: e.target.value })
               }
@@ -83,7 +83,7 @@ export function ProposalActionConfig({
             <Input
               type="number"
               placeholder="30"
-              value={(config.expires_in_days as string) || ""}
+              value={(config["expires_in_days"] as string) || ""}
               onChange={(e) =>
                 onChange({ ...config, expires_in_days: e.target.value })
               }
@@ -94,11 +94,11 @@ export function ProposalActionConfig({
             <input
               type="checkbox"
               id="auto_publish"
-              checked={(config.auto_publish as boolean) || false}
+              checked={(config["auto_publish"] as boolean) || false}
               onChange={(e) =>
                 onChange({ ...config, auto_publish: e.target.checked })
               }
-              className="rounded border-gray-300"
+              className="rounded-xs border-gray-300"
             />
             <Label htmlFor="auto_publish" className="text-sm">
               Publicar automaticamente após criação
@@ -121,7 +121,7 @@ export function ProposalActionConfig({
           <div className="space-y-2">
             <Label>Template de Mensagem</Label>
             <Select
-              value={(config.message_template_id as string) || ""}
+              value={(config["message_template_id"] as string) || ""}
               onValueChange={(value) =>
                 onChange({ ...config, message_template_id: value })
               }
@@ -156,7 +156,7 @@ export function ProposalActionConfig({
           <div className="space-y-2">
             <Label>Canal</Label>
             <Select
-              value={(config.channel as string) || "email"}
+              value={(config["channel"] as string) || "email"}
               onValueChange={(value) => onChange({ ...config, channel: value })}
             >
               <SelectTrigger>
@@ -174,11 +174,11 @@ export function ProposalActionConfig({
             <input
               type="checkbox"
               id="validate_template"
-              checked={(config.validate_before_send as boolean) !== false}
+              checked={(config["validate_before_send"] as boolean) !== false}
               onChange={(e) =>
                 onChange({ ...config, validate_before_send: e.target.checked })
               }
-              className="rounded border-gray-300"
+              className="rounded-xs border-gray-300"
             />
             <Label htmlFor="validate_template" className="text-sm">
               Validar variáveis do template antes de enviar

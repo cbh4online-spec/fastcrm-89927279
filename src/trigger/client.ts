@@ -26,21 +26,21 @@ export { generateIdempotencyKey, getDailyDateKey, getHourlyDateKey } from '@/typ
 interface DispatchJobOptions {
   workspaceId: string;
   jobType: TriggerJobType;
-  entityType?: EntityType;
-  entityId?: string;
-  recommendationId?: string;
+  entityType?: EntityType | undefined;
+  entityId?: string | undefined;
+  recommendationId?: string | undefined;
   inputData: Record<string, unknown>;
-  idempotencyKey?: string;
-  priority?: number;
-  scheduledFor?: Date;
+  idempotencyKey?: string | undefined;
+  priority?: number | undefined;
+  scheduledFor?: Date | undefined;
 }
 
 interface DispatchResult {
   success: boolean;
-  jobRunId?: string;
-  triggerRunId?: string;
-  error?: string;
-  deduplicated?: boolean;
+  jobRunId?: string | undefined;
+  triggerRunId?: string | undefined;
+  error?: string | undefined;
+  deduplicated?: boolean | undefined;
 }
 
 /**
@@ -88,12 +88,12 @@ export async function dispatchJob(options: DispatchJobOptions): Promise<Dispatch
 
 interface QueryJobsOptions {
   workspaceId: string;
-  status?: TriggerJobStatus[];
-  jobType?: TriggerJobType;
-  entityType?: EntityType;
-  entityId?: string;
-  limit?: number;
-  offset?: number;
+  status?: TriggerJobStatus[] | undefined;
+  jobType?: TriggerJobType | undefined;
+  entityType?: EntityType | undefined;
+  entityId?: string | undefined;
+  limit?: number | undefined;
+  offset?: number | undefined;
 }
 
 /**
@@ -312,8 +312,8 @@ export async function retryJob(jobRunId: string): Promise<DispatchResult> {
     workspaceId: jobRun.workspace_id,
     jobType: jobRun.job_type as TriggerJobType,
     entityType: jobRun.entity_type as EntityType | undefined,
-    entityId: jobRun.entity_id,
-    recommendationId: jobRun.recommendation_id,
+    entityId: jobRun.entity_id!,
+    recommendationId: jobRun.recommendation_id!,
     inputData: jobRun.input_data,
     priority: jobRun.priority,
   });

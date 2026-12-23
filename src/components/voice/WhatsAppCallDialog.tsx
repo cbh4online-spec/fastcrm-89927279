@@ -12,7 +12,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MessageCircle, Smartphone, Monitor, Loader2, AlertTriangle, Settings2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import {
   WHATSAPP_CALL_OUTCOMES,
@@ -30,12 +30,12 @@ import {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  phone?: string | null;
+  phone?: string | null | undefined;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string;
+  entityName?: string | undefined;
   /** Retomar um registo iniciado que ficou por fechar. */
-  resumeCall?: { id: string; started_at: string | null; to_number: string | null; from_number: string | null } | null;
+  resumeCall?: { id: string; started_at: string | null; to_number: string | null; from_number: string | null } | null | undefined;
 }
 
 function secondsToMMSS(total: number) {

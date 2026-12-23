@@ -13,7 +13,7 @@ export interface CommandSection {
 export interface CommandAction {
   label: string;
   action_type: "navigate" | "create_task" | "send_email" | "schedule_meeting" | "generate_report" | "create_followup" | "analyze_deeper" | "export_pdf";
-  target?: string;
+  target?: string | undefined;
 }
 
 export interface CommandFollowUp {
@@ -26,15 +26,15 @@ export interface CommandResult {
   summary: string;
   sections: CommandSection[];
   suggested_actions: CommandAction[];
-  follow_up_suggestions?: CommandFollowUp[];
+  follow_up_suggestions?: CommandFollowUp[] | undefined;
   confidence: number;
 }
 
 export interface CommandResponse {
   intent: string;
   result: CommandResult | null;
-  entity_id?: string;
-  entity_name?: string;
+  entity_id?: string | undefined;
+  entity_name?: string | undefined;
 }
 
 export interface CommandHistoryItem {

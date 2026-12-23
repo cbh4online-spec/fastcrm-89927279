@@ -41,7 +41,7 @@ interface Props {
   onSelectDate: (d: Date) => void;
   onSelectSlot: (s: string) => void;
   brandColor: string;
-  loadingSlots?: boolean;
+  loadingSlots?: boolean | undefined;
 }
 
 export function BookingSlotPicker({
@@ -100,8 +100,8 @@ export function BookingSlotPicker({
     for (const range of ranges) {
       const [startH, startM] = range.start.split(':').map(Number);
       const [endH, endM] = range.end.split(':').map(Number);
-      const rangeStartMin = startH * 60 + startM;
-      const rangeEndMin = endH * 60 + endM;
+      const rangeStartMin = startH! * 60 + startM!;
+      const rangeEndMin = endH! * 60 + endM!;
 
       for (let min = rangeStartMin; min + duration <= rangeEndMin; min += step) {
         const slotStart = new Date(selectedDate);
@@ -168,10 +168,10 @@ export function BookingSlotPicker({
                       ? 'border-transparent text-white shadow-lg'
                       : 'border-transparent hover:bg-muted/80 hover:border-border/50',
                   )}
-                  style={isSelected ? {
+                  style={(isSelected ? {
                     backgroundColor: brandColor,
                     boxShadow: `0 4px 20px ${brandColor}40`,
-                  } : undefined}
+                  } : undefined)!}
                 >
                   <span className={cn(
                     'text-[10px] uppercase font-medium tracking-wider',
@@ -241,12 +241,12 @@ export function BookingSlotPicker({
                         'py-2.5 px-3 rounded-xl text-sm font-medium transition-all duration-200 border',
                         isActive
                           ? 'border-transparent text-white shadow-md'
-                          : 'border-border/60 text-foreground hover:border-transparent hover:shadow-sm',
+                          : 'border-border/60 text-foreground hover:border-transparent hover:shadow-xs',
                       )}
-                      style={isActive ? {
+                      style={(isActive ? {
                         backgroundColor: brandColor,
                         boxShadow: `0 4px 16px ${brandColor}40`,
-                      } : undefined}
+                      } : undefined)!}
                     >
                       {slot.label}
                     </motion.button>

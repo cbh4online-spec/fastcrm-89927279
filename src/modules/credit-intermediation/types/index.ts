@@ -57,14 +57,14 @@ export interface FinancialProfile {
   total_assets_value: number;
   
   // Credit Score (AI calculated)
-  credit_score?: number;
-  score_factors?: string[];
-  score_calculated_at?: string;
+  credit_score?: number | undefined;
+  score_factors?: string[] | undefined;
+  score_calculated_at?: string | undefined;
   
   // Metadata
-  verified_at?: string;
-  verified_by?: string;
-  notes?: string;
+  verified_at?: string | undefined;
+  verified_by?: string | undefined;
+  notes?: string | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -107,15 +107,15 @@ export interface CreditProposal {
   term_months: number;
   
   // Property Details (for habitacao)
-  property_value?: number;
-  property_location?: string;
-  ltv_ratio?: number;
+  property_value?: number | undefined;
+  property_location?: string | undefined;
+  ltv_ratio?: number | undefined;
   
   // Vehicle Details (for automovel)
-  vehicle_brand?: string;
-  vehicle_model?: string;
-  vehicle_year?: number;
-  vehicle_value?: number;
+  vehicle_brand?: string | undefined;
+  vehicle_model?: string | undefined;
+  vehicle_year?: number | undefined;
+  vehicle_value?: number | undefined;
   
   // Status & Workflow
   status: ProposalStatus;
@@ -124,37 +124,37 @@ export interface CreditProposal {
   
   // Bank Submissions
   bank_submissions: BankSubmission[];
-  selected_bank_id?: string;
+  selected_bank_id?: string | undefined;
   
   // Approved Terms
-  approved_amount?: number;
-  approved_rate?: number;
-  approved_term?: number;
-  approved_monthly_payment?: number;
-  approved_taeg?: number;
+  approved_amount?: number | undefined;
+  approved_rate?: number | undefined;
+  approved_term?: number | undefined;
+  approved_monthly_payment?: number | undefined;
+  approved_taeg?: number | undefined;
   
   // AI Analysis
-  ai_viability_score?: number;
-  ai_approval_probability?: number;
-  ai_recommended_banks?: string[];
-  ai_risk_assessment?: string;
-  ai_optimization_tips?: string[];
-  ai_analyzed_at?: string;
+  ai_viability_score?: number | undefined;
+  ai_approval_probability?: number | undefined;
+  ai_recommended_banks?: string[] | undefined;
+  ai_risk_assessment?: string | undefined;
+  ai_optimization_tips?: string[] | undefined;
+  ai_analyzed_at?: string | undefined;
   
   // Documents
   required_documents: RequiredDocument[];
   documents_complete: boolean;
   
   // Commission
-  commission_amount?: number;
-  commission_paid?: boolean;
-  commission_paid_at?: string;
+  commission_amount?: number | undefined;
+  commission_paid?: boolean | undefined;
+  commission_paid_at?: string | undefined;
   
   // Metadata
-  assigned_to?: string;
+  assigned_to?: string | undefined;
   created_by: string;
-  notes?: string;
-  tags?: string[];
+  notes?: string | undefined;
+  tags?: string[] | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -164,7 +164,7 @@ export interface StatusChange {
   to_status: ProposalStatus;
   changed_at: string;
   changed_by: string;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 export interface RequiredDocument {
@@ -173,10 +173,10 @@ export interface RequiredDocument {
   name: string;
   is_required: boolean;
   is_uploaded: boolean;
-  file_url?: string;
-  uploaded_at?: string;
-  verified?: boolean;
-  ai_extracted_data?: Record<string, unknown>;
+  file_url?: string | undefined;
+  uploaded_at?: string | undefined;
+  verified?: boolean | undefined;
+  ai_extracted_data?: Record<string, unknown> | undefined;
 }
 
 // Bank Partnership
@@ -185,13 +185,13 @@ export interface BankPartner {
   workspace_id: string;
   
   name: string;
-  logo_url?: string;
+  logo_url?: string | undefined;
   is_active: boolean;
   
   // Contact
-  contact_name?: string;
-  contact_email?: string;
-  contact_phone?: string;
+  contact_name?: string | undefined;
+  contact_email?: string | undefined;
+  contact_phone?: string | undefined;
   
   // Credit Types Offered
   credit_types: CreditType[];
@@ -200,15 +200,15 @@ export interface BankPartner {
   terms: BankTerms[];
   
   // Performance Metrics
-  avg_approval_rate?: number;
-  avg_processing_days?: number;
-  total_proposals_submitted?: number;
-  total_funded?: number;
+  avg_approval_rate?: number | undefined;
+  avg_processing_days?: number | undefined;
+  total_proposals_submitted?: number | undefined;
+  total_funded?: number | undefined;
   
   // Commission Structure
   commission_rates: CommissionRate[];
   
-  notes?: string;
+  notes?: string | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -221,7 +221,7 @@ export interface BankTerms {
   max_term_months: number;
   min_rate: number;
   max_rate: number;
-  max_ltv?: number; // For habitacao
+  max_ltv?: number | undefined; // For habitacao
   max_effort_rate: number;
   requirements: string[];
 }
@@ -229,9 +229,9 @@ export interface BankTerms {
 export interface CommissionRate {
   credit_type: CreditType;
   rate_percentage: number;
-  min_amount?: number;
-  max_amount?: number;
-  bonus_conditions?: string;
+  min_amount?: number | undefined;
+  max_amount?: number | undefined;
+  bonus_conditions?: string | undefined;
 }
 
 export interface BankSubmission {
@@ -242,19 +242,19 @@ export interface BankSubmission {
   status: "pending" | "in_analysis" | "approved" | "rejected" | "counter_proposal";
   
   // Response
-  response_at?: string;
-  approved_amount?: number;
-  approved_rate?: number;
-  approved_term?: number;
-  monthly_payment?: number;
-  taeg?: number;
-  rejection_reason?: string;
-  counter_conditions?: string;
+  response_at?: string | undefined;
+  approved_amount?: number | undefined;
+  approved_rate?: number | undefined;
+  approved_term?: number | undefined;
+  monthly_payment?: number | undefined;
+  taeg?: number | undefined;
+  rejection_reason?: string | undefined;
+  counter_conditions?: string | undefined;
   
   // Decision
-  is_selected?: boolean;
-  decision_at?: string;
-  decision_notes?: string;
+  is_selected?: boolean | undefined;
+  decision_at?: string | undefined;
+  decision_notes?: string | undefined;
 }
 
 // Credit Simulation
@@ -269,22 +269,22 @@ export interface CreditSimulation {
   interest_rate: number;
   
   // Property (if habitacao)
-  property_value?: number;
-  down_payment?: number;
+  property_value?: number | undefined;
+  down_payment?: number | undefined;
   
   // Results
   monthly_payment: number;
   total_interest: number;
   total_amount: number;
   taeg: number;
-  ltv?: number;
+  ltv?: number | undefined;
   
   // Comparison Results
-  bank_comparisons?: SimulationBankResult[];
+  bank_comparisons?: SimulationBankResult[] | undefined;
   
   // Client
-  entity_type?: "contact" | "company";
-  entity_id?: string;
+  entity_type?: "contact" | "company" | undefined;
+  entity_id?: string | undefined;
   
   created_at: string;
 }
@@ -329,8 +329,8 @@ export interface AIViabilityAnalysis {
   // Risk Breakdown
   income_stability_score: number;
   debt_capacity_score: number;
-  collateral_score?: number;
-  credit_history_score?: number;
+  collateral_score?: number | undefined;
+  credit_history_score?: number | undefined;
   
   summary: string;
 }

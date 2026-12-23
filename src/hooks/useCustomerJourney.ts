@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { CustomerJourney, JourneyStage, ChurnRisk } from "@/types/customerJourney";
 
 interface UseCustomerJourneyParams {
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
 }
 
 export function useCustomerJourney({ contactId, companyId }: UseCustomerJourneyParams) {
@@ -167,7 +167,7 @@ export function useCustomerJourney({ contactId, companyId }: UseCustomerJourneyP
       let averageConsumptionFrequency: number | null = null;
       if (logs && logs.length >= 2) {
         const dates = logs.map(l => new Date(l.consumption_date).getTime()).sort((a, b) => a - b);
-        const totalDays = (dates[dates.length - 1] - dates[0]) / (1000 * 60 * 60 * 24);
+        const totalDays = (dates[dates.length - 1]! - dates[0]!) / (1000 * 60 * 60 * 24);
         averageConsumptionFrequency = Math.round(totalDays / (logs.length - 1));
       }
 

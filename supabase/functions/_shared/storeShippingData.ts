@@ -8,6 +8,8 @@ const BASE_FIELDS =
   "id, name, description, is_active, base_price, free_shipping_threshold, estimated_delivery, sort_order, shipping_zones(name, countries, weight_rules, flat_price, is_active)";
 /** service_type, applies_to e assembly_pricing vêm da migração 0252. */
 const FULL_FIELDS = `${BASE_FIELDS}, service_type, applies_to, assembly_pricing`;
+/** shipping_zones.postal_codes vem da migração 0271 (zonas por código postal). */
+const POSTAL_FIELDS = FULL_FIELDS.replace("flat_price, is_active)", "flat_price, is_active, postal_codes)");
 
 /** Coluna inexistente (migração por aplicar): PostgREST 42703 / PGRST204. */
 export function isMissingColumnError(error: { code?: string; message?: string } | null | undefined): boolean {
@@ -22,7 +24,8 @@ export function isMissingColumnError(error: { code?: string; message?: string } 
 export async function loadShippingMethods(supabase: any, workspaceId: string): Promise<ShippingMethodConfig[]> {
   const run = (fields: string) =>
     supabase.from("shipping_methods").select(fields).eq("workspace_id", workspaceId).eq("is_active", true);
-  let { data, error } = await run(FULL_FIELDS);
+  let { data, error } = await run(POSTAL_FIELDS);
+  if (error && isMissingColumnError(error)) ({ data, error } = await run(FULL_FIELDS));
   if (error && isMissingColumnError(error)) ({ data, error } = await run(BASE_FIELDS));
   if (error) throw new Error(`Erro ao carregar métodos de envio: ${error.message}`);
   return (data || []) as ShippingMethodConfig[];

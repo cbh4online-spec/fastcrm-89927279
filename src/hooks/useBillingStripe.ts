@@ -15,8 +15,8 @@ export function useStartCheckout() {
     mutationFn: async (params: {
       billing_plan_id: string;
       interval: "month" | "year";
-      successUrl?: string;
-      cancelUrl?: string;
+      successUrl?: string | undefined;
+      cancelUrl?: string | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Workspace não selecionado");
       const { data, error } = await supabase.functions.invoke("create-checkout", {
@@ -60,10 +60,10 @@ export function useSyncPlanToStripe() {
       if (data?.ok === false) throw new Error(data.error || "Erro ao sincronizar com Stripe");
       return data as {
         ok: true;
-        skipped?: boolean;
-        stripe_product_id?: string;
-        stripe_price_id_monthly?: string | null;
-        stripe_price_id_annual?: string | null;
+        skipped?: boolean | undefined;
+        stripe_product_id?: string | undefined;
+        stripe_price_id_monthly?: string | null | undefined;
+        stripe_price_id_annual?: string | null | undefined;
       };
     },
     onSuccess: (data) => {

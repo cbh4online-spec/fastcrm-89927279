@@ -78,7 +78,7 @@ export function PartnerCartProvider({ children }: { children: ReactNode }) {
 
     (async () => {
       const { data } = await supabase.rpc('restore_partner_cart_by_token', { p_token: token });
-      const result = data as { ok?: boolean; items?: PartnerCartItem[]; cart_id?: string; po_number?: string; notes?: string; applied_coupon_code?: string } | null;
+      const result = data as { ok?: boolean | undefined; items?: PartnerCartItem[] | undefined; cart_id?: string | undefined; po_number?: string | undefined; notes?: string | undefined; applied_coupon_code?: string | undefined } | null;
       if (result?.ok) {
         setItems(result.items || []);
         if (result.cart_id) setCartId(result.cart_id);

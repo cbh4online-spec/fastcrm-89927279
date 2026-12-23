@@ -93,7 +93,7 @@ export function BgiAlertsSection({ period, data, indicators, objectives, canMana
           {alerts.map((a) => (
             <li key={a.key} className="flex flex-wrap items-start gap-2 rounded-md border border-border p-3">
               <AlertTriangle className={`h-4 w-4 mt-0.5 ${a.severity === "critical" ? "text-destructive" : "text-muted-foreground"}`} aria-hidden />
-              <button type="button" className="flex-1 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded" onClick={() => goTo(a.targetId)}>
+              <button type="button" className="flex-1 min-w-0 text-left focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs" onClick={() => goTo(a.targetId)}>
                 <span className="text-sm font-medium">{a.title}</span>
                 {a.severity === "critical" && <Badge variant="destructive" className="ml-2">Crítico</Badge>}
                 <span className="block text-xs text-muted-foreground">{a.detail}</span>

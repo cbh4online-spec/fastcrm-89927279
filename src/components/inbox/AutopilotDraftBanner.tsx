@@ -41,7 +41,7 @@ export function AutopilotDraftBanner({ target, onUse }: Props) {
           <X className="h-3.5 w-3.5" />
         </Button>
       </div>
-      <p className="whitespace-pre-wrap rounded bg-background p-2 text-sm">{text}</p>
+      <p className="whitespace-pre-wrap rounded-xs bg-background p-2 text-sm">{text}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {options.length > 1 && options.map((_, i) => (
           <Button key={i} size="sm" variant={i === choice ? "secondary" : "ghost"} onClick={() => setChoice(i)}>
@@ -50,7 +50,7 @@ export function AutopilotDraftBanner({ target, onUse }: Props) {
         ))}
         <Button
           size="sm" className="ml-auto" disabled={review.isPending}
-          onClick={() => { onUse(text); mark("used"); }}
+          onClick={() => { onUse(text!); mark("used"); }}
         >
           Rever no compositor
         </Button>

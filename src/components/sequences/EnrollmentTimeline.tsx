@@ -7,7 +7,7 @@ interface TimelineEvent {
   type: 'sent' | 'opened' | 'clicked' | 'replied' | 'bounced' | 'waiting' | 'completed' | 'failed';
   label: string;
   date: string;
-  channel?: string;
+  channel?: string | undefined;
 }
 
 const eventIcons: Record<string, { icon: React.ElementType; color: string }> = {
@@ -154,11 +154,11 @@ export function EnrollmentTimeline({ enrollmentId }: EnrollmentTimelineProps) {
       <div className="absolute left-[7px] top-2 bottom-2 w-px bg-border" />
       <div className="space-y-3">
         {events.map((event) => {
-          const cfg = eventIcons[event.type] || eventIcons.sent;
-          const Icon = cfg.icon;
+          const cfg = eventIcons[event.type] || eventIcons["sent"];
+          const Icon = cfg!.icon;
           return (
             <div key={event.id} className="relative flex items-start gap-3">
-              <div className={`relative z-10 h-4 w-4 rounded-full bg-background border flex items-center justify-center ${cfg.color}`}>
+              <div className={`relative z-10 h-4 w-4 rounded-full bg-background border flex items-center justify-center ${cfg!.color}`}>
                 <Icon className="h-2.5 w-2.5" />
               </div>
               <div className="flex-1 min-w-0">

@@ -1,15 +1,31 @@
 import { useMemo, useState } from "react";
 import { OfferOptionStep } from "./OfferOptionStep";
 import type { OfferPageConfig } from "./offerPageTypes";
-import { usePublicProductVariants, type ProductVariant } from "@/hooks/useProductVariants";
+import {
+  usePublicProductVariants,
+  type ProductVariant,
+} from "@/hooks/useProductVariants";
 import { Button } from "@/components/ui/button";
+import { useStoreAvailabilityDefault } from "@/hooks/useStoreAvailability";
+import {
+  VARIANT_GROUP_ID,
+  variantAvailable,
+  variantAxes,
+  withVariantOptions,
+} from "@/lib/store/productVariants";
+import {
+  parseStoreOptions,
+  type StoreOptionGroup,
+} from "@/lib/store/productOptions";
+import { StoreVariantPicker } from "@/components/store/purchase/StoreVariantPicker";
+import { effectiveStoreAvailability } from "@/lib/store/storeAvailability";
 import { cn } from "@/lib/utils";
 
 export interface OfferSelectionState {
-  variantId?: string;
+  variantId?: string | undefined;
   quantity: number;
   mode: string; // e.g. "one_time" | "subscription" for cosmetics; free-form for other presets
-  bundleId?: string;
+  bundleId?: string | undefined;
   sectorSelections: Record<string, string>;
 }
 
@@ -24,9 +40,24 @@ interface Props {
  * Renders the numbered decision steps according to the active preset.
  * Empty/irrelevant steps are hidden automatically.
  */
-export function OfferDecisionPanel({ config, product, selection, onChange }: Props) {
+export function OfferDecisionPanel({
+  config,
+  product,
+  selection,
+  onChange,
+}: Props) {
   const { data: variants = [] } = usePublicProductVariants(product?.id);
   const hasVariants = variants.length > 0;
+  // «Por encomenda» não depende de stock: a variante continua à venda com stock 0
+  const storeDefault = useStoreAvailabilityDefault(product?.workspace_id);
+  const ignoresStock =
+    effectiveStoreAvailability(product, storeDefault)?.mode === "made_to_order";
+
+  const variantGroup = product
+    ? parseStoreOptions(
+        withVariantOptions(product, variants, storeDefault).metadata,
+      ).find((g) => g.id === VARIANT_GROUP_ID)
+    : undefined;
 
   // Determine which steps this preset renders and only number visible ones.
   const steps: React.ReactNode[] = [];
@@ -39,6 +70,9 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             key="variant"
             step={steps.length + 1}
             variants={variants}
+            ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -67,11 +101,14 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             title="Escolha a modalidade"
             options={modalities}
-            value={selection.sectorSelections.modality}
+            value={selection.sectorSelections["modality"]}
             onChange={(v) =>
               onChange({
                 ...selection,
-                sectorSelections: { ...selection.sectorSelections, modality: v },
+                sectorSelections: {
+                  ...selection.sectorSelections,
+                  modality: v,
+                },
               })
             }
           />,
@@ -84,6 +121,9 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             title="Escolha a edição"
             variants={variants}
+            ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -106,7 +146,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             "Condomínio",
             "Obra",
           ])}
-          value={selection.sectorSelections.space}
+          value={selection.sectorSelections["space"]}
           onChange={(v) =>
             onChange({
               ...selection,
@@ -128,7 +168,7 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             "Manutenção",
             "Monitorização",
           ])}
-          value={selection.sectorSelections.need}
+          value={selection.sectorSelections["need"]}
           onChange={(v) =>
             onChange({
               ...selection,
@@ -144,6 +184,9 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             step={steps.length + 1}
             title="Tipo de solução"
             variants={variants}
+            ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -158,6 +201,9 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             key="variant"
             step={steps.length + 1}
             variants={variants}
+            ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -180,6 +226,9 @@ export function OfferDecisionPanel({ config, product, selection, onChange }: Pro
             key="variant"
             step={steps.length + 1}
             variants={variants}
+            ignoresStock={ignoresStock}
+            group={variantGroup}
+            currency={product?.currency}
             value={selection.variantId}
             onChange={(v) => onChange({ ...selection, variantId: v })}
           />,
@@ -208,19 +257,40 @@ function VariantSelector({
   value,
   onChange,
   title = "Escolha a opção",
+  ignoresStock = false,
+  group,
+  currency,
 }: {
   step: number;
   variants: ProductVariant[];
-  value?: string;
-  onChange: (v: string) => void;
-  title?: string;
+  value?: string | undefined;
+  onChange: (v: string | undefined) => void;
+  title?: string | undefined;
+  ignoresStock?: boolean | undefined;
+  group?: StoreOptionGroup | undefined;
+  currency?: string | undefined;
 }) {
+  const axes = variantAxes(variants);
+  if (axes && group) {
+    return (
+      <OfferOptionStep step={step} title={title}>
+        <StoreVariantPicker
+          axes={axes}
+          variants={variants}
+          group={group}
+          value={value}
+          onChange={onChange}
+          currency={currency}
+        />
+      </OfferOptionStep>
+    );
+  }
   return (
     <OfferOptionStep step={step} title={title}>
       <div className="flex flex-wrap gap-2">
         {variants.map((v) => {
           const active = value === v.id;
-          const oos = v.track_stock && v.stock_quantity - v.stock_reserved <= 0;
+          const oos = !ignoresStock && variantAvailable(v) === 0;
           return (
             <button
               key={v.id}
@@ -229,7 +299,9 @@ function VariantSelector({
               onClick={() => onChange(v.id)}
               className={cn(
                 "rounded-lg border px-3 py-2 text-sm transition-colors",
-                active ? "border-primary bg-primary/5 font-medium" : "border-border hover:bg-muted",
+                active
+                  ? "border-primary bg-primary/5 font-medium"
+                  : "border-border hover:bg-muted",
                 oos && "cursor-not-allowed opacity-50 line-through",
               )}
               aria-pressed={active}
@@ -253,7 +325,7 @@ function SectorChoiceStep({
   step: number;
   title: string;
   options: string[];
-  value?: string;
+  value?: string | undefined;
   onChange: (v: string) => void;
 }) {
   if (!options.length) return null;

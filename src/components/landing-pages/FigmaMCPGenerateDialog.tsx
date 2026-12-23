@@ -81,7 +81,7 @@ interface FigmaMCPGenerateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workspaceId: string;
-  onGenerated?: (pageId: string) => void;
+  onGenerated?: ((pageId: string) => void) | undefined;
 }
 
 type Step = "provider" | "import" | "preview" | "generating" | "done";
@@ -413,7 +413,7 @@ export function FigmaMCPGenerateDialog({
                       .map(([name, hex]) => (
                         <div
                           key={name}
-                          className="w-7 h-7 rounded border"
+                          className="w-7 h-7 rounded-xs border"
                           style={{ backgroundColor: hex }}
                           title={`${name}: ${hex}`}
                         />

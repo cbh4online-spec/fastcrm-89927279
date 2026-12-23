@@ -41,7 +41,7 @@ export interface PublicRouteVisibilityRule {
   auth: "none" | "optional" | "required" | "token";
   status: "active" | "planned" | "legacy" | "review" | "deprecated";
   purpose: string;
-  notes?: string;
+  notes?: string | undefined;
 }
 
 /**

@@ -13,9 +13,9 @@ interface Props {
   preview: AutomationPreview;
   onConfirm: (preview: AutomationPreview) => void;
   onCancel: () => void;
-  isConfirming?: boolean;
-  automationCount?: number;
-  maxAutomations?: number;
+  isConfirming?: boolean | undefined;
+  automationCount?: number | undefined;
+  maxAutomations?: number | undefined;
 }
 
 const OBJECT_TYPE_ICONS = {
@@ -61,8 +61,8 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
       const actions = [...prev.actions];
       actions[actionIndex] = {
         ...actions[actionIndex],
-        config: { ...actions[actionIndex].config, [key]: value },
-      };
+        config: { ...actions[actionIndex]!.config, [key]: value },
+      } as never;
       return { ...prev, actions };
     });
   };
@@ -70,7 +70,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
   const updateConditionValue = (condIndex: number, value: string) => {
     setEditedPreview((prev) => {
       const conditions = [...prev.conditions];
-      conditions[condIndex] = { ...conditions[condIndex], value };
+      conditions[condIndex] = { ...conditions[condIndex], value } as never;
       return { ...prev, conditions };
     });
   };
@@ -83,7 +83,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
       return (
         <div className="flex items-center gap-2">
           <span className="text-sm text-foreground">{t("autoNoActivityFor")}</span>
-          <Input type="number" className="w-16 h-7 text-sm" value={config.delay_days ?? 7}
+          <Input type="number" className="w-16 h-7 text-sm" value={config["delay_days"] ?? 7}
             onChange={(e) => updateTriggerConfig("delay_days", parseInt(e.target.value) || 7)} min={1} max={90} />
           <span className="text-sm text-foreground">{t("autoDays")}</span>
         </div>
@@ -93,7 +93,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
       return (
         <div className="flex items-center gap-2">
           <span className="text-sm text-foreground">{t("autoDealEntersStage")}</span>
-          <Input className="w-32 h-7 text-sm" value={config.stage_name ?? ""}
+          <Input className="w-32 h-7 text-sm" value={config["stage_name"] ?? ""}
             onChange={(e) => updateTriggerConfig("stage_name", e.target.value)} placeholder={t("autoStageName")} />
         </div>
       );
@@ -102,7 +102,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
       return (
         <div className="flex items-center gap-2">
           <span className="text-sm text-foreground">{t("autoOverdueBy")}</span>
-          <Input type="number" className="w-16 h-7 text-sm" value={config.days_overdue ?? 3}
+          <Input type="number" className="w-16 h-7 text-sm" value={config["days_overdue"] ?? 3}
             onChange={(e) => updateTriggerConfig("days_overdue", parseInt(e.target.value) || 3)} min={1} max={90} />
           <span className="text-sm text-foreground">{t("autoDays")}</span>
         </div>
@@ -112,7 +112,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
       return (
         <div className="flex items-center gap-2">
           <span className="text-sm text-foreground">{t("autoDueDateIn")}</span>
-          <Input type="number" className="w-16 h-7 text-sm" value={config.days_before_due ?? 3}
+          <Input type="number" className="w-16 h-7 text-sm" value={config["days_before_due"] ?? 3}
             onChange={(e) => updateTriggerConfig("days_before_due", parseInt(e.target.value) || 3)} min={1} max={30} />
           <span className="text-sm text-foreground">{t("autoDays")}</span>
         </div>
@@ -122,7 +122,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
       return (
         <div className="flex items-center gap-2">
           <span className="text-sm text-foreground">{t("autoStatusChangesTo")}</span>
-          <Select value={String(config.status ?? "")} onValueChange={(v) => updateTriggerConfig("status", v)}>
+          <Select value={String(config["status"] ?? "")} onValueChange={(v) => updateTriggerConfig("status", v)}>
             <SelectTrigger className="w-28 h-7 text-sm"><SelectValue placeholder="Select" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="paid">{t("autoStatusPaid")}</SelectItem>
@@ -144,15 +144,15 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
           <>
             <div className="flex items-center gap-2">
               <span className="text-sm text-foreground">{t("autoCreateTask")}</span>
-              <Input className="flex-1 h-7 text-sm" value={action.config?.title ?? ""}
+              <Input className="flex-1 h-7 text-sm" value={action.config?.["title"] ?? ""}
                 onChange={(e) => updateActionConfig(i, "title", e.target.value)} placeholder={t("autoTaskTitle")} />
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-muted-foreground">{t("autoDueIn")}</span>
-              <Input type="number" className="w-14 h-7 text-sm" value={action.config?.due_in_days ?? 3}
+              <Input type="number" className="w-14 h-7 text-sm" value={action.config?.["due_in_days"] ?? 3}
                 onChange={(e) => updateActionConfig(i, "due_in_days", parseInt(e.target.value) || 3)} min={1} max={90} />
               <span className="text-xs text-muted-foreground">{t("autoDays")}</span>
-              <Select value={String(action.config?.priority ?? "medium")} onValueChange={(v) => updateActionConfig(i, "priority", v)}>
+              <Select value={String(action.config?.["priority"] ?? "medium")} onValueChange={(v) => updateActionConfig(i, "priority", v)}>
                 <SelectTrigger className="w-24 h-7 text-sm"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="high">{t("autoPriorityHigh")}</SelectItem>
@@ -168,7 +168,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
         return (
           <div className="flex items-center gap-2">
             <span className="text-sm text-foreground">{action.action_type === "send_overdue_alert" ? t("autoAlertLabel") : t("autoNotifyLabel")}</span>
-            <Input className="flex-1 h-7 text-sm" value={action.config?.message ?? ""}
+            <Input className="flex-1 h-7 text-sm" value={action.config?.["message"] ?? ""}
               onChange={(e) => updateActionConfig(i, "message", e.target.value)} placeholder={t("autoMessage")} />
           </div>
         );
@@ -176,7 +176,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
         return (
           <div className="flex items-center gap-2">
             <span className="text-sm text-foreground">{t("autoMoveToStage")}</span>
-            <Input className="w-32 h-7 text-sm" value={action.config?.stage_name ?? ""}
+            <Input className="w-32 h-7 text-sm" value={action.config?.["stage_name"] ?? ""}
               onChange={(e) => updateActionConfig(i, "stage_name", e.target.value)} placeholder={t("autoStageName")} />
           </div>
         );
@@ -184,7 +184,7 @@ export function AskAutomationPreview({ preview, onConfirm, onCancel, isConfirmin
         return (
           <div className="flex items-center gap-2">
             <span className="text-sm text-foreground">{t("autoAssign")}</span>
-            <Input className="flex-1 h-7 text-sm" value={action.config?.message ?? ""}
+            <Input className="flex-1 h-7 text-sm" value={action.config?.["message"] ?? ""}
               onChange={(e) => updateActionConfig(i, "message", e.target.value)} placeholder={t("autoAssignRule")} />
           </div>
         );

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -11,11 +11,11 @@ import { pt } from "date-fns/locale";
 
 interface Props {
   /** Filtra por produto OU contacto. Pelo menos um deve ser fornecido. */
-  productId?: string;
-  contactId?: string;
-  title?: string;
-  emptyMessage?: string;
-  limit?: number;
+  productId?: string | undefined;
+  contactId?: string | undefined;
+  title?: string | undefined;
+  emptyMessage?: string | undefined;
+  limit?: number | undefined;
 }
 
 interface ShareRow {
@@ -27,8 +27,8 @@ interface ShareRow {
   sent_at: string;
   agent_id: string | null;
   metadata: Record<string, unknown> | null;
-  product?: { id: string; name: string; base_price: number | null } | null;
-  contact?: { id: string; name: string | null; phone: string | null } | null;
+  product?: { id: string; name: string; base_price: number | null } | null | undefined;
+  contact?: { id: string; name: string | null; phone: string | null } | null | undefined;
 }
 
 export function WhatsAppProductSharesSection({

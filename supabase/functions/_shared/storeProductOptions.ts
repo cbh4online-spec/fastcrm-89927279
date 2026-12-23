@@ -88,9 +88,9 @@ export interface SelectedStoreOption {
   label: string;
   value: string;
   /** Grupo (v2). Linhas antigas não o têm: usa-se o kind. */
-  group?: string;
+  group?: string | undefined;
   /** Acréscimo desta escolha por unidade, calculado no servidor a partir da ficha. */
-  price_delta?: number;
+  price_delta?: number | undefined;
 }
 
 export function optionKindLabel(kind: StoreOptionKind): string {
@@ -138,15 +138,15 @@ function parseValues(raw: unknown, withExtras: boolean): StoreOptionValue[] {
   const values: StoreOptionValue[] = [];
   for (const v of list) {
     const obj = v && typeof v === "object" ? (v as Record<string, unknown>) : null;
-    const label = cleanValue(obj ? obj.label : v);
+    const label = cleanValue(obj ? obj["label"] : v);
     if (!label) continue;
     const key = norm(label);
     if (seen.has(key)) continue;
     seen.add(key);
     values.push({
       label,
-      priceDelta: withExtras && obj ? cleanDelta(obj.price_delta) : 0,
-      availability: withExtras && obj ? parseStoreAvailability(obj.availability) : null,
+      priceDelta: withExtras && obj ? cleanDelta(obj["price_delta"]) : 0,
+      availability: withExtras && obj ? parseStoreAvailability(obj["availability"]) : null,
     });
     if (values.length >= MAX_OPTION_VALUES) break;
   }
@@ -156,30 +156,30 @@ function parseValues(raw: unknown, withExtras: boolean): StoreOptionValue[] {
 /** Lê e normaliza a configuração guardada no produto (v1 ou v2). Grupos sem valores são ignorados. */
 export function parseStoreOptions(metadata: unknown): StoreOptionGroup[] {
   const meta = metadata && typeof metadata === "object" ? (metadata as Record<string, unknown>) : null;
-  const raw = meta?.store_options;
+  const raw = meta?.["store_options"];
   const cfg = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
-  const groupsRaw = cfg && Array.isArray(cfg.groups) ? (cfg.groups as unknown[]) : [];
-  const v2 = cfg?.version === 2;
+  const groupsRaw = cfg && Array.isArray(cfg["groups"]) ? (cfg["groups"] as unknown[]) : [];
+  const v2 = cfg?.["version"] === 2;
 
   const groups: StoreOptionGroup[] = [];
   const ids = new Set<string>();
   for (const g of groupsRaw) {
     if (!g || typeof g !== "object") continue;
     const o = g as Record<string, unknown>;
-    if (!isKind(o.kind)) continue;
-    if (!v2 && !V1_KINDS.includes(o.kind)) continue;
-    const id = v2 ? cleanGroupId(o.id, o.kind) : o.kind;
+    if (!isKind(o["kind"])) continue;
+    if (!v2 && !V1_KINDS.includes(o["kind"])) continue;
+    const id = v2 ? cleanGroupId(o["id"], o["kind"]) : o["kind"];
     if (ids.has(id)) continue;
-    const values = parseValues(o.values, v2);
+    const values = parseValues(o["values"], v2);
     if (values.length === 0) continue;
-    const label = (v2 && cleanText(o.label, MAX_OPTION_LABEL_LENGTH)) || optionKindLabel(o.kind);
+    const label = (v2 && cleanText(o["label"], MAX_OPTION_LABEL_LENGTH)) || optionKindLabel(o["kind"]);
     ids.add(id);
     groups.push({
       id,
-      kind: o.kind,
+      kind: o["kind"],
       label,
-      required: o.required !== false,
-      includedInBasePrice: v2 && o.included_in_base_price === true,
+      required: o["required"] !== false,
+      includedInBasePrice: v2 && o["included_in_base_price"] === true,
       values,
     });
     if (groups.length >= MAX_OPTION_GROUPS) break;
@@ -207,17 +207,17 @@ export function productHasStoreOptions(p: { metadata?: unknown; store_options?: 
 
 /** Entrada do editor (formato guardado na versão 2). */
 export interface StoreOptionGroupInput {
-  id?: string;
+  id?: string | undefined;
   kind: StoreOptionKind;
-  label?: string;
+  label?: string | undefined;
   required: boolean;
-  included_in_base_price?: boolean;
+  included_in_base_price?: boolean | undefined;
   values: Array<
     | string
     | {
         label: string;
-        price_delta?: number | string | null;
-        availability?: { mode: StoreAvailabilityMode; lead_time?: string | null } | null;
+        price_delta?: number | string | null | undefined;
+        availability?: { mode: StoreAvailabilityMode; lead_time?: string | null | undefined } | null | undefined;
       }
   >;
 }
@@ -234,10 +234,10 @@ export function withStoreOptions(metadata: unknown, groups: StoreOptionGroupInpu
   });
   const normalized = parseStoreOptions({ store_options: { version: 2, groups: withIds } });
   if (normalized.length === 0) {
-    delete base.store_options;
+    delete base["store_options"];
     return base;
   }
-  base.store_options = {
+  base["store_options"] = {
     version: 2,
     groups: normalized.map((g) => ({
       id: g.id,
@@ -312,7 +312,7 @@ const AVAILABILITY_RANK: Record<StoreAvailabilityMode, number> = {
 export function combineOptionAvailability(list: Array<StoreAvailabilitySetting | null | undefined>): StoreAvailabilitySetting | null {
   const present = list.filter(Boolean) as StoreAvailabilitySetting[];
   if (present.length === 0) return null;
-  const mode = present.reduce((m, a) => (AVAILABILITY_RANK[a.mode] > AVAILABILITY_RANK[m] ? a.mode : m), present[0].mode);
+  const mode = present.reduce((m, a) => (AVAILABILITY_RANK[a.mode] > AVAILABILITY_RANK[m] ? a.mode : m), present[0]!.mode);
   const leadTime = present.find((a) => a.mode === mode && a.leadTime)?.leadTime ?? null;
   return { mode, leadTime: cleanLeadTime(leadTime) };
 }
@@ -367,7 +367,7 @@ export function validateStoreOptionSelection(
 }
 
 /** Soma dos acréscimos guardados numa escolha (carrinho/encomenda). */
-export function optionsPriceDelta(options?: ReadonlyArray<{ price_delta?: number }> | null): number {
+export function optionsPriceDelta(options?: ReadonlyArray<{ price_delta?: number | undefined }> | null): number {
   if (!options) return 0;
   return roundMoney(options.reduce((s, o) => s + (typeof o.price_delta === "number" && Number.isFinite(o.price_delta) ? o.price_delta : 0), 0));
 }
@@ -397,7 +397,7 @@ export function cartLineId(productId: string, options?: ReadonlyArray<SelectedSt
 
 /** «Material: Carvalho · Colchão: Com colchão (+150,00 €)» (vazio sem opções). */
 export function formatStoreOptions(
-  options?: ReadonlyArray<{ label?: string; value?: string; price_delta?: number }> | null,
+  options?: ReadonlyArray<{ label?: string | undefined; value?: string | undefined; price_delta?: number | undefined }> | null,
 ): string {
   if (!options || options.length === 0) return "";
   return options

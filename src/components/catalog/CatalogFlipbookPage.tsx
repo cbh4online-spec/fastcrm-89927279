@@ -12,7 +12,7 @@ function formatPrice(price: number, currency?: string) {
   return new Intl.NumberFormat("pt-PT", { style: "currency", currency: currency || "EUR" }).format(price);
 }
 
-function ProductCard({ item, size, showPrice, showDesc }: { item: ProductCatalogItem; size: "full" | "half" | "quarter"; showPrice?: boolean; showDesc?: boolean }) {
+function ProductCard({ item, size, showPrice, showDesc }: { item: ProductCatalogItem; size: "full" | "half" | "quarter"; showPrice?: boolean | undefined; showDesc?: boolean | undefined }) {
   const p = item.product;
   if (!p) return null;
   const title = item.custom_title || p.name;
@@ -90,8 +90,8 @@ export function CatalogFlipbookPage({ items, settings, pageWidth, pageHeight, pa
 
 export function CatalogCoverPage({ title, subtitle, coverImage, pageWidth, pageHeight }: {
   title: string;
-  subtitle?: string | null;
-  coverImage?: string | null;
+  subtitle?: string | null | undefined;
+  coverImage?: string | null | undefined;
   pageWidth: number;
   pageHeight: number;
 }) {

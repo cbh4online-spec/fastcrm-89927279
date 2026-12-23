@@ -18,8 +18,8 @@ export interface ResolvedEntity {
 
 export interface SendResult {
   success: boolean;
-  providerMessageId?: string | null;
-  error?: string;
+  providerMessageId?: string | null | undefined;
+  error?: string | undefined;
 }
 
 export interface ConversationMessage {
@@ -31,7 +31,7 @@ export interface ConversationMessage {
   provider_status: string | null;
   external_message_id: string | null;
   /** messageId da Z-API, para usar em reply_to_message_id. */
-  message_id?: string | null;
+  message_id?: string | null | undefined;
   sent_at: string;
   delivered_at: string | null;
   read_at: string | null;
@@ -69,9 +69,9 @@ export interface WhatsAppMcpGateway {
     phone: string;
     contactId: string | null;
     messageType: "text" | "image" | "video";
-    text?: string;
-    mediaUrl?: string;
-    delayMessage?: number;
+    text?: string | undefined;
+    mediaUrl?: string | undefined;
+    delayMessage?: number | undefined;
     metadata: Record<string, unknown>;
   }): Promise<SendResult>;
   findConversationId(workspaceId: string, e164: string): Promise<string | null>;
@@ -91,7 +91,7 @@ export interface WhatsAppMcpGateway {
     entityId: string;
     activityType: string;
     title: string;
-    description?: string;
+    description?: string | undefined;
     metadata: Record<string, unknown>;
   }): Promise<void>;
 }
@@ -166,7 +166,7 @@ export function createSupabaseWhatsAppGateway(
       return ((convs ?? []) as { id: string; external_thread_id: string | null; channel_metadata: Record<string, unknown> | null }[]).map((c) => ({
         id: c.id,
         externalThreadId: c.external_thread_id,
-        isGroup: c.channel_metadata?.is_group === true || c.channel_metadata?.is_group === "true",
+        isGroup: c.channel_metadata?.["is_group"] === true || c.channel_metadata?.["is_group"] === "true",
       }));
     },
 

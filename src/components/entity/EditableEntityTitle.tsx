@@ -18,10 +18,10 @@ interface EditableEntityTitleProps {
   value: string;
   onSave: (name: string) => Promise<void> | void;
   /** Quando falso, o título é apenas de leitura (ex.: sem permissão). */
-  canEdit?: boolean;
-  className?: string;
+  canEdit?: boolean | undefined;
+  className?: string | undefined;
   /** Rótulo acessível do botão de edição. */
-  editLabel?: string;
+  editLabel?: string | undefined;
 }
 
 /**

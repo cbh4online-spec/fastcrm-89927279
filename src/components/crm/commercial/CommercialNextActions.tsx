@@ -49,7 +49,7 @@ export function CommercialNextActions({ entityType, entityId }: CommercialNextAc
       <CardContent className="space-y-2">
         {actionsWithNext.map((opp) => (
           <div key={opp.id} className="flex items-start gap-2 text-xs">
-            <ArrowRight className="w-3 h-3 mt-0.5 text-primary flex-shrink-0" />
+            <ArrowRight className="w-3 h-3 mt-0.5 text-primary shrink-0" />
             <div className="min-w-0">
               <span className="font-medium">{opp.title}</span>
               <p className="text-muted-foreground truncate">{opp.ai_next_action}</p>

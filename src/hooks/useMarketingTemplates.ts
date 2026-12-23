@@ -80,12 +80,12 @@ export function useCreateMarketingTemplate() {
   return useMutation({
     mutationFn: async (data: {
       name: string;
-      description?: string;
-      subject?: string;
+      description?: string | undefined;
+      subject?: string | undefined;
       bodyHtml: string;
-      bodyText?: string;
-      category?: string;
-      isActive?: boolean;
+      bodyText?: string | undefined;
+      category?: string | undefined;
+      isActive?: boolean | undefined;
     }) => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user || !currentWorkspace?.id) {
@@ -105,7 +105,7 @@ export function useCreateMarketingTemplate() {
           is_active: data.isActive ?? true,
           is_system: false,
           created_by: user.user.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -132,13 +132,13 @@ export function useUpdateMarketingTemplate() {
       ...data
     }: {
       id: string;
-      name?: string;
-      description?: string;
-      subject?: string;
-      bodyHtml?: string;
-      bodyText?: string;
-      category?: string;
-      isActive?: boolean;
+      name?: string | undefined;
+      description?: string | undefined;
+      subject?: string | undefined;
+      bodyHtml?: string | undefined;
+      bodyText?: string | undefined;
+      category?: string | undefined;
+      isActive?: boolean | undefined;
     }) => {
       const updateData: any = {};
       

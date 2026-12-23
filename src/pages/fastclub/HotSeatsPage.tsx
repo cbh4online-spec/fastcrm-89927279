@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { ArrowLeft, Mic, Calendar, Clock, Users, CheckCircle2, ChevronDown } from "lucide-react";
@@ -36,12 +36,12 @@ export default function HotSeatsPage() {
 
   const futureSessions = sessions.filter((s) => {
     const meta = (s.metadata || {}) as Record<string, unknown>;
-    return meta.tipo === "futuro";
+    return meta["tipo"] === "futuro";
   });
 
   const pastSessions = sessions.filter((s) => {
     const meta = (s.metadata || {}) as Record<string, unknown>;
-    return meta.tipo === "passado";
+    return meta["tipo"] === "passado";
   });
 
   return (
@@ -78,10 +78,10 @@ export default function HotSeatsPage() {
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {futureSessions.map((session, i) => {
               const meta = (session.metadata || {}) as Record<string, unknown>;
-              const dataStr = meta.data as string;
-              const hora = meta.hora as string;
-              const tema = meta.tema as string;
-              const vagas = meta.vagas as number;
+              const dataStr = meta["data"] as string;
+              const hora = meta["hora"] as string;
+              const tema = meta["tema"] as string;
+              const vagas = meta["vagas"] as number;
               let formattedDate = dataStr;
               try {
                 formattedDate = format(new Date(dataStr), "d 'de' MMMM, yyyy", { locale: pt });
@@ -133,8 +133,8 @@ export default function HotSeatsPage() {
             <CollapsibleContent className="space-y-4 mt-4">
               {pastSessions.map((session, i) => {
                 const meta = (session.metadata || {}) as Record<string, unknown>;
-                const dataStr = meta.data as string;
-                const takeaways = (meta.takeaways || []) as string[];
+                const dataStr = meta["data"] as string;
+                const takeaways = (meta["takeaways"] || []) as string[];
                 let formattedDate = dataStr;
                 try {
                   formattedDate = format(new Date(dataStr), "d 'de' MMMM, yyyy", { locale: pt });

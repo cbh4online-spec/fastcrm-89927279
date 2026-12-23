@@ -5,7 +5,7 @@ export type EntityArchiveState = "active" | "archived" | "all";
 interface EntityArchiveFilterProps {
   value: EntityArchiveState;
   onChange: (value: EntityArchiveState) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 /** Seletor de estado de arquivo partilhado pelas listagens de contactos, empresas e leads. */

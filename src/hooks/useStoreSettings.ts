@@ -1,3 +1,4 @@
+import { publicStoreSettingsQuery } from "@/lib/store/storefrontReads";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -16,12 +17,17 @@ export interface StoreSettings {
   footer_text: string | null;
   show_categories: boolean;
   show_search: boolean;
-  hide_out_of_stock?: boolean;
+  hide_out_of_stock?: boolean | undefined;
   notification_email: string | null;
   store_slug: string | null;
   custom_domain: string | null;
+  facebook_pixel_id?: string | null | undefined;
   prices_include_vat: boolean;
   vat_rate: number;
+  /** Lido só por `enabledStorePaymentMethods`/`publicPaymentLabels`. */
+  payment_methods?: unknown;
+  seller_legal_name?: string | null | undefined;
+  seller_tax_id?: string | null | undefined;
   c2c_enabled: boolean;
   c2c_seller_approval_required: boolean;
   c2c_listing_moderation_required: boolean;
@@ -55,18 +61,11 @@ export function useStoreSettings(workspaceId?: string) {
 
 /** Public version that doesn't require WorkspaceContext */
 export function usePublicStoreSettings(workspaceId: string) {
+  const query = publicStoreSettingsQuery(workspaceId);
   return useQuery({
-    queryKey: ["store-settings-public", workspaceId],
-    queryFn: async () => {
-      if (!workspaceId) return null;
-      const { data, error } = await (supabase as any)
-        .from("public_store_settings")
-        .select("*")
-        .eq("workspace_id", workspaceId)
-        .maybeSingle();
-      if (error) throw error;
-      return data as StoreSettings | null;
-    },
+    queryKey: query.queryKey,
+    queryFn: async () =>
+      (await query.queryFn()) as unknown as StoreSettings | null,
     enabled: !!workspaceId,
   });
 }
@@ -86,7 +85,7 @@ export function useUpsertStoreSettings() {
             workspace_id: currentWorkspace.id,
             ...settings,
             updated_at: new Date().toISOString(),
-          },
+          } as never,
           { onConflict: "workspace_id" }
         )
         .select()

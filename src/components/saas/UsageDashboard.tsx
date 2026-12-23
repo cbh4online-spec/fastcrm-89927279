@@ -21,7 +21,7 @@ import { UsageProgressBar } from "./UsageProgressBar";
 import { cn } from "@/lib/utils";
 
 interface UsageDashboardProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -114,7 +114,7 @@ export function UsageDashboard({ className }: UsageDashboardProps) {
               label="Utilizadores"
               current={usage?.members_count ?? 0}
               limit={membersLimit}
-              icon={iconMap.users}
+              icon={iconMap["users"]}
             />
             
             {entityUsage.map((item) => {

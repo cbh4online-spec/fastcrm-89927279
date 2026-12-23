@@ -15,8 +15,8 @@ import { cn } from '@/lib/utils';
 
 interface TopSellersCardProps {
   sellers: TopSeller[];
-  isLoading?: boolean;
-  onViewSeller?: (sellerId: string) => void;
+  isLoading?: boolean | undefined;
+  onViewSeller?: ((sellerId: string) => void) | undefined;
 }
 
 export function TopSellersCard({ 
@@ -39,10 +39,10 @@ export function TopSellersCard({
               <div key={i} className="flex items-center gap-3 animate-pulse">
                 <div className="w-8 h-8 rounded-full bg-muted" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-4 w-32 bg-muted rounded" />
-                  <div className="h-3 w-24 bg-muted rounded" />
+                  <div className="h-4 w-32 bg-muted rounded-xs" />
+                  <div className="h-3 w-24 bg-muted rounded-xs" />
                 </div>
-                <div className="h-4 w-20 bg-muted rounded" />
+                <div className="h-4 w-20 bg-muted rounded-xs" />
               </div>
             ))}
           </div>
@@ -82,7 +82,7 @@ export function TopSellersCard({
   const getInsightBadge = (seller: TopSeller) => {
     const strengthInsights = seller.insights.filter(i => i.type === 'strength');
     if (strengthInsights.length > 0) {
-      return strengthInsights[0].message;
+      return strengthInsights[0]!.message;
     }
     return null;
   };
@@ -174,8 +174,8 @@ export function TopSellersCard({
                 {/* Top Product Badge */}
                 {seller.topProducts.length > 0 && (
                   <Badge variant="outline" className="hidden md:flex text-xs">
-                    {seller.topProducts[0].productName.slice(0, 15)}
-                    {seller.topProducts[0].productName.length > 15 && '...'}
+                    {seller.topProducts[0]!.productName.slice(0, 15)}
+                    {seller.topProducts[0]!.productName.length > 15 && '...'}
                   </Badge>
                 )}
 

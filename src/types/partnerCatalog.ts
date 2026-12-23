@@ -49,7 +49,7 @@ export interface PartnerCatalogPageItem {
     images: string[] | null;
     short_description: string | null;
     category: string | null;
-  } | null;
+  } | null | undefined;
 }
 
 export interface PartnerCatalogPageWithItems extends PartnerCatalogPage {

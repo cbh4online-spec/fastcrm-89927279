@@ -8,9 +8,9 @@ import type { resolveWhatsAppAvailability } from "@/lib/whatsapp/availability";
 
 interface Props {
   contactId: string;
-  workspaceId?: string;
-  email?: string | null;
-  phone?: string | null;
+  workspaceId?: string | undefined;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
   whatsapp: ReturnType<typeof resolveWhatsAppAvailability>;
   marketingOptIn: boolean;
   preferences: Record<string, boolean> | null;

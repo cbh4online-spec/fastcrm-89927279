@@ -23,10 +23,10 @@ interface BulkInviteDialogProps {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   eventId: string;
-  eventTitle?: string;
-  eventDate?: string;
-  eventLocation?: string | null;
-  eventLink?: string | null;
+  eventTitle?: string | undefined;
+  eventDate?: string | undefined;
+  eventLocation?: string | null | undefined;
+  eventLink?: string | null | undefined;
 }
 
 export function BulkInviteDialog({ open, onOpenChange, eventId, eventTitle, eventDate, eventLocation, eventLink }: BulkInviteDialogProps) {

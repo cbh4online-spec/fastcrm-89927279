@@ -190,7 +190,7 @@ export function VisionBoardCanvas({ visionId }: Props) {
                           <X className="h-3 w-3" />
                         </Button>
                       </div>
-                      <div className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-1 rounded-full bg-background/80 backdrop-blur-sm text-xs text-muted-foreground">
+                      <div className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-1 rounded-full bg-background/80 backdrop-blur-xs text-xs text-muted-foreground">
                         <Sparkles className="h-3 w-3" />
                         Gerada com IA
                       </div>
@@ -220,7 +220,7 @@ export function VisionBoardCanvas({ visionId }: Props) {
         <div className="text-center py-12 text-muted-foreground">A carregar...</div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {items.map((item) => (
+          {items.map((item: any) => (
             <Card
               key={item.id}
               className="border-border/50 hover:border-violet-500/50 transition-colors cursor-pointer group relative"

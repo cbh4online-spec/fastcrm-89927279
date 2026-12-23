@@ -3,32 +3,32 @@ import { Button } from "@/components/ui/button";
 import { CheckCircle2, ArrowRight, Calendar, Clock, Gift, Zap, ArrowDown, Star, Play } from "lucide-react";
 
 interface StepContent {
-  headline?: string;
-  subheadline?: string;
-  body?: string;
-  cta_text?: string;
-  cta_url?: string;
-  cta_color?: string;
-  image_url?: string;
-  images?: string[];
-  countdown_target?: string;
-  countdown_label?: string;
-  booking_url?: string;
-  booking_provider?: string;
-  offer_title?: string;
-  offer_original_price?: string;
-  offer_price?: string;
-  offer_features?: string[];
-  bridge_destination_url?: string;
-  bridge_delay_seconds?: number;
-  testimonials?: { id: string; name: string; role: string; quote: string; avatar_url?: string; rating: number }[];
-  video?: { url: string; autoplay: boolean; loop: boolean; muted: boolean; poster_url?: string; caption?: string };
+  headline?: string | undefined;
+  subheadline?: string | undefined;
+  body?: string | undefined;
+  cta_text?: string | undefined;
+  cta_url?: string | undefined;
+  cta_color?: string | undefined;
+  image_url?: string | undefined;
+  images?: string[] | undefined;
+  countdown_target?: string | undefined;
+  countdown_label?: string | undefined;
+  booking_url?: string | undefined;
+  booking_provider?: string | undefined;
+  offer_title?: string | undefined;
+  offer_original_price?: string | undefined;
+  offer_price?: string | undefined;
+  offer_features?: string[] | undefined;
+  bridge_destination_url?: string | undefined;
+  bridge_delay_seconds?: number | undefined;
+  testimonials?: { id: string; name: string; role: string; quote: string; avatar_url?: string | undefined; rating: number }[] | undefined;
+  video?: { url: string; autoplay: boolean; loop: boolean; muted: boolean; poster_url?: string | undefined; caption?: string | undefined } | undefined;
 }
 
 interface RendererProps {
   content: StepContent;
-  onCtaClick?: (label?: string) => void;
-  onComplete?: () => void;
+  onCtaClick?: ((label?: string) => void) | undefined;
+  onComplete?: (() => void) | undefined;
 }
 
 /* ──── THANKYOU ──── */

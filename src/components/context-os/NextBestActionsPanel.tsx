@@ -36,8 +36,8 @@ export function NextBestActionsPanel() {
   const [selectedAction, setSelectedAction] = useState<NextBestAction | null>(null);
 
   const filters: Record<string, string> = { status: 'open' };
-  if (entityFilter !== 'all') filters.entity_type = entityFilter;
-  if (urgencyFilter !== 'all') filters.urgency = urgencyFilter;
+  if (entityFilter !== 'all') filters["entity_type"] = entityFilter;
+  if (urgencyFilter !== 'all') filters["urgency"] = urgencyFilter;
 
   const { data: actions, isLoading } = useNextBestActions(filters);
   const { data: stats } = useNBAStats();

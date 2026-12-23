@@ -190,7 +190,7 @@ export function ExperimentPanel({ campaignId }: Props) {
                       ), 1);
 
                       return (
-                        <div key={v.id} className={`flex items-center gap-3 p-2 rounded ${isWinner ? 'bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800' : 'bg-muted/30'}`}>
+                        <div key={v.id} className={`flex items-center gap-3 p-2 rounded-xs ${isWinner ? 'bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800' : 'bg-muted/30'}`}>
                           <div className="w-8 text-center">
                             {isWinner ? <Trophy className="h-4 w-4 text-green-600 mx-auto" /> : (
                               <span className="text-sm font-bold text-muted-foreground">{v.variantLabel}</span>

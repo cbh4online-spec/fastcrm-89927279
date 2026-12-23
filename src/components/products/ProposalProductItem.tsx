@@ -37,7 +37,7 @@ interface ProposalProductItemProps {
   onProductSelect: (product: Product | null) => void;
   onQuantityChange: (qty: number) => void;
   onPriceChange: (price: number) => void;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export function ProposalProductItem({

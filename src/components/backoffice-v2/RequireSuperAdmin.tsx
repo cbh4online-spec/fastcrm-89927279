@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { Loader2, ShieldAlert } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -29,7 +29,7 @@ export function RequireSuperAdmin({ children }: { children: React.ReactNode }) {
   if (!isSuperAdmin) {
     return (
       <div className="grid h-screen place-items-center bg-slate-50 p-6">
-        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">
           <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-rose-50">
             <ShieldAlert className="h-6 w-6 text-rose-600" />
           </div>

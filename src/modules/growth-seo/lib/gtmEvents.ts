@@ -14,38 +14,38 @@ declare global {
 
 interface LeadCreatedData {
   lead_id: string;
-  lead_name?: string;
-  lead_email?: string;
-  lead_source?: string;
-  workspace_id?: string;
+  lead_name?: string | undefined;
+  lead_email?: string | undefined;
+  lead_source?: string | undefined;
+  workspace_id?: string | undefined;
 }
 
 interface OpportunityWonData {
   opportunity_id: string;
-  opportunity_title?: string;
+  opportunity_title?: string | undefined;
   value: number;
-  currency?: string;
-  lead_id?: string;
-  workspace_id?: string;
+  currency?: string | undefined;
+  lead_id?: string | undefined;
+  workspace_id?: string | undefined;
 }
 
 interface ProposalAcceptedData {
   proposal_id: string;
-  proposal_title?: string;
+  proposal_title?: string | undefined;
   value: number;
-  currency?: string;
-  opportunity_id?: string;
-  workspace_id?: string;
+  currency?: string | undefined;
+  opportunity_id?: string | undefined;
+  workspace_id?: string | undefined;
 }
 
 interface PaymentReceivedData {
-  invoice_id?: string;
-  proposal_id?: string;
+  invoice_id?: string | undefined;
+  proposal_id?: string | undefined;
   value: number;
-  currency?: string;
-  payment_method?: string;
-  customer_id?: string;
-  workspace_id?: string;
+  currency?: string | undefined;
+  payment_method?: string | undefined;
+  customer_id?: string | undefined;
+  workspace_id?: string | undefined;
 }
 
 /**

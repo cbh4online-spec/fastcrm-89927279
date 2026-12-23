@@ -28,7 +28,7 @@ async function searchWords(client: AnyClient, search: string | undefined): Promi
  * `.range()` (a API corta cada resposta em 1.000 linhas), com ordenação
  * estável (coluna + id) e sem repetidos. Usado por `useProducts`.
  */
-export async function fetchAllProducts<T extends { id: string; images?: string[] | null }>(
+export async function fetchAllProducts<T extends { id: string; images?: string[] | null | undefined }>(
   client: AnyClient,
   workspaceId: string,
   filters: ProductListFilters,
@@ -48,12 +48,12 @@ export async function fetchAllProducts<T extends { id: string; images?: string[]
 }
 
 export interface ProductPickerOptions {
-  search?: string;
-  status?: string;
-  category?: string;
-  productType?: string;
+  search?: string | undefined;
+  status?: string | undefined;
+  category?: string | undefined;
+  productType?: string | undefined;
   /** Máximo de resultados mostrados no seletor (o total real vem à parte). */
-  limit?: number;
+  limit?: number | undefined;
 }
 
 /** Código sem maiúsculas, espaços nem pontuação ("AJ-KEYPAD-W" → "ajkeypadw"). */
@@ -120,7 +120,7 @@ export async function fetchProductPickerResults<T extends { id: string } = { id:
   }
   const total = typeof main.count === "number" ? main.count : rows.length;
   return {
-    rows: hydrateImages(merged as Array<T & { images?: string[] | null }>) as T[],
+    rows: hydrateImages(merged as Array<T & { images?: string[] | null | undefined }>) as T[],
     // Um código exato que a pesquisa por palavras não encontrou também conta.
     total: total + exactRows.filter((r) => !rows.some((x) => x.id === r.id)).length,
   };

@@ -14,14 +14,14 @@ import { cn } from '@/lib/utils';
 import { useEntitySearch, SearchableEntity } from '@/hooks/useEntitySearch';
 
 interface EntityPickerProps {
-  value: { contactId?: string | null; companyId?: string | null; leadId?: string | null };
-  onChange: (value: { contactId?: string | null; companyId?: string | null; leadId?: string | null }) => void;
-  placeholder?: string;
-  showCompanies?: boolean;
-  showContacts?: boolean;
-  showLeads?: boolean;
-  label?: string;
-  className?: string;
+  value: { contactId?: string | null | undefined; companyId?: string | null | undefined; leadId?: string | null | undefined };
+  onChange: (value: { contactId?: string | null | undefined; companyId?: string | null | undefined; leadId?: string | null | undefined }) => void;
+  placeholder?: string | undefined;
+  showCompanies?: boolean | undefined;
+  showContacts?: boolean | undefined;
+  showLeads?: boolean | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
 }
 
 export function EntityPicker({

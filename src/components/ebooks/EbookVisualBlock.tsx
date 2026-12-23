@@ -137,11 +137,11 @@ export const EbookVisualBlock = memo(function EbookVisualBlock({
                 <div
                   contentEditable
                   suppressContentEditableWarning
-                  className="outline-none min-h-[40px] text-sm"
+                  className="outline-hidden min-h-[40px] text-sm"
                   dangerouslySetInnerHTML={{ __html: child.content }}
                   onInput={(e) => {
                     const newChildren = [...(block.children || [])];
-                    newChildren[i] = { ...newChildren[i], content: (e.target as HTMLDivElement).innerHTML };
+                    newChildren[i] = { ...newChildren[i], content: (e.target as HTMLDivElement).innerHTML } as never;
                     onUpdate({ ...block, children: newChildren });
                   }}
                 />
@@ -156,7 +156,7 @@ export const EbookVisualBlock = memo(function EbookVisualBlock({
             contentEditable
             suppressContentEditableWarning
             className={cn(
-              "outline-none min-h-[1.5em] cursor-text",
+              "outline-hidden min-h-[1.5em] cursor-text",
               block.type === 'heading' && "text-xl font-bold",
               block.type === 'quote' && "border-l-4 border-primary/30 pl-4 italic text-muted-foreground",
               block.type === 'cta' && "text-center",
@@ -191,7 +191,7 @@ export const EbookVisualBlock = memo(function EbookVisualBlock({
         "absolute -left-8 top-1/2 -translate-y-1/2 flex flex-col items-center gap-0.5 transition-opacity",
         isSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100"
       )}>
-        <div className="cursor-grab active:cursor-grabbing p-0.5 rounded hover:bg-accent">
+        <div className="cursor-grab active:cursor-grabbing p-0.5 rounded-xs hover:bg-accent">
           <GripVertical className="h-4 w-4 text-muted-foreground" />
         </div>
       </div>
@@ -203,17 +203,17 @@ export const EbookVisualBlock = memo(function EbookVisualBlock({
             <Icon className="h-3 w-3" /> {TYPE_LABELS[block.type]}
           </span>
           <div className="w-px h-4 bg-border mx-0.5" />
-          <button onClick={(e) => { e.stopPropagation(); onMoveUp(); }} className="p-1 hover:bg-accent rounded transition-colors" title="Mover acima">
+          <button onClick={(e) => { e.stopPropagation(); onMoveUp(); }} className="p-1 hover:bg-accent rounded-xs transition-colors" title="Mover acima">
             <ArrowUp className="h-3 w-3" />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); onMoveDown(); }} className="p-1 hover:bg-accent rounded transition-colors" title="Mover abaixo">
+          <button onClick={(e) => { e.stopPropagation(); onMoveDown(); }} className="p-1 hover:bg-accent rounded-xs transition-colors" title="Mover abaixo">
             <ArrowDown className="h-3 w-3" />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="p-1 hover:bg-accent rounded transition-colors" title="Duplicar">
+          <button onClick={(e) => { e.stopPropagation(); onDuplicate(); }} className="p-1 hover:bg-accent rounded-xs transition-colors" title="Duplicar">
             <Copy className="h-3 w-3" />
           </button>
           <div className="w-px h-4 bg-border mx-0.5" />
-          <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="p-1 hover:bg-destructive/10 rounded transition-colors text-destructive" title="Eliminar">
+          <button onClick={(e) => { e.stopPropagation(); onDelete(); }} className="p-1 hover:bg-destructive/10 rounded-xs transition-colors text-destructive" title="Eliminar">
             <Trash2 className="h-3 w-3" />
           </button>
         </div>

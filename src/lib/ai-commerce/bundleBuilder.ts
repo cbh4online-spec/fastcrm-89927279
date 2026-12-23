@@ -13,26 +13,26 @@ import type { RelationType } from "./relationIntent";
 export interface BundleCandidateProduct {
   id: string;
   name: string;
-  sku?: string | null;
-  brand?: string | null;
-  category?: string | null;
-  base_price?: number | null;
+  sku?: string | null | undefined;
+  brand?: string | null | undefined;
+  category?: string | null | undefined;
+  base_price?: number | null | undefined;
   /** Custo unitário real (compra/último custo). Null quando desconhecido. */
-  unit_cost?: number | null;
-  status?: string | null;
-  store_published?: boolean | null;
-  track_stock?: boolean | null;
-  stock_quantity?: number | null;
-  stock_reserved?: number | null;
-  image_url?: string | null;
+  unit_cost?: number | null | undefined;
+  status?: string | null | undefined;
+  store_published?: boolean | null | undefined;
+  track_stock?: boolean | null | undefined;
+  stock_quantity?: number | null | undefined;
+  stock_reserved?: number | null | undefined;
+  image_url?: string | null | undefined;
 }
 
 export interface BundleCandidateRelation {
   source_product_id: string;
   target_product_id: string;
   relation_type: string;
-  is_active?: boolean | null;
-  validation_status?: string | null;
+  is_active?: boolean | null | undefined;
+  validation_status?: string | null | undefined;
 }
 
 export type BundleGoal = "starter" | "solution" | "accessories";
@@ -40,13 +40,13 @@ export type BundleGoal = "starter" | "solution" | "accessories";
 export interface BundleSuggestionItem {
   product_id: string;
   name: string;
-  sku?: string | null;
+  sku?: string | null | undefined;
   quantity: number;
   unit_price: number;
   unit_cost: number | null;
-  image_url?: string | null;
+  image_url?: string | null | undefined;
   role: "anchor" | "complement";
-  relation_type?: RelationType | string;
+  relation_type?: RelationType | string | undefined;
 }
 
 export interface BundleSuggestion {
@@ -145,7 +145,7 @@ function goalFor(types: string[]): BundleGoal {
 export function buildBundleSuggestions(
   products: BundleCandidateProduct[],
   relations: BundleCandidateRelation[],
-  options?: { brand?: string | null; category?: string | null; limit?: number; minItems?: number }
+  options?: { brand?: string | null | undefined; category?: string | null | undefined; limit?: number | undefined; minItems?: number | undefined }
 ): BundleSuggestion[] {
   const limit = options?.limit ?? 5;
   const minComplements = Math.max(1, (options?.minItems ?? 3) - 1);

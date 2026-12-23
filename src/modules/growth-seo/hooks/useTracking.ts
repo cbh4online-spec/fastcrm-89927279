@@ -5,10 +5,10 @@ import type { EntityType, Intent } from '../types';
 // Inline type definitions for tracking params
 interface PageViewParams {
   page_type: EntityType | 'compare' | 'home' | 'pricing';
-  entity_slug?: string;
-  intent?: Intent;
-  language?: string;
-  country?: string;
+  entity_slug?: string | undefined;
+  intent?: Intent | undefined;
+  language?: string | undefined;
+  country?: string | undefined;
 }
 
 interface CTAClickParams {
@@ -21,36 +21,36 @@ interface CTAClickParams {
     | 'hero' | 'sidebar' | 'inline' | 'footer' | 'nav' | 'widget' 
     | 'results' | 'results_list' | 'banner' | 'overlay'
     | 'top' | 'bottom' | 'sample_preview' | 'sticky';
-  page_type?: string;
-  entity_slug?: string;
+  page_type?: string | undefined;
+  entity_slug?: string | undefined;
 }
 
 interface SearchParams {
   search_term: string;
   search_context: string;
-  filters_used?: string[];
-  results_count?: number;
+  filters_used?: string[] | undefined;
+  results_count?: number | undefined;
 }
 
 interface ScrollParams {
   depth: 25 | 50 | 75 | 100;
-  page_type?: string;
-  entity_slug?: string;
+  page_type?: string | undefined;
+  entity_slug?: string | undefined;
 }
 
 interface ToolParams {
   tool_name: string;
-  input_type?: string;
-  result_type?: string;
-  credits_used?: number;
-  results_count?: number;
+  input_type?: string | undefined;
+  result_type?: string | undefined;
+  credits_used?: number | undefined;
+  results_count?: number | undefined;
 }
 
 interface PurchaseParams {
   plan: string;
   value: number;
   currency: string;
-  transaction_id?: string;
+  transaction_id?: string | undefined;
 }
 
 // Push event to dataLayer (GTM will handle routing to GA4/Meta/Clarity)

@@ -208,7 +208,7 @@ export default function EventMatrixPage() {
                     </TableRow>
                   ) : (
                     filtered.map((entry) => {
-                      const prio = priorityConfig[entry.priority] ?? priorityConfig.low;
+                      const prio = priorityConfig[entry.priority] ?? priorityConfig["low"];
                       const hasFailures = failures.some((f) => f.event_name === entry.event_name);
                       return (
                         <TableRow key={entry.id} className={hasFailures ? "bg-destructive/5" : ""}>
@@ -231,8 +231,8 @@ export default function EventMatrixPage() {
                           <TableCell className="text-xs">{entry.decision_type ?? "—"}</TableCell>
                           <TableCell className="text-xs">{entry.action_type ?? "—"}</TableCell>
                           <TableCell>
-                            <Badge variant={prio.color as "destructive" | "default" | "secondary" | "outline"}>
-                              {prio.label}
+                            <Badge variant={prio!.color as "destructive" | "default" | "secondary" | "outline"}>
+                              {prio!.label}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-center">

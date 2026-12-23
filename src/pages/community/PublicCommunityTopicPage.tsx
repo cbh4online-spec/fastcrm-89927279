@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePublicCommunitySettings, usePublicTopicDetail, usePublicTopicPosts } from "@/hooks/usePublicCommunity";
 import { Button } from "@/components/ui/button";

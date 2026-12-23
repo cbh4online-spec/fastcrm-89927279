@@ -5,11 +5,11 @@ import { Textarea } from "@/components/ui/textarea";
 interface RHTextareaFieldProps {
   name: string;
   label: string;
-  placeholder?: string;
-  rows?: number;
-  required?: boolean;
-  disabled?: boolean;
-  className?: string;
+  placeholder?: string | undefined;
+  rows?: number | undefined;
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function RHTextareaField({

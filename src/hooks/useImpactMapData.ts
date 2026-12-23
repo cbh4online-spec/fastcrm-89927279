@@ -8,12 +8,12 @@ export interface ImpactMapBlock {
   id: string;
   title: string;
   block_type: string;
-  score?: number;
-  status?: string;
+  score?: number | undefined;
+  status?: string | undefined;
   content_json?: any;
-  updated_at?: string;
-  last_verified_at?: string;
-  last_changed_at?: string;
+  updated_at?: string | undefined;
+  last_verified_at?: string | undefined;
+  last_changed_at?: string | undefined;
 }
 
 export interface ImpactMapDep {
@@ -35,9 +35,9 @@ export interface ImpactResult {
   block_id: string;
   depth: number;
   impact_score: number;
-  title?: string;
-  block_type?: string;
-  direction?: string;
+  title?: string | undefined;
+  block_type?: string | undefined;
+  direction?: string | undefined;
 }
 
 export interface NodePosition {
@@ -246,7 +246,7 @@ export function useImpactMapData() {
   }, [workspaceId, queryClient]);
 
   const simulateImpact = useMutation({
-    mutationFn: async ({ sourceBlockId, direction = 'bidirectional' }: { sourceBlockId: string; direction?: string }) => {
+    mutationFn: async ({ sourceBlockId, direction = 'bidirectional' }: { sourceBlockId: string; direction?: string | undefined }) => {
       if (!workspaceId) throw new Error('No workspace');
       setSimulatingId(sourceBlockId);
       const { data, error } = await supabase.functions.invoke('compute-impact', {

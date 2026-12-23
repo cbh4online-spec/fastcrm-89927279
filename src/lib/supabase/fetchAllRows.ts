@@ -16,11 +16,11 @@ type AnyQuery = any;
 
 export interface FetchAllRowsOptions<T> {
   /** Linhas por pedido. Por omissão 1.000 (o `max-rows` habitual do Supabase). */
-  chunkSize?: number;
+  chunkSize?: number | undefined;
   /** Pedidos em paralelo depois de se saber o total. */
-  concurrency?: number;
+  concurrency?: number | undefined;
   /** Chave para descartar repetidos. Por omissão `id`. `null` desliga. */
-  key?: ((row: T) => string) | null;
+  key?: ((row: T) => string) | null | undefined;
 }
 
 export interface FetchAllRowsResult<T> {

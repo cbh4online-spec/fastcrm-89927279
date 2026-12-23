@@ -22,9 +22,9 @@ interface ProductsExportDialogProps {
   onOpenChange: (open: boolean) => void;
   products: Product[];
   filteredProducts: Product[];
-  filteredCount?: number;
-  totalCount?: number;
-  loadProducts?: (scope: "filtered" | "all") => Promise<Product[]>;
+  filteredCount?: number | undefined;
+  totalCount?: number | undefined;
+  loadProducts?: ((scope: "filtered" | "all") => Promise<Product[]>) | undefined;
   formatCurrency: (value: number, currency?: string) => string;
   getProductTypeLabel: (code: string) => string;
   getBillingTypeLabel: (code: string) => string;
@@ -268,7 +268,7 @@ export function ProductsExportDialog({
             </div>
             <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto border rounded-md p-2">
               {exportableColumns.map(col => (
-                <label key={col.id} className="flex items-center gap-1.5 text-sm cursor-pointer hover:bg-muted/50 px-1 py-0.5 rounded">
+                <label key={col.id} className="flex items-center gap-1.5 text-sm cursor-pointer hover:bg-muted/50 px-1 py-0.5 rounded-xs">
                   <Checkbox
                     checked={selectedCols.has(col.id)}
                     onCheckedChange={() => toggleCol(col.id)}

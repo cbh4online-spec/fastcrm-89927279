@@ -17,17 +17,26 @@ import { RENEWAL_ITEM_TYPE_LABELS, PRICING_MODEL_LABELS, RENEWAL_INTERVAL_LABELS
 
 interface Props {
   contractId: string;
+  /** O item começa com a periodicidade do contrato; outra diferente é uma escolha de quem o cria. */
+  contractInterval: RenewalIntervalType;
+  nextRenewalDate?: string | null | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function CreateRenewalItemDialog({ contractId, open, onOpenChange }: Props) {
+export function CreateRenewalItemDialog({
+  contractId,
+  contractInterval,
+  nextRenewalDate,
+  open,
+  onOpenChange,
+}: Props) {
   const createItem = useCreateRenewalItem();
   const { currentWorkspace } = useWorkspace();
-  const [form, setForm] = useState<Partial<CreateRenewalItemInput> & { product_id?: string }>({
+  const [form, setForm] = useState<Partial<CreateRenewalItemInput> & { product_id?: string | undefined }>({
     item_type: "subscription",
     pricing_model: "fixed",
-    renewal_interval: "yearly",
+    renewal_interval: contractInterval,
     qty: 1,
     unit_price: 0,
     name: "",
@@ -91,11 +100,11 @@ export function CreateRenewalItemDialog({ contractId, open, onOpenChange }: Prop
 
     const meta: Record<string, unknown> = {};
     if (form.item_type === "hours_pack") {
-      meta.hours_included = form.qty || 0;
-      meta.hours_remaining = form.qty || 0;
+      meta["hours_included"] = form.qty || 0;
+      meta["hours_remaining"] = form.qty || 0;
     }
     if (form.product_id) {
-      meta.product_id = form.product_id;
+      meta["product_id"] = form.product_id;
     }
 
     createItem.mutate(
@@ -107,13 +116,24 @@ export function CreateRenewalItemDialog({ contractId, open, onOpenChange }: Prop
         unit_price: form.unit_price!,
         pricing_model: form.pricing_model as RenewalPricingModel,
         renewal_interval: form.renewal_interval as RenewalIntervalType,
-        next_renewal_date: form.next_renewal_date,
+        next_renewal_date:
+          form.next_renewal_date ||
+          (form.renewal_interval === contractInterval
+            ? (nextRenewalDate ?? undefined)
+            : undefined),
         meta_json: meta,
       },
       {
         onSuccess: () => {
           onOpenChange(false);
-          setForm({ item_type: "subscription", pricing_model: "fixed", renewal_interval: "yearly", qty: 1, unit_price: 0, name: "" });
+          setForm({
+            item_type: "subscription",
+            pricing_model: "fixed",
+            renewal_interval: contractInterval,
+            qty: 1,
+            unit_price: 0,
+            name: "",
+          });
           setNameInput("");
         },
       }

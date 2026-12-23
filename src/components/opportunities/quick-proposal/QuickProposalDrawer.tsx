@@ -32,9 +32,9 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   opportunityId: string;
   opportunityTitle: string;
-  contactId?: string | null;
-  companyId?: string | null;
-  defaultCurrency?: string;
+  contactId?: string | null | undefined;
+  companyId?: string | null | undefined;
+  defaultCurrency?: string | undefined;
 }
 
 const fmt = (v: number, c = "EUR") =>

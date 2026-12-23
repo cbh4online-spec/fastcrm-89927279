@@ -7,6 +7,7 @@ import { RefreshCw, Pencil, Trash2, ChevronDown, Clock, CheckCircle2, XCircle, L
 import { SupplierFeed, useSupplierFeedLogs } from "@/hooks/useSupplierFeeds";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
+import { SupplierFeedLogSummary } from "./SupplierFeedLogSummary";
 
 interface Props {
   feed: SupplierFeed;
@@ -15,7 +16,7 @@ interface Props {
   onEdit: () => void;
   onDelete: () => void;
   /** Abre a recuperação de imagens dos produtos existentes a partir deste catálogo. */
-  onRecoverImages?: () => void;
+  onRecoverImages?: (() => void) | undefined;
 }
 
 export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete, onRecoverImages }: Props) {
@@ -99,7 +100,8 @@ export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete, on
                 {logs.map(log => {
                   const logStatus = statusConfig[log.status];
                   return (
-                    <div key={log.id} className="flex items-center gap-3 text-xs border rounded px-3 py-2">
+                    <div key={log.id} className="text-xs border rounded-xs px-3 py-2">
+                    <div className="flex items-center gap-3">
                       {logStatus && (
                         <Badge variant="secondary" className={`text-xs gap-1 ${logStatus.color}`}>
                           {logStatus.icon} {logStatus.label}
@@ -112,6 +114,9 @@ export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete, on
                       <span className="text-muted-foreground ml-auto">
                         {formatDistanceToNow(new Date(log.started_at), { addSuffix: true, locale: pt })}
                       </span>
+                    </div>
+                    {log.error_message && <p className="mt-1 text-destructive">{log.error_message}</p>}
+                    {log.summary && <SupplierFeedLogSummary summary={log.summary} startedAt={log.started_at} />}
                     </div>
                   );
                 })}

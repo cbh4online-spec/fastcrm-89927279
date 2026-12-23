@@ -5,14 +5,14 @@ import { SendProductByWhatsAppDialog } from "./SendProductByWhatsAppDialog";
 
 interface SendProductByWhatsAppButtonProps extends Omit<ButtonProps, "onClick"> {
   productId: string;
-  productName?: string;
-  productPrice?: number | null;
-  productImageUrl?: string | null;
-  productLink?: string | null;
-  prefillContactId?: string | null;
-  prefillConversationId?: string | null;
-  prefillPhone?: string | null;
-  label?: string;
+  productName?: string | undefined;
+  productPrice?: number | null | undefined;
+  productImageUrl?: string | null | undefined;
+  productLink?: string | null | undefined;
+  prefillContactId?: string | null | undefined;
+  prefillConversationId?: string | null | undefined;
+  prefillPhone?: string | null | undefined;
+  label?: string | undefined;
 }
 
 /**

@@ -3,14 +3,14 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface UpdateTicketInput {
   id: string;
-  status?: string;
-  priority?: string;
-  assigned_to?: string | null;
-  tags?: string[];
-  satisfaction_rating?: number;
-  satisfaction_comment?: string;
-  resolved_at?: string;
-  closed_at?: string;
+  status?: string | undefined;
+  priority?: string | undefined;
+  assigned_to?: string | null | undefined;
+  tags?: string[] | undefined;
+  satisfaction_rating?: number | undefined;
+  satisfaction_comment?: string | undefined;
+  resolved_at?: string | undefined;
+  closed_at?: string | undefined;
 }
 
 export function useUpdateClientTicket() {
@@ -20,14 +20,14 @@ export function useUpdateClientTicket() {
     mutationFn: async ({ id, ...updates }: UpdateTicketInput) => {
       const payload: Record<string, any> = { ...updates, updated_at: new Date().toISOString() };
       if (updates.status === "resolved" && !updates.resolved_at) {
-        payload.resolved_at = new Date().toISOString();
+        payload["resolved_at"] = new Date().toISOString();
       }
       if (updates.status === "closed" && !updates.closed_at) {
-        payload.closed_at = new Date().toISOString();
+        payload["closed_at"] = new Date().toISOString();
       }
       const { data, error } = await supabase
         .from("client_tickets")
-        .update(payload)
+        .update(payload as never)
         .eq("id", id)
         .select()
         .single();

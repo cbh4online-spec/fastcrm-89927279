@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { groupDisplayName, groupMessageSender, isGroupConversation } from "@/lib/inbox/conversationKind";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useConversation, useMarkConversationRead, useUpdateConversationStatus, useAssignConversation, useLinkConversationLead } from "@/hooks/useConversations";
 import { isToday, isYesterday, format as formatDateFns, isSameDay, differenceInHours, differenceInMinutes } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -71,7 +71,7 @@ import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { EmptyState, LoadingSpinner } from "@/components/design-system";
 
-const channelIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+const channelIcons: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   whatsapp: Phone,
   email: Mail,
   sms: MessageSquare,
@@ -84,7 +84,7 @@ const channelIcons: Record<string, React.ComponentType<{ className?: string }>> 
 
 interface ConversationDetailProps {
   conversationId: string | null;
-  onBack?: () => void;
+  onBack?: (() => void) | undefined;
 }
 
 export function ConversationDetail({ conversationId, onBack }: ConversationDetailProps) {
@@ -125,7 +125,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
     const index = new Map<string, { author: string; preview: string }>();
     if (!isGroup) return index;
     for (const m of messages ?? []) {
-      const id = (m as { external_message_id?: string | null }).external_message_id;
+      const id = (m as { external_message_id?: string | null | undefined }).external_message_id;
       if (id) index.set(id, { author: messageAuthor(m as any), preview: replyPreviewText(m.content) });
     }
     return index;
@@ -255,7 +255,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const startReply = (message: { external_message_id?: string | null; content?: string | null; direction: string; metadata?: unknown }) => {
+  const startReply = (message: { external_message_id?: string | null | undefined; content?: string | null | undefined; direction: string; metadata?: unknown }) => {
     const target = replyTargetFromMessage(message, messageAuthor(message));
     if (!target) return;
     setReplyTo(target);
@@ -313,19 +313,19 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
   return (
     <div className="h-full min-h-0 min-w-0 flex flex-col bg-background">
       {/* Compact Header */}
-      <div className="px-2 md:px-4 py-2.5 border-b border-border flex flex-shrink-0 items-center justify-between bg-card">
+      <div className="px-2 md:px-4 py-2.5 border-b border-border flex shrink-0 items-center justify-between bg-card">
         <div className="flex items-center gap-2 md:gap-3 min-w-0">
           {onBack && (
             <Button
               variant="ghost"
               size="sm"
               onClick={onBack}
-              className="h-8 w-8 p-0 flex-shrink-0"
+              className="h-8 w-8 p-0 shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </Button>
           )}
-          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
             <ChannelIcon className="w-4 h-4 text-muted-foreground" />
           </div>
           <div className="min-w-0">
@@ -336,7 +336,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
               <Badge
                 variant="outline"
                 className={cn(
-                  "text-[10px] px-1.5 py-0 flex-shrink-0",
+                  "text-[10px] px-1.5 py-0 shrink-0",
                   conversation.status === "open" && "border-green-500/50 text-green-600",
                   conversation.status === "pending" && "border-amber-500/50 text-amber-600",
                   conversation.status === "closed" && "border-muted-foreground/50",
@@ -526,7 +526,7 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
             <div className="space-y-2 p-4 md:p-6 min-w-0 max-w-3xl mx-auto w-full">
               {messages.map((message, index) => {
                 const msgDate = new Date(message.created_at || message.sent_at);
-                const prevDate = index > 0 ? new Date(messages[index - 1].created_at || messages[index - 1].sent_at) : null;
+                const prevDate = index > 0 ? new Date(messages[index - 1]!.created_at || messages[index - 1]!.sent_at) : null;
                 const showDateSeparator = !prevDate || !isSameDay(msgDate, prevDate);
 
                 // Time gap separator (2+ hours between messages on same day)
@@ -602,12 +602,12 @@ export function ConversationDetail({ conversationId, onBack }: ConversationDetai
                         read_at: message.read_at,
                         delivered_at: message.delivered_at,
                         sent_at: message.sent_at,
-                        message_type: (message as { message_type?: string | null }).message_type ?? null,
-                        product_id: (message as { product_id?: string | null }).product_id ?? null,
-                        media_url: (message as { media_url?: string | null }).media_url ?? null,
-                        media_mime_type: (message as { media_mime_type?: string | null }).media_mime_type ?? null,
+                        message_type: (message as { message_type?: string | null | undefined }).message_type ?? null,
+                        product_id: (message as { product_id?: string | null | undefined }).product_id ?? null,
+                        media_url: (message as { media_url?: string | null | undefined }).media_url ?? null,
+                        media_mime_type: (message as { media_mime_type?: string | null | undefined }).media_mime_type ?? null,
                         conversation_id: conversationId,
-                        metadata: (message as { metadata?: Record<string, unknown> | null }).metadata ?? null,
+                        metadata: (message as { metadata?: Record<string, unknown> | null | undefined }).metadata ?? null,
                         attachments: (message as { attachments?: unknown }).attachments as never,
                       }}
                       senderName={

@@ -62,9 +62,9 @@ export function FunnelAnalyticsTab({ funnelId }: Props) {
   const statsByStep: Record<string, Record<string, number>> = {};
   for (const stat of rawStats) {
     if (!statsByStep[stat.step_id]) statsByStep[stat.step_id] = {};
-    statsByStep[stat.step_id][stat.event_type] = (statsByStep[stat.step_id][stat.event_type] || 0) + (stat.count || 0);
+    statsByStep[stat.step_id]![stat.event_type] = (statsByStep[stat.step_id]![stat.event_type] || 0) + (stat.count || 0);
     if (stat.event_type === "sale") {
-      statsByStep[stat.step_id]["sale_amount"] = (statsByStep[stat.step_id]["sale_amount"] || 0) + Number(stat.amount || 0);
+      statsByStep[stat.step_id]!["sale_amount"] = (statsByStep[stat.step_id]!["sale_amount"] || 0) + Number(stat.amount || 0);
     }
   }
   const getStat = (stepId: string, type: string) => statsByStep[stepId]?.[type] || 0;
@@ -265,7 +265,7 @@ export function FunnelAnalyticsTab({ funnelId }: Props) {
                 {conversionStages.map((stage, i) => {
                   const maxValue = Math.max(...conversionStages.map(s => s.value), 1);
                   const width = Math.max((stage.value / maxValue) * 100, 5);
-                  const prevValue = i > 0 ? conversionStages[i - 1].value : stage.value;
+                  const prevValue = i > 0 ? conversionStages[i - 1]!.value : stage.value;
                   const rate = prevValue > 0 ? ((stage.value / prevValue) * 100).toFixed(1) : "0";
                   return (
                     <div key={stage.name}>

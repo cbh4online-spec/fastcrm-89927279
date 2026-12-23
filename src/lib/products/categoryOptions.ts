@@ -9,9 +9,9 @@
 export interface CategoryLike {
   id: string;
   name: string;
-  parent_id?: string | null;
-  is_active?: boolean | null;
-  position?: number | null;
+  parent_id?: string | null | undefined;
+  is_active?: boolean | null | undefined;
+  position?: number | null | undefined;
 }
 
 export interface CategoryOption {
@@ -21,8 +21,8 @@ export interface CategoryOption {
   label: string;
   depth: number;
   /** Valor atual do produto que não corresponde a nenhuma categoria existente. */
-  missing?: boolean;
-  inactive?: boolean;
+  missing?: boolean | undefined;
+  inactive?: boolean | undefined;
 }
 
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
@@ -94,7 +94,7 @@ export function findUniqueCategoryByName<T extends CategoryLike>(
   const n = norm(name);
   if (!n) return null;
   const hits = categories.filter((c) => norm(c.name) === n);
-  return hits.length === 1 ? hits[0] : null;
+  return hits.length === 1 ? hits[0]! : null;
 }
 
 export interface CategoryTreeNode {
@@ -103,7 +103,7 @@ export interface CategoryTreeNode {
   /** Caminho completo, ex.: «Mobiliário › Sofás». */
   path: string;
   depth: number;
-  inactive?: boolean;
+  inactive?: boolean | undefined;
   children: CategoryTreeNode[];
 }
 

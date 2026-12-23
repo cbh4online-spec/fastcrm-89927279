@@ -21,36 +21,36 @@
  * (processamento no servidor), para que os dois caminhos gravem o mesmo.
  */
 export interface CodeSearchResult {
-  found?: boolean;
-  technicalName?: string;
-  commercialName?: string;
-  name?: string;
-  technicalDescription?: string;
-  commercialDescription?: string;
-  description?: string;
-  category?: string;
-  specifications?: Record<string, unknown> | null;
+  found?: boolean | undefined;
+  technicalName?: string | undefined;
+  commercialName?: string | undefined;
+  name?: string | undefined;
+  technicalDescription?: string | undefined;
+  commercialDescription?: string | undefined;
+  description?: string | undefined;
+  category?: string | undefined;
+  specifications?: Record<string, unknown> | null | undefined;
 }
 
 export interface TechnicalSuggestion {
-  brand?: string | null;
-  manufacturer?: string | null;
-  model?: string | null;
-  warranty_months?: number | null;
-  warranty_type?: string | null;
-  specifications?: Record<string, unknown> | null;
+  brand?: string | null | undefined;
+  manufacturer?: string | null | undefined;
+  model?: string | null | undefined;
+  warranty_months?: number | null | undefined;
+  warranty_type?: string | null | undefined;
+  specifications?: Record<string, unknown> | null | undefined;
 }
 
 export interface ProductSnapshot {
-  name?: string | null;
-  sku?: string | null;
-  short_description?: string | null;
-  category?: string | null;
-  brand?: string | null;
-  manufacturer?: string | null;
-  model?: string | null;
-  warranty_months?: number | null;
-  warranty_type?: string | null;
+  name?: string | null | undefined;
+  sku?: string | null | undefined;
+  short_description?: string | null | undefined;
+  category?: string | null | undefined;
+  brand?: string | null | undefined;
+  manufacturer?: string | null | undefined;
+  model?: string | null | undefined;
+  warranty_months?: number | null | undefined;
+  warranty_type?: string | null | undefined;
   specifications?: unknown;
 }
 
@@ -92,23 +92,23 @@ export function buildEditParityPatch(
       const candidate = [search.technicalName, search.name, search.commercialName]
         .map((n) => (n ?? "").trim())
         .find((n) => n.length >= 4 && alnum(n) !== alnum(product.sku));
-      if (candidate) patch.name = candidate.slice(0, 200);
+      if (candidate) patch["name"] = candidate.slice(0, 200);
     }
     if (blank(product.short_description)) {
       const description = (search.technicalDescription || search.description || search.commercialDescription || "").trim();
-      if (description) patch.short_description = description;
+      if (description) patch["short_description"] = description;
     }
-    if (blank(product.category) && !blank(search.category)) patch.category = String(search.category).trim();
+    if (blank(product.category) && !blank(search.category)) patch["category"] = String(search.category).trim();
   }
 
   if (technical) {
-    if (blank(product.brand) && !blank(technical.brand)) patch.brand = String(technical.brand).trim();
-    if (blank(product.manufacturer) && !blank(technical.manufacturer)) patch.manufacturer = String(technical.manufacturer).trim();
-    if (blank(product.model) && !blank(technical.model)) patch.model = String(technical.model).trim();
+    if (blank(product.brand) && !blank(technical.brand)) patch["brand"] = String(technical.brand).trim();
+    if (blank(product.manufacturer) && !blank(technical.manufacturer)) patch["manufacturer"] = String(technical.manufacturer).trim();
+    if (blank(product.model) && !blank(technical.model)) patch["model"] = String(technical.model).trim();
     if (!product.warranty_months && typeof technical.warranty_months === "number" && technical.warranty_months > 0) {
-      patch.warranty_months = Math.round(technical.warranty_months);
+      patch["warranty_months"] = Math.round(technical.warranty_months);
     }
-    if (blank(product.warranty_type) && !blank(technical.warranty_type)) patch.warranty_type = String(technical.warranty_type).trim();
+    if (blank(product.warranty_type) && !blank(technical.warranty_type)) patch["warranty_type"] = String(technical.warranty_type).trim();
   }
 
   // Especificações: as existentes mantêm-se; só entram chaves novas.
@@ -119,24 +119,24 @@ export function buildEditParityPatch(
       if (!(key in merged)) merged[key] = value;
     }
   }
-  if (Object.keys(merged).length > Object.keys(current).length) patch.specifications = merged;
+  if (Object.keys(merged).length > Object.keys(current).length) patch["specifications"] = merged;
 
   return patch;
 }
 
 export interface ButtonParitySuggestion extends TechnicalSuggestion {
-  ai_title?: string | null;
-  ai_short_description?: string | null;
-  ai_category?: string | null;
-  ai_long_description?: string | null;
-  main_benefits?: string[] | null;
-  ai_key_features?: string[] | null;
-  ai_use_cases?: string[] | null;
-  ai_target_audience?: string | null;
-  ai_problem_solved?: string | null;
-  seo_title?: string | null;
-  seo_description?: string | null;
-  schema_type?: string | null;
+  ai_title?: string | null | undefined;
+  ai_short_description?: string | null | undefined;
+  ai_category?: string | null | undefined;
+  ai_long_description?: string | null | undefined;
+  main_benefits?: string[] | null | undefined;
+  ai_key_features?: string[] | null | undefined;
+  ai_use_cases?: string[] | null | undefined;
+  ai_target_audience?: string | null | undefined;
+  ai_problem_solved?: string | null | undefined;
+  seo_title?: string | null | undefined;
+  seo_description?: string | null | undefined;
+  schema_type?: string | null | undefined;
 }
 
 const normName = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
@@ -146,7 +146,7 @@ export function findUniqueCategoryByName<T extends { name: string }>(name: strin
   const n = normName(name);
   if (!n) return null;
   const hits = categories.filter((c) => normName(c.name) === n);
-  return hits.length === 1 ? hits[0] : null;
+  return hits.length === 1 ? hits[0]! : null;
 }
 
 export interface CategoryRef {
@@ -157,36 +157,36 @@ export interface CategoryRef {
 const filled = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 
 export function buildButtonParityUpdate(
-  product: ProductSnapshot & { mpn?: string | null },
+  product: ProductSnapshot & { mpn?: string | null | undefined },
   suggestion: ButtonParitySuggestion,
   categories: CategoryRef[],
 ): Record<string, unknown> {
   const update: Record<string, unknown> = {};
 
-  if (filled(suggestion.ai_title)) update.name = suggestion.ai_title.trim().slice(0, 200);
-  if (filled(suggestion.ai_short_description)) update.short_description = suggestion.ai_short_description;
+  if (filled(suggestion.ai_title)) update["name"] = suggestion.ai_title.trim().slice(0, 200);
+  if (filled(suggestion.ai_short_description)) update["short_description"] = suggestion.ai_short_description;
 
   if (filled(suggestion.ai_category)) {
     const match = findUniqueCategoryByName(suggestion.ai_category, categories);
     if (match) {
-      update.category = match.name;
-      update.store_category_id = match.id;
+      update["category"] = match.name;
+      update["store_category_id"] = match.id;
     }
   }
 
-  if (filled(suggestion.ai_long_description)) update.commercial_description = suggestion.ai_long_description;
-  if (suggestion.main_benefits?.length) update.main_benefits = suggestion.main_benefits;
-  if (suggestion.ai_key_features?.length) update.features = suggestion.ai_key_features;
-  if (suggestion.ai_use_cases?.length) update.use_cases = suggestion.ai_use_cases;
-  if (filled(suggestion.ai_target_audience)) update.target_audience = suggestion.ai_target_audience;
-  if (filled(suggestion.ai_problem_solved)) update.problem_solved = suggestion.ai_problem_solved;
-  if (filled(suggestion.seo_title)) update.seo_title = suggestion.seo_title;
-  if (filled(suggestion.seo_description)) update.seo_description = suggestion.seo_description;
-  if (filled(suggestion.schema_type)) update.schema_type = suggestion.schema_type;
+  if (filled(suggestion.ai_long_description)) update["commercial_description"] = suggestion.ai_long_description;
+  if (suggestion.main_benefits?.length) update["main_benefits"] = suggestion.main_benefits;
+  if (suggestion.ai_key_features?.length) update["features"] = suggestion.ai_key_features;
+  if (suggestion.ai_use_cases?.length) update["use_cases"] = suggestion.ai_use_cases;
+  if (filled(suggestion.ai_target_audience)) update["target_audience"] = suggestion.ai_target_audience;
+  if (filled(suggestion.ai_problem_solved)) update["problem_solved"] = suggestion.ai_problem_solved;
+  if (filled(suggestion.seo_title)) update["seo_title"] = suggestion.seo_title;
+  if (filled(suggestion.seo_description)) update["seo_description"] = suggestion.seo_description;
+  if (filled(suggestion.schema_type)) update["schema_type"] = suggestion.schema_type;
 
   Object.assign(update, buildEditParityPatch(product, null, suggestion));
 
-  if (!filled(product.mpn) && filled(product.sku)) update.mpn = product.sku.trim().slice(0, 70);
+  if (!filled(product.mpn) && filled(product.sku)) update["mpn"] = product.sku.trim().slice(0, 70);
 
   return update;
 }

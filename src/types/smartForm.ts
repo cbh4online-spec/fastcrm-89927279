@@ -11,9 +11,9 @@ export interface ScoringRule {
   id: string;
   fieldId: string;
   condition: 'equals' | 'contains' | 'greater_than' | 'less_than' | 'is_corporate_email';
-  value?: string | number;
+  value?: string | number | undefined;
   scoreChange: number;
-  temperatureEffect?: 'increase' | 'decrease' | 'none';
+  temperatureEffect?: 'increase' | 'decrease' | 'none' | undefined;
 }
 
 export interface ConditionalRule {
@@ -30,17 +30,17 @@ export interface AutomationConfig {
   createContact: boolean;
   createCompany: boolean;
   createOpportunity: boolean;
-  assignTo?: string;
+  assignTo?: string | undefined;
   triggerAutomations: string[];
   sendEmail: boolean;
-  emailTemplateId?: string;
+  emailTemplateId?: string | undefined;
   notifyUsers: string[];
 }
 
 export interface FormSettings {
   submitButtonText: string;
   successMessage: string;
-  redirectUrl?: string;
+  redirectUrl?: string | undefined;
   showProgressBar: boolean;
   allowMultipleSubmissions: boolean;
   requireAuth: boolean;
@@ -52,16 +52,16 @@ export interface SmartFormField {
   label: string;
   type: 'text' | 'textarea' | 'number' | 'currency' | 'date' | 'datetime' | 'boolean' | 'select' | 'multiselect' | 'email' | 'phone' | 'url' | 'file';
   required: boolean;
-  placeholder?: string;
-  helpText?: string;
-  options?: { label: string; value: string }[];
+  placeholder?: string | undefined;
+  helpText?: string | undefined;
+  options?: { label: string; value: string }[] | undefined;
   validation?: {
-    minLength?: number;
-    maxLength?: number;
-    pattern?: string;
-  };
-  enrichmentSource?: 'email' | 'website' | 'ip';
-  conversationalPrompt?: string;
+    minLength?: number | undefined;
+    maxLength?: number | undefined;
+    pattern?: string | undefined;
+  } | undefined;
+  enrichmentSource?: 'email' | 'website' | 'ip' | undefined;
+  conversationalPrompt?: string | undefined;
 }
 
 export interface SmartFormSchema {
@@ -77,7 +77,7 @@ export interface SmartForm {
   workspace_id: string;
   created_by: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   form_type: FormType;
   schema: SmartFormSchema;
   scoring_rules: ScoringRule[];
@@ -87,7 +87,7 @@ export interface SmartForm {
   is_conversational: boolean;
   is_active: boolean;
   is_internal: boolean;
-  slug?: string;
+  slug?: string | undefined;
   submission_count: number;
   conversion_rate: number;
   created_at: string;
@@ -102,14 +102,14 @@ export interface FormSubmission {
   enriched_data: EnrichedData;
   score: number;
   temperature: 'cold' | 'warm' | 'hot';
-  ai_summary?: string;
-  ai_next_action?: string;
-  lead_id?: string;
-  contact_id?: string;
-  company_id?: string;
-  opportunity_id?: string;
-  ip_address?: string;
-  user_agent?: string;
+  ai_summary?: string | undefined;
+  ai_next_action?: string | undefined;
+  lead_id?: string | undefined;
+  contact_id?: string | undefined;
+  company_id?: string | undefined;
+  opportunity_id?: string | undefined;
+  ip_address?: string | undefined;
+  user_agent?: string | undefined;
   location_data: LocationData;
   processing_status: 'pending' | 'processing' | 'completed' | 'failed';
   created_at: string;
@@ -117,32 +117,32 @@ export interface FormSubmission {
 
 export interface EnrichedData {
   company?: {
-    name?: string;
-    domain?: string;
-    industry?: string;
-    size?: string;
-    description?: string;
-  };
+    name?: string | undefined;
+    domain?: string | undefined;
+    industry?: string | undefined;
+    size?: string | undefined;
+    description?: string | undefined;
+  } | undefined;
   contact?: {
     type: 'corporate' | 'generic' | 'personal';
-    country?: string;
-    language?: string;
-  };
+    country?: string | undefined;
+    language?: string | undefined;
+  } | undefined;
   website?: {
-    sector?: string;
-    services?: string[];
-    description?: string;
-  };
+    sector?: string | undefined;
+    services?: string[] | undefined;
+    description?: string | undefined;
+  } | undefined;
 }
 
 export interface LocationData {
-  country?: string;
-  city?: string;
-  timezone?: string;
+  country?: string | undefined;
+  city?: string | undefined;
+  timezone?: string | undefined;
   coordinates?: {
     lat: number;
     lng: number;
-  };
+  } | undefined;
 }
 
 export const FORM_TEMPLATES: Record<FormType, {

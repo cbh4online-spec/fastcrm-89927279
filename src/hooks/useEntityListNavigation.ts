@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 /**
  * Navegação entre registos ("anterior / seguinte") preservando a ordem
@@ -63,9 +63,9 @@ export interface EntityListNavigation {
 
 export interface EntityListNavigationOptions {
   /** Lista de IDs usada quando não existe contexto guardado da listagem */
-  fallbackIds?: string[];
+  fallbackIds?: string[] | undefined;
   /** basePath usado com fallbackIds (ex.: "/dashboard/contacts") */
-  fallbackBasePath?: string;
+  fallbackBasePath?: string | undefined;
 }
 
 /**
@@ -111,10 +111,10 @@ export function useEntityListNavigation(
     hasContext,
     index: hasContext ? index + 1 : 0,
     total: hasContext ? ids.length : 0,
-    prevId,
-    nextId,
-    goPrev: () => go(prevId),
-    goNext: () => go(nextId),
+    prevId: prevId!,
+    nextId: nextId!,
+    goPrev: () => go(prevId!),
+    goNext: () => go(nextId!),
     source: usesStored ? "list" : "all",
   };
 }

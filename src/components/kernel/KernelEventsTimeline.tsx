@@ -68,7 +68,7 @@ export function KernelEventsTimeline() {
                   key={evt.id}
                   className="flex items-center gap-2.5 py-1.5 px-2 rounded-md hover:bg-muted/40 transition-colors"
                 >
-                  <div className="flex-shrink-0">
+                  <div className="shrink-0">
                     {EVENT_ICONS[evt.type] ?? <Zap className="h-3.5 w-3.5 text-muted-foreground" />}
                   </div>
                   <div className="flex-1 min-w-0">
@@ -80,7 +80,7 @@ export function KernelEventsTimeline() {
                       {evt.source_module ? ` · ${evt.source_module}` : ""}
                     </p>
                   </div>
-                  <span className="text-[10px] text-muted-foreground whitespace-nowrap flex-shrink-0">
+                  <span className="text-[10px] text-muted-foreground whitespace-nowrap shrink-0">
                     {formatDistanceToNow(new Date(evt.created_at), { addSuffix: true, locale: pt })}
                   </span>
                 </div>

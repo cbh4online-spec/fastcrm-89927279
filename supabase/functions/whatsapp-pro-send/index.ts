@@ -3,6 +3,7 @@
 // Por agora, encaminha para Z-API (whatsapp-zapi-send) quando o provider é zapi.
 // Estrutura preparada para futuros adapters server-side (Meta Cloud, Twilio).
 
+import { SEND_CONTROL_CODE } from "../_shared/whatsappSendControl.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { signWorkerRequest, verifyWorkerRequest } from "../_shared/sdr-engine/workerAuth.ts";
 import { consumeWorkerDispatch, parseSdrBinding } from "../_shared/sdr-engine/transportGuard.ts";
@@ -224,7 +225,7 @@ Deno.serve(async (req) => {
     // Encaminha conforme adapter
     const provider = (instance.provider_name as string) ?? "zapi";
 
-    let result: { success: boolean; providerMessageId?: string | null; error?: string; code?: string; details?: string };
+    let result: { success: boolean; providerMessageId?: string | null; error?: string; code?: string; details?: string; control?: unknown };
 
     if (body.replyToMessageId && provider !== "zapi" && provider !== "zapy") {
       return json({ error: "Responder a uma mensagem concreta só está disponível na linha Z-API.", code: "REPLY_UNSUPPORTED" }, 200);
@@ -239,6 +240,8 @@ Deno.serve(async (req) => {
         message: body.text,
         delayMessage: body.delayMessage,
         replyToMessageId: body.replyToMessageId || undefined,
+        // Etiqueta de origem para o registo de envios por número (sem dados pessoais).
+        origin: typeof body.metadata?.["source"] === "string" ? body.metadata["source"] : "pro_send",
       };
       const validCtaUrl = body.ctaUrl && /^https?:\/\//i.test(body.ctaUrl) ? body.ctaUrl : null;
       if (body.buttons?.length) {
@@ -308,11 +311,11 @@ Deno.serve(async (req) => {
         try {
           detail = await (sendErr as { context?: Response }).context?.clone().json() ?? null;
         } catch { /* corpo não JSON */ }
-        result = { success: false, error: detail?.error || sendErr.message, code: detail?.code };
+        result = { success: false, error: detail?.error || sendErr.message, code: detail?.code, control: (detail as { control?: unknown } | null)?.control };
       } else if (sendData?.error) {
         // `details` traz o motivo devolvido pela Z-API (sem dados do destinatário).
         result = {
-          success: false, error: sendData.error, code: sendData.code,
+          success: false, error: sendData.error, code: sendData.code, control: sendData.control,
           details: typeof sendData.details === "string" ? sendData.details.slice(0, 200) : undefined,
         };
       } else {
@@ -499,6 +502,10 @@ Deno.serve(async (req) => {
     } catch (_) { /* noop */ }
 
     if (!result.success) {
+      // Recusa do controlo de envios (pausa, limite, intervalo): nada saiu e o WhatsApp Web não é alternativa.
+      if (result.code === SEND_CONTROL_CODE) {
+        return json({ error: result.error ?? "A mensagem não foi enviada.", code: SEND_CONTROL_CODE, control: result.control ?? null, fallback: false }, 200);
+      }
       // Anexo que o fornecedor recusou: fica no histórico da conversa como «falhou» (sem endereços).
       if (prepared && body.conversationId) {
         const now = new Date().toISOString();

@@ -707,7 +707,7 @@ function MultiPipelineTab() {
 
 // ── Metric Card ───────────────────────────────────────────────────────────────
 function MetricCard({ label, value, sub, icon, color }: {
-  label: string; value: string; sub?: string; icon: React.ReactNode; color: string;
+  label: string; value: string; sub?: string | undefined; icon: React.ReactNode; color: string;
 }) {
   return (
     <Card>

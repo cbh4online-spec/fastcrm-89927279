@@ -9,7 +9,7 @@ interface DayOverviewProps {
   criticalTasks: number;
   riskyOpps: number;
   weeklyProgress: number;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function DayOverview({
@@ -57,8 +57,8 @@ export function DayOverview({
       <Card className="relative overflow-hidden border-0 bg-gradient-to-r from-primary/10 via-primary/5 to-background">
         <CardContent className="p-6">
           <div className="animate-pulse space-y-4">
-            <div className="h-8 w-64 bg-muted rounded" />
-            <div className="h-4 w-96 bg-muted rounded" />
+            <div className="h-8 w-64 bg-muted rounded-xs" />
+            <div className="h-4 w-96 bg-muted rounded-xs" />
             <div className="grid grid-cols-4 gap-4 mt-6">
               {[1, 2, 3, 4].map(i => (
                 <div key={i} className="h-20 bg-muted rounded-xl" />
@@ -99,7 +99,7 @@ export function DayOverview({
               className={cn(
                 "relative p-4 rounded-xl border transition-all hover:scale-[1.02] hover:shadow-md",
                 stat.bgColor,
-                "backdrop-blur-sm"
+                "backdrop-blur-xs"
               )}
             >
               <div className="flex items-center gap-3">

@@ -110,7 +110,7 @@ export function TemplateVersionHistory({
             {previewVersion?.subject && (
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Assunto</label>
-                <p className="mt-1 p-2 bg-muted rounded">{previewVersion.subject}</p>
+                <p className="mt-1 p-2 bg-muted rounded-xs">{previewVersion.subject}</p>
               </div>
             )}
             <div>

@@ -26,7 +26,7 @@ import { AlertCircle, CalendarClock, ExternalLink, Loader2, Send } from "lucide-
 import { Input } from "@/components/ui/input";
 import { useCancelScheduledMessage, useScheduleWhatsAppMessage, useScheduledWhatsAppMessages } from "@/hooks/useWhatsAppScheduled";
 import { BROWSER_DISPATCH, defaultScheduleSlot, describeScheduleSlot, lisbonDateTimeToIso, validateScheduleSlot } from "@/lib/whatsapp/scheduledSend";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { OBJECTION_REPLIES, fillObjectionReply } from "@/lib/prospecting/objectionReplies";
 import { composeMessageWithLink } from "@/lib/prospecting/outreachMedia";
@@ -44,39 +44,42 @@ import {
   type WhatsAppSendChannel,
 } from "@/hooks/useWhatsAppMessage";
 import { useWhatsAppProviderInstance, useWhatsAppProTemplates } from "@/hooks/useWhatsAppPro";
+import { WhatsAppSendPauseBanner } from "@/components/whatsapp/WhatsAppSendPauseBanner";
+import { useWhatsAppSendPreview } from "@/hooks/useWhatsAppSendControl";
+import { nextFreeSlot, previewLine } from "@/lib/whatsapp/sendControl";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  phone?: string | null;
+  phone?: string | null | undefined;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string | null;
-  companyName?: string | null;
+  entityName?: string | null | undefined;
+  companyName?: string | null | undefined;
   /** Texto pré-preenchido ao abrir (ex.: follow-up de prospeção). */
-  initialMessage?: string | null;
+  initialMessage?: string | null | undefined;
   /**
    * Chamado só depois de envio confirmado: resposta de sucesso do fornecedor ou
    * clique explícito em «Já enviei» no envio assistido. É aguardado.
    */
-  onSent?: (info: { message: string; channel: WhatsAppSendChannel; linkIncluded: boolean }) => void | Promise<void>;
+  onSent?: ((info: { message: string; channel: WhatsAppSendChannel; linkIncluded: boolean }) => void | Promise<void>) | undefined;
   /**
    * Ligação congelada (ex.: vídeo partilhado) que tem de constar no texto final.
    * É recomposta exatamente uma vez antes de abrir/enviar e antes de confirmar,
    * mesmo que um template ou resposta rápida tenha substituído o texto.
    */
-  requiredLink?: string | null;
+  requiredLink?: string | null | undefined;
   /**
    * Só envio assistido («Abrir no WhatsApp» + «Já enviei»). Usado na prospeção:
    * os canais diretos não validam consentimento/oposição de marketing no servidor.
    */
-  assistedOnly?: boolean;
+  assistedOnly?: boolean | undefined;
   /** Aviso sobre conteúdo partilhado (ex.: vídeo enviado só como ligação). */
-  mediaNotice?: string | null;
+  mediaNotice?: string | null | undefined;
   /** Mensagens sugeridas (ex.: primeiro contacto a uma lead), aplicadas com um clique e editáveis. */
-  suggestions?: MessageSuggestion[];
+  suggestions?: MessageSuggestion[] | undefined;
   /** Variáveis extra para os templates do workspace: {{pedido}}, {{formulario}}. */
-  templateVars?: Partial<LeadMessageVars>;
+  templateVars?: Partial<LeadMessageVars> | undefined;
 }
 
 type DeliveryPhase = "compose" | "opened" | "provider_sent";
@@ -178,6 +181,18 @@ export function WhatsAppMessageDialog({
     () => (normalized ? pendingScheduled.filter((m) => normalizeWhatsAppNumber(m.to_phone) === normalized) : []),
     [pendingScheduled, normalized],
   );
+
+  // Estado deste envio no controlo do número (só leitura; só para o canal do workspace).
+  const preview = useWhatsAppSendPreview(normalized, open && channel === "pro" && proAvailable && phase === "compose");
+  const sendNotice = preview.data ? previewLine(preview.data) : null;
+  const freeSlot = canSchedule && preview.data && ["daily_limit", "wait", "recent_contact", "paused"].includes(preview.data.state)
+    ? nextFreeSlot(preview.data.retry_at) : null;
+  const scheduleAtFreeSlot = () => {
+    if (!freeSlot) return;
+    setWhen("later");
+    setScheduleDate(freeSlot.date);
+    setScheduleTime(freeSlot.time);
+  };
 
   const chooseWhen = (value: "now" | "later") => {
     setWhen(value);
@@ -321,6 +336,7 @@ export function WhatsAppMessageDialog({
           </DialogDescription>
         </DialogHeader>
         <ContactPauseBanner pause={contactPause} />
+        {channel === "pro" && <WhatsAppSendPauseBanner />}
 
         {!normalized ? (
           <Alert variant="destructive">
@@ -438,6 +454,19 @@ export function WhatsAppMessageDialog({
                 <p className="text-xs text-muted-foreground">
                   Na prospeção só está disponível o envio assistido: abre o WhatsApp e confirme com «Já enviei». O envio direto fica bloqueado até existir verificação de consentimento no servidor.
                 </p>
+              )}
+              {channel === "pro" && proAvailable && preview.isError && (
+                <p className="text-xs text-muted-foreground" role="status">Não foi possível ler os limites de envio deste número.</p>
+              )}
+              {channel === "pro" && sendNotice && (
+                <div role="status" className={`rounded-lg border p-3 text-sm ${sendNotice.tone === "info" ? "text-muted-foreground" : sendNotice.tone === "blocked" ? "border-destructive/50 text-destructive" : "border-amber-500/60 bg-amber-50 text-amber-950 dark:bg-amber-950/30 dark:text-amber-100"}`}>
+                  <p className="break-words">{sendNotice.text}</p>
+                  {freeSlot && !scheduling && (
+                    <Button type="button" variant="outline" size="sm" className="mt-2 gap-1.5" onClick={scheduleAtFreeSlot}>
+                      <CalendarClock className="h-4 w-4" /> Agendar para {describeScheduleSlot(lisbonDateTimeToIso(freeSlot.date, freeSlot.time) ?? "")}
+                    </Button>
+                  )}
+                </div>
               )}
               {canSchedule && (
                 <div className="space-y-2 rounded-lg border p-3">
@@ -567,7 +596,7 @@ function ChannelOption({
   value: WhatsAppSendChannel;
   title: string;
   hint: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }) {
   return (
     <label

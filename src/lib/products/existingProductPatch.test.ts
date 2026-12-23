@@ -30,7 +30,7 @@ describe("applyImportPrecedence (reimportação)", () => {
       { specifications: { Cor: "Preto", Tipo: "Sirene", Gama: "Linha de base" } },
       { specifications: { color: "Preto mate", Garantia: "3 anos", Tipo: "" } },
     );
-    expect(patch.specifications).toEqual({ color: "Preto mate", Garantia: "3 anos", Tipo: "Sirene", Gama: "Linha de base" });
+    expect(patch["specifications"]).toEqual({ color: "Preto mate", Garantia: "3 anos", Tipo: "Sirene", Gama: "Linha de base" });
   });
 
   it("não grava nada quando a reimportação não traz novidades", () => {
@@ -50,7 +50,7 @@ describe("applyImportPrecedence (reimportação)", () => {
         metadata: { store_availability: { mode: "in_stock" }, additional_spec_keys: ["Frecuencia radio", "Removida"] },
       },
     );
-    expect(patch.metadata).toEqual({
+    expect(patch["metadata"]).toEqual({
       store_availability: { mode: "in_stock" },
       additional_spec_keys: ["Frecuencia radio", "Alimentacion"],
     });
@@ -68,7 +68,7 @@ describe("applyImportPrecedence (reimportação)", () => {
       { specifications: { "Frecuencia radio": "868 MHz" }, metadata: { additional_spec_keys: ["Frecuencia radio"] } },
       { specifications: { frecuencia_radio: "433 MHz" }, metadata: {} },
     );
-    expect(patch.specifications).toBeUndefined();
-    expect(patch.metadata).toEqual({ additional_spec_keys: ["frecuencia_radio"] });
+    expect(patch["specifications"]).toBeUndefined();
+    expect(patch["metadata"]).toEqual({ additional_spec_keys: ["frecuencia_radio"] });
   });
 });

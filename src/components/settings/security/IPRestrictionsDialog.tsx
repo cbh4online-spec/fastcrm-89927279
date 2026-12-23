@@ -73,7 +73,7 @@ export function IPRestrictionsDialog({
       const { data, error } = await supabase
         .from("ip_restrictions")
         .select("*")
-        .eq("workspace_id", currentWorkspace?.id)
+        .eq("workspace_id", currentWorkspace?.id!)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
@@ -88,7 +88,7 @@ export function IPRestrictionsDialog({
       const { data, error } = await supabase
         .from("workspace_settings")
         .select("*")
-        .eq("workspace_id", currentWorkspace?.id)
+        .eq("workspace_id", currentWorkspace?.id!)
         .single();
 
       if (error && error.code !== "PGRST116") throw error;

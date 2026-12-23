@@ -4,17 +4,17 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscription } from "@/contexts/SubscriptionContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
 export interface AskResultItem {
   id: string;
   title: string;
-  subtitle?: string;
-  value?: number;
-  health_label?: string;
-  stage?: string;
+  subtitle?: string | undefined;
+  value?: number | undefined;
+  health_label?: string | undefined;
+  stage?: string | undefined;
   link: string;
 }
 
@@ -23,13 +23,13 @@ export interface AskResultAction {
   label: string;
   icon: string;
   type: "bulk_task" | "navigate" | "automation" | "bulk_move_stage" | "bulk_assign_owner" | "create_saved_view" | "send_followup" | "open_filtered_view";
-  payload?: Record<string, any>;
+  payload?: Record<string, any> | undefined;
 }
 
 export interface AskResultMetric {
   label: string;
   value: string;
-  trend?: "up" | "down" | "neutral";
+  trend?: "up" | "down" | "neutral" | undefined;
 }
 
 export interface AskResultSuggestion {
@@ -47,7 +47,7 @@ export interface AutomationPreview {
   name: string;
   object_type: "deal" | "contact" | "invoice";
   trigger: string;
-  trigger_config?: Record<string, any>;
+  trigger_config?: Record<string, any> | undefined;
   trigger_label: string;
   conditions: Array<{ field_name: string; operator: string; value: string | null }>;
   conditions_labels: string[];
@@ -64,17 +64,17 @@ export interface AskResult {
   query: AskStructuredQuery;
   answer: {
     headline: string;
-    subtext?: string;
+    subtext?: string | undefined;
   };
   actions_available: string[];
   items: AskResultItem[];
   actions: AskResultAction[];
-  metric?: AskResultMetric;
-  suggestion?: AskResultSuggestion;
-  did_you_mean?: string[];
-  automation_preview?: AutomationPreview;
+  metric?: AskResultMetric | undefined;
+  suggestion?: AskResultSuggestion | undefined;
+  did_you_mean?: string[] | undefined;
+  automation_preview?: AutomationPreview | undefined;
   // Backward compat
-  header?: string;
+  header?: string | undefined;
 }
 
 const BULK_CONFIRM_THRESHOLD = 10;
@@ -223,7 +223,7 @@ export function useAskFastCRM() {
       }
 
       if (!skipConfirmation) {
-        const dealIds: string[] = action.payload?.deal_ids || [];
+        const dealIds: string[] = action.payload?.["deal_ids"] || [];
         const needsConfirmation =
           dealIds.length > BULK_CONFIRM_THRESHOLD &&
           ["bulk_task", "bulk_move_stage", "bulk_assign_owner"].includes(action.type);
@@ -236,19 +236,19 @@ export function useAskFastCRM() {
 
       switch (action.type) {
         case "navigate": {
-          const link = action.payload?.link || "/dashboard/opportunities";
+          const link = action.payload?.["link"] || "/dashboard/opportunities";
           navigate(link);
           break;
         }
         case "automation": {
-          const link = action.payload?.link || "/dashboard/automations?create=true";
+          const link = action.payload?.["link"] || "/dashboard/automations?create=true";
           navigate(link);
           break;
         }
         case "send_followup": {
-          const entityIds: string[] = action.payload?.entity_ids || [];
-          const entityType = action.payload?.entity_type || "opportunity";
-          const taskTitle = action.payload?.task_title || "Fazer follow-up";
+          const entityIds: string[] = action.payload?.["entity_ids"] || [];
+          const entityType = action.payload?.["entity_type"] || "opportunity";
+          const taskTitle = action.payload?.["task_title"] || "Fazer follow-up";
 
           if (entityIds.length === 0) {
             toast.info("Nenhuma entidade para follow-up.");
@@ -279,16 +279,16 @@ export function useAskFastCRM() {
           break;
         }
         case "open_filtered_view": {
-          const path = action.payload?.path || "/dashboard/opportunities";
-          const params = action.payload?.query_params || {};
+          const path = action.payload?.["path"] || "/dashboard/opportunities";
+          const params = action.payload?.["query_params"] || {};
           const queryStr = new URLSearchParams(params).toString();
           navigate(queryStr ? `${path}?${queryStr}` : path);
           break;
         }
         case "bulk_task": {
-          const dealIds: string[] = action.payload?.deal_ids || [];
-          const taskTitle = action.payload?.task_title || "Follow up on deal";
-          const priority = action.payload?.priority || "MEDIUM";
+          const dealIds: string[] = action.payload?.["deal_ids"] || [];
+          const taskTitle = action.payload?.["task_title"] || "Follow up on deal";
+          const priority = action.payload?.["priority"] || "MEDIUM";
 
           if (dealIds.length === 0) {
             toast.info("No deals to create tasks for.");
@@ -323,8 +323,8 @@ export function useAskFastCRM() {
           break;
         }
         case "bulk_move_stage": {
-          const dealIds: string[] = action.payload?.deal_ids || [];
-          const targetStageId = action.payload?.target_stage_id;
+          const dealIds: string[] = action.payload?.["deal_ids"] || [];
+          const targetStageId = action.payload?.["target_stage_id"];
 
           if (dealIds.length === 0) {
             toast.info("No deals to move.");
@@ -352,8 +352,8 @@ export function useAskFastCRM() {
           break;
         }
         case "bulk_assign_owner": {
-          const dealIds: string[] = action.payload?.deal_ids || [];
-          const ownerId = action.payload?.owner_id;
+          const dealIds: string[] = action.payload?.["deal_ids"] || [];
+          const ownerId = action.payload?.["owner_id"];
 
           if (dealIds.length === 0) {
             toast.info("No deals to assign.");
@@ -386,10 +386,10 @@ export function useAskFastCRM() {
               .from("core_object_views")
               .insert({
                 workspace_id: currentWorkspace.id,
-                object_id: action.payload?.object_type_id || "opportunity",
-                name: action.payload?.view_name || "Ask FastCRM View",
-                filters: action.payload?.filters || {},
-                visible_fields: action.payload?.columns || [],
+                object_id: action.payload?.["object_type_id"] || "opportunity",
+                name: action.payload?.["view_name"] || "Ask FastCRM View",
+                filters: action.payload?.["filters"] || {},
+                visible_fields: action.payload?.["columns"] || [],
               });
 
             if (insertError) throw insertError;
@@ -447,25 +447,25 @@ export function useAskFastCRM() {
         }
         // Map trigger_config to the format expected by automation_rules
         const triggerConfig: Record<string, any> = {};
-        if (preview.trigger === "lead_no_response" && preview.trigger_config?.delay_days) {
-          triggerConfig.no_response_hours = (preview.trigger_config.delay_days as number) * 24;
+        if (preview.trigger === "lead_no_response" && preview.trigger_config?.["delay_days"]) {
+          triggerConfig["no_response_hours"] = (preview.trigger_config["delay_days"] as number) * 24;
         }
-        if (preview.trigger === "opportunity_stage_changed" && preview.trigger_config?.stage_name) {
-          triggerConfig.stage_name = preview.trigger_config.stage_name;
+        if (preview.trigger === "opportunity_stage_changed" && preview.trigger_config?.["stage_name"]) {
+          triggerConfig["stage_name"] = preview.trigger_config["stage_name"];
         }
         // Contact triggers
-        if (preview.trigger === "contact_no_activity" && preview.trigger_config?.delay_days) {
-          triggerConfig.no_activity_days = preview.trigger_config.delay_days;
+        if (preview.trigger === "contact_no_activity" && preview.trigger_config?.["delay_days"]) {
+          triggerConfig["no_activity_days"] = preview.trigger_config["delay_days"];
         }
         // Invoice triggers
-        if (preview.trigger === "invoice_overdue" && preview.trigger_config?.days_overdue) {
-          triggerConfig.days_overdue = preview.trigger_config.days_overdue;
+        if (preview.trigger === "invoice_overdue" && preview.trigger_config?.["days_overdue"]) {
+          triggerConfig["days_overdue"] = preview.trigger_config["days_overdue"];
         }
-        if (preview.trigger === "due_date_approaching" && preview.trigger_config?.days_before_due) {
-          triggerConfig.days_before_due = preview.trigger_config.days_before_due;
+        if (preview.trigger === "due_date_approaching" && preview.trigger_config?.["days_before_due"]) {
+          triggerConfig["days_before_due"] = preview.trigger_config["days_before_due"];
         }
-        if (preview.trigger === "invoice_status_changed" && preview.trigger_config?.status) {
-          triggerConfig.status = preview.trigger_config.status;
+        if (preview.trigger === "invoice_status_changed" && preview.trigger_config?.["status"]) {
+          triggerConfig["status"] = preview.trigger_config["status"];
         }
 
         // Create rule

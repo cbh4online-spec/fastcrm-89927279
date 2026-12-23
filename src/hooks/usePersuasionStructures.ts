@@ -8,8 +8,8 @@ export interface PersuasionStructure {
   label: string;
   channel: string;
   blocks: Array<{ id: string; goal: string; required: boolean }>;
-  constraints: { max_length?: number; cta_type?: string; tone_options?: string[] };
-  length_profiles?: Record<string, Record<string, number>>;
+  constraints: { max_length?: number | undefined; cta_type?: string | undefined; tone_options?: string[] | undefined };
+  length_profiles?: Record<string, Record<string, number>> | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -68,14 +68,14 @@ export function useLogStructureEvent() {
     mutationFn: async (params: {
       workspace_id: string;
       template_id: string;
-      conversation_id?: string;
-      message_id?: string;
-      channel?: string;
-      pipeline_stage?: string;
-      intent_label?: string;
-      sentiment_label?: string;
-      lead_score?: number;
-      potential_value?: number;
+      conversation_id?: string | undefined;
+      message_id?: string | undefined;
+      channel?: string | undefined;
+      pipeline_stage?: string | undefined;
+      intent_label?: string | undefined;
+      sentiment_label?: string | undefined;
+      lead_score?: number | undefined;
+      potential_value?: number | undefined;
       structure_key: string;
       event_type: 'inserted' | 'sent' | 'replied' | 'opportunity_created' | 'deal_won';
     }) => {
@@ -90,13 +90,13 @@ export function usePredictBestStructure() {
   return useMutation({
     mutationFn: async (params: {
       workspace_id: string;
-      channel?: string;
-      pipeline_stage?: string;
-      intent_label?: string;
-      sentiment_label?: string;
-      lead_score?: number;
-      potential_value?: number;
-      allowed_structures?: string[];
+      channel?: string | undefined;
+      pipeline_stage?: string | undefined;
+      intent_label?: string | undefined;
+      sentiment_label?: string | undefined;
+      lead_score?: number | undefined;
+      potential_value?: number | undefined;
+      allowed_structures?: string[] | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('structure-predict-best', { body: params });
       if (error) throw error;
@@ -127,23 +127,23 @@ export function useComposeMessage() {
     mutationFn: async (params: {
       template_id: string;
       workspace_id: string;
-      channel?: string;
-      lead_id?: string;
-      contact_id?: string;
-      conversation_id?: string;
-      pipeline_stage?: string;
-      intent_label?: string;
-      sentiment_label?: string;
-      lead_score?: number;
-      potential_value?: number;
+      channel?: string | undefined;
+      lead_id?: string | undefined;
+      contact_id?: string | undefined;
+      conversation_id?: string | undefined;
+      pipeline_stage?: string | undefined;
+      intent_label?: string | undefined;
+      sentiment_label?: string | undefined;
+      lead_score?: number | undefined;
+      potential_value?: number | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('template-compose-message', { body: params });
       if (error) throw error;
       return data as {
         success: boolean;
-        subject?: string;
+        subject?: string | undefined;
         body: string;
-        cta?: string;
+        cta?: string | undefined;
         structure_key: string;
         block_map: Array<{ block_name: string; content: string }>;
         chosen_length: string;

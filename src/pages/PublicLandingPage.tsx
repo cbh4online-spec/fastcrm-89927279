@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "@/lib/router-compat";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { LandingPagePreview } from "@/components/landing-pages/LandingPagePreview";
@@ -23,8 +23,8 @@ interface LandingPageData {
   form_enabled: boolean | null;
   form_title: string | null;
   features: Json;
-  page_type?: string | null;
-  custom_html?: string | null;
+  page_type?: string | null | undefined;
+  custom_html?: string | null | undefined;
 }
 
 export default function PublicLandingPage() {
@@ -51,7 +51,7 @@ export default function PublicLandingPage() {
       const { data: landingPage, error: pageError } = await supabase
         .from("landing_pages")
         .select("*")
-        .eq("workspace_id", workspace.id)
+        .eq("workspace_id", workspace.id!)
         .eq("slug", pageSlug)
         .eq("is_published", true)
         .single();
@@ -93,7 +93,7 @@ export default function PublicLandingPage() {
               source: "landing_page",
               source_reference: `landing:${pageSlug}`,
               consent_version: WHATSAPP_CONSENT_VERSION,
-              lead_id: (data as { lead_id?: string } | null)?.lead_id ?? null,
+              lead_id: (data as { lead_id?: string | undefined } | null)?.lead_id ?? null,
             },
           });
         } catch (consentError) {

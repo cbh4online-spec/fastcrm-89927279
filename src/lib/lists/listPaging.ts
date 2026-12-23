@@ -7,7 +7,7 @@ export const LIST_PAGE_SIZES = [10, 25, 50, 100] as const;
 /** Tamanho de página guardado → um dos tamanhos permitidos (senão o primeiro). */
 export function sanitizePageSize(value: unknown, allowed: readonly number[] = LIST_PAGE_SIZES): number {
   const n = typeof value === "number" ? value : Number(value);
-  return allowed.includes(n) ? n : allowed[0];
+  return allowed.includes(n) ? n : allowed[0]!;
 }
 
 /** Página guardada → inteiro ≥ 0. */

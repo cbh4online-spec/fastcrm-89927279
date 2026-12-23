@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -95,7 +95,7 @@ export default function GlobalLiveViewer() {
     if (!isLive || !live?.livekit_room_name || livekitToken) return;
 
     const identity = user?.id || `guest-${crypto.randomUUID().slice(0, 8)}`;
-    const name = user?.user_metadata?.full_name || user?.email || "Espectador";
+    const name = user?.user_metadata?.["full_name"] || user?.email || "Espectador";
 
     generateToken.mutate(
       {
@@ -242,7 +242,7 @@ export default function GlobalLiveViewer() {
             {/* Viewer count badge */}
             {isLive && (
               <div className="absolute top-4 right-4 z-10">
-                <Badge className="bg-black/60 text-white border-0 gap-1.5 backdrop-blur-sm">
+                <Badge className="bg-black/60 text-white border-0 gap-1.5 backdrop-blur-xs">
                   <Eye className="h-3 w-3" />
                   {viewerCount || live.viewer_count} a ver
                 </Badge>
@@ -258,10 +258,10 @@ export default function GlobalLiveViewer() {
           </div>
 
           {/* Info bar */}
-          <div className="px-4 py-3 border-t flex items-center gap-3 flex-shrink-0" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(13,17,23,0.95)" }}>
-            <Avatar className="h-10 w-10 flex-shrink-0">
+          <div className="px-4 py-3 border-t flex items-center gap-3 shrink-0" style={{ borderColor: "rgba(255,255,255,0.06)", backgroundColor: "rgba(13,17,23,0.95)" }}>
+            <Avatar className="h-10 w-10 shrink-0">
               <AvatarFallback className="text-sm font-bold" style={{ backgroundColor: "rgba(0,200,150,0.15)", color: "#00C896" }}>
-                {(live.seller_name || "V")[0].toUpperCase()}
+                {(live.seller_name || "V")[0]!.toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0">
@@ -300,7 +300,7 @@ export default function GlobalLiveViewer() {
 /* ═══════════════════════════════════════════════
    Status overlay for scheduled / ended
    ═══════════════════════════════════════════════ */
-function StatusOverlay({ status, title, sellerName, scheduledAt }: { status: string; title: string; sellerName?: string; scheduledAt?: string | null }) {
+function StatusOverlay({ status, title, sellerName, scheduledAt }: { status: string; title: string; sellerName?: string | undefined; scheduledAt?: string | null | undefined }) {
   return (
     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900 via-gray-800 to-black">
       <div className="text-center px-6">
@@ -390,9 +390,9 @@ function FeaturedProductOverlay({
 
           <div className="flex gap-3 p-3">
             {thumbnail ? (
-              <img src={thumbnail} alt={product.title} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+              <img src={thumbnail} alt={product.title} className="w-16 h-16 rounded-lg object-cover shrink-0" />
             ) : (
-              <div className="w-16 h-16 rounded-lg flex-shrink-0 flex items-center justify-center" style={{ backgroundColor: "rgba(255,255,255,0.05)" }}>
+              <div className="w-16 h-16 rounded-lg shrink-0 flex items-center justify-center" style={{ backgroundColor: "rgba(255,255,255,0.05)" }}>
                 <ShoppingBag className="h-5 w-5 text-white/20" />
               </div>
             )}
@@ -496,7 +496,7 @@ function ViewerChat({ livestreamId, isLive, user }: { livestreamId: string; isLi
             </form>
           ) : (
             <div className="flex items-center gap-2 text-xs text-white/40 bg-white/5 rounded-lg px-3 py-2.5">
-              <LogIn className="h-4 w-4 flex-shrink-0" />
+              <LogIn className="h-4 w-4 shrink-0" />
               <span>Faz login para participar no chat</span>
             </div>
           )}
@@ -506,7 +506,7 @@ function ViewerChat({ livestreamId, isLive, user }: { livestreamId: string; isLi
   );
 }
 
-function ChatBubble({ message, isMe }: { message: LivestreamMessage; isMe?: boolean }) {
+function ChatBubble({ message, isMe }: { message: LivestreamMessage; isMe?: boolean | undefined }) {
   const timeAgo = formatDistanceToNow(new Date(message.created_at), { addSuffix: false, locale: pt });
 
   return (
@@ -515,9 +515,9 @@ function ChatBubble({ message, isMe }: { message: LivestreamMessage; isMe?: bool
       animate={{ opacity: 1, x: 0 }}
       className="flex items-start gap-2"
     >
-      <Avatar className="h-6 w-6 flex-shrink-0">
+      <Avatar className="h-6 w-6 shrink-0">
         <AvatarFallback className={cn("text-[10px]", isMe ? "bg-emerald-500/20 text-emerald-400" : "bg-white/10 text-white/50")}>
-          {(message.user_name || "U")[0].toUpperCase()}
+          {(message.user_name || "U")[0]!.toUpperCase()}
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
@@ -558,7 +558,7 @@ function ProductList({ productIds, featuredProductId }: { productIds: string[]; 
   if (!productIds.length) return null;
 
   return (
-    <div className="border-t flex-shrink-0" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
+    <div className="border-t shrink-0" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
       <div className="px-3 py-2 flex items-center gap-2">
         <ShoppingBag className="h-3.5 w-3.5 text-white/40" />
         <span className="text-xs font-semibold text-white/60">Produtos ({products.length})</span>
@@ -577,9 +577,9 @@ function ProductList({ productIds, featuredProductId }: { productIds: string[]; 
                 style={isFeatured ? { borderColor: "rgba(0,200,150,0.3)", backgroundColor: "rgba(0,200,150,0.06)" } : undefined}
               >
                 {p.photos?.[0] ? (
-                  <img src={p.photos[0]} alt={p.title} className="w-10 h-10 rounded object-cover flex-shrink-0" />
+                  <img src={p.photos[0]} alt={p.title} className="w-10 h-10 rounded-xs object-cover shrink-0" />
                 ) : (
-                  <div className="w-10 h-10 rounded flex-shrink-0 flex items-center justify-center bg-white/5">
+                  <div className="w-10 h-10 rounded-xs shrink-0 flex items-center justify-center bg-white/5">
                     <ShoppingBag className="h-4 w-4 text-white/15" />
                   </div>
                 )}

@@ -67,9 +67,9 @@ export function useRateLimitConfig() {
       
       const value = data.value as Record<string, unknown>;
       return {
-        max_per_entity_per_hour: (value.max_per_entity_per_hour as number) || DEFAULT_RATE_LIMITS.max_per_entity_per_hour,
-        max_chain_depth: (value.max_chain_depth as number) || DEFAULT_RATE_LIMITS.max_chain_depth,
-        window_minutes: (value.window_minutes as number) || DEFAULT_RATE_LIMITS.window_minutes,
+        max_per_entity_per_hour: (value["max_per_entity_per_hour"] as number) || DEFAULT_RATE_LIMITS.max_per_entity_per_hour,
+        max_chain_depth: (value["max_chain_depth"] as number) || DEFAULT_RATE_LIMITS.max_chain_depth,
+        window_minutes: (value["window_minutes"] as number) || DEFAULT_RATE_LIMITS.window_minutes,
       } as RateLimitConfig;
     },
   });
@@ -182,11 +182,11 @@ export function useCheckEntityRateLimit() {
 
       // Check if within rate limit window
       if (data) {
-        const windowStart = new Date(data.window_start);
+        const windowStart = new Date(data.window_start!);
         const windowEnd = new Date(windowStart.getTime() + windowMinutes * 60 * 1000);
         const now = new Date();
 
-        if (now < windowEnd && data.execution_count >= maxPerHour) {
+        if (now < windowEnd && data.execution_count! >= maxPerHour) {
           return {
             allowed: false,
             reason: `Limite de ${maxPerHour} execuções por hora atingido`,
@@ -300,7 +300,7 @@ export function useRecordStripeEvent() {
     }: { 
       stripeEventId: string; 
       eventType: string; 
-      payload?: Record<string, unknown>;
+      payload?: Record<string, unknown> | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
 

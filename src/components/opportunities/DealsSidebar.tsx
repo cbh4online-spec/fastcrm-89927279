@@ -1,7 +1,7 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { applyFilters, FilterCondition } from "@/hooks/useFilterEngine";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { useSavedViews, useDeleteSavedView, useToggleFavorite, useUpdateSavedView, useDuplicateSavedView, useReorderSavedViews, SavedView } from "@/hooks/useSavedViews";
 import { Input } from "@/components/ui/input";
@@ -63,7 +63,7 @@ const VIEW_DOT_COLORS = [
 function hashColor(name: string): string {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  return VIEW_DOT_COLORS[Math.abs(hash) % VIEW_DOT_COLORS.length];
+  return VIEW_DOT_COLORS[Math.abs(hash) % VIEW_DOT_COLORS.length]!;
 }
 
 interface DealsSidebarProps {
@@ -72,8 +72,8 @@ interface DealsSidebarProps {
   onCreateView: () => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
-  opportunities?: any[];
-  onOpenCommandPalette?: () => void;
+  opportunities?: any[] | undefined;
+  onOpenCommandPalette?: (() => void) | undefined;
 }
 
 const RECORDS_LINKS = [
@@ -183,7 +183,7 @@ export function DealsSidebar({
     if (fromIndex === -1 || toIndex === -1) return;
 
     const [moved] = items.splice(fromIndex, 1);
-    items.splice(toIndex, 0, moved);
+    items.splice(toIndex, 0, moved!);
 
     setLocalOrder(items);
     setDraggedId(null);
@@ -213,7 +213,7 @@ export function DealsSidebar({
 
   if (collapsed) {
     return (
-      <div className="w-10 flex-shrink-0 border-r border-border bg-muted/20 flex flex-col items-center py-3 gap-2">
+      <div className="w-10 shrink-0 border-r border-border bg-muted/20 flex flex-col items-center py-3 gap-2">
         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onToggleCollapse}>
           <PanelLeft className="h-4 w-4" />
         </Button>
@@ -243,7 +243,7 @@ export function DealsSidebar({
   }
 
   return (
-    <div className="w-60 flex-shrink-0 border-r border-border bg-muted/20 flex flex-col h-full">
+    <div className="w-60 shrink-0 border-r border-border bg-muted/20 flex flex-col h-full">
       {/* Header */}
       <div className="p-3 flex items-center justify-between border-b border-border">
         <h2 className="font-semibold text-sm text-foreground">{t("deals")}</h2>
@@ -258,10 +258,10 @@ export function DealsSidebar({
           onClick={onOpenCommandPalette}
           className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm text-left text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors border border-border"
         >
-          <Command className="h-3.5 w-3.5 flex-shrink-0" />
+          <Command className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate flex-1">{t("quickActions", "Quick actions")}</span>
           <div className="flex items-center gap-1">
-            <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">⌘K</kbd>
+            <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-0.5 rounded-xs border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">⌘K</kbd>
           </div>
         </button>
       </div>
@@ -288,7 +288,7 @@ export function DealsSidebar({
               className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm text-left text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
               onClick={() => navigate(link.href)}
             >
-              <link.icon className="h-3.5 w-3.5 flex-shrink-0" />
+              <link.icon className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{t(link.key)}</span>
             </button>
           ))}
@@ -296,7 +296,7 @@ export function DealsSidebar({
           {/* Automations (collapsible) */}
           <Collapsible open={automationsOpen} onOpenChange={setAutomationsOpen}>
             <CollapsibleTrigger className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm text-left text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors">
-              <Zap className="h-3.5 w-3.5 flex-shrink-0" />
+              <Zap className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate flex-1">{t("sidebarAutomations")}</span>
               {automationsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
             </CollapsibleTrigger>
@@ -307,7 +307,7 @@ export function DealsSidebar({
                   className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm text-left text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
                   onClick={() => navigate(link.href)}
                 >
-                  <link.icon className="h-3.5 w-3.5 flex-shrink-0" />
+                  <link.icon className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t(link.key)}</span>
                 </button>
               ))}
@@ -324,7 +324,7 @@ export function DealsSidebar({
             )}
             onClick={() => onSelectView(null)}
           >
-            <LayoutGrid className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+            <LayoutGrid className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             <span className="truncate">{t("sidebarAllDeals")}</span>
           </button>
 
@@ -409,7 +409,7 @@ export function DealsSidebar({
                   className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm text-left text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
                   onClick={() => navigate(link.href)}
                 >
-                  <link.icon className="h-3.5 w-3.5 flex-shrink-0" />
+                  <link.icon className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{t(link.key)}</span>
                 </button>
               ))}
@@ -439,9 +439,9 @@ export function DealsSidebar({
                         onClick={() => onSelectView(list)}
                       >
                         {list.icon ? (
-                          <span className="flex-shrink-0 text-sm">{list.icon}</span>
+                          <span className="shrink-0 text-sm">{list.icon}</span>
                         ) : (
-                          <div className={cn("w-2 h-2 rounded-full flex-shrink-0", hashColor(list.name))} />
+                          <div className={cn("w-2 h-2 rounded-full shrink-0", hashColor(list.name))} />
                         )}
                         <span className="truncate flex-1">{list.name}</span>
                         {count !== null && (
@@ -476,7 +476,7 @@ export function DealsSidebar({
           className="w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm text-left text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
           onClick={() => navigate("/dashboard/settings")}
         >
-          <UserPlus className="h-3.5 w-3.5 flex-shrink-0" />
+          <UserPlus className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">{t("inviteTeamMembers", "Invite team members")}</span>
         </button>
       </div>
@@ -508,14 +508,14 @@ function ViewItem({
   onToggleFavorite: () => void;
   onRename: (newName: string, icon?: string | null) => void;
   onDuplicate: () => void;
-  showStar?: boolean;
-  isDragging?: boolean;
-  isDragOver?: boolean;
-  onDragStart?: () => void;
-  onDragEnter?: () => void;
-  onDragLeave?: () => void;
-  onDrop?: () => void;
-  onDragEnd?: () => void;
+  showStar?: boolean | undefined;
+  isDragging?: boolean | undefined;
+  isDragOver?: boolean | undefined;
+  onDragStart?: (() => void) | undefined;
+  onDragEnter?: (() => void) | undefined;
+  onDragLeave?: (() => void) | undefined;
+  onDrop?: (() => void) | undefined;
+  onDragEnd?: (() => void) | undefined;
 }) {
   const { t } = useTranslation("crm");
   const [renameOpen, setRenameOpen] = useState(false);
@@ -562,20 +562,20 @@ function ViewItem({
       >
         {/* Drag handle - only show if draggable */}
         {onDragStart && (
-          <GripVertical className="h-3 w-3 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab flex-shrink-0" />
+          <GripVertical className="h-3 w-3 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity cursor-grab shrink-0" />
         )}
         {showStar ? (
-          <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 flex-shrink-0" />
+          <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" />
         ) : view.icon ? (
-          <span className="flex-shrink-0 text-sm">{view.icon}</span>
+          <span className="shrink-0 text-sm">{view.icon}</span>
         ) : (
-          <div className={cn("w-2.5 h-2.5 rounded-full flex-shrink-0", hashColor(view.name))} />
+          <div className={cn("w-2.5 h-2.5 rounded-full shrink-0", hashColor(view.name))} />
         )}
         <span className="truncate flex-1">{view.name}</span>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
-              className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-muted rounded transition-opacity"
+              className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-muted rounded-xs transition-opacity"
               onClick={(e) => e.stopPropagation()}
             >
               <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />

@@ -8,13 +8,18 @@
  * ocultos, inativos ou pertençam a outro workspace são ignorados.
  */
 import { visibleCategoryIds, type CategoryNode } from "@/lib/store/categoryTree";
-import { LIMITS, type StoreTemplateConfig, type ProductSectionSetting } from "./storeTemplates";
+import {
+  LIMITS,
+  type HeroSlide,
+  type StoreTemplateConfig,
+  type ProductSectionSetting,
+} from "./storeTemplates";
 
 export interface NavCategory extends CategoryNode {
-  position?: number | null;
-  image_url?: string | null;
-  slug?: string | null;
-  is_active?: boolean | null;
+  position?: number | null | undefined;
+  image_url?: string | null | undefined;
+  slug?: string | null | undefined;
+  is_active?: boolean | null | undefined;
 }
 
 export interface NavNode {
@@ -35,7 +40,7 @@ const byPositionThenName = (a: NavCategory, b: NavCategory) =>
  */
 export function productCountsWithDescendants(
   nodes: NavCategory[],
-  products: { store_category_id: string | null; workspace_id?: string | null }[],
+  products: { store_category_id: string | null; workspace_id?: string | null | undefined }[],
   workspaceId: string,
 ): Map<string, number> {
   const byId = new Map(nodes.filter((n) => n.workspace_id === workspaceId).map((n) => [n.id, n]));
@@ -63,7 +68,7 @@ export function buildStoreNavTree(
   counts?: Map<string, number>,
 ): NavNode[] {
   const scoped = nodes.filter((n) => n.workspace_id === workspaceId);
-  const visible = visibleCategoryIds(scoped, workspaceId);
+  const visible = visibleCategoryIds(scoped as never, workspaceId);
   const children = new Map<string, NavCategory[]>();
   for (const n of scoped) {
     if (!n.parent_id || !visible.has(n.id)) continue;
@@ -108,6 +113,8 @@ export interface ResolvedFurnitureLayout {
   rooms: NavNode[];
   popular: NavNode[];
   productSections: Array<{ node: NavNode; title: string }>;
+  /** Slides; os que abriam uma categoria que não aparece na loja ficam sem ligação. */
+  slides: HeroSlide[];
 }
 
 /**
@@ -148,6 +155,11 @@ export function resolveFurnitureLayout(config: StoreTemplateConfig, tree: NavNod
     rooms: rooms.slice(0, LIMITS.rooms),
     popular: popular.slice(0, LIMITS.popular),
     productSections: productSections.slice(0, LIMITS.productSections),
+    slides: config.slides.map((s) =>
+      s.linkType === "category" && !byId.has(s.linkValue)
+        ? { ...s, linkType: "none", linkValue: "" }
+        : s,
+    ),
   };
 }
 

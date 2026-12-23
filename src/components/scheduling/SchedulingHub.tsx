@@ -255,7 +255,7 @@ export function SchedulingHub() {
             { label: 'No mês visível', value: stats.month, Icon: CalendarDays },
             { label: 'Calendários', value: stats.calendars, Icon: CalendarClock },
           ].map(({ label, value, Icon }) => (
-            <div key={label} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <div key={label} className="rounded-2xl border border-border bg-card p-5 shadow-xs">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>

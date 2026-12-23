@@ -71,12 +71,12 @@ export function MetricsTab({
   const handleSave = () => {
     if (!mName.trim()) return;
     const filterJson: Record<string, unknown> = {};
-    if (fPipelineId && fPipelineId !== "__all__") filterJson.pipeline_id = fPipelineId;
-    if (fStageId && fStageId !== "__all__") filterJson.stage_id = fStageId;
-    if (fStatus && fStatus !== "__all__") filterJson.status = fStatus;
-    if (fSource) filterJson.source = fSource;
-    if (fChannel) filterJson.channel = fChannel;
-    if (fEventType) filterJson.event_type = fEventType;
+    if (fPipelineId && fPipelineId !== "__all__") filterJson["pipeline_id"] = fPipelineId;
+    if (fStageId && fStageId !== "__all__") filterJson["stage_id"] = fStageId;
+    if (fStatus && fStatus !== "__all__") filterJson["status"] = fStatus;
+    if (fSource) filterJson["source"] = fSource;
+    if (fChannel) filterJson["channel"] = fChannel;
+    if (fEventType) filterJson["event_type"] = fEventType;
 
     const payload = {
       name: mName.trim(), description: mDesc.trim() || null, metric_type: mType,

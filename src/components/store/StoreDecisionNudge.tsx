@@ -1,13 +1,13 @@
 import { AlertCircle } from "lucide-react";
 
 interface StoreDecisionNudgeProps {
-  trackStock?: boolean | null;
-  stockQuantity?: number | null;
-  isOutOfStock?: boolean;
-  promoEndsAt?: string | null;
-  soldLabel?: string | null;
+  trackStock?: boolean | null | undefined;
+  stockQuantity?: number | null | undefined;
+  isOutOfStock?: boolean | undefined;
+  promoEndsAt?: string | null | undefined;
+  soldLabel?: string | null | undefined;
   /** Falso em produtos «Por encomenda»: sem avisos de unidades restantes. */
-  stockUrgency?: boolean;
+  stockUrgency?: boolean | undefined;
 }
 
 /**
@@ -47,7 +47,7 @@ export function StoreDecisionNudge({
       role="status"
       className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200"
     >
-      <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <span>{message}</span>
     </div>
   );

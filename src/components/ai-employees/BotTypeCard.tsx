@@ -60,7 +60,7 @@ export function BotTypeCard({ selected, onSelect }: BotTypeCardProps) {
             key={type}
             onClick={() => onSelect(type)}
             className={cn(
-              "relative text-left rounded-xl border bg-gradient-to-br p-5 transition-all duration-200 focus:outline-none",
+              "relative text-left rounded-xl border bg-gradient-to-br p-5 transition-all duration-200 focus:outline-hidden",
               color,
               isSelected && "ring-2 ring-primary shadow-lg shadow-primary/20"
             )}

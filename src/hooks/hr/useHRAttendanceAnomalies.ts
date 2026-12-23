@@ -18,12 +18,12 @@ export type AttendanceAnomaly = {
   resolved_by: string | null;
   resolution_notes: string | null;
   created_at: string;
-  hr_employees?: { full_name: string; department: string | null };
+  hr_employees?: { full_name: string; department: string | null } | undefined;
 };
 
 export function useHRAttendanceAnomalies(filters?: {
-  resolved?: boolean;
-  anomalyType?: string;
+  resolved?: boolean | undefined;
+  anomalyType?: string | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;

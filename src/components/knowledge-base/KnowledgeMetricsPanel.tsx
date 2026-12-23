@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 
 interface KnowledgeMetricsPanelProps {
   metrics: KnowledgeMetrics | null;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function KnowledgeMetricsPanel({ metrics, isLoading }: KnowledgeMetricsPanelProps) {
@@ -28,8 +28,8 @@ export function KnowledgeMetricsPanel({ metrics, isLoading }: KnowledgeMetricsPa
           <Card key={i}>
             <CardContent className="p-4">
               <div className="animate-pulse">
-                <div className="h-8 w-16 bg-muted rounded mb-2" />
-                <div className="h-4 w-24 bg-muted rounded" />
+                <div className="h-8 w-16 bg-muted rounded-xs mb-2" />
+                <div className="h-4 w-24 bg-muted rounded-xs" />
               </div>
             </CardContent>
           </Card>

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useMarketplaceAdmin, useSaveMarketplaceConfig } from "@/hooks/useMarketplace";
 import { supabase } from "@/integrations/supabase/client";
@@ -296,13 +296,13 @@ export default function MarketplaceConfigPage() {
                 <div className="rounded-md border border-border bg-muted/50 p-4 text-sm space-y-2">
                   <p className="font-medium">Instruções DNS</p>
                   <p className="text-muted-foreground">Para ativar o domínio, adiciona os seguintes registos DNS no teu registar de domínio:</p>
-                  <div className="font-mono text-xs space-y-1 bg-background rounded p-3 border">
+                  <div className="font-mono text-xs space-y-1 bg-background rounded-xs p-3 border">
                     <p><strong>Tipo:</strong> A &nbsp;|&nbsp; <strong>Nome:</strong> @ &nbsp;|&nbsp; <strong>Valor:</strong> 185.158.133.1</p>
                     <p><strong>Tipo:</strong> A &nbsp;|&nbsp; <strong>Nome:</strong> www &nbsp;|&nbsp; <strong>Valor:</strong> 185.158.133.1</p>
                     <p><strong>Tipo:</strong> TXT &nbsp;|&nbsp; <strong>Nome:</strong> _lovable &nbsp;|&nbsp; <strong>Valor:</strong> <span className="text-primary">lovable_verify=3e82dfd9-5dc3-4dce-a5e9-5df3fbacfa91</span></p>
                   </div>
                   <p className="text-muted-foreground text-xs">
-                    ⚠️ O registo TXT <code className="bg-muted px-1 rounded">_lovable</code> é obrigatório para a verificação de propriedade e emissão do certificado SSL.
+                    ⚠️ O registo TXT <code className="bg-muted px-1 rounded-xs">_lovable</code> é obrigatório para a verificação de propriedade e emissão do certificado SSL.
                   </p>
                   <p className="text-muted-foreground text-xs">
                     ⚠️ <strong>Passo adicional obrigatório:</strong> Após configurar os registos DNS, o super admin deve adicionar o domínio em <strong>Project Settings → Domains → Connect Domain</strong> no Lovable para que o certificado SSL seja emitido.
@@ -336,7 +336,7 @@ export default function MarketplaceConfigPage() {
                     type="color"
                     value={(form.theme as any)[key]}
                     onChange={(e) => setForm({ ...form, theme: { ...form.theme, [key]: e.target.value } })}
-                    className="h-10 w-16 rounded cursor-pointer"
+                    className="h-10 w-16 rounded-xs cursor-pointer"
                   />
                   <Input
                     value={(form.theme as any)[key]}

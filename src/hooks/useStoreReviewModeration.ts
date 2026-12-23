@@ -17,9 +17,9 @@ export interface StoreReviewMod {
   moderated_at: string | null;
   rejection_reason: string | null;
   created_at: string;
-  product_name?: string;
-  source?: string;
-  reviewer_name?: string | null;
+  product_name?: string | undefined;
+  source?: string | undefined;
+  reviewer_name?: string | null | undefined;
 }
 
 export function useStoreReviewModeration(
@@ -73,7 +73,7 @@ export function useApproveReview() {
           moderated_by: user?.id,
           moderated_at: new Date().toISOString(),
           rejection_reason: null,
-        })
+        } as never)
         .eq("id", reviewId);
       if (error) throw error;
     },
@@ -89,7 +89,7 @@ export function useApproveReview() {
 export function useRejectReview() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ reviewId, reason }: { reviewId: string; reason?: string }) => {
+    mutationFn: async ({ reviewId, reason }: { reviewId: string; reason?: string | undefined }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { error } = await supabase
         .from("store_reviews")
@@ -98,7 +98,7 @@ export function useRejectReview() {
           moderated_by: user?.id,
           moderated_at: new Date().toISOString(),
           rejection_reason: reason || null,
-        })
+        } as never)
         .eq("id", reviewId);
       if (error) throw error;
     },

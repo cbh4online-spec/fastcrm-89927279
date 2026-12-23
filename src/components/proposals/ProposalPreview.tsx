@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,34 +27,34 @@ import {
 export interface PreviewItem {
   id: string;
   name: string;
-  description?: string | null;
+  description?: string | null | undefined;
   quantity: number;
   unit_price: number;
   total_price: number;
-  image_url?: string | null;
-  product?: { tax_rate_estimate_pct?: number | null } | null;
+  image_url?: string | null | undefined;
+  product?: { tax_rate_estimate_pct?: number | null | undefined } | null | undefined;
 }
 
 interface ProposalPreviewProps {
   title: string;
   blocks: ContentBlock[];
   variables: Record<string, string>;
-  ctaText?: string;
-  ctaColor?: string;
-  price?: number | null;
-  currency?: string;
-  showCta?: boolean;
-  onCtaClick?: () => void;
-  items?: PreviewItem[];
+  ctaText?: string | undefined;
+  ctaColor?: string | undefined;
+  price?: number | null | undefined;
+  currency?: string | undefined;
+  showCta?: boolean | undefined;
+  onCtaClick?: (() => void) | undefined;
+  items?: PreviewItem[] | undefined;
   // Client info
-  clientName?: string | null;
-  clientNif?: string | null;
-  clientAddress?: string | null;
+  clientName?: string | null | undefined;
+  clientNif?: string | null | undefined;
+  clientAddress?: string | null | undefined;
   // Conditions
-  paymentConditions?: string | null;
-  validityDays?: number | null;
-  notes?: string | null;
-  createdAt?: string | null;
+  paymentConditions?: string | null | undefined;
+  validityDays?: number | null | undefined;
+  notes?: string | null | undefined;
+  createdAt?: string | null | undefined;
 }
 
 // Replace variables in text
@@ -118,7 +119,7 @@ export function ProposalPreview({
           
           {/* Client Info Card */}
           {(clientName || clientNif || createdAt) && (
-            <div className="bg-card/50 backdrop-blur-sm rounded-lg p-4 border border-border/50 mt-4">
+            <div className="bg-card/50 backdrop-blur-xs rounded-lg p-4 border border-border/50 mt-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {clientName && (
                   <div className="flex items-start gap-2">
@@ -281,8 +282,8 @@ function BlockRenderer({
 }: {
   block: ContentBlock;
   variables: Record<string, string>;
-  ctaColor?: string;
-  onCtaClick?: () => void;
+  ctaColor?: string | undefined;
+  onCtaClick?: (() => void) | undefined;
 }) {
   const content = block.content;
 
@@ -290,57 +291,57 @@ function BlockRenderer({
     case "text":
       return (
         <div className="space-y-3">
-          {content.title && (
+          {(content["title"] && (
             <h2 className="text-xl font-semibold">
-              {replaceVariables(content.title as string, variables)}
+              {replaceVariables(content["title"] as string, variables)}
             </h2>
-          )}
-          {content.body && (
+          )) as ReactNode}
+          {(content["body"] && (
             <div className="prose prose-sm max-w-none text-muted-foreground whitespace-pre-wrap">
-              {replaceVariables(content.body as string, variables)}
+              {replaceVariables(content["body"] as string, variables)}
             </div>
-          )}
+          )) as ReactNode}
         </div>
       );
 
     case "image":
       return (
         <figure className="space-y-2">
-          {content.url && (
+          {(content["url"] && (
             <img
-              src={content.url as string}
-              alt={(content.alt as string) || ""}
+              src={content["url"] as string}
+              alt={(content["alt"] as string) || ""}
               className="w-full rounded-lg object-cover max-h-96"
             />
-          )}
-          {content.caption && (
+          )) as ReactNode}
+          {(content["caption"] && (
             <figcaption className="text-center text-sm text-muted-foreground">
-              {replaceVariables(content.caption as string, variables)}
+              {replaceVariables(content["caption"] as string, variables)}
             </figcaption>
-          )}
+          )) as ReactNode}
         </figure>
       );
 
     case "offer":
-      const features = (content.features as string[]) || [];
+      const features = (content["features"] as string[]) || [];
       const priceText = replaceVariables(
-        (content.price as string) || "",
+        (content["price"] as string) || "",
         variables
       );
 
       return (
         <Card className="p-6 bg-primary/5 border-primary/20">
           <div className="text-center space-y-4">
-            {content.title && (
+            {(content["title"] && (
               <h2 className="text-2xl font-bold">
-                {replaceVariables(content.title as string, variables)}
+                {replaceVariables(content["title"] as string, variables)}
               </h2>
-            )}
-            {content.description && (
+            )) as ReactNode}
+            {(content["description"] && (
               <p className="text-muted-foreground">
-                {replaceVariables(content.description as string, variables)}
+                {replaceVariables(content["description"] as string, variables)}
               </p>
-            )}
+            )) as ReactNode}
             {priceText && (
               <div className="text-3xl font-bold text-primary">{priceText}</div>
             )}
@@ -348,7 +349,7 @@ function BlockRenderer({
               <ul className="space-y-2 text-left max-w-md mx-auto">
                 {features.map((feature, i) => (
                   <li key={i} className="flex items-center gap-2">
-                    <Check className="h-5 w-5 text-green-500 flex-shrink-0" />
+                    <Check className="h-5 w-5 text-green-500 shrink-0" />
                     <span>{replaceVariables(feature, variables)}</span>
                   </li>
                 ))}
@@ -360,19 +361,19 @@ function BlockRenderer({
 
     case "testimonials":
       const testimonials =
-        (content.items as Array<{
+        (content["items"] as Array<{
           author: string;
           text: string;
-          role?: string;
+          role?: string | undefined;
         }>) || [];
 
       return (
         <div className="space-y-4">
-          {content.title && (
+          {(content["title"] && (
             <h2 className="text-xl font-semibold text-center">
-              {replaceVariables(content.title as string, variables)}
+              {replaceVariables(content["title"] as string, variables)}
             </h2>
-          )}
+          )) as ReactNode}
           <div className="grid gap-4 md:grid-cols-2">
             {testimonials.map((item, i) => (
               <Card key={i} className="p-4">
@@ -394,15 +395,15 @@ function BlockRenderer({
 
     case "faq":
       const faqs =
-        (content.items as Array<{ question: string; answer: string }>) || [];
+        (content["items"] as Array<{ question: string; answer: string }>) || [];
 
       return (
         <div className="space-y-4">
-          {content.title && (
+          {(content["title"] && (
             <h2 className="text-xl font-semibold text-center">
-              {replaceVariables(content.title as string, variables)}
+              {replaceVariables(content["title"] as string, variables)}
             </h2>
-          )}
+          )) as ReactNode}
           <Accordion type="single" collapsible className="w-full">
             {faqs.map((item, i) => (
               <AccordionItem key={i} value={`faq-${i}`}>
@@ -419,7 +420,7 @@ function BlockRenderer({
       );
 
     case "divider":
-      const style = (content.style as string) || "line";
+      const style = (content["style"] as string) || "line";
       if (style === "space") {
         return <div className="h-8" />;
       }
@@ -438,7 +439,7 @@ function BlockRenderer({
       return <Separator className="my-6" />;
 
     case "cta":
-      const buttonStyle = (content.style as string) || "primary";
+      const buttonStyle = (content["style"] as string) || "primary";
       const variant =
         buttonStyle === "primary"
           ? "default"
@@ -457,7 +458,7 @@ function BlockRenderer({
             }
             onClick={onCtaClick}
           >
-            {replaceVariables((content.text as string) || "Aceitar", variables)}
+            {replaceVariables((content["text"] as string) || "Aceitar", variables)}
           </Button>
         </div>
       );

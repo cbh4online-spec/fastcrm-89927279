@@ -59,8 +59,8 @@ export function ScenarioComparisonTable({ baseline, scenarios }: Props) {
   // Find recommended: highest revenue delta + lowest risk
   const recommended = scenarios.length > 0
     ? scenarios.reduce((best, s) => {
-        const sDelta = s.delta_json?.revenue_30d_delta ?? 0;
-        const bDelta = best.delta_json?.revenue_30d_delta ?? 0;
+        const sDelta = s.delta_json?.["revenue_30d_delta"] ?? 0;
+        const bDelta = best.delta_json?.["revenue_30d_delta"] ?? 0;
         return sDelta > bDelta ? s : best;
       })
     : null;

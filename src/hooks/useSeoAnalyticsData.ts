@@ -56,10 +56,10 @@ export function groupByWeek(events: SeoAnalyticsEvent[]) {
     const monday = new Date(d.setDate(diff));
     const key = monday.toISOString().split("T")[0];
 
-    if (!weeks.has(key)) {
-      weeks.set(key, { sessions: new Set(), pageViews: 0, ctaClicks: 0 });
+    if (!weeks.has(key!)) {
+      weeks.set(key!, { sessions: new Set(), pageViews: 0, ctaClicks: 0 });
     }
-    const w = weeks.get(key)!;
+    const w = weeks.get(key!)!;
 
     if (e.session_id) w.sessions.add(e.session_id);
     if (e.event_type === "page_view") w.pageViews++;
@@ -111,8 +111,8 @@ export function buildFunnelFromEvents(events: SeoAnalyticsEvent[]) {
   ];
 
   for (let i = 1; i < steps.length; i++) {
-    const prev = steps[i - 1].count;
-    steps[i].dropoff = prev > 0 ? Math.round((1 - steps[i].count / prev) * 1000) / 10 : 0;
+    const prev = steps[i - 1]!.count;
+    steps[i]!.dropoff = prev > 0 ? Math.round((1 - steps[i]!.count / prev) * 1000) / 10 : 0;
   }
 
   return steps;

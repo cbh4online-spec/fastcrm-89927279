@@ -86,7 +86,7 @@ export function SalesRepSelector({ entityType, entityId, currentSalesRepId }: Pr
   const createAndAssign = async () => {
     const parsed = repSchema.safeParse({ name: search, code: newCode || undefined });
     if (!parsed.success || !currentWorkspace?.id) {
-      toast.error(parsed.success ? 'Espaço de trabalho indisponível' : parsed.error.issues[0].message);
+      toast.error(parsed.success ? 'Espaço de trabalho indisponível' : parsed.error.issues[0]!.message);
       return;
     }
     setSaving(true);

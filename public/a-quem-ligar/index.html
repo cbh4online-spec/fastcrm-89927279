@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="pt-PT">
 <head>
+<script>
+/* Páginas do FastCRM: num domínio próprio de loja (ex.: vigiatotal.com) mostram a loja, não esta página. */
+(function () {
+  var h = location.hostname.toLowerCase().replace(/^www\./, "");
+  var platform = h === "fastcrm.metodopare.ai" || h === "localhost" || h === "127.0.0.1" ||
+    h.indexOf("id-preview") !== -1 || /lovableproject\.com$|lovable\.app$/.test(h);
+  if (!platform) location.replace("/");
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B1D34">

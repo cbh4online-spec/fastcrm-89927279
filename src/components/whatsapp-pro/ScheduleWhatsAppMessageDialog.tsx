@@ -17,13 +17,13 @@ import { useScheduleWhatsAppMessage } from "@/hooks/useWhatsAppScheduled";
 import { isValidPhone, toE164 } from "@/utils/phone";
 
 interface Props {
-  defaultPhone?: string;
-  defaultBody?: string;
-  conversationId?: string;
-  contactId?: string;
-  leadId?: string;
-  trigger?: React.ReactNode;
-  onScheduled?: () => void;
+  defaultPhone?: string | undefined;
+  defaultBody?: string | undefined;
+  conversationId?: string | undefined;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
+  trigger?: React.ReactNode | undefined;
+  onScheduled?: (() => void) | undefined;
 }
 
 function nextRoundedSlot(): string {

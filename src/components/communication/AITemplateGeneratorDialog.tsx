@@ -28,7 +28,7 @@ interface AITemplateGeneratorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onGenerated: (template: Partial<CommunicationTemplate>) => void;
-  initialRecommendation?: TemplateRecommendation | null;
+  initialRecommendation?: TemplateRecommendation | null | undefined;
 }
 
 const GOAL_OPTIONS = [

@@ -40,7 +40,7 @@ export function useSendSellerInvite(workspaceId: string | undefined) {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async (invites: Array<{ email: string; name: string; message?: string }>) => {
+    mutationFn: async (invites: Array<{ email: string; name: string; message?: string | undefined }>) => {
       if (!workspaceId || !user) throw new Error("Sem workspace ou utilizador");
 
       const { data, error } = await supabase.functions.invoke("send-c2c-seller-invite", {

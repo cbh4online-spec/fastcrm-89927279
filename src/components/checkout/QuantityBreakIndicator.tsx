@@ -1,10 +1,10 @@
 import { Badge } from "@/components/ui/badge";
 
 interface QuantityBreakIndicatorProps {
-  breaks: { min_quantity: number; discount_percentage: number; label?: string }[];
+  breaks: { min_quantity: number; discount_percentage: number; label?: string | undefined }[];
   currentQuantity: number;
-  currency?: string;
-  unitPrice?: number;
+  currency?: string | undefined;
+  unitPrice?: number | undefined;
 }
 
 export function QuantityBreakIndicator({ breaks, currentQuantity, currency = "EUR", unitPrice }: QuantityBreakIndicatorProps) {
@@ -21,7 +21,7 @@ export function QuantityBreakIndicator({ breaks, currentQuantity, currency = "EU
         {sorted.map((b) => {
           const isActive = activeBreak?.min_quantity === b.min_quantity;
           return (
-            <div key={b.min_quantity} className={`flex items-center justify-between rounded px-3 py-1.5 text-sm ${isActive ? "bg-primary/10 font-medium" : ""}`}>
+            <div key={b.min_quantity} className={`flex items-center justify-between rounded-xs px-3 py-1.5 text-sm ${isActive ? "bg-primary/10 font-medium" : ""}`}>
               <span>{b.label || `${b.min_quantity}+ unidades`}</span>
               <Badge variant={isActive ? "default" : "outline"}>-{b.discount_percentage}%</Badge>
             </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { toast } from "sonner";
 import {
   Ban, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Facebook, FileText, Instagram, List,
@@ -64,15 +64,15 @@ function isValidMonth(value: string | null): value is string {
 
 function shiftMonth(month: string, delta: number): string {
   const [year, index] = month.split("-").map(Number);
-  const date = new Date(Date.UTC(year, index - 1 + delta, 1));
+  const date = new Date(Date.UTC(year!, index! - 1 + delta, 1));
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 /** Semanas (segunda a domingo) de um mês; null nas células fora do mês. */
 function monthWeeks(month: string): (string | null)[][] {
   const [year, index] = month.split("-").map(Number);
-  const days = new Date(Date.UTC(year, index, 0)).getUTCDate();
-  const firstWeekday = (new Date(Date.UTC(year, index - 1, 1)).getUTCDay() + 6) % 7; // 0 = segunda
+  const days = new Date(Date.UTC(year!, index, 0)).getUTCDate();
+  const firstWeekday = (new Date(Date.UTC(year!, index! - 1, 1)).getUTCDay() + 6) % 7; // 0 = segunda
   const cells: (string | null)[] = Array.from({ length: firstWeekday }, () => null);
   for (let day = 1; day <= days; day += 1) cells.push(`${month}-${String(day).padStart(2, "0")}`);
   while (cells.length % 7 !== 0) cells.push(null);
@@ -248,7 +248,7 @@ export function SocialPostsBoard() {
                 aria-controls="social-posts-panel"
                 onClick={() => setParams({ estado: item.id === "agendadas" ? null : item.id })}
                 className={cn(
-                  "flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex min-h-11 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
                   tab === item.id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -315,7 +315,7 @@ export function SocialPostsBoard() {
                         else setParams({ dia: day });
                       }}
                       className={cn(
-                        "flex min-h-14 flex-col items-start gap-1 border-r p-1 text-left transition-colors last:border-r-0 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:min-h-20 sm:p-1.5",
+                        "flex min-h-14 flex-col items-start gap-1 border-r p-1 text-left transition-colors last:border-r-0 hover:bg-muted/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:min-h-20 sm:p-1.5",
                         selectedDay === day && "bg-primary/5",
                       )}
                     >
@@ -327,13 +327,13 @@ export function SocialPostsBoard() {
                       </span>
                       {dayPosts.length > 0 && (
                         <>
-                          <span className={cn("rounded px-1 text-[11px] font-medium sm:hidden", hasError ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary")}>
+                          <span className={cn("rounded-xs px-1 text-[11px] font-medium sm:hidden", hasError ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary")}>
                             {dayPosts.length}
                           </span>
                           <span className="hidden w-full space-y-0.5 sm:block">
                             {dayPosts.slice(0, 2).map((post) => (
                               <span key={post.id} className={cn(
-                                "block truncate rounded px-1 text-[11px]",
+                                "block truncate rounded-xs px-1 text-[11px]",
                                 post.status === "failed" || post.status === "partial" ? "bg-destructive/10 text-destructive"
                                   : post.status === "published" ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary",
                               )}>
@@ -411,7 +411,7 @@ export function SocialPostsBoard() {
   );
 }
 
-function EmptyState({ text, action }: { text: string; action?: () => void }) {
+function EmptyState({ text, action }: { text: string; action?: (() => void) | undefined }) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-md border border-dashed px-4 py-8 text-center">
       <FileText className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
@@ -452,7 +452,7 @@ function NetworkState({ network, state, errorText, publishing }: {
 }
 
 function SocialPostRow({ post, page, thumbUrl, manager, retrying, onEdit, onCancel, onDelete, onRetry }: {
-  post: SocialPost; page: SocialPublishingPage | null; thumbUrl?: string; manager: boolean; retrying: boolean;
+  post: SocialPost; page: SocialPublishingPage | null; thumbUrl?: string | undefined; manager: boolean; retrying: boolean;
   onEdit: () => void; onCancel: () => void; onDelete: () => void; onRetry: () => void;
 }) {
   const publishing = post.status === "publishing";

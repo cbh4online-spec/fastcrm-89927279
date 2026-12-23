@@ -55,7 +55,7 @@ export function ViewSelectorPopover({
         className={cn(
           "flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all",
           isSelected 
-            ? "bg-primary/10 border border-primary/30 shadow-sm" 
+            ? "bg-primary/10 border border-primary/30 shadow-xs" 
             : "hover:bg-muted border border-transparent"
         )}
         onClick={() => {

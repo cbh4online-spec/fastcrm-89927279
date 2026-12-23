@@ -20,7 +20,7 @@ interface MQPCStepExtrasProps {
   onExtrasChange: (extras: ExtrasData) => void;
   productName: string;
   categoryName: string;
-  aiPrefilled?: boolean;
+  aiPrefilled?: boolean | undefined;
 }
 
 export function MQPCStepExtras({ extras, onExtrasChange, productName, categoryName, aiPrefilled }: MQPCStepExtrasProps) {

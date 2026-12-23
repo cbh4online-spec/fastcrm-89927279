@@ -180,7 +180,7 @@ export function TicketsByChannelChart({ tickets }: HelpdeskChartsProps) {
 
 interface AgentWorkloadProps {
   tickets: SupportTicket[];
-  profiles?: { id: string; full_name: string | null; avatar_url: string | null }[];
+  profiles?: { id: string; full_name: string | null; avatar_url: string | null }[] | undefined;
 }
 
 export function AgentWorkloadChart({ tickets, profiles = [] }: AgentWorkloadProps) {
@@ -256,7 +256,7 @@ export function VolumeHeatmap({ tickets }: HelpdeskChartsProps) {
     const matrix: number[][] = Array.from({ length: 7 }, () => Array(24).fill(0));
     tickets.forEach((t) => {
       const d = new Date(t.created_at);
-      matrix[d.getDay()][d.getHours()]++;
+      matrix[d.getDay()]![d.getHours()]!++;
     });
     let maxVal = 0;
     matrix.forEach(row => row.forEach(v => { if (v > maxVal) maxVal = v; }));

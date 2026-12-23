@@ -46,35 +46,35 @@ import { useAgentMembers } from "@/hooks/useWorkspaceMembers";
 interface AIActionSuggestionsProps {
   conversationId: string;
   messages: Message[] | undefined;
-  leadId?: string;
+  leadId?: string | undefined;
   leadData?: {
-    name?: string;
-    status?: string;
-    source?: string;
-    tags?: string[];
-  };
+    name?: string | undefined;
+    status?: string | undefined;
+    source?: string | undefined;
+    tags?: string[] | undefined;
+  } | undefined;
   opportunityData?: {
-    id?: string;
-    title?: string;
-    value?: number;
-    stage?: string;
-    status?: string;
-  };
+    id?: string | undefined;
+    title?: string | undefined;
+    value?: number | undefined;
+    stage?: string | undefined;
+    status?: string | undefined;
+  } | undefined;
   proposalData?: {
     count: number;
     hasAccepted: boolean;
     hasPending: boolean;
-  };
+  } | undefined;
   conversationData?: {
     channel: string;
     status: string;
-    assignedTo?: string;
-    hoursSinceLastMessage?: number;
-    temperature?: number;
-  };
-  onReplyClick?: () => void;
-  onProposalClick?: (opportunityId: string) => void;
-  className?: string;
+    assignedTo?: string | undefined;
+    hoursSinceLastMessage?: number | undefined;
+    temperature?: number | undefined;
+  } | undefined;
+  onReplyClick?: (() => void) | undefined;
+  onProposalClick?: ((opportunityId: string) => void) | undefined;
+  className?: string | undefined;
 }
 
 const actionConfig: Record<ActionType, {
@@ -164,7 +164,7 @@ export function AIActionSuggestions({
       if (suggestion.context) {
         const valueMatch = suggestion.context.match(/€?\s*(\d+(?:[.,]\d+)?)/);
         if (valueMatch) {
-          setOpportunityValue(valueMatch[1].replace(",", "."));
+          setOpportunityValue(valueMatch[1]!.replace(",", "."));
         }
       }
     } else if (suggestion.action === "schedule_followup") {
@@ -497,7 +497,7 @@ export function AIActionSuggestions({
                 onClick={() => handleActionClick(suggestion)}
                 className={cn(
                   "w-full flex items-center gap-2 p-2 rounded-lg border transition-all",
-                  "hover:shadow-sm hover:scale-[1.01] active:scale-[0.99]",
+                  "hover:shadow-xs hover:scale-[1.01] active:scale-[0.99]",
                   config.color
                 )}
               >

@@ -7,24 +7,24 @@ interface LineItem {
   name: string;
   quantity: number;
   price: number;
-  sku?: string | null;
-  image_url?: string | null;
-  compare_at_price?: number | null;
+  sku?: string | null | undefined;
+  image_url?: string | null | undefined;
+  compare_at_price?: number | null | undefined;
 }
 
 interface OrderSummaryProps {
   items: LineItem[];
-  bumps?: LineItem[];
+  bumps?: LineItem[] | undefined;
   /** Base tributável (sem IVA). */
-  net?: number;
+  net?: number | undefined;
   /** Montante de IVA. */
-  tax?: number;
+  tax?: number | undefined;
   subtotal: number;
-  discount?: number;
-  discountLabel?: string;
-  shipping?: number;
+  discount?: number | undefined;
+  discountLabel?: string | undefined;
+  shipping?: number | undefined;
   total: number;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export function OrderSummary({

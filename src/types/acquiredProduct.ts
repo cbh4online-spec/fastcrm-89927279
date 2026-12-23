@@ -45,26 +45,26 @@ export interface AcquiredProduct {
     recommended_frequency: string | null;
     typical_duration_days: number | null;
     is_trackable: boolean | null;
-  };
+  } | undefined;
 }
 
 export interface CreateAcquiredProductInput {
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
   productId: string;
-  purchasedQuantity?: number;
-  unitPrice?: number;
-  acquisitionDate?: string;
-  expiryDate?: string;
-  notes?: string;
+  purchasedQuantity?: number | undefined;
+  unitPrice?: number | undefined;
+  acquisitionDate?: string | undefined;
+  expiryDate?: string | undefined;
+  notes?: string | undefined;
 }
 
 export interface UpdateAcquiredProductInput {
   id: string;
-  consumedQuantity?: number;
-  status?: AcquiredProductStatus;
-  notes?: string;
-  expiryDate?: string;
+  consumedQuantity?: number | undefined;
+  status?: AcquiredProductStatus | undefined;
+  notes?: string | undefined;
+  expiryDate?: string | undefined;
 }
 
 // Helper to calculate consumption percentage

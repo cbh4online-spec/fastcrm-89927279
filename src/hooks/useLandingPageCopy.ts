@@ -5,11 +5,11 @@ import { toast } from "sonner";
 export type CopyType = "headline" | "subheadline" | "cta" | "features" | "testimonial";
 
 interface GeneratedCopy {
-  headline?: string;
-  subheadline?: string;
-  cta?: string;
-  features?: Array<{ title: string; description: string }>;
-  testimonial?: { quote: string; author: string; role: string };
+  headline?: string | undefined;
+  subheadline?: string | undefined;
+  cta?: string | undefined;
+  features?: Array<{ title: string; description: string }> | undefined;
+  testimonial?: { quote: string; author: string; role: string } | undefined;
 }
 
 export function useLandingPageCopy() {
@@ -19,10 +19,10 @@ export function useLandingPageCopy() {
   const generateCopy = async (
     type: CopyType,
     context: {
-      businessType?: string;
-      targetAudience?: string;
-      productName?: string;
-      existingCopy?: string;
+      businessType?: string | undefined;
+      targetAudience?: string | undefined;
+      productName?: string | undefined;
+      existingCopy?: string | undefined;
     }
   ): Promise<GeneratedCopy | null> => {
     setIsLoading(true);

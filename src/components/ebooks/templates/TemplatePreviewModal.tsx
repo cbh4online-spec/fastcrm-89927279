@@ -13,7 +13,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   onUse: (t: EbookTemplate) => void;
-  onDuplicate?: (t: EbookTemplate) => void;
+  onDuplicate?: ((t: EbookTemplate) => void) | undefined;
 }
 
 export function TemplatePreviewModal({ template, open, onClose, onUse, onDuplicate }: Props) {
@@ -75,7 +75,7 @@ export function TemplatePreviewModal({ template, open, onClose, onUse, onDuplica
             <div className="bg-white shadow-2xl rounded-lg overflow-hidden w-full max-w-2xl" style={{ aspectRatio: "1/1.414" }}>
               <ScrollArea className="h-full">
                 <BlockRenderer
-                  layoutKey={currentLayout}
+                  layoutKey={currentLayout!}
                   content={template.default_content as Record<string, unknown>}
                   styleTokens={template.style_tokens}
                 />

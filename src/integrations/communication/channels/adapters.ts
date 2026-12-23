@@ -29,8 +29,8 @@ export const whatsappChannelAdapter: CommunicationChannelAdapter = {
   async sendMessage(payload) {
     // Resolve provider WhatsApp existente (Z-API/Zapy/Mock)
     const providerName =
-      typeof payload.metadata?.provider_name === "string"
-        ? payload.metadata.provider_name
+      typeof payload.metadata?.["provider_name"] === "string"
+        ? payload.metadata["provider_name"]
         : "zapi";
     const provider = getProviderAdapter(providerName);
 
@@ -63,12 +63,12 @@ export const whatsappChannelAdapter: CommunicationChannelAdapter = {
     if (!r) return null;
     return {
       channelType: "whatsapp",
-      externalMessageId: String(r.id ?? `wa_${Date.now()}`),
-      externalThreadId: String(r.from ?? ""),
-      from: String(r.from ?? ""),
-      fromName: typeof r.name === "string" ? r.name : undefined,
+      externalMessageId: String(r["id"] ?? `wa_${Date.now()}`),
+      externalThreadId: String(r["from"] ?? ""),
+      from: String(r["from"] ?? ""),
+      fromName: typeof r["name"] === "string" ? r["name"] : undefined,
       messageType: "text",
-      text: typeof r.text === "string" ? r.text : undefined,
+      text: typeof r["text"] === "string" ? r["text"] : undefined,
       receivedAt: new Date(),
       raw,
     };
@@ -76,11 +76,11 @@ export const whatsappChannelAdapter: CommunicationChannelAdapter = {
 
   parseStatusPayload(raw) {
     const r = raw as Record<string, unknown> | null;
-    if (!r?.id) return null;
+    if (!r?.["id"]) return null;
     return {
       channelType: "whatsapp",
-      externalMessageId: String(r.id),
-      status: (r.status as never) ?? "delivered",
+      externalMessageId: String(r["id"]),
+      status: (r["status"] as never) ?? "delivered",
       occurredAt: new Date(),
       raw,
     };

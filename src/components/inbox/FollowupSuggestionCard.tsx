@@ -49,9 +49,9 @@ import { cn } from "@/lib/utils";
 
 interface FollowupSuggestionCardProps {
   suggestion: FollowupSuggestion;
-  existingFollowup?: ConversationFollowup;
-  channel?: string;
-  onSent?: () => void;
+  existingFollowup?: ConversationFollowup | undefined;
+  channel?: string | undefined;
+  onSent?: (() => void) | undefined;
 }
 
 const snoozeOptions = [
@@ -219,7 +219,7 @@ export function FollowupSuggestionCard({
         {/* AI Reasoning */}
         {aiReasoning && isEditing && (
           <div className="flex items-start gap-2 p-2 bg-muted/50 rounded-md text-xs">
-            <Sparkles className="w-3 h-3 mt-0.5 text-primary flex-shrink-0" />
+            <Sparkles className="w-3 h-3 mt-0.5 text-primary shrink-0" />
             <p className="text-muted-foreground">{aiReasoning}</p>
           </div>
         )}

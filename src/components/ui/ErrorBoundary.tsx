@@ -22,15 +22,15 @@ function FallbackUI({ error, resetErrorBoundary }: FallbackProps) {
 
 interface AppErrorBoundaryProps {
   children: React.ReactNode;
-  onReset?: () => void;
-  fallback?: React.ComponentType<FallbackProps>;
+  onReset?: (() => void) | undefined;
+  fallback?: React.ComponentType<FallbackProps> | undefined;
 }
 
 export function AppErrorBoundary({ children, onReset, fallback }: AppErrorBoundaryProps) {
   return (
     <ReactErrorBoundary
       FallbackComponent={fallback ?? FallbackUI}
-      onReset={onReset}
+      onReset={(onReset)!}
     >
       {children}
     </ReactErrorBoundary>

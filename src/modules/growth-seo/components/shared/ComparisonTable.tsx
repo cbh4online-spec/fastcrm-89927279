@@ -11,11 +11,11 @@ import type { ComparisonCriteria, SEOEntity } from '../../types';
 
 interface ComparisonTableProps {
   criteria: ComparisonCriteria[] | undefined;
-  entityA?: SEOEntity | null;
-  entityB?: SEOEntity | null;
+  entityA?: SEOEntity | null | undefined;
+  entityB?: SEOEntity | null | undefined;
 }
 
-function WinnerIcon({ winner }: { winner?: 'a' | 'b' | 'tie' }) {
+function WinnerIcon({ winner }: { winner?: 'a' | 'b' | 'tie' | undefined }) {
   if (winner === 'a' || winner === 'b') {
     return <Check className="h-4 w-4 text-green-500" />;
   }
@@ -73,8 +73,8 @@ export function ComparisonTable({ criteria, entityA, entityB }: ComparisonTableP
 interface ComparisonConclusionProps {
   winner: 'a' | 'b' | 'tie' | null | undefined;
   conclusion: string | undefined;
-  entityA?: SEOEntity | null;
-  entityB?: SEOEntity | null;
+  entityA?: SEOEntity | null | undefined;
+  entityB?: SEOEntity | null | undefined;
 }
 
 export function ComparisonConclusion({ winner, conclusion, entityA, entityB }: ComparisonConclusionProps) {

@@ -8,7 +8,7 @@ export function compactCode(value: unknown): string {
 }
 
 /** Colunas que existem na tabela mas não no tipo `Product`. */
-type ProductRow = Product & { brand?: string | null; barcode?: string | null; subcategory?: string | null };
+type ProductRow = Product & { brand?: string | null | undefined; barcode?: string | null | undefined; subcategory?: string | null | undefined };
 
 /** Campos que a pesquisa do servidor (`search_norm`) também considera. */
 function searchFields(p: ProductRow): unknown[] {
@@ -34,7 +34,7 @@ function codeRank(p: ProductRow, compactQuery: string): number {
  */
 export function filterInvoiceProducts(
   products: Product[] | undefined | null,
-  options: { search?: string; category?: CategoryScope | string | null },
+  options: { search?: string | undefined; category?: CategoryScope | string | null | undefined },
 ): Product[] {
   const list = (products ?? []) as ProductRow[];
   const search = (options.search ?? "").trim();
@@ -58,7 +58,7 @@ export interface PickerCategory {
   id: string;
   workspace_id: string;
   name: string;
-  parent_id?: string | null;
+  parent_id?: string | null | undefined;
 }
 
 /** Nomes que um produto pode ter em `products.category`/`subcategory` para pertencer à categoria escolhida. */

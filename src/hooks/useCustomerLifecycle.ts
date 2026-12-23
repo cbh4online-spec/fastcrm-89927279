@@ -52,7 +52,7 @@ export function useLifecycleCounts() {
       for (const row of data || []) {
         const stage = (row as any).lifecycle_stage as string;
         if (stage in counts) {
-          counts[stage]++;
+          counts[stage]!++;
         }
       }
 

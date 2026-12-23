@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { AlertTriangle, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStoreCart } from "@/contexts/StoreCartContext";
@@ -7,7 +7,7 @@ import type { CartOptionIssue } from "@/hooks/useStoreCartOffers";
 interface StoreCartOptionsGuardProps {
   issues: CartOptionIssue[];
   workspaceSlug: string;
-  onNavigate?: () => void;
+  onNavigate?: (() => void) | undefined;
 }
 
 /** Linhas sem as escolhas obrigatórias (Material, Tecido, Tamanho): bloqueiam o checkout até serem resolvidas. */
@@ -20,7 +20,7 @@ export function StoreCartOptionsGuard({ issues, workspaceSlug, onNavigate }: Sto
       {issues.map((issue) => (
         <div key={issue.lineId} className="space-y-2">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-destructive" aria-hidden="true" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
             <p className="min-w-0 flex-1 text-xs text-foreground">{issue.message}</p>
           </div>
           <div className="flex flex-wrap gap-2">

@@ -1,5 +1,4 @@
 import { auth, defineMcp } from "@lovable.dev/mcp-js";
-import fastcrmDirecao from "./tools/fastcrm-direcao";
 import listWorkspaces from "./tools/list-workspaces";
 import searchContacts from "./tools/search-contacts";
 import searchCompanies from "./tools/search-companies";
@@ -35,6 +34,7 @@ import listCalendarEvents from "./tools/list-calendar-events";
 import createAppointment from "./tools/create-appointment";
 import recordLeadOutcome from "./tools/record-lead-outcome";
 import archiveLeads from "./tools/archive-leads";
+import fastcrmDirecao from "./tools/fastcrm-direcao";
 
 const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID ?? "project-ref-unset";
 
@@ -49,37 +49,37 @@ export default defineMcp({
     acceptedAudiences: "authenticated",
   }),
   tools: [
-    listWorkspaces,
-    fastcrmDirecao,
-    searchContacts,
-    searchCompanies,
-    listLeads,
-    listOpportunities,
-    listInvoices,
-    createLead,
-    createTask,
-    addLeadTag,
-    getWhatsAppConversation,
-    getPipelineSummary,
-    listMyOpenTasks,
-    searchPublicCatalog,
-    listTaskSequences,
-    enrollInTaskSequence,
-    completeTask,
-    stopTaskSequence,
-    listWhatsAppGroups,
-    listWhatsAppCommunities,
-    getWhatsAppGroupMessages,
-    updateTaskSequenceStep,
-    setWhatsAppAutoLimits,
-    registerWhatsAppOptout,
-    queueWhatsAppMessage,
-    listQueuedWhatsAppMessages,
-    cancelQueuedWhatsAppMessage,
-    listWhatsAppAwaitingReply,
-    listCalendarEvents,
-    createAppointment,
-    recordLeadOutcome,
-    archiveLeads,
+    listWorkspaces as never,
+    searchContacts as never,
+    searchCompanies as never,
+    listLeads as never,
+    listOpportunities as never,
+    listInvoices as never,
+    createLead as never,
+    createTask as never,
+    addLeadTag as never,
+    getWhatsAppConversation as never,
+    getPipelineSummary as never,
+    listMyOpenTasks as never,
+    searchPublicCatalog as never,
+    listTaskSequences as never,
+    enrollInTaskSequence as never,
+    completeTask as never,
+    stopTaskSequence as never,
+    listWhatsAppGroups as never,
+    listWhatsAppCommunities as never,
+    getWhatsAppGroupMessages as never,
+    updateTaskSequenceStep as never,
+    setWhatsAppAutoLimits as never,
+    registerWhatsAppOptout as never,
+    queueWhatsAppMessage as never,
+    listQueuedWhatsAppMessages as never,
+    cancelQueuedWhatsAppMessage as never,
+    listWhatsAppAwaitingReply as never,
+    listCalendarEvents as never,
+    createAppointment as never,
+    recordLeadOutcome as never,
+    archiveLeads as never,
+    fastcrmDirecao as never,
   ],
 });

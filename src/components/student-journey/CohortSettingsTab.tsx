@@ -25,7 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface CohortSettingsTabProps {
   cohort: SJCohort;
@@ -45,11 +45,11 @@ export function CohortSettingsTab({ cohort, enrollmentsCount }: CohortSettingsTa
   
   // Settings from cohort.settings JSON
   const settings = (cohort.settings || {}) as Record<string, unknown>;
-  const [allowLateEnrollment, setAllowLateEnrollment] = useState(settings.allow_late_enrollment as boolean ?? true);
-  const [autoAcceptEnrollment, setAutoAcceptEnrollment] = useState(settings.auto_accept_enrollment as boolean ?? true);
-  const [enableWaitingList, setEnableWaitingList] = useState(settings.enable_waiting_list as boolean ?? false);
-  const [sendNotifications, setSendNotifications] = useState(settings.send_notifications as boolean ?? true);
-  const [isPrivate, setIsPrivate] = useState(settings.is_private as boolean ?? false);
+  const [allowLateEnrollment, setAllowLateEnrollment] = useState(settings["allow_late_enrollment"] as boolean ?? true);
+  const [autoAcceptEnrollment, setAutoAcceptEnrollment] = useState(settings["auto_accept_enrollment"] as boolean ?? true);
+  const [enableWaitingList, setEnableWaitingList] = useState(settings["enable_waiting_list"] as boolean ?? false);
+  const [sendNotifications, setSendNotifications] = useState(settings["send_notifications"] as boolean ?? true);
+  const [isPrivate, setIsPrivate] = useState(settings["is_private"] as boolean ?? false);
   
   const [edition, setEdition] = useState(() => editionDraftFrom(cohort));
   const [isSaving, setIsSaving] = useState(false);
@@ -64,11 +64,11 @@ export function CohortSettingsTab({ cohort, enrollmentsCount }: CohortSettingsTa
       capacity !== (cohort.capacity?.toString() || "") ||
       startDate !== (cohort.start_date?.split("T")[0] || "") ||
       endDate !== (cohort.end_date?.split("T")[0] || "") ||
-      allowLateEnrollment !== (originalSettings.allow_late_enrollment ?? true) ||
-      autoAcceptEnrollment !== (originalSettings.auto_accept_enrollment ?? true) ||
-      enableWaitingList !== (originalSettings.enable_waiting_list ?? false) ||
-      sendNotifications !== (originalSettings.send_notifications ?? true) ||
-      isPrivate !== (originalSettings.is_private ?? false) ||
+      allowLateEnrollment !== (originalSettings["allow_late_enrollment"] ?? true) ||
+      autoAcceptEnrollment !== (originalSettings["auto_accept_enrollment"] ?? true) ||
+      enableWaitingList !== (originalSettings["enable_waiting_list"] ?? false) ||
+      sendNotifications !== (originalSettings["send_notifications"] ?? true) ||
+      isPrivate !== (originalSettings["is_private"] ?? false) ||
       JSON.stringify(edition) !== JSON.stringify(editionDraftFrom(cohort));
     
     setHasChanges(changed);

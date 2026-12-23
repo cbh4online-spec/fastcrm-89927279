@@ -9,12 +9,12 @@ interface FinancialKPIStripProps {
   entityType: 'contact' | 'company';
   entityId: string;
   /** 'cards' = grelha completa; 'header' = faixa compacta para o cabeçalho da ficha */
-  variant?: 'cards' | 'header';
-  className?: string;
+  variant?: 'cards' | 'header' | undefined;
+  className?: string | undefined;
   /** Contacto ligado a empresa: valores financeiros pertencem à empresa */
-  belongsToCompany?: boolean;
+  belongsToCompany?: boolean | undefined;
   /** Torna cada KPI clicável (abre o detalhe das faturas) */
-  onItemClick?: (key: 'totalInvoiced' | 'paid' | 'pending' | 'overdue') => void;
+  onItemClick?: ((key: 'totalInvoiced' | 'paid' | 'pending' | 'overdue') => void) | undefined;
 }
 
 const HEADER_ITEMS = [
@@ -64,8 +64,8 @@ export function FinancialKPIStrip({ entityType, entityId, variant = 'cards', cla
             key={key}
             {...(onItemClick ? { type: 'button' as const, onClick: () => onItemClick(key), 'aria-label': `${label}: ver detalhe das faturas` } : {})}
             className={cn(
-              'flex min-w-0 flex-col justify-center rounded-md bg-background px-3 py-2 text-left shadow-sm',
-              onItemClick && 'cursor-pointer transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'flex min-w-0 flex-col justify-center rounded-md bg-background px-3 py-2 text-left shadow-xs',
+              onItemClick && 'cursor-pointer transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             )}
           >
             <span className="flex min-w-0 items-center gap-1.5 truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">

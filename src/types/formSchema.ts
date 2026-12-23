@@ -22,28 +22,28 @@ export interface FormField {
   label: string;
   type: FormFieldType;
   required: boolean;
-  placeholder?: string;
-  helpText?: string;
-  options?: FormFieldOption[];
+  placeholder?: string | undefined;
+  helpText?: string | undefined;
+  options?: FormFieldOption[] | undefined;
   validation?: {
-    min?: number;
-    max?: number;
-    pattern?: string;
-    message?: string;
-  };
-  defaultValue?: string | number | boolean | string[];
+    min?: number | undefined;
+    max?: number | undefined;
+    pattern?: string | undefined;
+    message?: string | undefined;
+  } | undefined;
+  defaultValue?: string | number | boolean | string[] | undefined;
 }
 
 export interface FormSchema {
   id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   fields: FormField[];
   settings?: {
-    submitButtonText?: string;
-    successMessage?: string;
-    redirectUrl?: string;
-  };
+    submitButtonText?: string | undefined;
+    successMessage?: string | undefined;
+    redirectUrl?: string | undefined;
+  } | undefined;
   createdAt: string;
   updatedAt: string;
 }

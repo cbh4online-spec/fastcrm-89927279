@@ -9,9 +9,9 @@ export function useStartAgentSession() {
   return useMutation({
     mutationFn: async ({ agent_id, contact_id, lead_id, conversation_id }: {
       agent_id: string;
-      contact_id?: string;
-      lead_id?: string;
-      conversation_id?: string;
+      contact_id?: string | undefined;
+      lead_id?: string | undefined;
+      conversation_id?: string | undefined;
     }): Promise<AIAgentSession> => {
       const { data: session, error: sessionErr } = await (supabase as any)
         .from('ai_agent_sessions')

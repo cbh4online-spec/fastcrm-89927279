@@ -5,8 +5,8 @@ import type { ProductAlert } from "@/types/product";
 
 interface ProductAlertsProps {
   alerts: ProductAlert[];
-  onDismiss?: (alert: ProductAlert) => void;
-  compact?: boolean;
+  onDismiss?: ((alert: ProductAlert) => void) | undefined;
+  compact?: boolean | undefined;
 }
 
 export function ProductAlerts({ alerts, onDismiss, compact = false }: ProductAlertsProps) {

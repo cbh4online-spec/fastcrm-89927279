@@ -25,22 +25,22 @@ import {
   INSIGHT_CATEGORY_CONFIG,
   CONFIDENCE_CONFIG,
 } from '@/types/aiInsights';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { toast } from 'sonner';
 
 interface InsightsPanelProps {
   entityType: 'lead' | 'contact' | 'company';
   entityId: string;
   insights: AIInsight[];
-  summary?: string | null;
-  isLoading?: boolean;
-  isRefreshing?: boolean;
-  onRefresh?: () => void;
-  onDismiss?: (insightId: string) => void;
-  onFeedback?: (insightId: string, feedback: 'useful' | 'not_useful') => void;
-  onExecuteAction?: (insight: AIInsight) => Promise<void>;
-  onSettingsClick?: () => void;
-  compact?: boolean;
+  summary?: string | null | undefined;
+  isLoading?: boolean | undefined;
+  isRefreshing?: boolean | undefined;
+  onRefresh?: (() => void) | undefined;
+  onDismiss?: ((insightId: string) => void) | undefined;
+  onFeedback?: ((insightId: string, feedback: 'useful' | 'not_useful') => void) | undefined;
+  onExecuteAction?: ((insight: AIInsight) => Promise<void>) | undefined;
+  onSettingsClick?: (() => void) | undefined;
+  compact?: boolean | undefined;
 }
 
 const CATEGORY_ICONS: Record<InsightCategory, React.ElementType> = {
@@ -207,7 +207,7 @@ export function InsightsPanel({
                     className="flex items-start gap-3 p-3 cursor-pointer hover:bg-muted/50"
                     onClick={() => setExpandedId(isExpanded ? null : insight.id)}
                   >
-                    <div className={cn("rounded-full p-2 flex-shrink-0", config.bgColor)}>
+                    <div className={cn("rounded-full p-2 shrink-0", config.bgColor)}>
                       <CategoryIcon className={cn("h-4 w-4", config.color)} />
                     </div>
 
@@ -229,7 +229,7 @@ export function InsightsPanel({
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-8 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0"
+                      className="h-8 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleExecuteAction(insight);

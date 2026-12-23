@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 interface ForecastSectionProps {
   forecast: Forecast | null;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 function formatCurrency(value: number): string {

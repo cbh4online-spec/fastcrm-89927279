@@ -1,3 +1,4 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -25,14 +26,14 @@ export interface StoreRelationItem {
   slug: string | null;
   price: number;
   currency: string;
-  image?: string;
-  sku?: string;
+  image?: string | undefined;
+  sku?: string | undefined;
   relationType: RelationType;
   intent: RelationIntent;
   /** Diferença de preço face ao produto principal (positivo = mais caro). */
   priceDelta: number | null;
   /** Etiqueta de compatibilidade/justificação, quando existe na relação. */
-  reason?: string | null;
+  reason?: string | null | undefined;
   available: boolean;
 }
 
@@ -56,29 +57,29 @@ const PRODUCT_FIELDS =
 type RawProduct = Record<string, any>;
 
 function resolveImage(p: RawProduct): string | undefined {
-  const images: string[] | null = p.images ?? null;
+  const images: string[] | null = p["images"] ?? null;
   if (!images?.length) return undefined;
-  const idx = typeof p.primary_image_index === "number" ? p.primary_image_index : 0;
+  const idx = typeof p["primary_image_index"] === "number" ? p["primary_image_index"] : 0;
   return images[idx] || images[0] || undefined;
 }
 
 function availableQuantity(p: RawProduct): number | null {
-  if (!p.track_stock) return null;
-  const qty = typeof p.stock_quantity === "number" ? p.stock_quantity : 0;
-  const reserved = typeof p.stock_reserved === "number" ? p.stock_reserved : 0;
+  if (!p["track_stock"]) return null;
+  const qty = typeof p["stock_quantity"] === "number" ? p["stock_quantity"] : 0;
+  const reserved = typeof p["stock_reserved"] === "number" ? p["stock_reserved"] : 0;
   return Math.max(0, qty - reserved);
 }
 
 function toFacts(p: RawProduct) {
   return {
-    id: p.id,
-    name: p.name,
-    price: Number(p.base_price ?? 0),
-    status: p.status ?? null,
-    stockStatus: p.stock_status ?? null,
-    trackStock: p.track_stock ?? null,
+    id: p["id"],
+    name: p["name"],
+    price: Number(p["base_price"] ?? 0),
+    status: p["status"] ?? null,
+    stockStatus: p["stock_status"] ?? null,
+    trackStock: p["track_stock"] ?? null,
     stockQuantity: availableQuantity(p),
-    storePublished: p.store_published ?? null,
+    storePublished: p["store_published"] ?? null,
   };
 }
 
@@ -92,9 +93,9 @@ const EMPTY: StoreProductRelationGroups = {
 export function useStoreProductRelations(params: {
   productId: string | undefined;
   workspaceId: string | undefined;
-  sourcePrice?: number | null;
+  sourcePrice?: number | null | undefined;
   /** Limite por grupo. */
-  limit?: number;
+  limit?: number | undefined;
 }) {
   const { productId, workspaceId, sourcePrice = null, limit = 6 } = params;
 
@@ -115,24 +116,23 @@ export function useStoreProductRelations(params: {
 
       const approved = (relations || []).filter(
         (r: RawProduct) =>
-          isRelationType(r.relation_type) &&
-          r.target_product_id !== productId &&
-          !REJECTED_VALIDATION.has(String(r.validation_status || "").toLowerCase()),
+          isRelationType(r["relation_type"]) &&
+          r["target_product_id"] !== productId &&
+          !REJECTED_VALIDATION.has(String(r["validation_status"] || "").toLowerCase()),
       );
       if (approved.length === 0) return EMPTY;
 
       const targetIds = Array.from(
-        new Set(approved.map((r: RawProduct) => r.target_product_id as string)),
+        new Set(approved.map((r: RawProduct) => r["target_product_id"] as string)),
       );
 
-      const { data: targets } = await supabase
-        .from("products")
+      const { data: targets } = await publicStoreProducts()
         .select(PRODUCT_FIELDS)
         .in("id", targetIds)
         .eq("store_published", true)
         .eq("status", "active");
 
-      const byId = new Map<string, RawProduct>((targets || []).map((p: RawProduct) => [p.id, p]));
+      const byId = new Map<string, RawProduct>((targets || []).map((p: RawProduct) => [p["id"], p]));
 
       const base = typeof sourcePrice === "number" && sourcePrice > 0 ? sourcePrice : null;
       const seen = new Set<string>();
@@ -140,22 +140,22 @@ export function useStoreProductRelations(params: {
 
       for (const r of approved) {
         const target = byId.get(r.target_product_id);
-        if (!target || seen.has(target.id)) continue;
-        seen.add(target.id);
+        if (!target || seen.has(target["id"])) continue;
+        seen.add(target["id"]);
 
         const relationType = r.relation_type as RelationType;
-        const price = Number(target.base_price ?? 0);
+        const price = Number(target["base_price"] ?? 0);
         const intent = (r.commercial_intent ||
           classifyRelationIntent(relationType, base, price)) as RelationIntent;
 
         items.push({
-          id: target.id,
-          name: target.name,
-          slug: target.store_slug ?? null,
+          id: target["id"],
+          name: target["name"],
+          slug: target["store_slug"] ?? null,
           price,
-          currency: target.currency || "EUR",
+          currency: target["currency"] || "EUR",
           image: resolveImage(target),
-          sku: target.sku || undefined,
+          sku: target["sku"] || undefined,
           relationType,
           intent,
           priceDelta: base ? Number((price - base).toFixed(2)) : null,

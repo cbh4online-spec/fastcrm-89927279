@@ -4,9 +4,9 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { ACTIVITIES_SELECT_COLUMNS } from "@/hooks/constants/selectColumns";
 
 interface UseActivitiesOptions {
-  limit?: number;
-  entityType?: string;
-  entityId?: string;
+  limit?: number | undefined;
+  entityType?: string | undefined;
+  entityId?: string | undefined;
 }
 
 export function useActivities(options: UseActivitiesOptions = {}) {

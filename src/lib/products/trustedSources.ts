@@ -21,7 +21,7 @@ export function normalizeTrustedDomain(input: string): string | null {
   let value = (input ?? "").trim().toLowerCase();
   if (!value) return null;
   value = value.replace(/^[a-z][a-z0-9+.-]*:\/\//, "");
-  value = value.split(/[/?#]/)[0];
+  value = value.split(/[/?#]/)[0]!;
   const at = value.lastIndexOf("@");
   if (at >= 0) value = value.slice(at + 1);
   value = value.replace(/:\d+$/, "").replace(/^www\./, "").replace(/\.$/, "");

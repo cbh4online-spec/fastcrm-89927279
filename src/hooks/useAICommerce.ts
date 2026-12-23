@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 import { evaluateReadiness } from "@/lib/ai-commerce/readiness";
+import { chunk, fetchAllRows } from "@/lib/supabase/fetchAllRows";
 import type {
   CommerceFeed,
   CommerceFeedRun,
@@ -36,14 +37,27 @@ export function useAICommerceProducts() {
     queryKey: ["ai-commerce-products", workspaceId],
     enabled: !!workspaceId,
     queryFn: async () => {
+      // O PostgREST corta cada resposta em 1.000 linhas: produtos, metadados de IA
+      // e variantes são lidos em blocos, senão o painel conta só os primeiros 1.000.
       const [productsRes, aiRes, feedsRes, configRes] = await Promise.all([
-        supabase
-          .from("products")
-          .select(PRODUCT_FIELDS)
-          .eq("workspace_id", workspaceId!)
-          .neq("status", "archived")
-          .order("name"),
-        supabase.from("product_ai_commerce").select("*").eq("workspace_id", workspaceId!),
+        fetchAllRows<CommerceProduct>((withCount) =>
+          supabase
+            .from("products")
+            .select(PRODUCT_FIELDS, withCount ? { count: "exact" } : undefined)
+            .eq("workspace_id", workspaceId!)
+            .neq("status", "archived")
+            .order("name")
+            .order("id"),
+        ),
+        fetchAllRows<ProductAICommerce>(
+          (withCount) =>
+            supabase
+              .from("product_ai_commerce")
+              .select("*", withCount ? { count: "exact" } : undefined)
+              .eq("workspace_id", workspaceId!)
+              .order("product_id"),
+          { key: (r) => r.product_id },
+        ),
         supabase.from("commerce_feeds").select("id").eq("workspace_id", workspaceId!).eq("is_active", true),
         supabase
           .from("ai_commerce_readiness_config")
@@ -51,37 +65,46 @@ export function useAICommerceProducts() {
           .eq("workspace_id", workspaceId!),
       ]);
 
-      if (productsRes.error) throw productsRes.error;
-      if (aiRes.error) throw aiRes.error;
-
-      const products = (productsRes.data || []) as unknown as CommerceProduct[];
+      const products = productsRes.rows;
 
       // Variantes ativas (preço/subscrição) — nunca inventadas.
       let variantsByProduct = new Map<string, CommerceVariant[]>();
       if (products.length) {
-        const { data: variants } = await supabase
-          .from("product_variants")
-          .select("id, product_id, name, sku, price_override, stock_quantity, is_active, attributes")
-          .in(
-            "product_id",
-            products.map((p) => p.id),
-          );
-        variantsByProduct = ((variants || []) as unknown as (CommerceVariant & { product_id: string })[]).reduce(
-          (acc, v) => {
-            const list = acc.get(v.product_id) || [];
-            list.push(v);
-            acc.set(v.product_id, list);
-            return acc;
-          },
-          new Map<string, CommerceVariant[]>(),
+        type VariantRow = CommerceVariant & { product_id: string };
+        const variants: VariantRow[] = [];
+        // Blocos de ids (URLs curtos), 6 pedidos de cada vez.
+        const idChunks = chunk(
+          products.map((p) => p.id),
+          150,
         );
+        for (const group of chunk(idChunks, 6)) {
+          const results = await Promise.all(
+            group.map((ids) =>
+              fetchAllRows<VariantRow>((withCount) =>
+                supabase
+                  .from("product_variants")
+                  .select(
+                    "id, product_id, name, sku, price_override, stock_quantity, is_active, attributes",
+                    withCount ? { count: "exact" } : undefined,
+                  )
+                  .in("product_id", ids)
+                  .order("id"),
+              ),
+            ),
+          );
+          for (const r of results) variants.push(...r.rows);
+        }
+        variantsByProduct = variants.reduce((acc, v) => {
+          const list = acc.get(v.product_id) || [];
+          list.push(v);
+          acc.set(v.product_id, list);
+          return acc;
+        }, new Map<string, CommerceVariant[]>());
       }
 
       const activeFeeds = feedsRes.data?.length ?? 0;
       const overrides = (configRes.data || []) as unknown as ReadinessConfigOverride[];
-      const aiMap = new Map(
-        ((aiRes.data || []) as unknown as ProductAICommerce[]).map((r) => [r.product_id, r]),
-      );
+      const aiMap = new Map(aiRes.rows.map((r) => [r.product_id, r]));
 
       return products.map<AICommerceProductRow>((row) => {
         const product = { ...row, variants: variantsByProduct.get(row.id) ?? [] };
@@ -203,7 +226,7 @@ export function useSaveProductAICommerce(productId: string | undefined) {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (patch: Partial<ProductAICommerce> & { readiness?: ReadinessResult }) => {
+    mutationFn: async (patch: Partial<ProductAICommerce> & { readiness?: ReadinessResult | undefined }) => {
       if (!productId || !currentWorkspace?.id) throw new Error("Produto ou workspace indisponível");
       const { readiness, ...fields } = patch;
       const payload: Record<string, unknown> = {
@@ -212,9 +235,9 @@ export function useSaveProductAICommerce(productId: string | undefined) {
         ...fields,
       };
       if (readiness) {
-        payload.ai_readiness_score = readiness.score;
-        payload.ai_readiness_issues = readiness.issues;
-        payload.ai_last_validation = new Date().toISOString();
+        payload["ai_readiness_score"] = readiness.score;
+        payload["ai_readiness_issues"] = readiness.issues;
+        payload["ai_last_validation"] = new Date().toISOString();
       }
       const { data, error } = await supabase
         .from("product_ai_commerce")
@@ -386,12 +409,12 @@ export interface ChannelPerformanceRow {
 
 export interface AICommerceAnalyticsFilters {
   days: number;
-  productId?: string | null;
-  country?: string | null;
-  channel?: string | null;
-  campaign?: string | null;
+  productId?: string | null | undefined;
+  country?: string | null | undefined;
+  channel?: string | null | undefined;
+  campaign?: string | null | undefined;
   /** Modelo de atribuição: primeira ou última origem. */
-  attribution?: "last_touch" | "first_touch";
+  attribution?: "last_touch" | "first_touch" | undefined;
 }
 
 export function useAICommerceAnalytics(filters: AICommerceAnalyticsFilters) {

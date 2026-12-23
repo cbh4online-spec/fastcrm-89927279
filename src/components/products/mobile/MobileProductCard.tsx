@@ -14,7 +14,7 @@ interface MobileProductCardProps {
   onEdit: (p: Product) => void;
   onArchive: (p: Product) => void;
   onDelete: (p: Product) => void;
-  onShare?: (p: Product) => void;
+  onShare?: ((p: Product) => void) | undefined;
 }
 
 function getThumbnail(p: Product): string | null {
@@ -43,7 +43,7 @@ function MobileProductCardImpl({
 
   return (
     <SwipeableListItem
-      className="rounded-xl border border-border mb-2 shadow-sm"
+      className="rounded-xl border border-border mb-2 shadow-xs"
       leftActions={[
         {
           id: "edit",

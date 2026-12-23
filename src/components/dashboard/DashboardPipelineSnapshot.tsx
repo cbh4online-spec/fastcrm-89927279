@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { AlertTriangle, ArrowRight, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 
 interface PipelineStage {
-  id: string; name: string; color: string; count: number; value: number; isStalled: boolean; stalledCount?: number;
+  id: string; name: string; color: string; count: number; value: number; isStalled: boolean; stalledCount?: number | undefined;
 }
 
 interface DashboardPipelineSnapshotProps {
@@ -33,7 +33,7 @@ function StageBar({ stage, maxValue, onClick, t }: { stage: PipelineStage; maxVa
           <button
             onClick={onClick}
             className={cn(
-              "w-full p-3 rounded-lg border text-left transition-all hover:shadow-sm",
+              "w-full p-3 rounded-lg border text-left transition-all hover:shadow-xs",
               stage.isStalled && "border-amber-300 bg-amber-50/50 dark:border-amber-800 dark:bg-amber-950/20"
             )}
           >

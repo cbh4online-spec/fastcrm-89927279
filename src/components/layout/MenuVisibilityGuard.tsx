@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "@/lib/router-compat";
 import { Loader2, Lock } from "lucide-react";
 import { ROUTE_MANIFEST, type RouteEntry } from "@/config/routeManifest";
 import { useMenuOverrideMap } from "@/hooks/useWorkspaceMenuOverrides";
@@ -32,7 +32,7 @@ function matchRoute(pathname: string): RouteEntry | undefined {
     if (!r.href) continue;
     const base = r.href.split(/[?#]/)[0];
     if (pathname === base || pathname.startsWith(base + "/")) {
-      if (!best || base.length > best.href.split(/[?#]/)[0].length) best = r;
+      if (!best || base!.length > best.href.split(/[?#]/)[0]!.length) best = r;
     }
   }
   return best;

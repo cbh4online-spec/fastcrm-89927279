@@ -46,16 +46,16 @@ export interface SmartContact {
 export type ArchiveState = "active" | "archived" | "all";
 
 export interface SmartContactsFilters {
-  search?: string;
-  temperature?: EntityTemperature | "all";
-  source?: string | "all";
-  smartFilter?: SmartFilterType;
-  company?: string;
-  contactType?: ContactType | "all";
-  sortBy?: string;
-  page?: number;
-  pageSize?: number;
-  archiveState?: ArchiveState;
+  search?: string | undefined;
+  temperature?: EntityTemperature | "all" | undefined;
+  source?: string | "all" | undefined;
+  smartFilter?: SmartFilterType | undefined;
+  company?: string | undefined;
+  contactType?: ContactType | "all" | undefined;
+  sortBy?: string | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
+  archiveState?: ArchiveState | undefined;
 }
 
 export interface ContactsKPIs {

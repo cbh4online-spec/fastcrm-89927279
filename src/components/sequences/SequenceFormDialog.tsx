@@ -29,7 +29,7 @@ const EXIT_CONDITION_OPTIONS = [
 interface SequenceFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  sequence?: EmailSequence | null;
+  sequence?: EmailSequence | null | undefined;
 }
 
 export function SequenceFormDialog({ open, onOpenChange, sequence }: SequenceFormDialogProps) {

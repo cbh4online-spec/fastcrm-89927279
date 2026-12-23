@@ -13,9 +13,9 @@ import { QuotedMessage } from "./QuotedMessage";
 
 interface Props {
   conversationId: string | null;
-  groupId?: string | null;
+  groupId?: string | null | undefined;
   /** Autor e excerto da mensagem citada, pelo identificador do WhatsApp. */
-  resolveQuote?: (externalId: string) => { author: string; preview: string } | null;
+  resolveQuote?: ((externalId: string) => { author: string; preview: string } | null) | undefined;
 }
 
 const FAILED_VISIBLE_MS = 24 * 60 * 60_000;
@@ -53,7 +53,7 @@ export function ConversationScheduledMessages({ conversationId, groupId, resolve
   return (
     <div className="space-y-2" aria-label="Mensagens agendadas">
       {rows.map((m) => {
-        const sending = m.status === "pending" && typeof m.metadata?.browser_state === "string";
+        const sending = m.status === "pending" && typeof m.metadata?.["browser_state"] === "string";
         const failed = m.status === "failed";
         const reply = m.reply_to_message_id?.trim();
         const quote = reply ? resolveQuote?.(reply) ?? { author: "Em resposta a", preview: "Mensagem citada" } : null;

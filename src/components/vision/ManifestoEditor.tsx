@@ -126,11 +126,11 @@ export function ManifestoEditor({ vision }: Props) {
                         return (
                           <li className="flex items-start gap-3 text-base leading-relaxed text-foreground/85">
                             {isOrdered ? (
-                              <span className="flex-shrink-0 flex items-center justify-center h-6 w-6 rounded-full bg-primary/15 text-primary text-xs font-bold mt-0.5">
+                              <span className="shrink-0 flex items-center justify-center h-6 w-6 rounded-full bg-primary/15 text-primary text-xs font-bold mt-0.5">
                                 {index + 1}
                               </span>
                             ) : (
-                              <span className="flex-shrink-0 h-2 w-2 rounded-full bg-primary/50 mt-2.5" />
+                              <span className="shrink-0 h-2 w-2 rounded-full bg-primary/50 mt-2.5" />
                             )}
                             <span className="flex-1">{children}</span>
                           </li>

@@ -1,6 +1,6 @@
 import { clientHref, clientInvoicesHref } from "@/lib/dashboard/clientHref";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { IXCard } from "@/components/entity/ix/IXCard";
@@ -40,7 +40,7 @@ const SECTIONS: Array<{ id: SectionId; label: string }> = [
   { id: "impostos", label: "Impostos" },
 ];
 
-function DeltaBadge({ value }: { value?: number }) {
+function DeltaBadge({ value }: { value?: number | undefined }) {
   if (typeof value !== "number" || !isFinite(value) || value === 0) return null;
   const positive = value > 0;
   const Icon = positive ? TrendingUp : TrendingDown;
@@ -80,12 +80,12 @@ function KpiTile({
 }: {
   label: string;
   value: string;
-  hint?: string;
-  delta?: number;
-  tone?: "neutral" | "warning" | "danger";
-  icon?: LucideIcon;
-  accent?: KpiAccent;
-  onClick?: () => void;
+  hint?: string | undefined;
+  delta?: number | undefined;
+  tone?: "neutral" | "warning" | "danger" | undefined;
+  icon?: LucideIcon | undefined;
+  accent?: KpiAccent | undefined;
+  onClick?: (() => void) | undefined;
 }) {
   const resolvedAccent: KpiAccent = accent ?? (tone === "danger" ? "danger" : tone === "warning" ? "warning" : "primary");
   return (
@@ -96,7 +96,7 @@ function KpiTile({
       onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } } : undefined}
       className={cn(
         "rounded-xl border border-border bg-card p-4 sm:p-5 transition-all",
-        onClick && "cursor-pointer hover:shadow-md active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        onClick && "cursor-pointer hover:shadow-md active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
         tone === "warning" && "border-warning/40",
         tone === "danger" && "border-destructive/40",
       )}
@@ -222,7 +222,7 @@ export default function IXDashboard() {
                   onClick={() => (a.to === "__proposal__" ? setProposalOpen(true) : navigate(a.to))}
                   className={cn(
                     "h-10 shrink-0 px-4 rounded-full border border-border bg-card text-sm font-semibold text-foreground",
-                    "shadow-sm hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap",
+                    "shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors whitespace-nowrap",
                   )}
                 >
                   {a.label}
@@ -231,7 +231,7 @@ export default function IXDashboard() {
               <button
                 type="button"
                 onClick={() => navigate("/dashboard/invoices/new")}
-                className="order-first sm:order-none h-10 shrink-0 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold shadow-sm hover:bg-primary/90 transition-colors whitespace-nowrap"
+                className="order-first sm:order-none h-10 shrink-0 px-5 rounded-full bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:bg-primary/90 transition-colors whitespace-nowrap"
               >
                 Nova Fatura
               </button>
@@ -280,7 +280,7 @@ export default function IXDashboard() {
                       key={s.l}
                       onClick={() => navigate(`/dashboard/invoices?status=${s.s}`)}
                       aria-label={`Ver faturas: ${s.l}`}
-                      className="rounded-lg border border-border p-3 text-left transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="rounded-lg border border-border p-3 text-left transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{s.l}</p>
                       <p className="mt-1 text-lg font-semibold">{s.n}</p>
@@ -326,11 +326,11 @@ export default function IXDashboard() {
                       </div>
                       {financials!.collections.topDebtors.map((d) => (
                         <div key={d.key} className="grid grid-cols-[1fr_auto_auto] items-center gap-3 py-2.5 text-sm">
-                          <button type="button" onClick={() => navigate(clientHref(d))} className="truncate rounded text-left hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" title={`Abrir ${d.name}`}>{d.name}</button>
+                          <button type="button" onClick={() => navigate(clientHref(d))} className="truncate rounded-xs text-left hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" title={`Abrir ${d.name}`}>{d.name}</button>
                           <span className="w-24 text-right tabular-nums text-muted-foreground">{formatEUR(d.notDue)}</span>
                           <span className="w-24 text-right">
                             {d.overdue > 0 ? (
-                              <button type="button" onClick={() => navigate(clientInvoicesHref(d.name, "overdue"))} aria-label={`Ver faturas vencidas de ${d.name}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                              <button type="button" onClick={() => navigate(clientInvoicesHref(d.name, "overdue"))} aria-label={`Ver faturas vencidas de ${d.name}`} className="rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                                 <Badge variant="destructive" className="cursor-pointer tabular-nums">{formatEUR(d.overdue)}</Badge>
                               </button>
                             ) : (
@@ -409,7 +409,7 @@ export default function IXDashboard() {
                         key={c.key}
                         onClick={() => navigate(clientHref(c))}
                         aria-label={`Abrir ${c.name}`}
-                        className="flex w-full items-center justify-between gap-3 rounded-md px-1 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="flex w-full items-center justify-between gap-3 rounded-md px-1 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground truncate">{c.name}</p>

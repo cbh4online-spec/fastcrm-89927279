@@ -23,9 +23,9 @@ export interface ScheduledWhatsAppMessage {
   sent_at: string | null;
   external_message_id: string | null;
   metadata: Record<string, unknown>;
-  target_type?: "contact" | "lead" | "group";
-  group_id?: string | null;
-  reply_to_message_id?: string | null;
+  target_type?: "contact" | "lead" | "group" | undefined;
+  group_id?: string | null | undefined;
+  reply_to_message_id?: string | null | undefined;
   created_at: string;
   updated_at: string;
 }
@@ -105,19 +105,19 @@ export interface ScheduleMessageInput {
   to_phone: string;
   body: string;
   scheduled_at: string;
-  conversation_id?: string | null;
-  contact_id?: string | null;
-  lead_id?: string | null;
-  media_url?: string | null;
-  media_mime_type?: string | null;
-  timezone?: string;
+  conversation_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  lead_id?: string | null | undefined;
+  media_url?: string | null | undefined;
+  media_mime_type?: string | null | undefined;
+  timezone?: string | undefined;
   /** Destino de grupo: `group_id` termina em `-group` e não há lead nem contacto. */
-  target_type?: "contact" | "lead" | "group";
-  group_id?: string | null;
+  target_type?: "contact" | "lead" | "group" | undefined;
+  group_id?: string | null | undefined;
   /** messageId da Z-API da mensagem a citar. */
-  reply_to_message_id?: string | null;
+  reply_to_message_id?: string | null | undefined;
   /** Dados extra (por exemplo a ficha de origem e quem despacha o envio). */
-  metadata?: Record<string, unknown>;
+  metadata?: Record<string, unknown> | undefined;
 }
 
 export function useScheduleWhatsAppMessage() {
