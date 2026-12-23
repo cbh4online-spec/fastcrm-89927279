@@ -113,7 +113,8 @@ export function StoreCatalogToolbar({
             "A carregar…"
           ) : (
             <>
-              <strong className="text-foreground">{total}</strong> produto{total !== 1 ? "s" : ""}
+              <strong className="text-foreground">{total}</strong> produto
+              {total !== 1 ? "s" : ""}
             </>
           )}
         </span>

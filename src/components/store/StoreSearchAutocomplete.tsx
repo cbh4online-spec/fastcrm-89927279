@@ -106,7 +106,11 @@ export function StoreSearchAutocomplete({ workspaceSlug, onSearch, onClose }: St
     return () => document.removeEventListener("mousedown", handler);
   }, []);
 
-  const showDropdown = isFocused && (limitedSuggestions.length > 0 || isSearching || (query.length < MIN_CHARS && history.length > 0));
+  const showDropdown =
+    isFocused &&
+    (limitedSuggestions.length > 0 ||
+      isSearching ||
+      (query.length < MIN_CHARS && history.length > 0));
 
   return (
     <div ref={containerRef} className="relative">
@@ -172,7 +176,12 @@ export function StoreSearchAutocomplete({ workspaceSlug, onSearch, onClose }: St
             )}
 
             {isSearching && (
-              <p role="status" className="px-4 py-3 text-sm text-muted-foreground">A procurar…</p>
+              <p
+                role="status"
+                className="px-4 py-3 text-sm text-muted-foreground"
+              >
+                A procurar…
+              </p>
             )}
 
             {/* Product suggestions */}

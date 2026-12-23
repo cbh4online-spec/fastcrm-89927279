@@ -523,7 +523,11 @@ export function StoreFilterSidebar(props: StoreFilterSidebarProps) {
               <SlidersHorizontal className="h-4 w-4" />
               Filtros
             </h3>
-            <span className="text-xs text-muted-foreground">{props.totalProducts === null ? "A carregar…" : `${props.totalProducts} produto${props.totalProducts !== 1 ? "s" : ""}`}</span>
+            <span className="text-xs text-muted-foreground">
+              {props.totalProducts === null
+                ? "A carregar…"
+                : `${props.totalProducts} produto${props.totalProducts !== 1 ? "s" : ""}`}
+            </span>
           </div>
           <FilterContent {...props} />
         </div>
