@@ -97477,6 +97477,60 @@ export type Database = {
           },
         ]
       }
+      store_search_synonyms: {
+        Row: {
+          created_at: string
+          equivalents: string[]
+          id: string
+          term: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          equivalents: string[]
+          id?: string
+          term: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          equivalents?: string[]
+          id?: string
+          term?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_search_synonyms_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "public_workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_search_synonyms_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspace_activation_overview"
+            referencedColumns: ["workspace_id"]
+          },
+          {
+            foreignKeyName: "store_search_synonyms_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_search_synonyms_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_settings: {
         Row: {
           accent_color: string | null
@@ -123215,6 +123269,26 @@ export type Database = {
           workspace_id: string
         }[]
       }
+      store_search_key: { Args: { p_text: string }; Returns: string }
+      store_search_match: {
+        Args: {
+          p_patterns: string[]
+          p_phrase: string
+          p_ref: string
+          p_workspace_id: string
+        }
+        Returns: {
+          product_id: string
+          rank: number
+        }[]
+      }
+      store_search_norm: { Args: { p_text: string }; Returns: string }
+      store_search_phrase_regex: { Args: { p_phrase: string }; Returns: string }
+      store_search_typo_regex: {
+        Args: { p_edits: number; p_word: string }
+        Returns: string
+      }
+      store_search_word_regex: { Args: { p_word: string }; Returns: string }
       submit_quiz_attempt: {
         Args: {
           _answers: Json
