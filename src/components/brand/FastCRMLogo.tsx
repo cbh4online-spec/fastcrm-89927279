@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
-import logoFull from "@/assets/fastcrm-logo.png";
-import logoMark from "@/assets/fastcrm-mark.png";
+import logoFull from "@/assets/fastcrm-logo.webp";
+import logoMark from "@/assets/fastcrm-mark.webp";
 
 /**
  * Presets oficiais de tamanho do FastCRMLogo (em px de altura).

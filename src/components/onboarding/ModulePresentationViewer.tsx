@@ -6,8 +6,8 @@ import { ChevronLeft, ChevronRight, CheckCircle2, SkipForward, Loader2, Maximize
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { ModuleQuiz } from "./ModuleQuiz";
 import { cn } from "@/lib/utils";
-import fastcrmLogo from "@/assets/fastcrm-logo.png";
-import fastcrmMark from "@/assets/fastcrm-mark.png";
+import fastcrmLogo from "@/assets/fastcrm-logo.webp";
+import fastcrmMark from "@/assets/fastcrm-mark.webp";
 import type { ModuleOnboardingSlide, QuizQuestion } from "@/hooks/useModuleOnboarding";
 
 interface Props {
