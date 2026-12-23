@@ -49,7 +49,8 @@ interface StoreFilterSidebarProps {
   categories: StoreCategory[];
   filters: StoreFilters;
   onFiltersChange: (filters: StoreFilters) => void;
-  totalProducts: number;
+  /** `null` enquanto a lista carrega: não se mostra uma contagem que ainda não existe. */
+  totalProducts: number | null;
   maxProductPrice?: number | undefined;
   /** Marcas disponíveis (na categoria escolhida, ou em todo o catálogo). */
   brandFacets?: { value: string; count: number }[] | undefined;
@@ -522,7 +523,7 @@ export function StoreFilterSidebar(props: StoreFilterSidebarProps) {
               <SlidersHorizontal className="h-4 w-4" />
               Filtros
             </h3>
-            <span className="text-xs text-muted-foreground">{props.totalProducts} produto{props.totalProducts !== 1 ? "s" : ""}</span>
+            <span className="text-xs text-muted-foreground">{props.totalProducts === null ? "A carregar…" : `${props.totalProducts} produto${props.totalProducts !== 1 ? "s" : ""}`}</span>
           </div>
           <FilterContent {...props} />
         </div>
