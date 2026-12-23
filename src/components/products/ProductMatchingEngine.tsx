@@ -34,12 +34,12 @@ import {
 } from "@/hooks/useClientRequirements";
 
 interface ProductMatchingEngineProps {
-  companyId?: string;
-  contactId?: string;
-  opportunityId?: string;
-  onAddToProposal?: (product: Product) => void;
-  onCompare?: (products: Product[]) => void;
-  currency?: string;
+  companyId?: string | undefined;
+  contactId?: string | undefined;
+  opportunityId?: string | undefined;
+  onAddToProposal?: ((product: Product) => void) | undefined;
+  onCompare?: ((products: Product[]) => void) | undefined;
+  currency?: string | undefined;
 }
 
 interface RequirementField {
@@ -80,7 +80,7 @@ function formatCurrency(value: number, currency = "EUR") {
 function extractNumericValue(value: string | undefined): number | null {
   if (!value) return null;
   const match = value.match(/(\d+(?:[.,]\d+)?)/);
-  return match ? parseFloat(match[1].replace(",", ".")) : null;
+  return match ? parseFloat(match[1]!.replace(",", ".")) : null;
 }
 
 function calculateMatch(
@@ -324,9 +324,9 @@ export function ProductMatchingEngine({
         key: value,
         label: preset?.label || value,
         operator: preset?.operator || "min",
-      };
+      } as never;
     } else {
-      updated[index] = { ...updated[index], [field]: value };
+      updated[index] = { ...updated[index], [field]: value } as never;
     }
     setRequirements(updated);
   };

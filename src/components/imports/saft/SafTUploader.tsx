@@ -6,7 +6,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 interface Props {
   onFile: (file: File) => void;
-  uploading?: boolean;
+  uploading?: boolean | undefined;
 }
 
 const SIZE_WARN_MB = 10;

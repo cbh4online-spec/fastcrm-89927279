@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 interface CompanyScoresCardProps {
   company: Company;
-  editable?: boolean;
+  editable?: boolean | undefined;
 }
 
 function ScoreItem({
@@ -25,8 +25,8 @@ function ScoreItem({
   icon: React.ElementType;
   value: number;
   color: string;
-  editable?: boolean;
-  onChange?: (v: number) => void;
+  editable?: boolean | undefined;
+  onChange?: ((v: number) => void) | undefined;
 }) {
   const [editing, setEditing] = useState(false);
 

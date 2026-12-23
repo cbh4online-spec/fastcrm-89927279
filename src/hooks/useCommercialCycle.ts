@@ -109,7 +109,7 @@ export function useCommercialCycle(entityType: "contact" | "company", entityId: 
           paidRevenue: invList.filter((i) => i.status === "paid").reduce((s, i) => s + (Number(i.total) || 0), 0),
           pendingRevenue: invList.filter((i) => i.status !== "paid" && i.status !== "draft").reduce((s, i) => s + (Number(i.total) || 0), 0),
         },
-        lastActivityAt,
+        lastActivityAt: lastActivityAt!,
       };
     },
     enabled: !!entityId && !!currentWorkspace,

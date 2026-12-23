@@ -3,10 +3,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { RefreshCw, Pencil, Trash2, ChevronDown, Clock, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { RefreshCw, Pencil, Trash2, ChevronDown, Clock, CheckCircle2, XCircle, Loader2, ImageIcon } from "lucide-react";
 import { SupplierFeed, useSupplierFeedLogs } from "@/hooks/useSupplierFeeds";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
+import { SupplierFeedLogSummary } from "./SupplierFeedLogSummary";
 
 interface Props {
   feed: SupplierFeed;
@@ -14,9 +15,11 @@ interface Props {
   onSync: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** Abre a recuperação de imagens dos produtos existentes a partir deste catálogo. */
+  onRecoverImages?: (() => void) | undefined;
 }
 
-export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete }: Props) {
+export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete, onRecoverImages }: Props) {
   const [showLogs, setShowLogs] = useState(false);
   const { data: logs = [] } = useSupplierFeedLogs(showLogs ? feed.id : undefined);
 
@@ -66,6 +69,12 @@ export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete }: 
               {isSyncing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
               <span className="ml-1 hidden sm:inline">Sincronizar</span>
             </Button>
+            {onRecoverImages && (
+              <Button size="sm" variant="outline" onClick={onRecoverImages} title="Recuperar imagens dos produtos existentes">
+                <ImageIcon className="h-3.5 w-3.5" />
+                <span className="ml-1 hidden sm:inline">Imagens</span>
+              </Button>
+            )}
             <Button size="icon" variant="ghost" onClick={onEdit}>
               <Pencil className="h-3.5 w-3.5" />
             </Button>
@@ -91,7 +100,8 @@ export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete }: 
                 {logs.map(log => {
                   const logStatus = statusConfig[log.status];
                   return (
-                    <div key={log.id} className="flex items-center gap-3 text-xs border rounded px-3 py-2">
+                    <div key={log.id} className="text-xs border rounded-xs px-3 py-2">
+                    <div className="flex items-center gap-3">
                       {logStatus && (
                         <Badge variant="secondary" className={`text-xs gap-1 ${logStatus.color}`}>
                           {logStatus.icon} {logStatus.label}
@@ -104,6 +114,9 @@ export function SupplierFeedCard({ feed, isSyncing, onSync, onEdit, onDelete }: 
                       <span className="text-muted-foreground ml-auto">
                         {formatDistanceToNow(new Date(log.started_at), { addSuffix: true, locale: pt })}
                       </span>
+                    </div>
+                    {log.error_message && <p className="mt-1 text-destructive">{log.error_message}</p>}
+                    {log.summary && <SupplierFeedLogSummary summary={log.summary} startedAt={log.started_at} />}
                     </div>
                   );
                 })}

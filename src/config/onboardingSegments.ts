@@ -51,9 +51,9 @@ export const SEGMENT_PROFILES: Record<OnboardingSegment, SegmentProfile> = {
 
 interface SegmentInput {
   businessType: string;
-  revenueModel?: string;
-  teamSize?: string;
-  salesComplexity?: string;
+  revenueModel?: string | undefined;
+  teamSize?: string | undefined;
+  salesComplexity?: string | undefined;
 }
 
 export function resolveSegment(input: SegmentInput): OnboardingSegment {

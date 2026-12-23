@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,7 @@ import { searchSettings } from "@/components/settings/settingsSearchData";
 
 export default function Settings() {
   const { t } = useTranslation("settings");
-  const { section } = useParams<{ section?: string }>();
+  const { section } = useParams<{ section?: string | undefined }>();
   const navigate = useNavigate();
 
   const categoryMeta: Record<SettingsCategory, { titleKey: string; descKey: string }> = {
@@ -79,7 +79,7 @@ export default function Settings() {
     if (searchQuery.trim() && searchResults.matchedCategories.size > 0) {
       if (!searchResults.matchedCategories.has(activeCategory)) {
         const firstMatchedCategory = Array.from(searchResults.matchedCategories)[0];
-        setActiveCategory(firstMatchedCategory);
+        setActiveCategory(firstMatchedCategory!);
       }
     }
   }, [searchQuery, searchResults.matchedCategories, activeCategory]);
@@ -149,7 +149,7 @@ export default function Settings() {
         {/* Sidebar — hidden on mobile when viewing content */}
         <div
           className={cn(
-            "md:flex md:w-64 md:flex-shrink-0",
+            "md:flex md:w-64 md:shrink-0",
             mobileView === "nav" ? "flex flex-1" : "hidden"
           )}
         >

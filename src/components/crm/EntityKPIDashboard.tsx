@@ -21,9 +21,9 @@ interface KPIItemProps {
   label: string;
   value: string | number;
   icon: React.ReactNode;
-  iconColor?: string;
-  trend?: "up" | "down" | "neutral";
-  subValue?: string;
+  iconColor?: string | undefined;
+  trend?: "up" | "down" | "neutral" | undefined;
+  subValue?: string | undefined;
 }
 
 function KPIItem({ label, value, icon, iconColor, subValue }: KPIItemProps) {
@@ -48,10 +48,10 @@ interface EntityKPIDashboardProps {
   entityId: string | undefined;
   entityData: {
     name: string;
-    status?: string;
-    source?: string;
-    tags?: string[];
-    notes?: string;
+    status?: string | undefined;
+    source?: string | undefined;
+    tags?: string[] | undefined;
+    notes?: string | undefined;
   } | null;
 }
 
@@ -166,9 +166,9 @@ export function EntityKPIDashboard({
                   {/* Next Action */}
                   {insights.nextAction && (
                     <div className="flex items-center gap-2 p-2 rounded-md bg-primary/10 text-primary">
-                      <Lightbulb className="w-4 h-4 flex-shrink-0" />
+                      <Lightbulb className="w-4 h-4 shrink-0" />
                       <span className="text-sm font-medium">{insights.nextAction}</span>
-                      <ArrowRight className="w-3.5 h-3.5 ml-auto flex-shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 ml-auto shrink-0" />
                     </div>
                   )}
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,7 @@ const REACTION_TYPES = [
   { type: "insightful", icon: Lightbulb, label: "Útil" },
 ];
 
-function ReactionBar({ topicId, postId, workspaceId }: { topicId?: string; postId?: string; workspaceId?: string }) {
+function ReactionBar({ topicId, postId, workspaceId }: { topicId?: string | undefined; postId?: string | undefined; workspaceId?: string | undefined }) {
   const { user } = useAuth();
   const { data: counts = {} } = useForumReactionCounts(topicId, postId);
   const { data: userReaction } = useUserReaction(topicId, postId);

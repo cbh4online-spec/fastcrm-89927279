@@ -10,7 +10,7 @@ import {
 } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatEUR } from "@/lib/currency";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { monthRange } from "@/lib/dates/monthRange";
 import { clientHref } from "@/lib/dashboard/clientHref";
 
@@ -63,10 +63,10 @@ export function ChartFrame({
   emptyLabel = "Sem dados para apresentar.",
   children,
 }: {
-  height?: number;
-  loading?: boolean;
-  empty?: boolean;
-  emptyLabel?: string;
+  height?: number | undefined;
+  loading?: boolean | undefined;
+  empty?: boolean | undefined;
+  emptyLabel?: string | undefined;
   children: React.ReactNode;
 }) {
   if (loading) return <Skeleton className="w-full rounded-xl" style={{ height }} />;
@@ -93,7 +93,7 @@ export function FaturacaoYearChart({
   loading,
 }: {
   yearly: Array<{ year: number; months: number[] }>;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }) {
   const data = MONTH_LABELS.map((month, i) => {
     const row: Record<string, number | string> = { month };
@@ -143,7 +143,7 @@ export function AgingChart({
   loading,
 }: {
   aging: Array<{ label: string; year: number; month: number; recebido: number; naoVencido: number; vencido: number }>;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }) {
   const hasValues = aging.some((a) => a.recebido || a.naoVencido || a.vencido);
   const navigate = useNavigate();
@@ -175,8 +175,8 @@ export function ClientDependencyBar({
   dependency,
   loading,
 }: {
-  dependency: Array<{ key: string; name: string; percent: number; companyId?: string | null; contactId?: string | null }>;
-  loading?: boolean;
+  dependency: Array<{ key: string; name: string; percent: number; companyId?: string | null | undefined; contactId?: string | null | undefined }>;
+  loading?: boolean | undefined;
 }) {
   const navigate = useNavigate();
   if (loading) return <Skeleton className="h-24 w-full rounded-xl" />;
@@ -201,7 +201,7 @@ export function ClientDependencyBar({
             key={c.key}
             onClick={() => navigate(clientHref(c))}
             aria-label={`Abrir ${c.name}`}
-            className="flex items-start gap-2 rounded-md p-1 text-left text-sm transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-start gap-2 rounded-md p-1 text-left text-sm transition-colors hover:bg-muted/40 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           >
             <span
               className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
@@ -225,7 +225,7 @@ export function ActiveClientsChart({
   loading,
 }: {
   monthly: Array<{ label: string; year: number; month: number; novos: number; recorrentes: number }>;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }) {
   const hasValues = monthly.some((m) => m.novos || m.recorrentes);
   const navigate = useNavigate();
@@ -257,7 +257,7 @@ export function TopItemsChart({
   loading,
 }: {
   items: Array<{ name: string; units: number }>;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }) {
   return (
     <ChartFrame
@@ -288,7 +288,7 @@ export function ItemsUnitsChart({
   loading,
 }: {
   monthly: Array<{ label: string; units: number }>;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }) {
   const hasValues = monthly.some((m) => m.units > 0);
   return (
@@ -311,7 +311,7 @@ export function VatChart({
   loading,
 }: {
   monthly: Array<{ label: string; total: number }>;
-  loading?: boolean;
+  loading?: boolean | undefined;
 }) {
   const hasValues = monthly.some((m) => m.total > 0);
   return (

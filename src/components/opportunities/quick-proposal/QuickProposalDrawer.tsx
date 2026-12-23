@@ -23,7 +23,8 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { Plus, Trash2, Search, Loader2, Send, MessageCircle } from "lucide-react";
-import { useProducts } from "@/hooks/useProducts";
+import { useProductPicker } from "@/hooks/useProductPicker";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useCreateQuickProposal, type QuickProposalLine } from "@/hooks/proposals/useQuickProposal";
 
 interface Props {
@@ -31,9 +32,9 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   opportunityId: string;
   opportunityTitle: string;
-  contactId?: string | null;
-  companyId?: string | null;
-  defaultCurrency?: string;
+  contactId?: string | null | undefined;
+  companyId?: string | null | undefined;
+  defaultCurrency?: string | undefined;
 }
 
 const fmt = (v: number, c = "EUR") =>
@@ -56,7 +57,9 @@ export function QuickProposalDrawer({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [search, setSearch] = useState("");
 
-  const { data: products = [], isLoading: loadingProducts } = useProducts({ status: "active", search });
+  const debouncedSearch = useDebounce(search.trim(), 250);
+  // Pesquisa no servidor em todo o catálogo (também para lá do registo 1.000).
+  const { products, isLoading: loadingProducts } = useProductPicker({ status: "active", search: debouncedSearch, limit: 100, enabled: pickerOpen });
   const create = useCreateQuickProposal();
 
   const subtotal = useMemo(() => lines.reduce((a, l) => a + l.quantity * l.unit_price, 0), [lines]);

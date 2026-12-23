@@ -41,12 +41,12 @@ export function useBuilderBlocksLibrary() {
 
 export interface SaveBlockInput {
   name: string;
-  description?: string;
+  description?: string | undefined;
   category: BuilderBlockCategory;
   html: string;
-  scope?: "workspace" | "global";
-  asset_type?: string;
-  tags?: string[];
+  scope?: "workspace" | "global" | undefined;
+  asset_type?: string | undefined;
+  tags?: string[] | undefined;
 }
 
 export function useSaveBuilderBlock() {

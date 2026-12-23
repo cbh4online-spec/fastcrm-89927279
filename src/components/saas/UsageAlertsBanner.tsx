@@ -18,9 +18,9 @@ import { cn } from "@/lib/utils";
 import type { UsageAlert } from "@/types/saas";
 
 interface UsageAlertsBannerProps {
-  className?: string;
-  compact?: boolean;
-  maxAlerts?: number;
+  className?: string | undefined;
+  compact?: boolean | undefined;
+  maxAlerts?: number | undefined;
 }
 
 // Microcopy baseado nas diretrizes UX
@@ -200,7 +200,7 @@ export function UsageAlertsBanner({
                         {microcopy.message}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-2 shrink-0">
                       <Button
                         size="sm"
                         onClick={() => handleAction(alert)}

@@ -37,7 +37,7 @@ interface AgentCardExpandedProps {
   onEdit: () => void;
   onDelete: () => void;
   onToggleStatus: () => void;
-  onUpdateGoalConfig?: (agentId: string, config: Record<string, unknown>) => void;
+  onUpdateGoalConfig?: ((agentId: string, config: Record<string, unknown>) => void) | undefined;
 }
 
 export function AgentCardExpanded({
@@ -55,7 +55,7 @@ export function AgentCardExpanded({
   const persona = personas.find(p => p.id === agent.personaId);
   const linkedBases = knowledgeBases.filter(kb => agent.knowledgeBaseIds.includes(kb.id));
   
-  const autopilotEnabled = agent.settings?.autopilotEnabled || false;
+  const autopilotEnabled = agent.settings?.["autopilotEnabled"] || false;
   const delayMin = agent.settings?.responseDelayMs ? Math.floor(agent.settings.responseDelayMs / 1000) : 8;
   const delayMax = agent.settings?.maxMessagesPerConversation || 25;
 

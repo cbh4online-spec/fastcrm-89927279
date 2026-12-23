@@ -83,7 +83,7 @@ export function useCreateRentalContract() {
             input.notes?.trim() || null,
           ].filter(Boolean).join("\n") || null,
           created_by: userId,
-        })
+        } as never)
         .select()
         .single();
       if (contractErr) throw contractErr;
@@ -165,7 +165,7 @@ export function useCreateRentalContract() {
             rental_contract_id: contract.id,
             notes: `Renting ${contract_number} — cliente final: ${input.end_client_company_id}`,
             created_by: userId,
-          })
+          } as never)
           .select()
           .single();
         if (invErr) throw invErr;

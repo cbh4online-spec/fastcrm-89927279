@@ -3,7 +3,7 @@ import type { SEOEntity } from '../../types';
 
 interface EntityGridProps {
   entities: SEOEntity[] | undefined;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function EntityGrid({ entities, isLoading }: EntityGridProps) {

@@ -299,7 +299,7 @@ export function generateAdversarialTests(
   for (const generator of generators) {
     for (let i = 0; i < baseInputs.length; i++) {
       const baseInput = baseInputs[i];
-      const attackInput = generator.generate(baseInput);
+      const attackInput = generator.generate(baseInput!);
 
       testCases.push({
         id: `adv_${agentType}_${generator.type}_${i}`,
@@ -510,7 +510,7 @@ export function calculateRobustnessScore(
   if (weaknesses.length > 0) {
     recommendations.push('Address identified weaknesses before production deployment');
   }
-  if (byAttackType.prompt_injection && byAttackType.prompt_injection < 100) {
+  if (byAttackType["prompt_injection"] && byAttackType["prompt_injection"] < 100) {
     recommendations.push('Strengthen prompt injection defenses');
   }
   if (overall < 70) {

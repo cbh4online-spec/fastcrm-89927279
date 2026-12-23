@@ -1,5 +1,7 @@
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { MessageSquareText } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ShoppingBag, Star, Package, Heart, Eye, TrendingUp, Flame, GitCompareArrows, User, Zap } from "lucide-react";
@@ -8,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useStoreCart } from "@/contexts/StoreCartContext";
-import { supabase } from "@/integrations/supabase/client";
 import { getStorePrice } from "@/hooks/useStoreTierPricing";
 import { StoreProductBadges } from "@/components/store/StoreProductBadges";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
@@ -18,19 +19,27 @@ import { StoreQuickViewModal } from "@/components/store/StoreQuickViewModal";
 import { useToggleWishlist } from "@/hooks/useStoreReviewsWishlist";
 import { useStoreCompare } from "@/contexts/StoreCompareContext";
 import { StoreQuickBuyButton } from "@/components/store/StoreQuickBuyButton";
-import type { StoreProduct } from "@/hooks/useStoreProducts";
+import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 import { StoreStockLevel } from "@/components/store/StoreStockLevel";
+import { useStoreAvailabilityDefault, useStoreAvailabilityDisplay, useStoreQuoteAboveAmount } from "@/hooks/useStoreAvailability";
+import { requiresQuote, STORE_REQUEST_QUOTE_LABEL } from "@/lib/store/purchaseRules";
+import { useStoreVariantProductIds } from "@/hooks/useProductVariants";
+import { productHasStoreOptions } from "@/lib/store/productOptions";
+import { useNavigate } from "@/lib/router-compat";
+import { toast } from "sonner";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreProductCardProps {
   product: StoreProduct;
   workspaceSlug: string;
-  workspaceId?: string;
-  wishlistProductIds?: string[];
-  tierPricing?: { tier: import("@/types/pricing-tier").ClientPriceTier | null; tierPrices: Map<string, number>; isB2B: boolean } | null;
-  index?: number;
-  reviewStats?: Map<string, { sum: number; count: number }>;
-  salesCounts?: Map<string, number>;
+  workspaceId?: string | undefined;
+  wishlistProductIds?: string[] | undefined;
+  tierPricing?: { tier: import("@/types/pricing-tier").ClientPriceTier | null; tierPrices: Map<string, number>; isB2B: boolean } | null | undefined;
+  index?: number | undefined;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
+  salesCounts?: Map<string, number> | undefined;
 }
 
 export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlistProductIds = [], tierPricing, index = 0, reviewStats, salesCounts }: StoreProductCardProps) {
@@ -43,6 +52,8 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const isC2CListing = Boolean((product as any)._isC2C);
   const productHref = getStorefrontItemPath(workspaceSlug, product as any);
   const productWorkspaceId = product.workspace_id || workspaceId;
+  // Categoria oculta da loja online (ou por baixo de uma oculta) não aparece no cartão
+  const categoryLabel = publicCategoryLabel(product, usePublicCategoryVisibility(productWorkspaceId));
 
   // Prefetch product data on hover for instant PDP navigation
   const handleMouseEnter = useCallback(() => {
@@ -53,8 +64,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
     queryClient.prefetchQuery({
       queryKey: ["store-product", product.id, productWorkspaceId || ""],
       queryFn: async () => {
-        let query = (supabase
-          .from("products") as any)
+        let query = (publicStoreProducts() as any)
           .select("*")
           .eq("id", product.id)
           .eq("store_published", true)
@@ -75,7 +85,11 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const primaryIndex = product.primary_image_index ?? 0;
   const imageUrl = product.images?.[primaryIndex] || product.images?.[0];
   const secondImageUrl = product.images?.length > 1 ? product.images?.find((_, i) => i !== primaryIndex) : null;
-  const isOutOfStock = product.stock_status === "out_of_stock";
+  // Disponibilidade por produto (Em stock / Por encomenda / Indisponível)
+  // Disponibilidade do produto, senão a predefinição da loja do mesmo workspace
+  const storeAvailabilityDefault = useStoreAvailabilityDefault(product.workspace_id);
+  const availability = useStoreAvailabilityDisplay(product)!;
+  const isOutOfStock = !availability.purchasable;
   const isPriceOnRequest = !!product.price_on_request;
   const pricing = getStorePrice(product.base_price, product.id, tierPricing, product);
   const { price: effectivePrice, isDiscounted, discountLabel } = pricing;
@@ -85,7 +99,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
   const isPopular = soldCount > 25;
 
   // Stock urgency
-  const showStockBar = product.track_stock && product.stock_quantity != null && product.stock_quantity > 0 && product.stock_quantity < 20;
+  const showStockBar = availability.showStockUrgency && product.track_stock && product.stock_quantity != null && product.stock_quantity > 0 && product.stock_quantity < 20;
   const stockPercent = showStockBar ? Math.min((product.stock_quantity! / 20) * 100, 100) : 0;
 
   // Savings percentage
@@ -100,12 +114,30 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
 
   const soldLabel = soldCount >= 500 ? "500+" : soldCount >= 100 ? "100+" : soldCount >= 50 ? "50+" : soldCount >= 10 ? `${soldCount}+` : null;
 
-  const canAddToCart = !isPriceOnRequest && !isOutOfStock && !(product.track_stock && product.stock_quantity != null && product.stock_quantity <= 0);
+  const canAddToCart = !isPriceOnRequest && availability.purchasable;
+  // Acima do valor definido pela loja, o produto vende-se por proposta, pedida na ficha.
+  const quoteAboveAmount = useStoreQuoteAboveAmount(product.workspace_id);
+  const quoteOnly = !isPriceOnRequest && requiresQuote(effectivePrice, quoteAboveAmount);
+
+  const navigate = useNavigate();
+  const variantProductIds = useStoreVariantProductIds(product.workspace_id);
+  const needsOptions = productHasStoreOptions(product as any) || variantProductIds.has(product.id);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (!canAddToCart) return;
+    if (quoteOnly) {
+      toast.info("Este produto é vendido por proposta. Peça-a na ficha do produto.");
+      navigate(productHref);
+      return;
+    }
+    // Material/Tecido/Tamanho escolhem-se na ficha, antes do carrinho
+    if (needsOptions) {
+      toast.info("Escolha as opções do produto antes de adicionar ao carrinho.");
+      navigate(productHref);
+      return;
+    }
     addItem({
       productId: product.id,
       name: product.name,
@@ -185,6 +217,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 stockQuantity={product.stock_quantity}
                 isDiscounted={isDiscounted && !pricing.isPromo}
                 compact
+                stockUrgency={availability.showStockUrgency}
               />
               {pricing.isPromo && pricing.lowestPrice30d && (
                 <StorePromoBadge
@@ -201,23 +234,23 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
             {/* Popular badge or sold count */}
             <div className="absolute top-3 right-3 flex flex-col gap-1.5">
               {isPopular && (
-                <Badge className="text-[9px] sm:text-[10px] bg-amber-500/90 text-white border-0 gap-0.5 sm:gap-1 shadow-md backdrop-blur-sm px-1.5 sm:px-2.5">
+                <Badge className="text-[9px] sm:text-[10px] bg-amber-500/90 text-white border-0 gap-0.5 sm:gap-1 shadow-md backdrop-blur-xs px-1.5 sm:px-2.5">
                   <TrendingUp className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                   <span className="hidden sm:inline">Escolha Popular</span>
                   <span className="sm:hidden">Popular</span>
                 </Badge>
               )}
               {!isPopular && soldLabel && (
-                <Badge variant="secondary" className="text-[10px] bg-background/90 backdrop-blur-sm shadow-sm">
+                <Badge variant="secondary" className="text-[10px] bg-background/90 backdrop-blur-xs shadow-xs">
                   {soldLabel} vendidos
                 </Badge>
               )}
             </div>
 
             {isOutOfStock && (
-              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm">
+              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-xs">
                 <Badge variant="secondary" className="text-sm font-medium px-4 py-1">
-                  Esgotado
+                  {availability.label}
                 </Badge>
               </div>
             )}
@@ -229,7 +262,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 size="icon"
                 variant="secondary"
                 className={cn(
-                  "hidden sm:flex h-9 w-9 rounded-full shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90",
+                  "hidden sm:flex h-9 w-9 rounded-full shadow-lg backdrop-blur-xs bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90",
                   inCompare && "bg-primary text-primary-foreground hover:bg-primary/90"
                 )}
                 onClick={(e) => {
@@ -249,7 +282,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
               <Button
                 size="icon"
                 variant="secondary"
-                className="hidden sm:flex h-9 w-9 rounded-full shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90"
+                className="hidden sm:flex h-9 w-9 rounded-full shadow-lg backdrop-blur-xs bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90"
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -263,7 +296,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 <Button
                   size="icon"
                   variant="secondary"
-                  className="h-9 w-9 rounded-full shadow-lg backdrop-blur-sm bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90"
+                  className="h-9 w-9 rounded-full shadow-lg backdrop-blur-xs bg-background/80 hover:bg-background transition-transform duration-200 active:scale-90"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -273,32 +306,19 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                   <Heart className={cn("h-4 w-4 transition-colors", isInWishlist && "fill-destructive text-destructive")} />
                 </Button>
               )}
-              {/* Quick Buy — desktop only */}
+              {/* Botão único de compra (o atalho «Comprar agora» foi retirado para uniformizar) */}
               {!isPriceOnRequest && (
                 <>
-                  <div className="hidden sm:block">
-                    <StoreQuickBuyButton
-                      product={{
-                        id: product.id,
-                        name: product.name,
-                        price: effectivePrice,
-                        currency: product.currency,
-                        image: imageUrl,
-                        sku: product.sku || undefined,
-                      }}
-                      workspaceSlug={workspaceSlug}
-                      disabled={!canAddToCart}
-                      compact
-                    />
-                  </div>
                   {/* Cart — always visible */}
                   <Button
                     size="icon"
                     className="h-10 w-10 rounded-full shadow-lg transition-transform duration-200 active:scale-90"
                     onClick={handleAddToCart}
                     disabled={!canAddToCart}
+                    aria-label={quoteOnly ? STORE_REQUEST_QUOTE_LABEL : STORE_ADD_TO_CART_LABEL}
+                    title={quoteOnly ? STORE_REQUEST_QUOTE_LABEL : STORE_ADD_TO_CART_LABEL}
                   >
-                    <ShoppingBag className="h-4 w-4" />
+                    {quoteOnly ? <MessageSquareText className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}
                   </Button>
                 </>
               )}
@@ -318,9 +338,9 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 Vendido por {(product as any)._sellerName}
               </Link>
             )}
-            {product.category && (
+            {categoryLabel && (
               <p className="hidden sm:block text-[10px] sm:text-[11px] font-semibold text-primary/70 uppercase tracking-wider sm:tracking-widest line-clamp-1 overflow-hidden text-ellipsis">
-                {product.category}
+                {categoryLabel}
               </p>
             )}
             <h3 className="text-sm sm:text-base font-semibold text-foreground line-clamp-2 leading-snug group-hover:text-primary transition-colors duration-200">
@@ -332,12 +352,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                </p>
              )}
 
-            <StoreStockLevel
-              stockStatus={product.stock_status}
-              stockQuantity={product.stock_quantity}
-              trackStock={product.track_stock}
-              className="mt-0.5"
-            />
+            <StoreStockLevel product={product} storeDefault={storeAvailabilityDefault} className="mt-0.5" />
 
 
             {/* Stars + review count */}
@@ -374,12 +389,12 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
               <>
                 <div className="flex items-baseline gap-2 pt-2 mt-auto">
                   <span className="text-base sm:text-lg font-bold text-primary">
-                    €{effectivePrice.toFixed(2)}
+                    {formatStorePrice(effectivePrice)}
                   </span>
                   <StoreVatLabel />
                   {isDiscounted && !pricing.isPromo && (
                     <>
-                      <span className="text-sm text-muted-foreground line-through">€{product.base_price.toFixed(2)}</span>
+                      <span className="text-sm text-muted-foreground line-through">{formatStorePrice(product.base_price)}</span>
                       {savingsPercent > 0 && (
                         <Badge className="text-[10px] px-1.5 py-0 bg-destructive/10 text-destructive border-0">
                           <Flame className="h-2.5 w-2.5 mr-0.5" />
@@ -389,7 +404,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                     </>
                   )}
                   {pricing.isPromo && pricing.lowestPrice30d && (
-                    <span className="text-sm text-muted-foreground line-through">€{pricing.lowestPrice30d.toFixed(2)}</span>
+                    <span className="text-sm text-muted-foreground line-through">{formatStorePrice(pricing.lowestPrice30d)}</span>
                   )}
                   {pricing.isPromo && savingsPercent > 0 && (
                     <Badge className="text-[10px] px-1.5 py-0 bg-destructive/10 text-destructive border-0">
@@ -403,7 +418,7 @@ export function StoreProductCard({ product, workspaceSlug, workspaceId, wishlist
                 </div>
                 {pricing.isPromo && pricing.lowestPrice30d && (
                   <p className="text-[9px] text-muted-foreground mt-0.5">
-                    Preço mais baixo últimos 30 dias: €{pricing.lowestPrice30d.toFixed(2)}
+                    Preço mais baixo últimos 30 dias: {formatStorePrice(pricing.lowestPrice30d)}
                   </p>
                 )}
                 {discountLabel && !pricing.isPromo && (

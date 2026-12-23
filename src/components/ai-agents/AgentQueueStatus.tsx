@@ -12,9 +12,9 @@ import { pt } from "date-fns/locale";
 interface AgentQueueStatusProps {
   entityId: string;
   entityType: string;
-  agentType?: AgentType;
-  showAnalyzeButton?: boolean;
-  compact?: boolean;
+  agentType?: AgentType | undefined;
+  showAnalyzeButton?: boolean | undefined;
+  compact?: boolean | undefined;
 }
 
 export function AgentQueueStatus({

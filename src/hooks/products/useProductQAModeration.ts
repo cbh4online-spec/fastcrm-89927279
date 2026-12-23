@@ -19,15 +19,15 @@ export interface ProductQAItem {
   is_approved: boolean;
   moderated_at: string | null;
   created_at: string;
-  products?: { name: string | null; sku: string | null } | null;
+  products?: { name: string | null; sku: string | null } | null | undefined;
 }
 
 interface Params {
   status: QAStatusFilter;
-  search?: string;
-  productId?: string;
-  page?: number;
-  pageSize?: number;
+  search?: string | undefined;
+  productId?: string | undefined;
+  page?: number | undefined;
+  pageSize?: number | undefined;
 }
 
 /** Lista paginada (server-side) de perguntas para moderação. */
@@ -101,15 +101,15 @@ export function useModerateQA() {
   const invalidate = useInvalidateQA();
 
   return useMutation({
-    mutationFn: async (input: { id: string; answer?: string | null; is_approved?: boolean }) => {
+    mutationFn: async (input: { id: string; answer?: string | null | undefined; is_approved?: boolean | undefined }) => {
       const { data: userData } = await supabase.auth.getUser();
       const payload: Record<string, any> = {
         moderated_by: userData?.user?.id ?? null,
         moderated_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       };
-      if (input.answer !== undefined) payload.answer = input.answer?.trim() ? input.answer.trim() : null;
-      if (input.is_approved !== undefined) payload.is_approved = input.is_approved;
+      if (input.answer !== undefined) payload["answer"] = input.answer?.trim() ? input.answer.trim() : null;
+      if (input.is_approved !== undefined) payload["is_approved"] = input.is_approved;
 
       const { error } = await sb.from("product_qa").update(payload).eq("id", input.id);
       if (error) throw error;

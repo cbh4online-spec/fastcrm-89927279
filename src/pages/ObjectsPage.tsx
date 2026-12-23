@@ -4,7 +4,7 @@ import { SmartContactsTable } from "@/components/contacts/SmartContactsTable";
 import { SmartLeadsTable } from "@/components/leads/SmartLeadsTable";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Users, Building2, Kanban, Box } from "lucide-react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate } from "@/lib/router-compat";
 import { lazy, Suspense, useMemo } from "react";
 import { Loader2 } from "lucide-react";
 import { SavedViewsDropdown } from "@/components/objects/SavedViewsDropdown";

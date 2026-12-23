@@ -58,7 +58,7 @@ export function useCheckoutOrderBumps(funnelId?: string) {
   });
 
   const updateBump = useMutation({
-    mutationFn: async ({ id, ...payload }: { id: string; is_active?: boolean; display_order?: number; position?: string }) => {
+    mutationFn: async ({ id, ...payload }: { id: string; is_active?: boolean | undefined; display_order?: number | undefined; position?: string | undefined }) => {
       const { error } = await sb.from("checkout_order_bumps").update(payload).eq("id", id);
       if (error) throw error;
     },

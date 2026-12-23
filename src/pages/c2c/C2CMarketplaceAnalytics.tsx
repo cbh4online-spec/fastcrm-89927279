@@ -6,11 +6,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from "recharts";
 import { Eye, ShoppingBag, TrendingUp, DollarSign, Package, BarChart3, ArrowLeft, Wallet, Percent, PieChart, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 function KPICard({ icon: Icon, label, value, sub, color }: {
-  icon: any; label: string; value: string | number; sub?: string; color: string;
+  icon: any; label: string; value: string | number; sub?: string | undefined; color: string;
 }) {
   return (
     <Card>

@@ -19,7 +19,7 @@ interface BookingPageModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   calendars: Calendar[];
-  editingPage?: BookingPage | null;
+  editingPage?: BookingPage | null | undefined;
 }
 
 const DAY_LABELS = [
@@ -350,7 +350,7 @@ export function BookingPageModal({ open, onOpenChange, calendars, editingPage }:
                       value={field.label}
                       onChange={e => {
                         const updated = [...customFields];
-                        updated[idx] = { ...updated[idx], label: e.target.value };
+                        updated[idx] = { ...updated[idx], label: e.target.value } as never;
                         setCustomFields(updated);
                       }}
                       className="flex-1"
@@ -359,7 +359,7 @@ export function BookingPageModal({ open, onOpenChange, calendars, editingPage }:
                       value={field.type}
                       onValueChange={v => {
                         const updated = [...customFields];
-                        updated[idx] = { ...updated[idx], type: v as BookingCustomField['type'] };
+                        updated[idx] = { ...updated[idx], type: v as BookingCustomField['type'] } as never;
                         setCustomFields(updated);
                       }}
                     >
@@ -389,7 +389,7 @@ export function BookingPageModal({ open, onOpenChange, calendars, editingPage }:
                         checked={field.required}
                         onCheckedChange={v => {
                           const updated = [...customFields];
-                          updated[idx] = { ...updated[idx], required: v };
+                          updated[idx] = { ...updated[idx], required: v } as never;
                           setCustomFields(updated);
                         }}
                       />
@@ -400,7 +400,7 @@ export function BookingPageModal({ open, onOpenChange, calendars, editingPage }:
                       value={field.placeholder || ''}
                       onChange={e => {
                         const updated = [...customFields];
-                        updated[idx] = { ...updated[idx], placeholder: e.target.value || undefined };
+                        updated[idx] = { ...updated[idx], placeholder: e.target.value || undefined } as never;
                         setCustomFields(updated);
                       }}
                       className="flex-1 text-xs h-8"
@@ -415,7 +415,7 @@ export function BookingPageModal({ open, onOpenChange, calendars, editingPage }:
                         value={(field.options || []).join('\n')}
                         onChange={e => {
                           const updated = [...customFields];
-                          updated[idx] = { ...updated[idx], options: e.target.value.split('\n').filter(Boolean) };
+                          updated[idx] = { ...updated[idx], options: e.target.value.split('\n').filter(Boolean) } as never;
                           setCustomFields(updated);
                         }}
                         className="text-xs"
@@ -511,7 +511,7 @@ export function BookingPageModal({ open, onOpenChange, calendars, editingPage }:
           <div className="space-y-2">
             <Label>Cor da marca</Label>
             <div className="flex items-center gap-2">
-              <input type="color" value={brandColor} onChange={e => setBrandColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+              <input type="color" value={brandColor} onChange={e => setBrandColor(e.target.value)} className="w-8 h-8 rounded-xs cursor-pointer" />
               <span className="text-sm text-muted-foreground">{brandColor}</span>
             </div>
           </div>

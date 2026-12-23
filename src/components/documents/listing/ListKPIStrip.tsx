@@ -7,11 +7,11 @@ export interface ListKPI {
   key: string;
   label: string;
   value: string;
-  hint?: string;
-  icon?: LucideIcon;
-  tone?: KPITone;
-  onClick?: () => void;
-  active?: boolean;
+  hint?: string | undefined;
+  icon?: LucideIcon | undefined;
+  tone?: KPITone | undefined;
+  onClick?: (() => void) | undefined;
+  active?: boolean | undefined;
 }
 
 const VALUE_TONE: Record<KPITone, string> = {
@@ -32,10 +32,10 @@ const ICON_TONE: Record<KPITone, string> = {
 
 interface ListKPIStripProps {
   items: ListKPI[];
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
   /** Nota curta apresentada por baixo (ex.: reflete os filtros ativos). */
-  note?: string;
-  className?: string;
+  note?: string | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -84,9 +84,9 @@ export function ListKPIStrip({ items, isLoading, note, className }: ListKPIStrip
                   }
                 : {})}
               className={cn(
-                "flex min-w-0 md:shrink-0 md:min-w-[168px] md:flex-1 items-center gap-2 md:gap-3 max-md:rounded-xl rounded-2xl border bg-card max-md:px-3 max-md:py-2 md:px-4 md:py-3 text-left md:shadow-sm transition-colors",
+                "flex min-w-0 md:shrink-0 md:min-w-[168px] md:flex-1 items-center gap-2 md:gap-3 max-md:rounded-xl rounded-2xl border bg-card max-md:px-3 max-md:py-2 md:px-4 md:py-3 text-left md:shadow-xs transition-colors",
                 kpi.active ? "border-primary ring-1 ring-primary/30" : "border-border",
-                interactive && "hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                interactive && "hover:border-primary/50 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring",
               )}
               aria-pressed={interactive ? !!kpi.active : undefined}
             >
@@ -122,7 +122,7 @@ export function ListKPIStrip({ items, isLoading, note, className }: ListKPIStrip
             <button
               type="button"
               onClick={act.onClick}
-              className="shrink-0 font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+              className="shrink-0 font-semibold text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
             >
               Limpar ×
             </button>

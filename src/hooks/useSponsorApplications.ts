@@ -56,10 +56,10 @@ export function useSubmitSponsorApplication(workspaceId: string | undefined) {
     mutationFn: async (data: {
       company_name: string;
       contact_email: string;
-      contact_phone?: string;
-      website_url?: string;
-      logo_url?: string;
-      description?: string;
+      contact_phone?: string | undefined;
+      website_url?: string | undefined;
+      logo_url?: string | undefined;
+      description?: string | undefined;
       tier: "gold" | "silver" | "bronze";
     }) => {
       if (!workspaceId || !user) throw new Error("Sem workspace ou utilizador");
@@ -67,7 +67,7 @@ export function useSubmitSponsorApplication(workspaceId: string | undefined) {
         ...data,
         workspace_id: workspaceId,
         user_id: user.id,
-      });
+      } as never);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -83,7 +83,7 @@ export function useSponsorCheckout() {
   return useMutation({
     mutationFn: async ({ workspaceId, applicationId, tier }: {
       workspaceId: string;
-      applicationId?: string;
+      applicationId?: string | undefined;
       tier: string;
     }) => {
       const { data, error } = await supabase.functions.invoke("create-sponsor-checkout", {
@@ -129,20 +129,20 @@ export function useUpdateSponsorApplication(workspaceId: string | undefined) {
     mutationFn: async ({ applicationId, status, rejectionReason }: {
       applicationId: string;
       status: "approved" | "rejected" | "active" | "expired";
-      rejectionReason?: string;
+      rejectionReason?: string | undefined;
     }) => {
       const updates: Record<string, unknown> = { status };
       if (status === "approved") {
-        updates.approved_at = new Date().toISOString();
-        updates.approved_by = user?.id;
+        updates["approved_at"] = new Date().toISOString();
+        updates["approved_by"] = user?.id;
         const starts = new Date();
         const ends = new Date(starts);
         ends.setMonth(ends.getMonth() + 1);
-        updates.starts_at = starts.toISOString();
-        updates.ends_at = ends.toISOString();
+        updates["starts_at"] = starts.toISOString();
+        updates["ends_at"] = ends.toISOString();
       }
       if (status === "rejected" && rejectionReason) {
-        updates.rejection_reason = rejectionReason;
+        updates["rejection_reason"] = rejectionReason;
       }
       // When approved, also create/update store_sponsors entry
       if (status === "approved" || status === "active") {
@@ -166,7 +166,7 @@ export function useUpdateSponsorApplication(workspaceId: string | undefined) {
       }
       const { error } = await supabase
         .from("sponsor_applications")
-        .update(updates)
+        .update(updates as never)
         .eq("id", applicationId);
       if (error) throw error;
     },

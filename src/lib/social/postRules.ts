@@ -58,7 +58,7 @@ export function buildMediaPath(workspaceId: string, userId: string, id: string, 
 }
 
 /** Valida um ficheiro antes de o carregar. Devolve a mensagem de erro ou null. */
-export function validateMediaFile(file: { type: string; size: number; name?: string }): string | null {
+export function validateMediaFile(file: { type: string; size: number; name?: string | undefined }): string | null {
   const name = file.name ? `«${file.name}»` : "O ficheiro";
   if (!mediaExtensionForMime(file.type)) return `${name}: formato não aceite. Use imagens JPEG ou PNG, ou vídeos MP4 ou MOV.`;
   if (file.size > MEDIA_MAX_BYTES) return `${name}: excede o limite de 100 MB.`;
@@ -78,12 +78,12 @@ export function isValidLinkUrl(value: string): boolean {
 export type SocialPostDraft = {
   targets: SocialTarget[];
   caption: string;
-  linkUrl?: string | null;
+  linkUrl?: string | null | undefined;
   media: SocialMediaItem[];
   /** A Página escolhida tem conta profissional de Instagram ligada (`ig_user_id`). */
   pageHasInstagram: boolean;
   /** Quando indicado, confirma que todos os ficheiros pertencem a esta organização. */
-  workspaceId?: string | null;
+  workspaceId?: string | null | undefined;
 };
 
 export type SocialPostIssue = {
@@ -161,9 +161,9 @@ export function lisbonDateTimeToIso(ymd: string, hm: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd) || !/^\d{2}:\d{2}$/.test(hm)) return null;
   const [year, month, day] = ymd.split("-").map(Number);
   const [hour, minute] = hm.split(":").map(Number);
-  const calendar = new Date(Date.UTC(year, month - 1, day));
-  if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() !== month - 1 || calendar.getUTCDate() !== day) return null;
-  if (hour > 23 || minute > 59) return null;
+  const calendar = new Date(Date.UTC(year!, month! - 1, day));
+  if (calendar.getUTCFullYear() !== year || calendar.getUTCMonth() !== month! - 1 || calendar.getUTCDate() !== day) return null;
+  if (hour! > 23 || minute! > 59) return null;
   const instant = fromZonedTime(`${ymd}T${hm}:00`, TZ);
   return Number.isNaN(instant.getTime()) ? null : instant.toISOString();
 }
@@ -181,7 +181,7 @@ export function isoToLisbonYmd(iso: string | null | undefined): string | null {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   const parts = lisbonParts(date);
-  return `${parts.year}-${parts.month}-${parts.day}`;
+  return `${parts["year"]}-${parts["month"]}-${parts["day"]}`;
 }
 
 /** Instante → hora em Lisboa ("HH:mm"), ou null se a data for inválida. */
@@ -190,7 +190,7 @@ export function isoToLisbonHm(iso: string | null | undefined): string | null {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
   const parts = lisbonParts(date);
-  return `${parts.hour}:${parts.minute}`;
+  return `${parts["hour"]}:${parts["minute"]}`;
 }
 
 /** "04/12/2026 às 18:30" (hora de Lisboa), ou "" se não houver data. */

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -36,7 +36,7 @@ type EntityType = "consumidor_final" | "eni" | "empresa";
 
 interface ConvertLeadDialogProps {
   lead: Lead;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }
 
 const TARGET_OPTIONS = [
@@ -86,7 +86,7 @@ export function ConvertLeadDialog({ lead, trigger }: ConvertLeadDialogProps) {
   const handleTargetChange = (value: ConversionTarget) => {
     setTarget(value);
     // Set default entity type for new target
-    setEntityType(ENTITY_TYPE_OPTIONS[value][0].value);
+    setEntityType(ENTITY_TYPE_OPTIONS[value]![0]!.value);
   };
 
   const migrateLeadHistory = async (leadId: string, targetId: string, targetType: ConversionTarget) => {

@@ -28,12 +28,12 @@ export interface CreateViewInput {
   name: string;
   entity_type: CrmEntityType;
   view_mode: CrmViewMode;
-  filters?: Record<string, unknown>;
-  visible_columns?: string[];
-  sort_config?: Record<string, unknown>;
-  is_default?: boolean;
-  for_role?: WorkspaceRole | null;
-  is_workspace_default?: boolean;
+  filters?: Record<string, unknown> | undefined;
+  visible_columns?: string[] | undefined;
+  sort_config?: Record<string, unknown> | undefined;
+  is_default?: boolean | undefined;
+  for_role?: WorkspaceRole | null | undefined;
+  is_workspace_default?: boolean | undefined;
 }
 
 export interface UpdateViewInput extends Partial<CreateViewInput> {
@@ -192,18 +192,18 @@ export function useCrmViews() {
   const updateView = useMutation({
     mutationFn: async ({ id, ...input }: UpdateViewInput) => {
       const updateData: Record<string, unknown> = {};
-      if (input.name !== undefined) updateData.name = input.name;
-      if (input.entity_type !== undefined) updateData.entity_type = input.entity_type;
-      if (input.view_mode !== undefined) updateData.view_mode = input.view_mode;
-      if (input.filters !== undefined) updateData.filters = input.filters;
-      if (input.visible_columns !== undefined) updateData.visible_columns = input.visible_columns;
-      if (input.sort_config !== undefined) updateData.sort_config = input.sort_config;
-      if (input.is_default !== undefined) updateData.is_default = input.is_default;
-      if (input.for_role !== undefined) updateData.for_role = input.for_role;
+      if (input.name !== undefined) updateData["name"] = input.name;
+      if (input.entity_type !== undefined) updateData["entity_type"] = input.entity_type;
+      if (input.view_mode !== undefined) updateData["view_mode"] = input.view_mode;
+      if (input.filters !== undefined) updateData["filters"] = input.filters;
+      if (input.visible_columns !== undefined) updateData["visible_columns"] = input.visible_columns;
+      if (input.sort_config !== undefined) updateData["sort_config"] = input.sort_config;
+      if (input.is_default !== undefined) updateData["is_default"] = input.is_default;
+      if (input.for_role !== undefined) updateData["for_role"] = input.for_role;
 
       const { data, error } = await supabase
         .from("crm_saved_views")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();

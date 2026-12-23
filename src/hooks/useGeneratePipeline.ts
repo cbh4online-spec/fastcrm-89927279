@@ -7,7 +7,7 @@ export interface GeneratedStage {
   probability: number;
   color: string;
   description: string;
-  daysTarget?: number;
+  daysTarget?: number | undefined;
 }
 
 export interface GeneratedAutomation {
@@ -36,8 +36,8 @@ export interface GeneratedPipeline {
 
 interface GeneratePipelineInput {
   description: string;
-  currentIndustry?: string;
-  existingStages?: string[];
+  currentIndustry?: string | undefined;
+  existingStages?: string[] | undefined;
 }
 
 export function useGeneratePipeline() {

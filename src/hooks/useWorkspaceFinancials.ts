@@ -15,9 +15,9 @@ const FINANCIALS_INVOICE_SELECT =
 export interface FinancialsInvoice {
   id: string;
   status: string | null;
-  document_type?: string | null;
-  invoice_number?: string | null;
-  saft_invoice_no?: string | null;
+  document_type?: string | null | undefined;
+  invoice_number?: string | null | undefined;
+  saft_invoice_no?: string | null | undefined;
   subtotal: number | null;
   tax_amount: number | null;
   total: number | null;
@@ -46,8 +46,8 @@ export interface DebtorRow {
   name: string;
   notDue: number;
   overdue: number;
-  companyId?: string | null;
-  contactId?: string | null;
+  companyId?: string | null | undefined;
+  contactId?: string | null | undefined;
 }
 
 export interface ClientShare {
@@ -55,8 +55,8 @@ export interface ClientShare {
   name: string;
   total: number;
   percent: number;
-  companyId?: string | null;
-  contactId?: string | null;
+  companyId?: string | null | undefined;
+  contactId?: string | null | undefined;
 }
 
 export interface WorkspaceFinancials {
@@ -106,7 +106,7 @@ export function debtorKeyOf(inv: { client_name: string | null; company_id: strin
 export function shortDocKey(no: string | null | undefined): string | null {
   if (!no) return null;
   const m = String(no).trim().match(/(?:^|\s)([A-Za-z0-9]+)(?:\.[^/\s]*)?\/(\d+)$/);
-  return m ? `${m[1].toUpperCase()}/${m[2]}` : null;
+  return m ? `${m[1]!.toUpperCase()}/${m[2]}` : null;
 }
 
 function startOfDay(d: Date) {
@@ -174,7 +174,7 @@ export function useWorkspaceFinancials(workspaceId: string | undefined) {
         const y = d.getFullYear();
         const arr = yearsMap.get(y);
         if (!arr) continue;
-        arr[d.getMonth()] += Number(inv.subtotal || 0);
+        arr[d.getMonth()]! += Number(inv.subtotal || 0);
       }
       const yearly: YearlyFaturacao[] = Array.from(yearsMap.entries()).map(([year, months]) => ({
         year,
@@ -293,7 +293,7 @@ export function useWorkspaceFinancials(workspaceId: string | undefined) {
         .slice(0, 10);
 
       // --- Clientes
-      const clientTotals = new Map<string, { name: string; total: number; firstSeen: string; companyId?: string | null; contactId?: string | null }>();
+      const clientTotals = new Map<string, { name: string; total: number; firstSeen: string; companyId?: string | null | undefined; contactId?: string | null | undefined }>();
       for (const inv of invoices) {
         const key = debtorKeyOf(inv);
         const name = inv.client_name || "—";
@@ -364,7 +364,7 @@ export function useWorkspaceFinancials(workspaceId: string | undefined) {
         .map((b) => ({ label: b.label, year: b.year, month: b.month, novos: b.novosSet.size, recorrentes: b.recorrentesSet.size }));
 
       const activeCount = monthly.slice(-1)[0]
-        ? monthly[monthly.length - 1].novos + monthly[monthly.length - 1].recorrentes
+        ? monthly[monthly.length - 1]!.novos + monthly[monthly.length - 1]!.recorrentes
         : 0;
       const newCount = monthly[monthly.length - 1]?.novos ?? 0;
       const avgPerClient = clientTotals.size > 0 ? totalClientsRevenue / clientTotals.size : 0;

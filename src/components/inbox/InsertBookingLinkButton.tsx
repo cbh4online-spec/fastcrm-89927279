@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { CalendarClock, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -11,7 +11,7 @@ import { bookingInviteMessage, bookingPageUrl } from "@/lib/scheduling/bookingUr
 interface InsertBookingLinkButtonProps {
   /** Recebe o endereço público da página escolhida e a mensagem pronta que o acompanha. */
   onInsert: (url: string, invite: string) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /** Insere na mensagem o link de uma página de agendamento ativa do workspace. */

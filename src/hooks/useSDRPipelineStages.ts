@@ -76,7 +76,7 @@ export function useSDRPipelineStages(campaignId?: string | null) {
   });
 
   const createStage = useMutation({
-    mutationFn: async (input: { key: string; label: string; position: number; color?: string; icon?: string; campaign_id?: string | null }) => {
+    mutationFn: async (input: { key: string; label: string; position: number; color?: string | undefined; icon?: string | undefined; campaign_id?: string | null | undefined }) => {
       if (!workspaceId) throw new Error("No workspace");
       const { error } = await supabase
         .from("sdr_pipeline_stages" as any)

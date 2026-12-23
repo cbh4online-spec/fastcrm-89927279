@@ -83,12 +83,12 @@ export interface SimpleEmailComposerProps {
     entityType: 'contact' | 'company' | 'lead';
     entityId: string;
   };
-  defaultSubject?: string;
-  defaultBody?: string;
-  templateContext?: VariableContext;
-  onSent?: () => void;
-  onCancel?: () => void;
-  autoCreateContact?: boolean;
+  defaultSubject?: string | undefined;
+  defaultBody?: string | undefined;
+  templateContext?: VariableContext | undefined;
+  onSent?: (() => void) | undefined;
+  onCancel?: (() => void) | undefined;
+  autoCreateContact?: boolean | undefined;
 }
 
 type EmailPriority = 'normal' | 'high' | 'urgent';
@@ -147,11 +147,11 @@ function RecipientSearchInput({
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && query.includes('@') && !results.length) {
       e.preventDefault();
-      onAdd({ email: query.trim(), name: query.split('@')[0], entityType: 'contact', entityId: 'new' });
+      onAdd({ email: query.trim(), name: query.split('@')[0]!, entityType: 'contact', entityId: 'new' });
       setQuery("");
     }
     if (e.key === 'Backspace' && !query && recipients.length > 0) {
-      onRemove(recipients[recipients.length - 1].email);
+      onRemove(recipients[recipients.length - 1]!.email);
     }
   };
 
@@ -176,7 +176,7 @@ function RecipientSearchInput({
           onBlur={() => setTimeout(() => setShowDropdown(false), 200)}
           onKeyDown={handleKeyDown}
           placeholder={recipients.length === 0 ? "Escolhe quem vai receber este email..." : "Adicionar mais..."}
-          className="flex-1 min-w-[160px] h-7 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+          className="flex-1 min-w-[160px] h-7 bg-transparent text-sm outline-hidden placeholder:text-muted-foreground"
           aria-label="Destinatário"
         />
       </div>
@@ -305,7 +305,7 @@ export function SimpleEmailComposer({
   const { createEvent } = useCalendarEvents(selectedCalendarId ? [selectedCalendarId] : []);
 
   useEffect(() => {
-    if (calendars.length > 0 && !selectedCalendarId) setSelectedCalendarId(calendars[0].id);
+    if (calendars.length > 0 && !selectedCalendarId) setSelectedCalendarId(calendars[0]!.id);
   }, [calendars, selectedCalendarId]);
 
   const effectiveTemplateContext: VariableContext = templateContext || {
@@ -318,9 +318,9 @@ export function SimpleEmailComposer({
   // ── Validation ──
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
-    if (recipients.length === 0) newErrors.recipients = "Adiciona pelo menos um destinatário.";
-    if (!subject.trim()) newErrors.subject = "O assunto não pode ficar vazio.";
-    if (!body.trim() || body === '<p><br></p>') newErrors.body = "Escreve uma mensagem antes de enviar.";
+    if (recipients.length === 0) newErrors["recipients"] = "Adiciona pelo menos um destinatário.";
+    if (!subject.trim()) newErrors["subject"] = "O assunto não pode ficar vazio.";
+    if (!body.trim() || body === '<p><br></p>') newErrors["body"] = "Escreve uma mensagem antes de enviar.";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -339,7 +339,7 @@ export function SimpleEmailComposer({
       setIsCreatingContact(true);
       const { data: newContact, error } = await workspaceClient.from("contacts").insert({
         workspace_id: currentWorkspace.id, created_by: user.id,
-        name: primaryRecipient.name || primaryRecipient.email.split("@")[0],
+        name: (primaryRecipient.name || primaryRecipient.email.split("@")[0])!,
         email: primaryRecipient.email, tags: ["criado-via-email"],
       }).select("id").single();
       if (error) throw error;
@@ -370,7 +370,7 @@ export function SimpleEmailComposer({
   const buildMeetingHtml = (): string => {
     if (!showMeetingPanel || !meetingDate) return "";
     const [h, m] = meetingTime.split(":").map(Number);
-    const start = new Date(meetingDate); start.setHours(h, m, 0, 0);
+    const start = new Date(meetingDate); start.setHours(h!, m, 0, 0);
     const end = addMinutes(start, parseInt(meetingDuration));
     let html = `<div style="margin-top: 1.5em; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;">`;
     html += `<p style="margin: 0 0 8px 0; font-weight: 600; font-size: 15px;">📅 Reunião Agendada</p>`;
@@ -395,12 +395,12 @@ export function SimpleEmailComposer({
   const createMeetingEvent = async () => {
     if (!showMeetingPanel || !meetingDate || !selectedCalendarId) return;
     const [h, m] = meetingTime.split(":").map(Number);
-    const start = new Date(meetingDate); start.setHours(h, m, 0, 0);
+    const start = new Date(meetingDate); start.setHours(h!, m, 0, 0);
     const end = addMinutes(start, parseInt(meetingDuration));
     const entityRef: Record<string, string> = {};
-    if (primaryRecipient.entityType === 'contact') entityRef.contact_id = primaryRecipient.entityId;
-    if (primaryRecipient.entityType === 'company') entityRef.company_id = primaryRecipient.entityId;
-    if (primaryRecipient.entityType === 'lead') entityRef.lead_id = primaryRecipient.entityId;
+    if (primaryRecipient.entityType === 'contact') entityRef["contact_id"] = primaryRecipient.entityId;
+    if (primaryRecipient.entityType === 'company') entityRef["company_id"] = primaryRecipient.entityId;
+    if (primaryRecipient.entityType === 'lead') entityRef["lead_id"] = primaryRecipient.entityId;
     await createEvent({
       calendar_id: selectedCalendarId,
       title: subject || `Reunião com ${primaryRecipient.name}`,
@@ -441,7 +441,7 @@ export function SimpleEmailComposer({
     if (!validate()) return;
     if (!connection || !scheduledDate) return;
     const [hours, minutes] = scheduledTime.split(":").map(Number);
-    const scheduleAt = new Date(scheduledDate); scheduleAt.setHours(hours, minutes, 0, 0);
+    const scheduleAt = new Date(scheduledDate); scheduleAt.setHours(hours!, minutes, 0, 0);
     if (scheduleAt <= new Date()) { toast.error("Escolhe uma data no futuro."); return; }
     try {
       const { id: entityId, entityType } = await findOrCreateContact();
@@ -519,7 +519,7 @@ export function SimpleEmailComposer({
           onAdd={entry => setRecipients(prev => [...prev, entry])}
           onRemove={email => setRecipients(prev => prev.filter(r => r.email !== email))}
         />
-        {errors.recipients && <p className="text-xs text-destructive mt-1">{errors.recipients}</p>}
+        {errors["recipients"] && <p className="text-xs text-destructive mt-1">{errors["recipients"]}</p>}
       </div>
 
       {/* ━━━ STEP 2: Qual assunto? ━━━ */}
@@ -531,12 +531,12 @@ export function SimpleEmailComposer({
         <Input
           id="subject-field"
           value={subject}
-          onChange={e => { setSubject(e.target.value); if (errors.subject) setErrors(prev => ({ ...prev, subject: '' })); }}
+          onChange={e => { setSubject(e.target.value); if (errors["subject"]) setErrors(prev => ({ ...prev, subject: '' })); }}
           placeholder="Escreve um assunto curto e claro..."
-          className={cn("h-11", errors.subject && "border-destructive")}
-          aria-describedby={errors.subject ? "subject-error" : undefined}
+          className={cn("h-11", errors["subject"] && "border-destructive")}
+          aria-describedby={errors["subject"] ? "subject-error" : undefined}
         />
-        {errors.subject && <p id="subject-error" className="text-xs text-destructive">{errors.subject}</p>}
+        {errors["subject"] && <p id="subject-error" className="text-xs text-destructive">{errors["subject"]}</p>}
       </div>
 
       {/* ━━━ STEP 3: Qual mensagem? ━━━ */}
@@ -582,18 +582,18 @@ export function SimpleEmailComposer({
             </div>
           </div>
         ) : (
-          <div className={cn("flex-1 min-h-[200px] rounded-lg border", errors.body && "border-destructive")}>
+          <div className={cn("flex-1 min-h-[200px] rounded-lg border", errors["body"] && "border-destructive")}>
             <EmailEditorProvider>
               <RichTextEditor
                 value={body}
-                onChange={val => { setBody(val); if (errors.body) setErrors(prev => ({ ...prev, body: '' })); }}
+                onChange={val => { setBody(val); if (errors["body"]) setErrors(prev => ({ ...prev, body: '' })); }}
                 placeholder="Escreve a tua mensagem aqui..."
                 className="min-h-[180px] p-3"
               />
             </EmailEditorProvider>
           </div>
         )}
-        {errors.body && <p className="text-xs text-destructive">{errors.body}</p>}
+        {errors["body"] && <p className="text-xs text-destructive">{errors["body"]}</p>}
       </div>
 
       {/* ━━━ Attachments quick action ━━━ */}

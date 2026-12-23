@@ -11,26 +11,26 @@
 export interface AccessoryCandidate {
   id: string;
   name: string | null;
-  slug?: string | null;
-  sku?: string | null;
+  slug?: string | null | undefined;
+  sku?: string | null | undefined;
   price: number | null;
-  currency?: string | null;
-  image?: string | null;
-  category?: string | null;
-  subcategory?: string | null;
-  stockStatus?: string | null;
+  currency?: string | null | undefined;
+  image?: string | null | undefined;
+  category?: string | null | undefined;
+  subcategory?: string | null | undefined;
+  stockStatus?: string | null | undefined;
   /** Texto agregado do AI Commerce / ficha para comparação semântica simples. */
-  context?: string | null;
+  context?: string | null | undefined;
 }
 
 export interface AccessoryBaseProduct {
   id: string;
   name: string | null;
-  category?: string | null;
-  subcategory?: string | null;
+  category?: string | null | undefined;
+  subcategory?: string | null | undefined;
   price: number | null;
   /** Palavras-chave, casos de uso e contexto do AI Commerce, já concatenados. */
-  context?: string | null;
+  context?: string | null | undefined;
 }
 
 export interface AccessorySuggestion extends AccessoryCandidate {

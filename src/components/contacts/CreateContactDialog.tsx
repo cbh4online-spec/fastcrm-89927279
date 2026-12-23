@@ -6,7 +6,7 @@ import { isValidPhone } from "@/utils/phone";
 import { toE164 } from "@/utils/phone";
 import { useContactEnrichment, type ContactEnrichmentResult } from "@/hooks/useContactEnrichment";
 import { useContactDuplicateCheck, type DuplicateMatch } from "@/hooks/useContactDuplicates";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   Dialog,
   DialogContent,

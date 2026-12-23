@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ComposeEmailDialog } from "@/components/email";
 import { getProposalEmailRecipient } from "@/lib/proposals/emailRecipient";
 import { Button } from "@/components/ui/button";
@@ -32,9 +32,9 @@ import type { Proposal } from "@/types/proposal";
 
 interface ProposalQuickLinksProps {
   proposal: Proposal;
-  variant?: "compact" | "full";
-  onCreateTask?: () => void;
-  onDuplicate?: () => void;
+  variant?: "compact" | "full" | undefined;
+  onCreateTask?: (() => void) | undefined;
+  onDuplicate?: (() => void) | undefined;
 }
 
 export function ProposalQuickLinks({

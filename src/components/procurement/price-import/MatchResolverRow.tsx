@@ -53,7 +53,7 @@ export function MatchResolverRow({ rowId, productName, workspaceId, onMatch }: M
             <button
               key={p.id}
               onClick={() => { onMatch(rowId, p.id); setOpen(false); }}
-              className="w-full text-left p-2 rounded hover:bg-accent text-sm"
+              className="w-full text-left p-2 rounded-xs hover:bg-accent text-sm"
             >
               <span className="font-medium">{p.name}</span>
               {p.sku && <span className="text-xs text-muted-foreground ml-2">SKU: {p.sku}</span>}

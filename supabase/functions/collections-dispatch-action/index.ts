@@ -7,6 +7,7 @@ import { resendFetch } from "../_shared/resendGateway.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 import { corsHeaders } from "../_shared/cors.ts";
 import { zapiCall, safeJson, type ZapiCredentials } from "../_shared/zapi.ts";
+import { reportProviderRefusal, reserveSend, sendMayProceed, sendRefusalMessage, settleSend } from "../_shared/whatsappSendControl.ts";
 import { recordTransactionalEmail } from "../_shared/emailBilling.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -251,14 +252,22 @@ Deno.serve(async (req) => {
           instanceToken: conn.instance_token,
           clientToken: conn.client_token ?? Deno.env.get("ZAPI_MASTER_ADMIN_TOKEN") ?? "",
         };
-        const res = await zapiCall(creds, "/send-text", {
-          method: "POST",
-          body: JSON.stringify({ phone, message: body }),
-        });
-        const out = await safeJson(res);
-        delivery = res.ok
-          ? { status: "sent", provider: "zapi", provider_id: out?.messageId ?? null }
-          : { status: "failed", provider: "zapi", error: out?.error ?? `HTTP ${res.status}` };
+        // Controlo por número: uma cobrança por WhatsApp respeita a pausa e os limites do número.
+        const decision = await reserveSend(admin, { workspaceId, target: phone, origin: "collections" });
+        if (!sendMayProceed(decision)) {
+          delivery = { status: "manual", reason: `send_control_${decision.state}`, error: sendRefusalMessage(decision) };
+        } else {
+          const res = await zapiCall(creds, "/send-text", {
+            method: "POST",
+            body: JSON.stringify({ phone, message: body }),
+          });
+          const out = await safeJson(res);
+          await settleSend(admin, decision, res.ok ? "sent" : "failed", res.ok ? undefined : `http_${res.status}`);
+          if (!res.ok) await reportProviderRefusal(admin, workspaceId, res.status, out);
+          delivery = res.ok
+            ? { status: "sent", provider: "zapi", provider_id: out?.messageId ?? null }
+            : { status: "failed", provider: "zapi", error: out?.error ?? `HTTP ${res.status}` };
+        }
       }
     }
 

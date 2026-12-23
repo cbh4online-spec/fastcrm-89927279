@@ -3,14 +3,14 @@ import { useHasPlanFeature } from "@/hooks/useBillingPlans";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Crown, Lock } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface Props {
   featureKey: string;
   children: ReactNode;
-  fallback?: ReactNode;
+  fallback?: ReactNode | undefined;
   /** Mostra o conteúdo mesmo se desactivado, mas com banner de upsell por cima. */
-  blurWhenLocked?: boolean;
+  blurWhenLocked?: boolean | undefined;
 }
 
 export function PlanFeatureGate({ featureKey, children, fallback, blurWhenLocked }: Props) {

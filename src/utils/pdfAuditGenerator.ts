@@ -6,7 +6,7 @@ interface PDFGeneratorOptions {
   edgeFunctions: EdgeFunctionInfo[];
   lastUpdated: Date;
   modules: AuditModule[];
-  onProgress?: (progress: number) => void;
+  onProgress?: ((progress: number) => void) | undefined;
 }
 
 export async function generateAuditPDF(options: PDFGeneratorOptions): Promise<void> {
@@ -404,11 +404,11 @@ export async function generateAuditPDF(options: PDFGeneratorOptions): Promise<vo
       planned: "Planeado",
     };
     
-    pdf.setFillColor(...statusColors[module.status]);
+    pdf.setFillColor(...statusColors[module.status]!);
     pdf.roundedRect(pageWidth - margin - 30, yPos + 5, 25, 8, 1, 1, "F");
     pdf.setFontSize(7);
     pdf.setTextColor(255, 255, 255);
-    pdf.text(statusLabels[module.status], pageWidth - margin - 28, yPos + 10.5);
+    pdf.text(statusLabels[module.status]!, pageWidth - margin - 28, yPos + 10.5);
     pdf.setTextColor(0, 0, 0);
     
     // Module name

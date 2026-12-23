@@ -13,9 +13,9 @@ export interface LeadColumnDef {
   key: string;
   label: string;
   /** Always visible / cannot be hidden. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Hidden by default but available to enable. */
-  defaultVisible?: boolean;
+  defaultVisible?: boolean | undefined;
 }
 
 export const LEAD_COLUMNS: LeadColumnDef[] = [

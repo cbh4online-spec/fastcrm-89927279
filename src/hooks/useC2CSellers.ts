@@ -73,20 +73,20 @@ export function useRegisterSeller(workspaceId: string | undefined) {
   return useMutation({
     mutationFn: async (data: {
       display_name: string;
-      bio?: string;
-      phone?: string;
-      location?: string;
-      iban?: string;
-      bank_name?: string;
-      account_holder?: string;
-      nif?: string;
+      bio?: string | undefined;
+      phone?: string | undefined;
+      location?: string | undefined;
+      iban?: string | undefined;
+      bank_name?: string | undefined;
+      account_holder?: string | undefined;
+      nif?: string | undefined;
     }) => {
       if (!workspaceId || !user) throw new Error("Sem workspace ou utilizador");
       const { error } = await supabase.from("c2c_sellers").insert({
         ...data,
         workspace_id: workspaceId,
         user_id: user.id,
-      });
+      } as never);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -132,7 +132,7 @@ export function useUpdateSellerStatus(workspaceId: string | undefined) {
     mutationFn: async ({ sellerId, status, rejectionReason }: {
       sellerId: string;
       status: "approved" | "rejected" | "suspended";
-      rejectionReason?: string;
+      rejectionReason?: string | undefined;
     }) => {
       const updates: any = { status };
       if (status === "approved") {

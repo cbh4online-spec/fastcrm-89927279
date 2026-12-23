@@ -269,10 +269,10 @@ export function exportTechnicalPDF() {
     let y = 20;
 
     // Category header bar
-    y = drawColoredHeader(doc, catMeta?.label || catId, catColor, y, grouped[catId].length);
+    y = drawColoredHeader(doc, catMeta?.label || catId, catColor, y, grouped[catId]!.length);
     y += 2;
 
-    for (const mod of grouped[catId]) {
+    for (const mod of grouped[catId]!) {
       y = checkPage(doc, y, 45);
 
       // Module card background
@@ -499,11 +499,11 @@ export function exportCommercialPDF() {
     doc.setFontSize(22);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(26, 26, 46);
-    doc.text(`${coverStats[i].value}`, x + cBoxW / 2, cBoxY + 13, { align: "center" });
+    doc.text(`${coverStats[i]!.value}`, x + cBoxW / 2, cBoxY + 13, { align: "center" });
     doc.setFontSize(7);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(100, 116, 139);
-    doc.text(coverStats[i].label, x + cBoxW / 2, cBoxY + 22, { align: "center" });
+    doc.text(coverStats[i]!.label, x + cBoxW / 2, cBoxY + 22, { align: "center" });
   }
 
   // Date
@@ -521,10 +521,10 @@ export function exportCommercialPDF() {
     let y = 20;
 
     // Category header bar
-    y = drawColoredHeader(doc, catMeta?.label || catId, catColor, y, grouped[catId].length);
+    y = drawColoredHeader(doc, catMeta?.label || catId, catColor, y, grouped[catId]!.length);
     y += 2;
 
-    for (const mod of grouped[catId]) {
+    for (const mod of grouped[catId]!) {
       y = checkPage(doc, y, 30);
 
       // Card with left colored border
@@ -642,12 +642,12 @@ export function exportCommercialPDF() {
 
   for (const catId of Object.keys(grouped)) {
     const mods = grouped[catId];
-    const feats = mods.flatMap((m) => m.features);
+    const feats = mods!.flatMap((m) => m.features);
     const aiCount = feats.filter((f) => f.aiPowered).length;
     const catMeta = MODULE_CATEGORIES.find((c) => c.id === catId);
     const catColor = getCatColor(catId);
 
-    totalMods += mods.length;
+    totalMods += mods!.length;
     totalFeats += feats.length;
     totalAI += aiCount;
 
@@ -664,7 +664,7 @@ export function exportCommercialPDF() {
     doc.setFontSize(8);
     doc.setTextColor(40, 40, 40);
     doc.text(catMeta?.label || catId, 24, y);
-    doc.text(String(mods.length), 105, y);
+    doc.text(String(mods!.length), 105, y);
     doc.text(String(feats.length), 140, y);
     doc.text(String(aiCount), 175, y);
     y += 7;
@@ -756,11 +756,11 @@ export function exportB2BModulePDF() {
     doc.setFontSize(16);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(6, 95, 87);
-    doc.text(`${statsData[i].value}`, x + sBoxW / 2, sBoxY + 10, { align: "center" });
+    doc.text(`${statsData[i]!.value}`, x + sBoxW / 2, sBoxY + 10, { align: "center" });
     doc.setFontSize(6);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(100, 116, 139);
-    doc.text(statsData[i].label, x + sBoxW / 2, sBoxY + 19, { align: "center" });
+    doc.text(statsData[i]!.label, x + sBoxW / 2, sBoxY + 19, { align: "center" });
   }
 
   // ── VISÃO GERAL ──
@@ -808,10 +808,10 @@ export function exportB2BModulePDF() {
   ];
   for (const [role, desc] of roles) {
     doc.setFont("helvetica", "bold");
-    doc.text(role, 22, y);
+    doc.text(role!, 22, y);
     doc.setFont("helvetica", "normal");
     doc.setTextColor(100, 100, 120);
-    doc.text(`— ${desc}`, 22 + doc.getTextWidth(role) + 3, y);
+    doc.text(`— ${desc}`, 22 + doc.getTextWidth(role!) + 3, y);
     doc.setTextColor(40, 40, 40);
     y += 5;
   }
@@ -1019,7 +1019,7 @@ export function exportB2BModulePDF() {
   doc.setFontSize(8);
   doc.setFont("helvetica", "bold");
   for (let i = 0; i < permHeaders.length; i++) {
-    doc.text(permHeaders[i], colX[i], y + 1);
+    doc.text(permHeaders[i]!, colX[i]!, y + 1);
   }
   y += 8;
   doc.setFont("helvetica", "normal");
@@ -1033,8 +1033,8 @@ export function exportB2BModulePDF() {
     }
     doc.setFontSize(8);
     doc.setTextColor(40, 40, 40);
-    for (let c = 0; c < permRows[r].length; c++) {
-      const val = permRows[r][c];
+    for (let c = 0; c < permRows[r]!.length; c++) {
+      const val = permRows[r]![c];
       if (val === "Y") {
         doc.setTextColor(teal[0], teal[1], teal[2]);
         doc.setFont("helvetica", "bold");
@@ -1045,7 +1045,7 @@ export function exportB2BModulePDF() {
         doc.setTextColor(40, 40, 40);
         doc.setFont("helvetica", "normal");
       }
-      doc.text(val, colX[c], y);
+      doc.text(val!, colX[c]!, y);
     }
     y += 7;
   }

@@ -1,3 +1,4 @@
+import type { SyncSummary } from '@/lib/procurement/supplierFeedDailySync';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/contexts/WorkspaceContext';
@@ -37,6 +38,9 @@ export interface SupplierFeedLog {
   error_message: string | null;
   started_at: string;
   completed_at: string | null;
+  /** Resumo da sincronização diária (supplier-feed-daily-sync); null nas sincronizações antigas. */
+  summary?: SyncSummary | null | undefined;
+  trigger?: string | null | undefined;
 }
 
 export interface FeedSyncSummary {
@@ -128,6 +132,9 @@ export function useSupplierFeeds() {
       queryClient.invalidateQueries({ queryKey: ['supplier_feeds', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['supplier_feed_logs'] });
       queryClient.invalidateQueries({ queryKey: ['supplier_products'] });
+      queryClient.invalidateQueries({ queryKey: ['products', workspaceId] });
+      queryClient.invalidateQueries({ queryKey: ['product'] });
+      queryClient.invalidateQueries({ queryKey: ['product-images'] });
       toast.success(
         `Sincronização concluída: ${summary.created} criados, ${summary.updated} atualizados, ${summary.errors} erros`
       );

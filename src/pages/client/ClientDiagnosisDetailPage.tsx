@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientAuth } from "@/hooks/client-portal/useClientAuth";
 import { usePathology } from "@/hooks/client-portal/usePathologies";

@@ -5,11 +5,11 @@ import { toast } from "sonner";
 interface AnalyzeResult {
   title: string;
   description: string;
-  suggested_price_min?: number;
-  suggested_price_max?: number;
+  suggested_price_min?: number | undefined;
+  suggested_price_max?: number | undefined;
   suggested_price: number;
   condition: string;
-  category_id?: string;
+  category_id?: string | undefined;
 }
 
 interface PriceSuggestion {
@@ -33,7 +33,7 @@ function handleAIError(error: unknown) {
 
 export function useAnalyzePhoto() {
   return useMutation({
-    mutationFn: async ({ image, title, categories }: { image?: string; title?: string; categories: any[] }) => {
+    mutationFn: async ({ image, title, categories }: { image?: string | undefined; title?: string | undefined; categories: any[] }) => {
       const { data, error } = await supabase.functions.invoke("ai-c2c-listing-assistant", {
         body: { mode: "analyze-photo", image, title, categories },
       });
@@ -47,7 +47,7 @@ export function useAnalyzePhoto() {
 
 export function useGenerateTitle() {
   return useMutation({
-    mutationFn: async ({ title, description, condition }: { title?: string; description?: string; condition?: string }) => {
+    mutationFn: async ({ title, description, condition }: { title?: string | undefined; description?: string | undefined; condition?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("ai-c2c-listing-assistant", {
         body: { mode: "generate-title", title, description, condition },
       });
@@ -61,7 +61,7 @@ export function useGenerateTitle() {
 
 export function useGenerateDescription() {
   return useMutation({
-    mutationFn: async ({ title, description, condition, price }: { title?: string; description?: string; condition?: string; price?: number }) => {
+    mutationFn: async ({ title, description, condition, price }: { title?: string | undefined; description?: string | undefined; condition?: string | undefined; price?: number | undefined }) => {
       const { data, error } = await supabase.functions.invoke("ai-c2c-listing-assistant", {
         body: { mode: "generate-description", title, description, condition, price },
       });
@@ -75,7 +75,7 @@ export function useGenerateDescription() {
 
 export function useSuggestPrice() {
   return useMutation({
-    mutationFn: async ({ title, description, condition, price }: { title?: string; description?: string; condition?: string; price?: number }) => {
+    mutationFn: async ({ title, description, condition, price }: { title?: string | undefined; description?: string | undefined; condition?: string | undefined; price?: number | undefined }) => {
       const { data, error } = await supabase.functions.invoke("ai-c2c-listing-assistant", {
         body: { mode: "suggest-price", title, description, condition, price },
       });
@@ -89,7 +89,7 @@ export function useSuggestPrice() {
 
 export function useSuggestCategory() {
   return useMutation({
-    mutationFn: async ({ title, description, categories }: { title?: string; description?: string; categories: any[] }) => {
+    mutationFn: async ({ title, description, categories }: { title?: string | undefined; description?: string | undefined; categories: any[] }) => {
       const { data, error } = await supabase.functions.invoke("ai-c2c-listing-assistant", {
         body: { mode: "suggest-category", title, description, categories },
       });
@@ -103,7 +103,7 @@ export function useSuggestCategory() {
 
 export function useGenerateListingImage() {
   return useMutation({
-    mutationFn: async ({ title, description, condition, count }: { title?: string; description?: string; condition?: string; count?: number }) => {
+    mutationFn: async ({ title, description, condition, count }: { title?: string | undefined; description?: string | undefined; condition?: string | undefined; count?: number | undefined }) => {
       const { data, error } = await supabase.functions.invoke("ai-c2c-listing-assistant", {
         body: { mode: "generate-image", title, description, condition, count: count || 1 },
       });
@@ -117,7 +117,7 @@ export function useGenerateListingImage() {
 
 export function useGenerate360() {
   return useMutation({
-    mutationFn: async ({ image, title, description }: { image: string; title?: string; description?: string }) => {
+    mutationFn: async ({ image, title, description }: { image: string; title?: string | undefined; description?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("ai-c2c-listing-assistant", {
         body: { mode: "generate-360", image, title, description },
       });
@@ -131,7 +131,7 @@ export function useGenerate360() {
 
 export function useSearchWebImages() {
   return useMutation({
-    mutationFn: async ({ title, description, condition }: { title?: string; description?: string; condition?: string }) => {
+    mutationFn: async ({ title, description, condition }: { title?: string | undefined; description?: string | undefined; condition?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("ai-c2c-listing-assistant", {
         body: { mode: "search-web-images", title, description, condition },
       });

@@ -8,7 +8,7 @@ export default defineTool({
   name: "cancel_queued_whatsapp_message",
   title: "Cancelar mensagem WhatsApp em fila",
   description:
-    "Cancela uma mensagem WhatsApp que o utilizador pôs em fila pelo conector e que ainda não saiu. Uma mensagem já enviada ou a ser enviada não pode ser cancelada.",
+    "Cancela uma mensagem WhatsApp que o utilizador pôs em fila pelo conector (para uma lead, um contacto ou um grupo) e que ainda não saiu. Uma mensagem já enviada ou a ser enviada não pode ser cancelada.",
   inputSchema: {
     workspace_id: z.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     queued_message_id: z.string().uuid().describe("ID da mensagem em fila (ver list_queued_whatsapp_messages)."),
@@ -21,7 +21,7 @@ export default defineTool({
     let ok = false;
     let auditWorkspace: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWorkspace = workspace_id;
       // A tabela ainda não está nos tipos gerados.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

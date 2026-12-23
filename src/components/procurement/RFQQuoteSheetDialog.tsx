@@ -57,7 +57,7 @@ export default function RFQQuoteSheetDialog({ open, onOpenChange, rfqId, supplie
   const toggleExclude = useCallback((rowIdx: number) => {
     setRows(prev => {
       const next = [...prev];
-      next[rowIdx] = { ...next[rowIdx], excluded: !next[rowIdx].excluded };
+      next[rowIdx] = { ...next[rowIdx], excluded: !next[rowIdx]!.excluded } as never;
       return next;
     });
   }, []);
@@ -66,7 +66,7 @@ export default function RFQQuoteSheetDialog({ open, onOpenChange, rfqId, supplie
   const updateSupplierRef = useCallback((rowIdx: number, value: string) => {
     setRows(prev => {
       const next = [...prev];
-      next[rowIdx] = { ...next[rowIdx], supplier_ref: value };
+      next[rowIdx] = { ...next[rowIdx], supplier_ref: value } as never;
       return next;
     });
   }, []);
@@ -124,7 +124,7 @@ export default function RFQQuoteSheetDialog({ open, onOpenChange, rfqId, supplie
             const field = EDITABLE_FIELDS[fi];
             const numVal = val.trim() === "" ? null : Number(val.trim().replace(",", "."));
             if (numVal !== null && !isNaN(numVal)) {
-              (next[ri] as any)[field] = numVal;
+              (next[ri] as any)[field!] = numVal;
             }
           }
         });
@@ -309,7 +309,7 @@ export default function RFQQuoteSheetDialog({ open, onOpenChange, rfqId, supplie
             </div>
           ) : (
             <table className="w-full text-sm border-collapse" style={{ minWidth: "1250px" }}>
-              <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur-sm">
+              <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur-xs">
                 <tr className="border-b border-border">
                   <th className="text-left px-2 py-2 font-medium text-muted-foreground w-10">#</th>
                   <th className="text-left px-2 py-2 font-medium text-muted-foreground min-w-[180px]">Produto</th>

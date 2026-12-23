@@ -101,7 +101,7 @@ export function useReviewModerationItem(workspaceId: string | undefined) {
         p_action_type: "moderation_reviewed",
         p_target_type: "moderation_item",
         p_target_id: itemId,
-        p_workspace_id: workspaceId || null,
+        p_workspace_id: (workspaceId || null)!,
         p_details: { item_id: itemId, action },
       });
     },
@@ -130,7 +130,7 @@ export function useUpdateModerationFilters(workspaceId: string | undefined) {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async (updates: { banned_words?: string[]; regex_patterns?: string[]; auto_flag_threshold?: number; max_reports_before_hide?: number }) => {
+    mutationFn: async (updates: { banned_words?: string[] | undefined; regex_patterns?: string[] | undefined; auto_flag_threshold?: number | undefined; max_reports_before_hide?: number | undefined }) => {
       if (!workspaceId) throw new Error("Sem workspace");
 
       const { data: existing } = await supabase
@@ -142,13 +142,13 @@ export function useUpdateModerationFilters(workspaceId: string | undefined) {
       if (existing) {
         const { error } = await supabase
           .from("moderation_filters")
-          .update({ ...updates, updated_at: new Date().toISOString() })
+          .update({ ...updates, updated_at: new Date().toISOString() } as never)
           .eq("workspace_id", workspaceId);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("moderation_filters")
-          .insert({ workspace_id: workspaceId, ...updates });
+          .insert({ workspace_id: workspaceId, ...updates } as never);
         if (error) throw error;
       }
     },
@@ -159,8 +159,8 @@ export function useUpdateModerationFilters(workspaceId: string | undefined) {
       supabase.rpc("log_admin_action", {
         p_action_type: "moderation_filters_updated",
         p_target_type: "moderation_filters",
-        p_target_id: workspaceId || null,
-        p_workspace_id: workspaceId || null,
+        p_target_id: (workspaceId || null)!,
+        p_workspace_id: (workspaceId || null)!,
         p_details: JSON.parse(JSON.stringify(updates)),
       });
     },

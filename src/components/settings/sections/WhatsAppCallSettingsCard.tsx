@@ -25,7 +25,7 @@ export function WhatsAppCallSettingsCard() {
   }, [data]);
 
   return (
-    <Card className="p-6 sm:p-8 rounded-2xl border border-border/60 shadow-sm space-y-6">
+    <Card className="p-6 sm:p-8 rounded-2xl border border-border/60 shadow-xs space-y-6">
       <header className="space-y-1">
         <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
           <MessageCircle className="h-5 w-5 text-emerald-600" />

@@ -30,12 +30,12 @@ import type { KnowledgeEntry, EntryStatus } from '@/types/knowledge-base';
 interface KnowledgeEntriesPanelProps {
   entries: KnowledgeEntry[];
   isLoading: boolean;
-  knowledgeBaseId?: string;
+  knowledgeBaseId?: string | undefined;
   onValidate: (entryId: string) => Promise<void>;
   onUpdate: (entryId: string, data: Partial<KnowledgeEntry>) => Promise<void>;
   onDelete: (entryId: string) => Promise<void>;
   onArchive: (entryId: string) => Promise<void>;
-  onSemanticSearch?: (query: string, kbId?: string) => Promise<KnowledgeEntry[]>;
+  onSemanticSearch?: ((query: string, kbId?: string) => Promise<KnowledgeEntry[]>) | undefined;
 }
 
 export function KnowledgeEntriesPanel({
@@ -56,7 +56,7 @@ export function KnowledgeEntriesPanel({
   
   // Semantic search state
   const [searchMode, setSearchMode] = useState<'text' | 'semantic'>('text');
-  const [semanticResults, setSemanticResults] = useState<(KnowledgeEntry & { similarity?: number })[]>([]);
+  const [semanticResults, setSemanticResults] = useState<(KnowledgeEntry & { similarity?: number | undefined })[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
   // Edit form state

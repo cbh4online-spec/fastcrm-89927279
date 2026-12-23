@@ -2,11 +2,11 @@ import { cn } from "@/lib/utils";
 import { Building2 } from "lucide-react";
 
 interface WorkspaceLogoProps {
-  logoUrl?: string | null;
-  workspaceName?: string;
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
-  className?: string;
-  variant?: "default" | "sidebar" | "portal";
+  logoUrl?: string | null | undefined;
+  workspaceName?: string | undefined;
+  size?: "xs" | "sm" | "md" | "lg" | "xl" | undefined;
+  className?: string | undefined;
+  variant?: "default" | "sidebar" | "portal" | undefined;
 }
 
 const sizeClasses = {
@@ -56,7 +56,7 @@ export function WorkspaceLogo({
         alt={workspaceName || "Workspace"}
         className={cn(
           sizeClasses[size],
-          "rounded-lg object-contain flex-shrink-0",
+          "rounded-lg object-contain shrink-0",
           className
         )}
       />
@@ -66,7 +66,7 @@ export function WorkspaceLogo({
   // Fallback: Show initials or icon based on variant
   const baseClasses = cn(
     sizeClasses[size],
-    "rounded-lg flex items-center justify-center flex-shrink-0",
+    "rounded-lg flex items-center justify-center shrink-0",
     className
   );
 

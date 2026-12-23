@@ -196,9 +196,9 @@ export function VerticalStatsTab({ templateSlug }: Props) {
           {Array.from({ length: 5 }).map((_, i) => (
             <Card key={i} className="border-white/[0.08] rounded-xl">
               <CardContent className="pt-4 pb-3 space-y-2">
-                <div className="h-4 w-20 bg-muted/30 rounded animate-pulse" />
-                <div className="h-7 w-16 bg-muted/20 rounded animate-pulse" />
-                <div className="h-3 w-24 bg-muted/10 rounded animate-pulse" />
+                <div className="h-4 w-20 bg-muted/30 rounded-xs animate-pulse" />
+                <div className="h-7 w-16 bg-muted/20 rounded-xs animate-pulse" />
+                <div className="h-3 w-24 bg-muted/10 rounded-xs animate-pulse" />
               </CardContent>
             </Card>
           ))}

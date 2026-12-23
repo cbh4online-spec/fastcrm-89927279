@@ -458,8 +458,8 @@ export function formatDateToISO(date: string): string {
   const match = date.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/);
   if (match) {
     const [, day, month, year] = match;
-    const fullYear = year.length === 2 ? `20${year}` : year;
-    return `${fullYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    const fullYear = year!.length === 2 ? `20${year}` : year;
+    return `${fullYear}-${month!.padStart(2, '0')}-${day!.padStart(2, '0')}`;
   }
   return date;
 }

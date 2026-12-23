@@ -5,7 +5,7 @@ import { importProspectingLead } from './identity';
 /** Conversion ends prospecting; the CRM takes over subsequent follow-up. */
 export function importSentProfile(
   client: SupabaseClient<Database>, workspaceId: string,
-  profile: { id: string; profile_name: string | null; phone?: string | null; profile_url: string; platform: string },
+  profile: { id: string; profile_name: string | null; phone?: string | null | undefined; profile_url: string; platform: string },
   allowPossible = false,
 ) {
   return importProspectingLead(client, workspaceId, {

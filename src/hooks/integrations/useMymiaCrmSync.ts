@@ -43,16 +43,16 @@ export interface MymiaSyncStateCounts {
 
 export interface MymiaPullResult {
   ok: boolean;
-  mode?: string;
-  received?: number;
-  created?: number;
-  updated?: number;
-  skipped?: number;
-  activities?: number;
-  conversations?: number;
-  messages?: number;
+  mode?: string | undefined;
+  received?: number | undefined;
+  created?: number | undefined;
+  updated?: number | undefined;
+  skipped?: number | undefined;
+  activities?: number | undefined;
+  conversations?: number | undefined;
+  messages?: number | undefined;
   error?: unknown;
-  reason?: string;
+  reason?: string | undefined;
 }
 
 export interface MymiaCrmSyncLog {
@@ -199,7 +199,7 @@ export function useMymiaCrmSync() {
   });
 
   const runPull = useMutation({
-    mutationFn: async (opts: { mode: "preview" | "apply"; limit?: number }) => {
+    mutationFn: async (opts: { mode: "preview" | "apply"; limit?: number | undefined }) => {
       if (!workspaceId) throw new Error("Nenhum espaço de trabalho ativo");
       const { data, error } = await supabase.functions.invoke("mymia-crm-pull", {
         body: {

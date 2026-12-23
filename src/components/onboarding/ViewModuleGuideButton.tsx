@@ -15,9 +15,9 @@ import {
 interface Props {
   moduleSlug: string;
   moduleName: string;
-  variant?: "default" | "ghost" | "outline";
-  size?: "default" | "sm" | "icon";
-  label?: string;
+  variant?: "default" | "ghost" | "outline" | undefined;
+  size?: "default" | "sm" | "icon" | undefined;
+  label?: string | undefined;
 }
 
 /**

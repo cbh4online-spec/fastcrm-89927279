@@ -11,7 +11,7 @@ interface AIFormOptimizerProps {
 
 interface Suggestion {
   type: 'remove' | 'reorder' | 'optional' | 'label' | 'add';
-  field?: string;
+  field?: string | undefined;
   reason: string;
   impact: string;
 }
@@ -58,7 +58,7 @@ export function AIFormOptimizer({ form }: AIFormOptimizerProps) {
     if (textareas.length > 0 && textareas.some(f => f.required)) {
       generated.push({
         type: 'optional',
-        field: textareas[0].label,
+        field: textareas[0]!.label,
         reason: 'Campos de texto livre obrigatórios são a principal causa de abandono. Torna-o opcional.',
         impact: '+20% taxa de conclusão',
       });

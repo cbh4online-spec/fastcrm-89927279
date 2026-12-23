@@ -159,19 +159,19 @@ export function KnowledgeDocumentsPanel({ knowledgeBaseId }: KnowledgeDocumentsP
           ) : (
             <div className="space-y-2">
               {documents.map((doc) => {
-                const statusCfg = STATUS_CONFIG[doc.status] || STATUS_CONFIG.pending;
+                const statusCfg = STATUS_CONFIG[doc.status] || STATUS_CONFIG["pending"];
                 return (
                   <Card key={doc.id} className="hover:border-primary/30 transition-colors">
                     <CardContent className="p-3 flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                      <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
                         <FileText className="h-5 w-5 text-muted-foreground" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-sm truncate">{doc.name}</p>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <Badge variant="outline" className={cn('text-xs', statusCfg.color)}>
-                            {statusCfg.icon}
-                            <span className="ml-1">{statusCfg.label}</span>
+                          <Badge variant="outline" className={cn('text-xs', statusCfg!.color)}>
+                            {statusCfg!.icon}
+                            <span className="ml-1">{statusCfg!.label}</span>
                           </Badge>
                           {doc.chunk_count > 0 && (
                             <span className="text-xs text-muted-foreground">{doc.chunk_count} chunks</span>
@@ -189,7 +189,7 @@ export function KnowledgeDocumentsPanel({ knowledgeBaseId }: KnowledgeDocumentsP
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="flex-shrink-0 h-8 w-8 text-muted-foreground hover:text-destructive"
+                        className="shrink-0 h-8 w-8 text-muted-foreground hover:text-destructive"
                         onClick={() => deleteDocument(doc.id)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -236,7 +236,7 @@ export function KnowledgeDocumentsPanel({ knowledgeBaseId }: KnowledgeDocumentsP
                       <Badge
                         variant="outline"
                         className={cn(
-                          'flex-shrink-0',
+                          'shrink-0',
                           result.similarity >= 0.7 ? 'bg-green-50 text-green-700 border-green-200' :
                           result.similarity >= 0.5 ? 'bg-amber-50 text-amber-700 border-amber-200' :
                           'bg-muted'

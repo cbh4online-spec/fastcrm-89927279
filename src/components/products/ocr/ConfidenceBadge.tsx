@@ -10,7 +10,7 @@ const map: Record<ConfidenceLevel, { label: string; cls: string; Icon: typeof Ch
   pending_validation: { label: "Pendente", cls: "bg-muted text-muted-foreground border-border", Icon: HelpCircle },
 };
 
-export function ConfidenceBadge({ level, className }: { level?: ConfidenceLevel; className?: string }) {
+export function ConfidenceBadge({ level, className }: { level?: ConfidenceLevel | undefined; className?: string | undefined }) {
   const cfg = map[level ?? "pending_validation"];
   const Icon = cfg.Icon;
   return (

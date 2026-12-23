@@ -7,7 +7,7 @@ import { CheckCircle2, Clock, MessageSquare, Phone, Mail, AlertCircle, ArrowRigh
 import { isToday, isPast } from "date-fns";
 import { formatRelativeTime } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 
 interface Task {
@@ -15,8 +15,8 @@ interface Task {
   title: string;
   type: "follow_up" | "call" | "email" | "meeting" | "other";
   dueDate: Date;
-  entityName?: string;
-  entityType?: "lead" | "opportunity" | "contact";
+  entityName?: string | undefined;
+  entityType?: "lead" | "opportunity" | "contact" | undefined;
   completed: boolean;
 }
 
@@ -24,14 +24,14 @@ interface DashboardNextActionsProps {
   tasks: Task[];
   overdueCount: number;
   isLoading: boolean;
-  onCompleteTask?: (taskId: string) => void;
+  onCompleteTask?: ((taskId: string) => void) | undefined;
 }
 
 const typeIcons: Record<Task["type"], React.ElementType> = {
   follow_up: MessageSquare, call: Phone, email: Mail, meeting: Clock, other: CheckCircle2,
 };
 
-function TaskItem({ task, onComplete, t }: { task: Task; onComplete?: () => void; t: (key: string) => string }) {
+function TaskItem({ task, onComplete, t }: { task: Task; onComplete?: (() => void) | undefined; t: (key: string) => string }) {
   const Icon = typeIcons[task.type];
   const isOverdue = isPast(task.dueDate) && !task.completed;
   const isDueToday = isToday(task.dueDate);

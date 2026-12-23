@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useCompanyContacts } from "@/hooks/useCompanyContacts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,8 @@ import { cn } from "@/lib/utils";
 
 interface CompanyContactsProps {
   companyId: string;
-  companyName?: string;
-  onAddContact?: () => void;
+  companyName?: string | undefined;
+  onAddContact?: (() => void) | undefined;
 }
 
 export function CompanyContacts({ companyId, companyName, onAddContact }: CompanyContactsProps) {

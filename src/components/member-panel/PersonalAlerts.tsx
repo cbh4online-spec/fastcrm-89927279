@@ -18,8 +18,8 @@ import { AlertItem } from '@/hooks/useMemberPanel';
 
 interface PersonalAlertsProps {
   alerts: AlertItem[];
-  isLoading?: boolean;
-  onDismiss?: (id: string) => void;
+  isLoading?: boolean | undefined;
+  onDismiss?: ((id: string) => void) | undefined;
 }
 
 const alertConfig: Record<string, { icon: typeof Bell; color: string; bg: string }> = {
@@ -38,7 +38,7 @@ export function PersonalAlerts({
     return (
       <Card className="border-0 shadow-lg">
         <CardHeader className="pb-2">
-          <div className="animate-pulse h-6 w-32 bg-muted rounded" />
+          <div className="animate-pulse h-6 w-32 bg-muted rounded-xs" />
         </CardHeader>
         <CardContent className="space-y-3">
           {[1, 2, 3].map(i => (
@@ -80,20 +80,20 @@ export function PersonalAlerts({
           <ScrollArea className="h-[200px]">
             <div className="p-4 space-y-2">
               {alerts.map((alert) => {
-                const config = alertConfig[alert.type] || alertConfig.info;
-                const Icon = config.icon;
+                const config = alertConfig[alert.type] || alertConfig["info"];
+                const Icon = config!.icon;
 
                 return (
                   <div
                     key={alert.id}
                     className={cn(
-                      "p-3 rounded-xl border transition-all hover:shadow-sm group",
-                      config.bg
+                      "p-3 rounded-xl border transition-all hover:shadow-xs group",
+                      config!.bg
                     )}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={cn("p-1.5 rounded-lg", config.bg)}>
-                        <Icon className={cn("h-4 w-4", config.color)} />
+                      <div className={cn("p-1.5 rounded-lg", config!.bg)}>
+                        <Icon className={cn("h-4 w-4", config!.color)} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">

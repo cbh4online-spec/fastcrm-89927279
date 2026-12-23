@@ -32,20 +32,20 @@ import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 export interface CrmFilters {
-  status?: string;
-  stage?: string;
-  tags?: string[];
-  dateFrom?: Date;
-  dateTo?: Date;
-  valueMin?: number;
-  valueMax?: number;
+  status?: string | undefined;
+  stage?: string | undefined;
+  tags?: string[] | undefined;
+  dateFrom?: Date | undefined;
+  dateTo?: Date | undefined;
+  valueMin?: number | undefined;
+  valueMax?: number | undefined;
 }
 
 interface CrmAdvancedFiltersProps {
   entityType: CrmEntityType;
   filters: CrmFilters;
-  stages?: { id: string; name: string }[];
-  availableTags?: string[];
+  stages?: { id: string; name: string }[] | undefined;
+  availableTags?: string[] | undefined;
   onFiltersChange: (filters: CrmFilters) => void;
 }
 

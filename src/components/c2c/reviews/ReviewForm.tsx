@@ -10,7 +10,7 @@ interface ReviewFormProps {
   workspaceId: string;
   sellerId: string;
   listingId: string;
-  onSuccess?: () => void;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function ReviewForm({ workspaceId, sellerId, listingId, onSuccess }: ReviewFormProps) {

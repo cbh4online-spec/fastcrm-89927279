@@ -41,14 +41,14 @@ interface BulkProfile {
   profile_url: string;
   inferred_profession: string | null;
   platform: string;
-  phone?: string | null;
+  phone?: string | null | undefined;
 }
 
 interface GeneratedMessage {
   profileId: string;
   message: string;
   message_plain: string;
-  error?: string;
+  error?: string | undefined;
 }
 
 interface BulkOutreachDialogProps {
@@ -59,8 +59,8 @@ interface BulkOutreachDialogProps {
   isGenerating: boolean;
   generationProgress: { done: number; total: number };
   onComplete: () => void;
-  userId?: string;
-  workspaceId?: string;
+  userId?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 // Profile states: idle -> opened (perfil aberto) -> sent (confirmado) -> rejected
@@ -354,7 +354,7 @@ export function BulkOutreachDialog({
           {phase !== "generating" && (
             <button
               onClick={handleTryClose}
-              className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+              className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2"
             >
               <X className="h-4 w-4" />
               <span className="sr-only">Close</span>
@@ -481,7 +481,7 @@ export function BulkOutreachDialog({
             <>
               {/* Instruction banner */}
               <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/10 border border-primary/20 text-sm mt-4">
-                <ExternalLink className="w-5 h-5 text-primary flex-shrink-0" />
+                <ExternalLink className="w-5 h-5 text-primary shrink-0" />
                 <span>
                   Clique <strong>"Abrir perfil"</strong> para copiar a mensagem e abrir o canal disponível. 
                   Depois volte aqui e clique <strong>"Já enviei"</strong> para agendar os próximos passos. Pode converter o perfil em lead quando fizer sentido.
@@ -571,7 +571,7 @@ export function BulkOutreachDialog({
                           </div>
 
                           {/* Action */}
-                          <div className="flex-shrink-0">
+                          <div className="shrink-0">
                             {profileState === "sent" ? (
                               <Badge variant="outline" className="text-green-600 border-green-600/30 text-xs">
                                 Enviado ✓

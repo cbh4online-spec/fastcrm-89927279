@@ -71,7 +71,7 @@ export function usePartnerCheckout(
           quantity_break_savings: qbSavings,
           bundle_savings: bundleSavings,
           recovered_from_cart_id: cartId,
-        })
+        } as never)
         .select("id")
         .single();
 
@@ -133,7 +133,7 @@ export function usePartnerCheckout(
           console.warn('[partner-checkout] stock rpc error', item.variant_id, stockError.message);
           continue;
         }
-        const result = stockResult as { ok?: boolean; error?: string; available?: number } | null;
+        const result = stockResult as { ok?: boolean | undefined; error?: string | undefined; available?: number | undefined } | null;
         if (result && result.ok === false) {
           stockWarnings.push(`${item.product_name}${item.variant_label ? ` (${item.variant_label})` : ''}: ${result.error === 'insufficient_stock' ? `apenas ${result.available} em stock` : result.error}`);
         }

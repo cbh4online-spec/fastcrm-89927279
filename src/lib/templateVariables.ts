@@ -6,9 +6,9 @@ export interface TemplateVariable {
   label: string;
   description: string;
   category: 'lead' | 'opportunity' | 'company' | 'contact' | 'user' | 'date' | 'workspace' | 'custom';
-  required?: boolean;
+  required?: boolean | undefined;
   example: string;
-  alternativeFields?: string[]; // For field mapping suggestions
+  alternativeFields?: string[] | undefined; // For field mapping suggestions
 }
 
 // Map of variable keys to compatible alternative fields for mapping
@@ -139,7 +139,7 @@ export function getVariableInfo(key: string): TemplateVariable | undefined {
 // Parse entity data to get first name
 function getFirstName(name: string | null | undefined): string {
   if (!name) return '';
-  return name.split(' ')[0];
+  return name.split(' ')[0]!;
 }
 
 // Parse entity data to get last name
@@ -164,53 +164,53 @@ function formatDate(date: string | null | undefined): string {
 // Variable value resolver
 export interface VariableContext {
   lead?: {
-    id?: string;
-    name?: string;
-    email?: string;
-    phone?: string;
-    status?: string;
-    source?: string;
-    created_at?: string;
-  } | null;
+    id?: string | undefined;
+    name?: string | undefined;
+    email?: string | undefined;
+    phone?: string | undefined;
+    status?: string | undefined;
+    source?: string | undefined;
+    created_at?: string | undefined;
+  } | null | undefined;
   opportunity?: {
-    id?: string;
-    title?: string;
-    value?: number;
-    stage?: string;
-    expected_close_date?: string;
-    notes?: string;
-    status?: string;
-  } | null;
+    id?: string | undefined;
+    title?: string | undefined;
+    value?: number | undefined;
+    stage?: string | undefined;
+    expected_close_date?: string | undefined;
+    notes?: string | undefined;
+    status?: string | undefined;
+  } | null | undefined;
   company?: {
-    id?: string;
-    name?: string;
-    email?: string;
-    phone?: string;
-    website?: string;
-    industry?: string;
-    size?: string;
-    address?: string;
-  } | null;
+    id?: string | undefined;
+    name?: string | undefined;
+    email?: string | undefined;
+    phone?: string | undefined;
+    website?: string | undefined;
+    industry?: string | undefined;
+    size?: string | undefined;
+    address?: string | undefined;
+  } | null | undefined;
   contact?: {
-    id?: string;
-    name?: string;
-    email?: string;
-    phone?: string;
-    job_title?: string;
-    company?: string;
-  } | null;
+    id?: string | undefined;
+    name?: string | undefined;
+    email?: string | undefined;
+    phone?: string | undefined;
+    job_title?: string | undefined;
+    company?: string | undefined;
+  } | null | undefined;
   user?: {
-    id?: string;
-    full_name?: string;
-    email?: string;
-  } | null;
+    id?: string | undefined;
+    full_name?: string | undefined;
+    email?: string | undefined;
+  } | null | undefined;
   workspace?: {
-    name?: string;
-    email?: string;
-    phone?: string;
-    website?: string;
-  } | null;
-  customFields?: Record<string, any>;
+    name?: string | undefined;
+    email?: string | undefined;
+    phone?: string | undefined;
+    website?: string | undefined;
+  } | null | undefined;
+  customFields?: Record<string, any> | undefined;
 }
 
 // Resolve a single variable

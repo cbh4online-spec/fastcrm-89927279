@@ -1,10 +1,10 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { ChevronRight, Home } from 'lucide-react';
 import type { Breadcrumb } from '../../types';
 
 interface BreadcrumbsProps {
   items: Breadcrumb[];
-  className?: string;
+  className?: string | undefined;
 }
 
 export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {

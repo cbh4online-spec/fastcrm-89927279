@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { PageElementGate } from "@/components/shared/PageElementGate";
 import { OrderNotesList } from "@/components/order-notes/OrderNotesList";

@@ -36,7 +36,7 @@ export function useAdminSettings() {
     }: {
       key: string;
       value: Record<string, unknown>;
-      description?: string;
+      description?: string | undefined;
     }) => {
       // Check if setting exists
       const { data: existing } = await supabase
@@ -49,14 +49,14 @@ export function useAdminSettings() {
       if (existing) {
         ({ data, error } = await supabase
           .from("admin_settings")
-          .update({ value: value as unknown as Record<string, never>, description })
+          .update({ value: value as unknown as Record<string, never>, description } as never)
           .eq("key", key)
           .select()
           .single());
       } else {
         ({ data, error } = await supabase
           .from("admin_settings")
-          .insert({ key, value: value as unknown as Record<string, never>, description })
+          .insert({ key, value: value as unknown as Record<string, never>, description } as never)
           .select()
           .single());
       }

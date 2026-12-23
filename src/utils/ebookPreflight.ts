@@ -14,22 +14,22 @@ export interface PreflightResult {
 }
 
 interface PreflightEbook {
-  title?: string;
-  slug?: string;
-  chapters?: { id: string; title: string; content?: string }[];
-  cover_url?: string | null;
-  lead_gate_enabled?: boolean;
-  consent_required?: boolean;
-  consent_text?: string | null;
-  privacy_policy_url?: string | null;
-  seo_title?: string | null;
-  seo_description?: string | null;
-  contact_page?: { email?: string; phone?: string; website?: string } | null;
+  title?: string | undefined;
+  slug?: string | undefined;
+  chapters?: { id: string; title: string; content?: string | undefined }[] | undefined;
+  cover_url?: string | null | undefined;
+  lead_gate_enabled?: boolean | undefined;
+  consent_required?: boolean | undefined;
+  consent_text?: string | null | undefined;
+  privacy_policy_url?: string | null | undefined;
+  seo_title?: string | null | undefined;
+  seo_description?: string | null | undefined;
+  contact_page?: { email?: string | undefined; phone?: string | undefined; website?: string | undefined } | null | undefined;
 }
 
 interface PreflightCta {
   label: string;
-  target_url?: string | null;
+  target_url?: string | null | undefined;
   is_active: boolean;
   cta_type: string;
 }

@@ -131,11 +131,11 @@ export function useRequestUpgrade() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
-      request_type?: string;
-      requested_plan_slug?: string;
-      requested_addon_slug?: string;
-      reason?: string;
-      usage_context?: Record<string, unknown>;
+      request_type?: string | undefined;
+      requested_plan_slug?: string | undefined;
+      requested_addon_slug?: string | undefined;
+      reason?: string | undefined;
+      usage_context?: Record<string, unknown> | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase.functions.invoke("plan-request-upgrade", {

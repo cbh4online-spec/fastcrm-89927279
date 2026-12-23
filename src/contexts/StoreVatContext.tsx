@@ -13,9 +13,9 @@ const StoreVatContext = createContext<StoreVatContextValue>({
 });
 
 interface StoreVatProviderProps {
-  pricesIncludeVat?: boolean;
-  vatRate?: number;
-  isB2B?: boolean;
+  pricesIncludeVat?: boolean | undefined;
+  vatRate?: number | undefined;
+  isB2B?: boolean | undefined;
   children: ReactNode;
 }
 

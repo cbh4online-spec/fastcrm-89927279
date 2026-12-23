@@ -19,16 +19,16 @@ import {
 
 interface Props {
   /** Contexto auto-resolvido (contacto/produto/loja/agente). */
-  context?: QuickVariableContext;
+  context?: QuickVariableContext | undefined;
   /** Chamado quando o utilizador insere o template renderizado. */
   onInsert: (rendered: string) => void;
   /** Texto do botão de trigger. */
-  triggerLabel?: string;
+  triggerLabel?: string | undefined;
   /** Variante visual do botão. */
-  triggerVariant?: "default" | "outline" | "ghost" | "secondary";
+  triggerVariant?: "default" | "outline" | "ghost" | "secondary" | undefined;
   /** Filtrar apenas templates marcados com tag "quick". */
-  onlyQuick?: boolean;
-  className?: string;
+  onlyQuick?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -52,12 +52,12 @@ export function WhatsAppTemplatePicker({
   const [overrides, setOverrides] = useState<Record<string, string>>({});
 
   const filtered = useMemo(() => {
-    let list = (templates || []).filter((t) => t.is_active !== false);
-    if (onlyQuick) list = list.filter((t) => (t.tags || []).includes("quick"));
+    let list = (templates || []).filter((t: any) => t.is_active !== false);
+    if (onlyQuick) list = list.filter((t: any) => (t.tags || []).includes("quick"));
     const q = search.trim().toLowerCase();
     if (q) {
       list = list.filter(
-        (t) => t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)) || t.body.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)),
+        (t: any) => t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)) || t.body.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)),
       );
     }
     return list;
@@ -128,7 +128,7 @@ export function WhatsAppTemplatePicker({
                 </div>
               ) : (
                 <div className="p-2 space-y-1">
-                  {filtered.map((t) => {
+                  {filtered.map((t: any) => {
                     const vars = detectQuickVariables(t.body);
                     return (
                       <button
@@ -151,7 +151,7 @@ export function WhatsAppTemplatePicker({
                         {vars.length > 0 && (
                           <div className="flex gap-1 mt-1.5 flex-wrap">
                             {vars.slice(0, 4).map((v) => (
-                              <span key={v} className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+                              <span key={v} className="text-[10px] px-1.5 py-0.5 rounded-xs bg-primary/10 text-primary">
                                 {`{{${v}}}`}
                               </span>
                             ))}

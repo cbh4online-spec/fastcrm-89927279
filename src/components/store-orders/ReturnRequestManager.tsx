@@ -21,11 +21,11 @@ import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 interface OrderItem {
-  product_id?: string;
+  product_id?: string | undefined;
   name: string;
   quantity: number;
   unit_price: number;
-  sku?: string;
+  sku?: string | undefined;
 }
 
 interface ReturnRequestManagerProps {
@@ -145,7 +145,7 @@ export function ReturnRequestManager({ orderId, orderItems, orderTotal, orderSta
                                   ...prev,
                                   [i]: { selected: e.target.checked, qty: prev[i]?.qty || item.quantity }
                                 }))}
-                                className="rounded"
+                                className="rounded-xs"
                               />
                               <Package className="h-4 w-4 text-muted-foreground" />
                               <span className="flex-1 text-sm">{item.name}</span>

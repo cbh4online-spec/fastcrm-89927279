@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useC2CBuyerOrders, useC2CSellerOrders, useUpdateOrderShipping, useConfirmDelivery } from "@/hooks/useC2COrders";
 import { Button } from "@/components/ui/button";
@@ -24,8 +24,8 @@ const statusConfig: Record<string, { icon: any; color: string; label: string }> 
 function OrderCard({ order, role, t, onShip, onConfirm, navigate }: any) {
   const listing = order.c2c_listings;
   const photos = listing?.photos as string[] | null;
-  const cfg = statusConfig[order.status] || statusConfig.pending;
-  const Icon = cfg.icon;
+  const cfg = statusConfig[order.status] || statusConfig["pending"];
+  const Icon = cfg!.icon;
 
   return (
     <div className="rounded-xl border bg-card p-4 space-y-3">
@@ -37,8 +37,8 @@ function OrderCard({ order, role, t, onShip, onConfirm, navigate }: any) {
           <h3 className="font-semibold text-sm truncate">{listing?.title || t('orderUnknownProduct')}</h3>
           <p className="text-lg font-bold">{order.total_price?.toFixed(2)} {order.currency}</p>
           <div className="flex items-center gap-1.5 mt-1">
-            <Icon className={`h-3.5 w-3.5 ${cfg.color}`} />
-            <span className={`text-xs font-medium ${cfg.color}`}>{t(cfg.label)}</span>
+            <Icon className={`h-3.5 w-3.5 ${cfg!.color}`} />
+            <span className={`text-xs font-medium ${cfg!.color}`}>{t(cfg!.label)}</span>
           </div>
         </div>
       </div>
@@ -87,7 +87,7 @@ function OrderCard({ order, role, t, onShip, onConfirm, navigate }: any) {
   );
 }
 
-function ShipForm({ onSubmit, t }: { onSubmit: (d: { trackingCode: string; trackingUrl?: string; shippingCarrier?: string }) => void; t: any }) {
+function ShipForm({ onSubmit, t }: { onSubmit: (d: { trackingCode: string; trackingUrl?: string | undefined; shippingCarrier?: string | undefined }) => void; t: any }) {
   const [trackingCode, setTrackingCode] = useState("");
   const [trackingUrl, setTrackingUrl] = useState("");
   const [carrier, setCarrier] = useState("");
@@ -126,7 +126,7 @@ export default function C2COrders() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b shadow-sm">
+      <header className="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b shadow-xs">
         <div className="container mx-auto px-4 py-3 flex items-center gap-4">
           <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard/c2c")}>
             <ArrowLeft className="h-5 w-5" />

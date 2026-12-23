@@ -27,8 +27,8 @@ interface ProductComparisonDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   products: Product[];
-  onAddToProposal?: (product: Product) => void;
-  currency?: string;
+  onAddToProposal?: ((product: Product) => void) | undefined;
+  currency?: string | undefined;
 }
 
 const SPEC_LABELS: Record<string, string> = {
@@ -61,7 +61,7 @@ function formatCurrency(value: number, currency = "EUR") {
 function extractNumericValue(value: string | undefined): number | null {
   if (!value) return null;
   const match = value.match(/(\d+(?:[.,]\d+)?)/);
-  return match ? parseFloat(match[1].replace(",", ".")) : null;
+  return match ? parseFloat(match[1]!.replace(",", ".")) : null;
 }
 
 function compareSpecs(
@@ -207,7 +207,7 @@ export function ProductComparisonDialog({
 
             {/* Margin Row */}
             <div
-              className="grid gap-4 py-2 items-center bg-muted/50 rounded"
+              className="grid gap-4 py-2 items-center bg-muted/50 rounded-xs"
               style={{ gridTemplateColumns: `180px repeat(${products.length}, 1fr)` }}
             >
               <div className="font-medium pl-2">Margem</div>
@@ -250,7 +250,7 @@ export function ProductComparisonDialog({
                     key={key}
                     className={`grid gap-4 py-2 items-center ${
                       rowIndex % 2 === 0 ? "bg-muted/30" : ""
-                    } rounded`}
+                    } rounded-xs`}
                     style={{
                       gridTemplateColumns: `180px repeat(${products.length}, 1fr)`,
                     }}

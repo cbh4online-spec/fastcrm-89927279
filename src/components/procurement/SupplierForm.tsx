@@ -167,7 +167,7 @@ export function SupplierForm({ open, onOpenChange, supplier, onSave }: SupplierF
                 <Label>Avaliação</Label>
                 <div className="flex gap-1 mt-1">
                   {[1, 2, 3, 4, 5].map((star) => (
-                    <button key={star} type="button" onClick={() => setForm({ ...form, rating: star })} className="focus:outline-none">
+                    <button key={star} type="button" onClick={() => setForm({ ...form, rating: star })} className="focus:outline-hidden">
                       <Star className={`h-5 w-5 ${star <= form.rating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground"}`} />
                     </button>
                   ))}
@@ -210,7 +210,7 @@ export function SupplierForm({ open, onOpenChange, supplier, onSave }: SupplierF
               </div>
               <div className="space-y-1 mt-2">
                 {form.platforms.map((p, i) => (
-                  <div key={i} className="flex items-center gap-2 text-sm bg-muted/50 rounded px-2 py-1">
+                  <div key={i} className="flex items-center gap-2 text-sm bg-muted/50 rounded-xs px-2 py-1">
                     <span className="font-medium">{p.name}</span>
                     {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="text-primary underline truncate max-w-[200px]">{p.url}</a>}
                     <X className="h-3 w-3 cursor-pointer ml-auto text-muted-foreground" onClick={() => removePlatform(i)} />

@@ -13,7 +13,7 @@ export interface ActionSuggestion {
   action: ActionType;
   reason: string;
   priority: "high" | "medium" | "low";
-  context?: string | null;
+  context?: string | null | undefined;
 }
 
 export interface OpportunityTrigger {
@@ -22,9 +22,9 @@ export interface OpportunityTrigger {
   reason: string;
   triggers: string[];
   prefillData: {
-    title?: string;
-    value?: number;
-    context?: string;
+    title?: string | undefined;
+    value?: number | undefined;
+    context?: string | undefined;
   };
 }
 
@@ -32,36 +32,36 @@ interface UseInboxActionSuggestionsProps {
   conversationId: string | null;
   messages: Message[] | undefined;
   leadData?: {
-    name?: string;
-    email?: string;
-    phone?: string;
-    status?: string;
-    source?: string;
-    tags?: string[];
-  };
+    name?: string | undefined;
+    email?: string | undefined;
+    phone?: string | undefined;
+    status?: string | undefined;
+    source?: string | undefined;
+    tags?: string[] | undefined;
+  } | undefined;
   opportunityData?: {
-    id?: string;
-    title?: string;
-    value?: number;
-    stage?: string;
-    status?: string;
-  };
+    id?: string | undefined;
+    title?: string | undefined;
+    value?: number | undefined;
+    stage?: string | undefined;
+    status?: string | undefined;
+  } | undefined;
   proposalData?: {
     count: number;
     hasAccepted: boolean;
     hasPending: boolean;
-  };
+  } | undefined;
   conversationData?: {
     channel: string;
     status: string;
-    assignedTo?: string;
-    hoursSinceLastMessage?: number;
-    temperature?: number;
-  };
+    assignedTo?: string | undefined;
+    hoursSinceLastMessage?: number | undefined;
+    temperature?: number | undefined;
+  } | undefined;
   companyData?: {
-    name?: string;
-    industry?: string;
-  };
+    name?: string | undefined;
+    industry?: string | undefined;
+  } | undefined;
 }
 
 export function useInboxActionSuggestions({

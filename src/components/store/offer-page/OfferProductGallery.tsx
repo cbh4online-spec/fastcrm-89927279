@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   images: string[];
-  videoUrl?: string | null;
+  videoUrl?: string | null | undefined;
   productName: string;
-  promoLabel?: string;
+  promoLabel?: string | undefined;
 }
 
 export function OfferProductGallery({ images, videoUrl, productName, promoLabel }: Props) {
@@ -47,7 +47,7 @@ export function OfferProductGallery({ images, videoUrl, productName, promoLabel 
               type="button"
               aria-label="Imagem anterior"
               onClick={prev}
-              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 shadow-sm hover:bg-background"
+              className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 shadow-xs hover:bg-background"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -55,7 +55,7 @@ export function OfferProductGallery({ images, videoUrl, productName, promoLabel 
               type="button"
               aria-label="Imagem seguinte"
               onClick={next}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 shadow-sm hover:bg-background"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-background/80 p-2 shadow-xs hover:bg-background"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

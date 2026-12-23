@@ -43,7 +43,7 @@ function useCreateCallTask(related: { type: "contact" | "lead"; id: string }) {
   };
 }
 
-export function CloudtalkCallHistory({ contactId, leadId }: { contactId?: string; leadId?: string }) {
+export function CloudtalkCallHistory({ contactId, leadId }: { contactId?: string | undefined; leadId?: string | undefined }) {
   const { moduleActive, status } = useCloudtalk();
   const calls = useCloudtalkCalls({ contactId, leadId });
   const generate = useGenerateCallSummary();
@@ -61,7 +61,7 @@ export function CloudtalkCallHistory({ contactId, leadId }: { contactId?: string
   };
 
   return (
-    <Card className="border-0 shadow-sm">
+    <Card className="border-0 shadow-xs">
       <CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-muted-foreground">Chamadas CloudTalk</CardTitle></CardHeader>
       <CardContent className="space-y-3">
         {calls.isLoading && <p className="text-xs text-muted-foreground">A carregar…</p>}

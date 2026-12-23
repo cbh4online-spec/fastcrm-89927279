@@ -5,12 +5,12 @@ import { useFastCRMDeepLink } from '@/hooks/useFastCRMDeepLink';
 
 interface FastCRMDeepLinkProps {
   targetPath: string;
-  moduleId?: string;
+  moduleId?: string | undefined;
   children: ReactNode;
-  variant?: ButtonProps['variant'];
-  size?: ButtonProps['size'];
-  className?: string;
-  fallbackBehavior?: 'navigate' | 'login';
+  variant?: ButtonProps['variant'] | undefined;
+  size?: ButtonProps['size'] | undefined;
+  className?: string | undefined;
+  fallbackBehavior?: 'navigate' | 'login' | undefined;
 }
 
 export function FastCRMDeepLink({

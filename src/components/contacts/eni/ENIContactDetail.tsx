@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useContacts } from "@/hooks/useContacts";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -72,7 +72,7 @@ export function ENIContactDetail() {
       
       // If updating commercial history fields, also update the tracking timestamp
       if (commercialHistoryFields.includes(field)) {
-        updateData.commercial_history_updated_at = new Date().toISOString();
+        updateData["commercial_history_updated_at"] = new Date().toISOString();
       }
       
       await updateContact.mutateAsync(updateData as { id: string });
@@ -89,14 +89,14 @@ export function ENIContactDetail() {
     const updateData: Record<string, unknown> = { id: contact.id };
 
     // Only update fields that are empty
-    if (data.company_name && !contact.name) updateData.name = data.company_name;
-    if (data.address && !contact.address) updateData.address = data.address;
-    if (data.city && !contact.city) updateData.city = data.city;
-    if (data.postal_code && !contact.postal_code) updateData.postal_code = data.postal_code;
-    if (data.email && !contact.email) updateData.email = data.email;
-    if (data.phone && !contact.phone) updateData.phone = data.phone;
-    if (data.cae_codes?.[0] && !contact.cae_code) updateData.cae_code = data.cae_codes[0];
-    if (data.cae_description && !contact.cae_description) updateData.cae_description = data.cae_description;
+    if (data.company_name && !contact.name) updateData["name"] = data.company_name;
+    if (data.address && !contact.address) updateData["address"] = data.address;
+    if (data.city && !contact.city) updateData["city"] = data.city;
+    if (data.postal_code && !contact.postal_code) updateData["postal_code"] = data.postal_code;
+    if (data.email && !contact.email) updateData["email"] = data.email;
+    if (data.phone && !contact.phone) updateData["phone"] = data.phone;
+    if (data.cae_codes?.[0] && !contact.cae_code) updateData["cae_code"] = data.cae_codes[0];
+    if (data.cae_description && !contact.cae_description) updateData["cae_description"] = data.cae_description;
 
     // Only update if we have new data
     if (Object.keys(updateData).length > 1) {
@@ -300,7 +300,7 @@ export function ENIContactDetail() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <CommercialProfileSection 
               contact={contact} 
-              onFieldChange={handleFieldChange}
+              onFieldChange={handleFieldChange as never}
             />
             <FinancialSection 
               contact={contact} 

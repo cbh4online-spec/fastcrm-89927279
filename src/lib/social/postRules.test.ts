@@ -84,7 +84,7 @@ describe("validatePostDraft", () => {
   });
 
   it("as mensagens são em português", () => {
-    expect(validatePostDraft(draft({ targets: [] }))[0].message).toBe("Escolha pelo menos um destino: Facebook ou Instagram.");
+    expect(validatePostDraft(draft({ targets: [] }))[0]!.message).toBe("Escolha pelo menos um destino: Facebook ou Instagram.");
   });
 });
 

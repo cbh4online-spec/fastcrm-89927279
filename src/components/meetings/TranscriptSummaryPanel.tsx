@@ -14,7 +14,7 @@ interface Props {
 export function TranscriptSummaryPanel({ recording }: Props) {
   const { t } = useTranslation("meetings");
   const [open, setOpen] = useState(true);
-  const actionItems = (recording.ai_action_items || []) as Array<{ title: string; assignee?: string }>;
+  const actionItems = (recording.ai_action_items || []) as Array<{ title: string; assignee?: string | undefined }>;
   const topics = (recording.ai_topics || []) as string[];
 
   if (!recording.ai_summary && topics.length === 0 && actionItems.length === 0) return null;

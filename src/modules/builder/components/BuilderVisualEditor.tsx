@@ -28,12 +28,12 @@ interface Props {
   onSelect: (sel: VisualSelection | null) => void;
   onPatch: (patch: BuilderPatch) => void;
   /** Acções da barra flutuante da secção seleccionada. */
-  onSectionAction?: (action: SectionAction, bid: string) => void;
+  onSectionAction?: ((action: SectionAction, bid: string) => void) | undefined;
   /** Largou-se um bloco no canvas, na posição indicada. */
-  onDropBlock?: (targetBid: string | null, position: DropPosition) => void;
+  onDropBlock?: ((targetBid: string | null, position: DropPosition) => void) | undefined;
   /** Está a decorrer um arrasto vindo da biblioteca de blocos. */
-  dragActive?: boolean;
-  className?: string;
+  dragActive?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /**
@@ -71,7 +71,7 @@ export function BuilderVisualEditor({
   // Recebe mensagens do iframe
   useEffect(() => {
     const handler = (e: MessageEvent) => {
-      const data = e.data as { __builder?: boolean; kind?: string; [k: string]: unknown };
+      const data = e.data as { __builder?: boolean | undefined; kind?: string | undefined; [k: string]: unknown };
       if (!data || !data.__builder) return;
       if (data.kind === "ready") {
         // re-aplicar selecção se ainda válida
@@ -82,22 +82,22 @@ export function BuilderVisualEditor({
           );
         }
       } else if (data.kind === "select") {
-        lastSelectedBid.current = String(data.bid);
+        lastSelectedBid.current = String(data["bid"]);
         onSelect({
-          bid: String(data.bid),
-          tag: String(data.tag),
-          attrs: (data.attrs as Record<string, string>) || {},
-          computed: (data.computed as Record<string, string>) || {},
-          text: (data.text as string | null) ?? null,
+          bid: String(data["bid"]),
+          tag: String(data["tag"]),
+          attrs: (data["attrs"] as Record<string, string>) || {},
+          computed: (data["computed"] as Record<string, string>) || {},
+          text: (data["text"] as string | null) ?? null,
         });
       } else if (data.kind === "patch") {
-        onPatch(data.patch as BuilderPatch);
+        onPatch(data["patch"] as BuilderPatch);
       } else if (data.kind === "action") {
-        onSectionAction?.(data.action as SectionAction, String(data.bid));
+        onSectionAction?.(data["action"] as SectionAction, String(data["bid"]));
       } else if (data.kind === "drop") {
         onDropBlock?.(
-          (data.bid as string | null) ?? null,
-          (data.position as DropPosition) ?? "append",
+          (data["bid"] as string | null) ?? null,
+          (data["position"] as DropPosition) ?? "append",
         );
       }
     };
@@ -127,7 +127,7 @@ export function BuilderVisualEditor({
 
   return (
     <div className={cn("flex flex-col h-full bg-muted/30 rounded-lg border", className)}>
-      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/60 backdrop-blur">
+      <div className="flex items-center justify-between gap-2 px-3 py-2 border-b bg-background/60 backdrop-blur-sm">
         <div className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
           <MousePointerClick className="h-3.5 w-3.5" />
           Canvas{" "}

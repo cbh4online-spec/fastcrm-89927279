@@ -1,4 +1,4 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { OrderNoteDetail } from "@/components/order-notes/OrderNoteDetail";
 import { Button } from "@/components/ui/button";

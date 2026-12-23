@@ -53,7 +53,7 @@ export function AgentsTab({ searchValue }: AgentsTabProps) {
     if (!acc[agent.channel]) {
       acc[agent.channel] = [];
     }
-    acc[agent.channel].push(agent);
+    acc[agent.channel]!.push(agent);
     return acc;
   }, {} as Record<string, AIChannelAgent[]>);
 

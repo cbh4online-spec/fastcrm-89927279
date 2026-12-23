@@ -232,7 +232,7 @@ export function useTopSellers(workspaceId: string | undefined) {
 }
 
 /** Calculate trending score for a listing */
-export function getTrendingScore(listing: { views_count: number; created_at: string; is_featured?: boolean }) {
+export function getTrendingScore(listing: { views_count: number; created_at: string; is_featured?: boolean | undefined }) {
   const daysSinceCreated = (Date.now() - new Date(listing.created_at).getTime()) / (1000 * 60 * 60 * 24);
   const recencyBonus = Math.max(0, 14 - daysSinceCreated) * 3;
   const featuredBonus = listing.is_featured ? 20 : 0;

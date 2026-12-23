@@ -7,12 +7,12 @@ import { useTranslation } from "react-i18next";
 import { useSecurityDocuments } from "@/hooks/security/useSecurityDocuments";
 import { useSecuritySystems } from "@/hooks/security/useSecuritySystems";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultSystemId?: string;
+  defaultSystemId?: string | undefined;
 }
 
 export function SecurityDocumentCreateDialog({ open, onOpenChange, defaultSystemId }: Props) {
@@ -74,11 +74,11 @@ export function SecurityDocumentCreateDialog({ open, onOpenChange, defaultSystem
 
     // Enrich with client fiscal data
     if (client) {
-      source_data_json.client_name = client.name;
-      source_data_json.client_nif = client.nif;
-      source_data_json.client_type = client.client_type;
-      source_data_json.client_fiscal_address = client.fiscal_address;
-      source_data_json.client_email = client.email;
+      source_data_json["client_name"] = client.name;
+      source_data_json["client_nif"] = client.nif;
+      source_data_json["client_type"] = client.client_type;
+      source_data_json["client_fiscal_address"] = client.fiscal_address;
+      source_data_json["client_email"] = client.email;
     }
 
     createDocument.mutate(

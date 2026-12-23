@@ -20,7 +20,12 @@ interface Props {
 }
 
 /** Edição do endereço público (slug) do produto na loja online. */
-export function ProductStoreSlugCard({ productId, productName, storeSlug, currentSlug }: Props) {
+export function ProductStoreSlugCard({
+  productId,
+  productName,
+  storeSlug,
+  currentSlug,
+}: Props) {
   const qc = useQueryClient();
   const [value, setValue] = useState(currentSlug || toSlug(productName || ""));
 
@@ -35,7 +40,8 @@ export function ProductStoreSlugCard({ productId, productName, storeSlug, curren
         .select("store_slug")
         .maybeSingle();
       if (error) {
-        if (error.code === "23505") throw new Error("Já existe um produto com este endereço nesta loja");
+        if (error.code === "23505")
+          throw new Error("Já existe um produto com este endereço nesta loja");
         throw error;
       }
       return data?.store_slug as string;
@@ -69,9 +75,18 @@ export function ProductStoreSlugCard({ productId, productName, storeSlug, curren
             />
             <Button
               onClick={() => save.mutate(value)}
-              disabled={save.isPending || !toSlug(value) || toSlug(value) === currentSlug}
+              disabled={
+                save.isPending ||
+                !toSlug(value) ||
+                toSlug(value) === currentSlug
+              }
             >
-              {save.isPending && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" aria-hidden="true" />}
+              {save.isPending && (
+                <Loader2
+                  className="mr-1.5 h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                />
+              )}
               Guardar
             </Button>
           </div>
@@ -81,8 +96,9 @@ export function ProductStoreSlugCard({ productId, productName, storeSlug, curren
         <Alert>
           <Info className="h-4 w-4" aria-hidden="true" />
           <AlertDescription className="text-xs">
-            Alterar o endereço muda o URL público. Os endereços antigos com o identificador técnico continuam a
-            funcionar e reencaminham automaticamente, mas ligações partilhadas com o slug anterior deixam de abrir.
+            Alterar o endereço muda o URL público. As ligações já partilhadas
+            com o endereço anterior continuam a funcionar e reencaminham para o
+            novo.
           </AlertDescription>
         </Alert>
       </div>

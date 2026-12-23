@@ -54,7 +54,7 @@ type PriceTableFormData = z.infer<typeof priceTableSchema>;
 interface PriceTableDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  table?: PriceTable | null;
+  table?: PriceTable | null | undefined;
 }
 
 export function PriceTableDialog({ open, onOpenChange, table }: PriceTableDialogProps) {

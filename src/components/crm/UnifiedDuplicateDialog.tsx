@@ -89,11 +89,11 @@ interface GenericGroup {
 interface GenericItem {
   id: string;
   name: string;
-  email?: string | null;
-  phone?: string | null;
-  company?: string | null;
-  website?: string | null;
-  tax_id?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  company?: string | null | undefined;
+  website?: string | null | undefined;
+  tax_id?: string | null | undefined;
   created_at: string;
   relatedCounts: Record<string, number>;
 }
@@ -153,7 +153,7 @@ function DuplicateGroupCard({
           <div className="flex items-center gap-2">
             <config.icon className="w-4 h-4 text-muted-foreground" />
             <span className="font-medium">{group.items[0]?.name}</span>
-            <Badge className={cn("text-xs", matchTypeColors[group.matchType] || matchTypeColors.name_similarity)}>
+            <Badge className={cn("text-xs", matchTypeColors[group.matchType] || matchTypeColors["name_similarity"])}>
               {(matchTypeLabels[group.matchType] || (() => group.matchType))(group.similarity)}
             </Badge>
           </div>

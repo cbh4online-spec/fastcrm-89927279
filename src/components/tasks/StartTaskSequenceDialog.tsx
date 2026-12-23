@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarIcon, Loader2, Workflow } from "lucide-react";
 import { format } from "date-fns";
@@ -23,7 +23,7 @@ import { chunk, invalidateTaskQueries, isPermissionError, isFutureSequenceStart,
 import { isSequenceAutomaticHourValid } from "@/lib/tasks/taskSequenceEditor";
 
 const BATCH = 200;
-interface Props { open: boolean; onOpenChange: (open: boolean) => void; leads: { id: string; name: string }[]; onFinished?: () => void }
+interface Props { open: boolean; onOpenChange: (open: boolean) => void; leads: { id: string; name: string }[]; onFinished?: (() => void) | undefined }
 interface Summary { created: number; skipped: number; otherSkipped: number; failed: boolean; permission: boolean }
 
 export function StartTaskSequenceDialog({ open, onOpenChange, leads, onFinished }: Props) {
@@ -93,7 +93,7 @@ export function StartTaskSequenceDialog({ open, onOpenChange, leads, onFinished 
         if (!wanted.length) continue;
         const r = await workspaceClient.rpc("task_sequence_enroll", { p_workspace_id: currentWorkspace.id, p_sequence_id: sequenceId, p_related_type: "lead", p_related_ids: wanted, p_first_due_at: lisbonWallTimeToIso(ymd, time) });
         if (r.error) throw r.error;
-        const result = (r.data ?? {}) as { created?: number; skipped?: number; created_task_ids?: string[]; skipped_related_ids?: string[] };
+        const result = (r.data ?? {}) as { created?: number | undefined; skipped?: number | undefined; created_task_ids?: string[] | undefined; skipped_related_ids?: string[] | undefined };
         created += Number(result.created ?? 0);
         otherSkipped += Number(result.skipped ?? 0);
         invalidateTaskQueries(queryClient, currentWorkspace.id);

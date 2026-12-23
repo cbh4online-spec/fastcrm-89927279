@@ -110,18 +110,18 @@ export function CalendarHeatmapView({ events, calendars, currentDate }: Calendar
         for (let j = i + 1; j < dayEvents.length; j++) {
           const a = dayEvents[i];
           const b = dayEvents[j];
-          const aStart = new Date(a.start_time);
-          const aEnd = new Date(a.end_time);
-          const bStart = new Date(b.start_time);
-          const bEnd = new Date(b.end_time);
+          const aStart = new Date(a!.start_time);
+          const aEnd = new Date(a!.end_time);
+          const bStart = new Date(b!.start_time);
+          const bEnd = new Date(b!.end_time);
 
           if (aStart < bEnd && aEnd > bStart) {
             const existing = conflictList.find(c => format(c.day, 'yyyy-MM-dd') === format(day, 'yyyy-MM-dd'));
             if (existing) {
-              if (!existing.events.find(e => e.id === a.id)) existing.events.push(a);
-              if (!existing.events.find(e => e.id === b.id)) existing.events.push(b);
+              if (!existing.events.find(e => e.id === a!.id)) existing.events.push(a!);
+              if (!existing.events.find(e => e.id === b!.id)) existing.events.push(b!);
             } else {
-              conflictList.push({ day, events: [a, b] });
+              conflictList.push({ day, events: [a!, b!] });
             }
           }
         }
@@ -146,7 +146,7 @@ export function CalendarHeatmapView({ events, calendars, currentDate }: Calendar
               { color: 'bg-red-300 dark:bg-red-900/50', label: 'Muito ocupado' },
             ].map(({ color, label }) => (
               <div key={label} className="flex items-center gap-1">
-                <div className={cn("w-4 h-4 rounded", color)} />
+                <div className={cn("w-4 h-4 rounded-xs", color)} />
                 <span className="text-xs text-muted-foreground">{label}</span>
               </div>
             ))}
@@ -174,7 +174,7 @@ export function CalendarHeatmapView({ events, calendars, currentDate }: Calendar
                 </div>
                 <div className="text-lg font-semibold">{format(day, 'd')}</div>
                 <div className="text-xs text-muted-foreground mt-1">
-                  {dailyTotals[i].count} eventos • {dailyTotals[i].hours}h
+                  {dailyTotals[i]!.count} eventos • {dailyTotals[i]!.hours}h
                 </div>
               </div>
             ))}

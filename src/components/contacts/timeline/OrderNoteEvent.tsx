@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
@@ -11,12 +11,12 @@ interface OrderNoteEventProps {
     order_number: string;
     status: string;
     total_gross: number;
-    submitted_at?: string | null;
+    submitted_at?: string | null | undefined;
     created_at: string;
-    installment_requested?: boolean;
-    installment_count?: number;
+    installment_requested?: boolean | undefined;
+    installment_count?: number | undefined;
   };
-  showLink?: boolean;
+  showLink?: boolean | undefined;
 }
 
 export function OrderNoteEvent({ order, showLink = true }: OrderNoteEventProps) {

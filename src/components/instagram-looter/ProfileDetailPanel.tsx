@@ -22,16 +22,16 @@ interface ProfileDetailPanelProps {
 
 interface ProfileData {
   username: string;
-  full_name?: string;
-  biography?: string;
-  external_url?: string;
-  profile_pic_url?: string;
-  follower_count?: number;
-  following_count?: number;
-  media_count?: number;
-  is_business_account?: boolean;
-  is_verified?: boolean;
-  category?: string;
+  full_name?: string | undefined;
+  biography?: string | undefined;
+  external_url?: string | undefined;
+  profile_pic_url?: string | undefined;
+  follower_count?: number | undefined;
+  following_count?: number | undefined;
+  media_count?: number | undefined;
+  is_business_account?: boolean | undefined;
+  is_verified?: boolean | undefined;
+  category?: string | undefined;
 }
 
 interface AIInsight {

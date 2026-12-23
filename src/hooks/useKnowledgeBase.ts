@@ -221,13 +221,13 @@ export function useKnowledgeBase() {
         .from('knowledge_bases')
         .insert({
           workspace_id: currentWorkspace.id,
-          name: data.name,
+          name: data.name!,
           description: data.description,
           type: data.type || 'general',
           is_active: data.isActive ?? true,
           allowed_channels: data.allowedChannels || ['inbox', 'chat', 'email'],
           created_by: user.id
-        })
+        } as never)
         .select()
         .single();
 
@@ -254,7 +254,7 @@ export function useKnowledgeBase() {
   };
 
   // Add source to knowledge base
-  const addSource = async (knowledgeBaseId: string, sourceType: string, data: { url?: string; content?: string; filePath?: string; fileName?: string; mimeType?: string }) => {
+  const addSource = async (knowledgeBaseId: string, sourceType: string, data: { url?: string | undefined; content?: string | undefined; filePath?: string | undefined; fileName?: string | undefined; mimeType?: string | undefined }) => {
     if (!currentWorkspace?.id || !user?.id) return null;
 
     try {
@@ -269,7 +269,7 @@ export function useKnowledgeBase() {
           original_content: data.content,
           processing_status: 'pending',
           created_by: user.id
-        })
+        } as never)
         .select()
         .single();
 
@@ -383,7 +383,7 @@ export function useKnowledgeBase() {
   };
 
   // Process source with AI
-  const processSource = async (sourceId: string, sourceType: string, data: { url?: string; content?: string }) => {
+  const processSource = async (sourceId: string, sourceType: string, data: { url?: string | undefined; content?: string | undefined }) => {
     try {
       const { data: source } = await supabase
         .from('knowledge_sources')
@@ -394,7 +394,7 @@ export function useKnowledgeBase() {
       const { data: kb } = await supabase
         .from('knowledge_bases')
         .select('type')
-        .eq('id', source?.knowledge_base_id)
+        .eq('id', source?.knowledge_base_id!)
         .single();
 
       const { data: result, error } = await supabase.functions.invoke('knowledge-process', {
@@ -464,14 +464,14 @@ export function useKnowledgeBase() {
           knowledge_base_id: knowledgeBaseId,
           workspace_id: currentWorkspace.id,
           entry_type: data.entryType || 'content',
-          title: data.title,
+          title: data.title!,
           question: data.question,
-          content: data.content,
+          content: data.content!,
           summary: data.summary,
           keywords: data.keywords,
           status: 'draft',
           created_by: user.id
-        })
+        } as never)
         .select()
         .single();
 
@@ -552,7 +552,7 @@ export function useKnowledgeBase() {
           summary: data.summary,
           keywords: data.keywords,
           updated_at: new Date().toISOString()
-        })
+        } as never)
         .eq('id', entryId);
 
       if (error) throw error;
@@ -719,7 +719,7 @@ export function useKnowledgeBase() {
   const semanticSearch = useCallback(async (
     query: string,
     knowledgeBaseId?: string,
-    options?: { threshold?: number; limit?: number; status?: string }
+    options?: { threshold?: number | undefined; limit?: number | undefined; status?: string | undefined }
   ): Promise<KnowledgeEntry[]> => {
     if (!currentWorkspace?.id || !query.trim()) return [];
 
@@ -762,7 +762,7 @@ export function useKnowledgeBase() {
   const queryKnowledge = async (
     query: string, 
     context: string, 
-    options?: { personaId?: string; knowledgeBaseIds?: string[] }
+    options?: { personaId?: string | undefined; knowledgeBaseIds?: string[] | undefined }
   ): Promise<AIResponse | null> => {
     if (!currentWorkspace?.id) return null;
 
@@ -826,7 +826,7 @@ export function useKnowledgeBase() {
         response_source: result.responseSource,
         confidence_score: result.confidence,
         response_time_ms: result.responseTimeMs
-      });
+      } as never);
 
       return result;
     } catch (error) {
@@ -844,9 +844,9 @@ export function useKnowledgeBase() {
         .from('ai_personas')
         .insert({
           workspace_id: currentWorkspace.id,
-          name: data.name,
+          name: data.name!,
           description: data.description,
-          persona_type: data.personaType,
+          persona_type: data.personaType!,
           tone_of_voice: data.toneOfVoice || 'empático',
           technical_depth: data.technicalDepth || 'medium',
           language_style: data.languageStyle || 'conversational',
@@ -855,7 +855,7 @@ export function useKnowledgeBase() {
           knowledge_base_ids: data.knowledgeBaseIds,
           is_active: true,
           created_by: user.id
-        })
+        } as never)
         .select()
         .single();
 
@@ -888,22 +888,22 @@ export function useKnowledgeBase() {
     try {
       const updateData: Record<string, unknown> = {};
       
-      if (data.name !== undefined) updateData.name = data.name;
-      if (data.description !== undefined) updateData.description = data.description;
-      if (data.personaType !== undefined) updateData.persona_type = data.personaType;
-      if (data.toneOfVoice !== undefined) updateData.tone_of_voice = data.toneOfVoice;
-      if (data.technicalDepth !== undefined) updateData.technical_depth = data.technicalDepth;
-      if (data.languageStyle !== undefined) updateData.language_style = data.languageStyle;
-      if (data.systemPrompt !== undefined) updateData.system_prompt = data.systemPrompt;
-      if (data.limitations !== undefined) updateData.limitations = data.limitations;
-      if (data.knowledgeBaseIds !== undefined) updateData.knowledge_base_ids = data.knowledgeBaseIds;
-      if (data.isActive !== undefined) updateData.is_active = data.isActive;
+      if (data.name !== undefined) updateData["name"] = data.name;
+      if (data.description !== undefined) updateData["description"] = data.description;
+      if (data.personaType !== undefined) updateData["persona_type"] = data.personaType;
+      if (data.toneOfVoice !== undefined) updateData["tone_of_voice"] = data.toneOfVoice;
+      if (data.technicalDepth !== undefined) updateData["technical_depth"] = data.technicalDepth;
+      if (data.languageStyle !== undefined) updateData["language_style"] = data.languageStyle;
+      if (data.systemPrompt !== undefined) updateData["system_prompt"] = data.systemPrompt;
+      if (data.limitations !== undefined) updateData["limitations"] = data.limitations;
+      if (data.knowledgeBaseIds !== undefined) updateData["knowledge_base_ids"] = data.knowledgeBaseIds;
+      if (data.isActive !== undefined) updateData["is_active"] = data.isActive;
       
-      updateData.updated_at = new Date().toISOString();
+      updateData["updated_at"] = new Date().toISOString();
 
       const { data: persona, error } = await supabase
         .from('ai_personas')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', personaId)
         .eq('workspace_id', currentWorkspace.id)
         .select()

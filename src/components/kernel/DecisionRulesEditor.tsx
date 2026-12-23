@@ -21,7 +21,7 @@ const EXECUTION_MODES = [
 ];
 
 interface RuleFormState {
-  id?: string;
+  id?: string | undefined;
   name: string;
   description: string;
   trigger_event_type: string;

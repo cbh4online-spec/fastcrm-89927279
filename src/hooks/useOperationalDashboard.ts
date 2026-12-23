@@ -55,7 +55,7 @@ export interface AIInsight {
   description: string;
   actionLabel: string;
   actionRoute: string;
-  entityName?: string;
+  entityName?: string | undefined;
 }
 
 export interface NextAction {
@@ -74,7 +74,7 @@ export interface DashboardAIResponse {
   nextActions: NextAction[];
   efficiencyMetrics: {
     timeSavedHours: number;
-    responseImprovement?: string;
+    responseImprovement?: string | undefined;
   };
 }
 
@@ -167,7 +167,7 @@ export function useOperationalDashboard() {
     return {
       totalValue: stageData.reduce((sum, s) => sum + s.value, 0),
       opportunityCount: stageData.reduce((sum, s) => sum + s.count, 0),
-      mostCongestedStage: mostCongested?.count > 0 ? { name: mostCongested.name, count: mostCongested.count } : null,
+      mostCongestedStage: mostCongested && mostCongested.count > 0 ? { name: mostCongested.name, count: mostCongested.count } : null,
       stages: stageData,
     };
   }, [stages, opportunities]);
@@ -184,7 +184,7 @@ export function useOperationalDashboard() {
   }, [kpis]);
 
   const userName = useMemo(() => {
-    return user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Utilizador";
+    return user?.user_metadata?.["full_name"] || user?.email?.split("@")[0] || "Utilizador";
   }, [user]);
 
   const recentLeadNames = useMemo(() => {

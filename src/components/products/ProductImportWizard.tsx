@@ -25,6 +25,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import Papa from "papaparse";
+import { importedImageRows, parseProductImages, suggestImageField } from "../../../supabase/functions/_shared/productImportImages";
 
 interface Props {
   open: boolean;
@@ -46,6 +47,8 @@ const TARGET_FIELDS = [
   { value: "skip", label: "— Ignorar —" },
   { value: "name", label: "Nome *", required: true },
   { value: "sku", label: "SKU" },
+  { value: "image_url", label: "Imagem principal (URL)" },
+  { value: "image_details", label: "Imagens de detalhe (JSON ou URLs)" },
   { value: "category", label: "Categoria" },
   { value: "base_price", label: "Preço" },
   { value: "direct_cost", label: "Custo Direto" },
@@ -69,10 +72,10 @@ const AUTO_MAP: Record<string, string> = {
   iva: "tax_rate_estimate_pct", "taxa iva": "tax_rate_estimate_pct", tax: "tax_rate_estimate_pct",
 };
 
-function autoDetectMapping(headers: string[]): ColumnMapping[] {
+function autoDetectMapping(headers: string[], rows: ParsedRow[]): ColumnMapping[] {
   return headers.map(h => {
     const normalized = h.toLowerCase().trim();
-    const target = AUTO_MAP[normalized] || "skip";
+    const target = AUTO_MAP[normalized] || suggestImageField(h, rows.slice(0, 5).map(row => row[h]) as never) || "skip";
     return { source: h, target };
   });
 }
@@ -136,7 +139,7 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
   const [rows, setRows] = useState<ParsedRow[]>([]);
   const [mappings, setMappings] = useState<ColumnMapping[]>([]);
   const [importProgress, setImportProgress] = useState(0);
-  const [importResult, setImportResult] = useState<{ inserted: number; errors: number } | null>(null);
+  const [importResult, setImportResult] = useState<{ inserted: number; errors: number; imageErrors: number } | null>(null);
   const [validationErrors, setValidationErrors] = useState<ValidationError[]>([]);
 
   const reset = useCallback(() => {
@@ -164,7 +167,7 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
         if (result.meta.fields && result.data.length > 0) {
           setHeaders(result.meta.fields);
           setRows(result.data);
-          setMappings(autoDetectMapping(result.meta.fields));
+          setMappings(autoDetectMapping(result.meta.fields, result.data));
           setStep("mapping");
         } else {
           toast.error("Ficheiro vazio ou sem colunas válidas");
@@ -192,12 +195,12 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
           const obj: ParsedRow = {};
           row.eachCell((cell, colNumber) => {
             const h = colHeaders[colNumber - 1];
-            if (h) obj[h] = String(cell.value ?? "");
+            if (h) obj[h] = cell.hyperlink || String(cell.value ?? "");
           });
           if (Object.values(obj).some(v => v.trim())) parsedRows.push(obj);
         });
         setRows(parsedRows);
-        setMappings(autoDetectMapping(colHeaders.filter(Boolean)));
+        setMappings(autoDetectMapping(colHeaders.filter(Boolean), parsedRows));
         setStep("mapping");
       } else {
         toast.error("Formato não suportado. Use CSV ou Excel (.xlsx)");
@@ -232,6 +235,7 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
     const BATCH_SIZE = 100;
     let inserted = 0;
     let errors = 0;
+    let imageErrors = 0;
 
     for (let i = 0; i < valid.length; i += BATCH_SIZE) {
       const batch = valid.slice(i, i + BATCH_SIZE);
@@ -244,30 +248,48 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
           billing_type: "one_time",
           currency: "EUR",
         };
+        const mainImages: string[] = [];
+        const detailImages: string[] = [];
         mappings.forEach(m => {
           if (m.target === "skip") return;
           const val = row[m.source]?.trim();
           if (!val) return;
-          if (m.target === "base_price" || m.target === "direct_cost" || m.target === "tax_rate_estimate_pct") {
+          if (m.target === "image_url") mainImages.push(val);
+          else if (m.target === "image_details") detailImages.push(val);
+          else if (m.target === "base_price" || m.target === "direct_cost" || m.target === "tax_rate_estimate_pct") {
             record[m.target] = parseFloat(val.replace(",", ".")) || 0;
           } else {
             record[m.target] = val;
           }
         });
+        const images = parseProductImages(mainImages, detailImages);
+        if (images.length) record["images"] = images;
         return record;
       });
 
-      const { error } = await supabase.from("products").insert(records as any);
+      // Use returned IDs and arrays, so a missing SKU or reordered response cannot mix products.
+      const withImages = records.some(record => record["images"]?.length);
+      const insert = supabase.from("products").insert(records as any);
+      const { data, error } = withImages ? await insert.select("id, images") : await insert;
       if (error) {
         errors += batch.length;
         console.warn("Import batch error:", error);
       } else {
         inserted += batch.length;
+        const gallery = (data ?? []).flatMap(product =>
+          importedImageRows(currentWorkspace.id, { id: product.id }, product.images ?? [])
+        );
+        if (gallery.length) {
+          const result = await supabase.from("product_images").upsert(gallery, {
+            onConflict: "product_id,url", ignoreDuplicates: true,
+          });
+          if (result.error) imageErrors += gallery.length;
+        }
       }
       setImportProgress(Math.round(((i + batch.length) / valid.length) * 100));
     }
 
-    setImportResult({ inserted, errors });
+    setImportResult({ inserted, errors, imageErrors });
     setStep("done");
     queryClient.invalidateQueries({ queryKey: ["products"] });
   }, [rows, mappings, currentWorkspace, user, queryClient]);
@@ -323,7 +345,7 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
                 {mappings.map(m => (
                   <div key={m.source} className="flex items-center gap-3">
                     <span className="text-sm font-medium min-w-[140px] truncate">{m.source}</span>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                    <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
                     <Select value={m.target} onValueChange={val => updateMapping(m.source, val)}>
                       <SelectTrigger className="w-[200px]">
                         <SelectValue />
@@ -337,8 +359,10 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
                       </SelectContent>
                     </Select>
                     {m.target !== "skip" && (
-                      <Badge variant="outline" className="text-[10px]">
-                        Ex: {rows[0]?.[m.source] || "—"}
+                      <Badge variant="outline" className="text-[10px] max-w-[210px] truncate">
+                        {m.target === "image_url" || m.target === "image_details"
+                          ? "Imagens na 1.ª linha · " + parseProductImages([rows[0]?.[m.source]]).length
+                          : "Exemplo · " + (rows[0]?.[m.source] || "—")}
                       </Badge>
                     )}
                   </div>
@@ -394,7 +418,9 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
                           <TableCell className="text-xs text-muted-foreground">{i + 1}</TableCell>
                           {mappings.filter(m => m.target !== "skip").map(m => (
                             <TableCell key={m.source} className="text-xs max-w-[150px] truncate">
-                              {row[m.source] || "—"}
+                              {m.target === "image_url" || m.target === "image_details"
+                                ? parseProductImages([row[m.source]]).length
+                                : row[m.source] || "—"}
                             </TableCell>
                           ))}
                         </TableRow>
@@ -437,11 +463,14 @@ export function ProductImportWizard({ open, onOpenChange }: Props) {
                   <Badge variant="destructive">{importResult.errors} falharam</Badge>
                 )}
               </div>
+              {importResult.imageErrors > 0 && (
+                <p className="text-destructive">{importResult.imageErrors} imagens por sincronizar com a galeria.</p>
+              )}
             </div>
           )}
         </div>
 
-        <DialogFooter className="flex-shrink-0">
+        <DialogFooter className="shrink-0">
           {step === "mapping" && (
             <>
               <Button variant="outline" onClick={() => setStep("upload")}>

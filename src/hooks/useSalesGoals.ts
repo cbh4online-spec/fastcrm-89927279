@@ -27,10 +27,10 @@ export interface CreateSalesGoalInput {
 
 export interface UpdateSalesGoalInput {
   id: string;
-  leads_target?: number;
-  proposals_target?: number;
-  opportunities_target?: number;
-  revenue_target?: number;
+  leads_target?: number | undefined;
+  proposals_target?: number | undefined;
+  opportunities_target?: number | undefined;
+  revenue_target?: number | undefined;
 }
 
 export function useSalesGoals() {
@@ -119,7 +119,7 @@ export function useUpdateSalesGoal() {
 
       const { data, error } = await supabase
         .from("sales_goals")
-        .update(updates)
+        .update(updates as never)
         .eq("id", id)
         .select()
         .single();

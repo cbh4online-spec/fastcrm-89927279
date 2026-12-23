@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from '@/lib/router-compat';
 import { SEOHeader } from './SEOHeader';
 import { SEOFooter } from './SEOFooter';
 import { GDPRBanner } from '../consent/GDPRBanner';

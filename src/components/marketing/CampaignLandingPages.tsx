@@ -39,7 +39,7 @@ interface FormField {
   label: string;
   type: 'text' | 'email' | 'phone' | 'textarea' | 'select';
   required: boolean;
-  options?: string[];
+  options?: string[] | undefined;
 }
 
 const DEFAULT_FIELDS: FormField[] = [
@@ -128,9 +128,9 @@ export function CampaignLandingPages() {
 
   const updateField = (index: number, updates: Partial<FormField>) => {
     const updated = [...formFields];
-    updated[index] = { ...updated[index], ...updates };
-    if (updates.label && !updated[index].name) {
-      updated[index].name = updates.label.toLowerCase().replace(/\s+/g, '_');
+    updated[index] = { ...updated[index]!, ...updates };
+    if (updates.label && !updated[index]!.name) {
+      updated[index]!.name = updates.label.toLowerCase().replace(/\s+/g, '_');
     }
     setFormFields(updated);
   };

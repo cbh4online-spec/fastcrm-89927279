@@ -13,7 +13,7 @@ export interface ModuleItem {
   title: string;
   description: string;
   icon: LucideIcon;
-  bullets?: string[];
+  bullets?: string[] | undefined;
 }
 
 export interface ModulePillar {

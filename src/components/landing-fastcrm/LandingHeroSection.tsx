@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -59,8 +59,8 @@ export function LandingHeroSection() {
       <AnimatePresence mode="popLayout">
         <motion.img
           key={activeIndex}
-          src={verticals[activeIndex].src}
-          alt={`Ambiente profissional — ${verticals[activeIndex].label}`}
+          src={verticals[activeIndex]!.src}
+          alt={`Ambiente profissional — ${verticals[activeIndex]!.label}`}
           initial={{ opacity: 0, scale: 1.08 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0 }}
@@ -97,19 +97,19 @@ export function LandingHeroSection() {
               transition={{ duration: 0.6 }}
               className="space-y-4"
             >
-              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-sm text-sm font-semibold text-primary tracking-wide uppercase">
+              <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-xs text-sm font-semibold text-primary tracking-wide uppercase">
                 <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                CRM para {verticals[activeIndex].label}
+                CRM para {verticals[activeIndex]!.label}
               </div>
 
               <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-black uppercase leading-[0.95] tracking-tight drop-shadow-lg">
                 <span className="block bg-gradient-to-r from-primary to-[hsl(250,83%,60%)] bg-clip-text text-primary-foreground">
-                  {verticals[activeIndex].headline}
+                  {verticals[activeIndex]!.headline}
                 </span>
               </h1>
 
               <p className="text-base sm:text-lg md:text-xl text-[hsl(210,40%,90%)] max-w-2xl mx-auto leading-relaxed drop-shadow-md">
-                {verticals[activeIndex].subtitle}
+                {verticals[activeIndex]!.subtitle}
               </p>
             </motion.div>
           </AnimatePresence>
@@ -129,7 +129,7 @@ export function LandingHeroSection() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t("hero.namePlaceholder")}
-                className="w-full sm:flex-1 h-14 px-5 rounded-xl border border-white/15 bg-[hsl(222,47%,4%)]/70 backdrop-blur-md text-[hsl(210,40%,98%)] placeholder:text-[hsl(215,20%,55%)] text-base focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all"
+                className="w-full sm:flex-1 h-14 px-5 rounded-xl border border-white/15 bg-[hsl(222,47%,4%)]/70 backdrop-blur-md text-[hsl(210,40%,98%)] placeholder:text-[hsl(215,20%,55%)] text-base focus:outline-hidden focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all"
               />
               <input
                 type="email"
@@ -137,7 +137,7 @@ export function LandingHeroSection() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("hero.emailPlaceholder")}
-                className="w-full sm:flex-1 h-14 px-5 rounded-xl border border-white/15 bg-[hsl(222,47%,4%)]/70 backdrop-blur-md text-[hsl(210,40%,98%)] placeholder:text-[hsl(215,20%,55%)] text-base focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all"
+                className="w-full sm:flex-1 h-14 px-5 rounded-xl border border-white/15 bg-[hsl(222,47%,4%)]/70 backdrop-blur-md text-[hsl(210,40%,98%)] placeholder:text-[hsl(215,20%,55%)] text-base focus:outline-hidden focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all"
               />
             </div>
             <Button
@@ -145,7 +145,7 @@ export function LandingHeroSection() {
               size="lg"
               className="w-full sm:w-auto gradient-primary shadow-glow text-primary-foreground px-10 h-14 text-sm sm:text-base font-bold uppercase tracking-wide gap-2"
             >
-              {verticals[activeIndex].cta}
+              {verticals[activeIndex]!.cta}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </motion.form>
@@ -178,7 +178,7 @@ export function LandingHeroSection() {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-sm font-semibold text-white"
           >
             <span className="w-2 h-2 rounded-full bg-primary" />
-            {verticals[activeIndex].label}
+            {verticals[activeIndex]!.label}
           </motion.span>
         </AnimatePresence>
 
@@ -187,7 +187,7 @@ export function LandingHeroSection() {
             <button
               key={i}
               onClick={() => setActiveIndex(i)}
-              aria-label={`Ver ${verticals[i].label}`}
+              aria-label={`Ver ${verticals[i]!.label}`}
               className={`h-1.5 rounded-full transition-all duration-500 ${
                 i === activeIndex
                   ? "w-6 bg-primary"

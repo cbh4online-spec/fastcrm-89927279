@@ -154,7 +154,7 @@ interface PendingAction {
   id: string;
   action: ConfirmableAction;
   conversationId: string;
-  leadId?: string;
+  leadId?: string | undefined;
   data: Record<string, unknown>;
   createdAt: number;
   expiresAt: number;
@@ -258,9 +258,9 @@ export interface InboxSafetyCheckParams {
   conversationId: string;
   isGloballyPaused: boolean;
   isInboxAutomationsPaused: boolean;
-  entityExecutionCount?: number;
-  maxPerEntityPerHour?: number;
-  isAutomatedAction?: boolean;
+  entityExecutionCount?: number | undefined;
+  maxPerEntityPerHour?: number | undefined;
+  isAutomatedAction?: boolean | undefined;
 }
 
 export function performInboxSafetyCheck(

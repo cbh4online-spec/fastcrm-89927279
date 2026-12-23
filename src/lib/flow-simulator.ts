@@ -5,9 +5,9 @@ export type SimStatus = 'idle' | 'waiting_input' | 'completed' | 'handed_off' | 
 export interface SimResponse {
   role: 'bot' | 'user' | 'system';
   content: string;
-  stepId?: string;
-  stepName?: string;
-  stepType?: string;
+  stepId?: string | undefined;
+  stepName?: string | undefined;
+  stepType?: string | undefined;
 }
 
 export interface SimResult {

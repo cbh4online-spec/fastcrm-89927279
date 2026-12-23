@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useNavigate, useLocation, useParams } from "react-router-dom";
+import { useNavigate, useLocation, useParams } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Search, Hash, MapPin, Compass, FolderOpen, UserPlus, Settings, Instagram } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +30,7 @@ const tabs = [
 export default function InstagramLooterPage() {
   const { currentWorkspace } = useWorkspace();
   const navigate = useNavigate();
-  const { tab } = useParams<{ tab?: string }>();
+  const { tab } = useParams<{ tab?: string | undefined }>();
   const { isMetodopare, todayUsage } = useInstagramLooter();
 
   useEffect(() => {
@@ -124,7 +124,7 @@ export default function InstagramLooterPage() {
         </div>
 
         {/* Navigation Tabs — pill style */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 backdrop-blur-sm border border-border/50 w-fit overflow-x-auto max-w-full flex-nowrap scrollbar-none">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 backdrop-blur-xs border border-border/50 w-fit overflow-x-auto max-w-full flex-nowrap scrollbar-none">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = currentTab === t.id;
@@ -135,7 +135,7 @@ export default function InstagramLooterPage() {
                 className={cn(
                   "flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
                   active
-                    ? "bg-background text-foreground shadow-sm"
+                    ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground hover:bg-background/50"
                 )}
               >

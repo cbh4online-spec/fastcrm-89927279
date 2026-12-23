@@ -6,9 +6,9 @@ import { toast } from 'sonner';
 
 // ── Types ──
 interface MemoryFilters {
-  memory_type?: string;
-  validity_status?: string;
-  limit?: number;
+  memory_type?: string | undefined;
+  validity_status?: string | undefined;
+  limit?: number | undefined;
 }
 
 // ── Memories ──
@@ -172,7 +172,7 @@ export function useLogMemoryUsage() {
   const wid = currentWorkspace?.id;
 
   return useMutation({
-    mutationFn: async (params: { memory_id: string; used_by_type: string; used_by_id: string; outcome_quality?: string }) => {
+    mutationFn: async (params: { memory_id: string; used_by_type: string; used_by_id: string; outcome_quality?: string | undefined }) => {
       if (!wid) throw new Error('No workspace');
       const { error } = await supabase.from('memory_usage_logs').insert({
         workspace_id: wid,

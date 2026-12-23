@@ -1,5 +1,6 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Package } from "lucide-react";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
@@ -11,7 +12,7 @@ interface StoreCheaperAlternativesProps {
   workspaceSlug: string;
   currentPrice: number;
   /** Versão compacta em lista, para usar dentro do painel de compra. */
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 /** Alternativas mais baratas da mesma categoria (partilhado com o painel de compra). */
@@ -28,7 +29,7 @@ export function useStoreCheaperAlternatives(params: {
     staleTime: 60_000,
     queryFn: async () => {
       const { data, error } = await (supabase as any)
-        .from("products")
+        .from("public_store_products")
         .select("id, store_slug, name, base_price, currency, images, primary_image_index")
         .eq("workspace_id", workspaceId)
         .eq("store_category_id", categoryId)
@@ -85,7 +86,7 @@ export function StoreCheaperAlternatives({
               to={`/store/${workspaceSlug}/product/${(p as any).store_slug || p.id}`}
               className="flex items-center gap-3 rounded-xl border p-2 transition-colors hover:bg-muted/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <span className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-lg border bg-muted">
+              <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg border bg-muted">
                 {img ? (
                   <img src={img} alt="" loading="lazy" className="h-full w-full object-cover" />
                 ) : (
@@ -94,7 +95,7 @@ export function StoreCheaperAlternatives({
               </span>
               <span className="min-w-0 flex-1 truncate text-xs font-medium">{p.name}</span>
               <span className="text-right">
-                <span className="block text-sm font-semibold">€{Number(p.base_price).toFixed(2)}</span>
+                <span className="block text-sm font-semibold">{formatStorePrice(Number(p.base_price))}</span>
                 {pct > 0 && <span className="block text-[10px] text-destructive">-{pct}%</span>}
               </span>
             </Link>
@@ -139,9 +140,9 @@ export function StoreCheaperAlternatives({
               </div>
               <p className="line-clamp-2 text-sm font-medium">{p.name}</p>
               <p className="mt-1 text-sm font-semibold text-primary">
-                €{Number(p.base_price).toFixed(2)} <StoreVatLabel />
+                {formatStorePrice(Number(p.base_price))} <StoreVatLabel />
               </p>
-              <p className="text-xs text-muted-foreground">Menos €{saving.toFixed(2)}</p>
+              <p className="text-xs text-muted-foreground">Menos {formatStorePrice(saving)}</p>
             </Link>
           );
         })}

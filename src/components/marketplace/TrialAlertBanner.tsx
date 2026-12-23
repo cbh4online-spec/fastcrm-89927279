@@ -67,10 +67,10 @@ export function TrialAlertBanner({
   const config = ALERT_CONFIG[alert.type];
   const Icon = config.icon;
 
-  const valueMessage = trialStatus.value_generated?.time_saved_hours
-    ? `Este módulo já te poupou ~${trialStatus.value_generated.time_saved_hours}h de trabalho.`
-    : trialStatus.value_generated?.actions_completed
-    ? `Já realizaste ${trialStatus.value_generated.actions_completed} ações com este módulo.`
+  const valueMessage = trialStatus.value_generated?.["time_saved_hours"]
+    ? `Este módulo já te poupou ~${trialStatus.value_generated["time_saved_hours"]}h de trabalho.`
+    : trialStatus.value_generated?.["actions_completed"]
+    ? `Já realizaste ${trialStatus.value_generated["actions_completed"]} ações com este módulo.`
     : null;
 
   return (

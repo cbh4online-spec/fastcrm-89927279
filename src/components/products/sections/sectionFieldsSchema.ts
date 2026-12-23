@@ -6,8 +6,8 @@ export interface SectionField {
   key: string;
   label: string;
   type: FieldType;
-  placeholder?: string;
-  hint?: string;
+  placeholder?: string | undefined;
+  hint?: string | undefined;
 }
 
 /**
@@ -19,7 +19,7 @@ export interface SectionField {
  * Usado por `resolveCanonicalAttributes()` para "hidratar" o Copilot B2B
  * com a vista unificada (colunas + atributos jsonb).
  */
-export const CANONICAL_COLUMN_MAP: Record<string, { section: ProductSectionKey; column: string; transform?: "weight_kg" | "validity_days" | "quantity_unit" }> = {
+export const CANONICAL_COLUMN_MAP: Record<string, { section: ProductSectionKey; column: string; transform?: "weight_kg" | "validity_days" | "quantity_unit" | undefined }> = {
   // how_to_use
   frequencia: { section: "how_to_use", column: "recommended_frequency" },
   dose: { section: "how_to_use", column: "included_quantity", transform: "quantity_unit" },
@@ -235,7 +235,7 @@ export function resolveCanonicalAttributes(
         out[attrKey] = `${colVal} dias`;
         break;
       case "quantity_unit": {
-        const unit = productRow?.unit_name ? ` ${productRow.unit_name}` : "";
+        const unit = productRow?.["unit_name"] ? ` ${productRow["unit_name"]}` : "";
         out[attrKey] = `${colVal}${unit}`;
         break;
       }

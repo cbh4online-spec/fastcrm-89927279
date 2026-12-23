@@ -40,7 +40,7 @@ export function useCreateProductAlert() {
       product_id: string;
       email: string;
       alert_type: AlertType;
-      target_price?: number | null;
+      target_price?: number | null | undefined;
     }) => {
       const { error } = await supabase.from("store_product_alerts").insert({
         workspace_id: alert.workspace_id,

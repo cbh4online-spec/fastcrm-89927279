@@ -26,7 +26,7 @@ export interface PriceListItem {
   min_quantity: number;
   margin_percent: number | null;
   notes: string | null;
-  product?: { name: string; sku: string | null; base_price: number };
+  product?: { name: string; sku: string | null; base_price: number } | undefined;
 }
 
 export interface PriceRule {
@@ -164,10 +164,10 @@ export function useUpsertPriceListItem() {
       price_list_id: string;
       product_id: string;
       price: number;
-      min_quantity?: number;
-      margin_percent?: number;
-      notes?: string;
-      id?: string;
+      min_quantity?: number | undefined;
+      margin_percent?: number | undefined;
+      notes?: string | undefined;
+      id?: string | undefined;
     }) => {
       if (data.id) {
         const { error } = await supabase
@@ -294,9 +294,9 @@ export function useResolvePrice() {
     mutationFn: async (params: {
       workspace_id: string;
       product_id: string;
-      contact_id?: string;
-      company_id?: string;
-      quantity?: number;
+      contact_id?: string | undefined;
+      company_id?: string | undefined;
+      quantity?: number | undefined;
     }): Promise<ResolvedPrice> => {
       const { data: { session } } = await supabase.auth.getSession();
       const res = await fetch(

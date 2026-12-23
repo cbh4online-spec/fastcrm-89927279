@@ -1,5 +1,6 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useEffect, useState, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ShoppingCart, AlertTriangle, PackageX } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -139,14 +140,14 @@ export default function StoreRecoverCartPage() {
                   <div key={i} className="flex items-center justify-between gap-2 border rounded-lg p-3">
                     <div className="flex items-center gap-3 min-w-0">
                       {item.image && (
-                        <img src={item.image} alt={item.name} className="h-10 w-10 rounded object-cover" />
+                        <img src={item.image} alt={item.name} className="h-10 w-10 rounded-xs object-cover" />
                       )}
                       <div className="min-w-0">
                         <p className="text-sm font-medium truncate">{item.name}</p>
                         <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
                       </div>
                     </div>
-                    <p className="text-sm font-semibold whitespace-nowrap">€{(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="text-sm font-semibold whitespace-nowrap">{formatStorePrice((item.price * item.quantity))}</p>
                   </div>
                 ))}
               </div>
@@ -167,7 +168,7 @@ export default function StoreRecoverCartPage() {
               {/* Subtotal */}
               <div className="flex justify-between border-t pt-3">
                 <span className="text-sm text-muted-foreground">Subtotal</span>
-                <span className="text-lg font-bold">€{subtotal.toFixed(2)}</span>
+                <span className="text-lg font-bold">{formatStorePrice(subtotal)}</span>
               </div>
 
               {/* Restore button */}

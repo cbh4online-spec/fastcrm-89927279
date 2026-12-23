@@ -212,5 +212,32 @@ verify_jwt = false
 [functions.marketing-send-campaign]
 verify_jwt = false
 
+# «Completar fichas» no servidor: só o agendador interno (pg_cron, x-cron-secret validado na função).
+[functions.ai-commerce-bulk-worker]
+verify_jwt = false
+
 [functions.task-reminders-digest]
+verify_jwt = false
+
+# Chamado pela Ifthenpay sem JWT; validado pela chave anti-phishing do workspace.
+[functions.ifthenpay-callback]
+verify_jwt = false
+
+# Página pública do pagamento da loja; validado pelo token da encomenda.
+[functions.store-ifthenpay-status]
+verify_jwt = false
+
+[functions.supplier-feed-daily-sync]
+verify_jwt = false
+
+[functions.product-relations-bulk]
+verify_jwt = false
+
+[functions.store-public-files]
+verify_jwt = false
+
+[functions.store-page-meta]
+verify_jwt = false
+
+[functions.store-capi-event]
 verify_jwt = false

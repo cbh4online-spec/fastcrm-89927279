@@ -399,8 +399,8 @@ export function BioTemplateGallery({ open, onOpenChange, onPageCreated }: BioTem
       for (let i = 0; i < template.blocks.length; i++) {
         await createBlock.mutateAsync({
           bio_page_id: page.id,
-          block_type: template.blocks[i].type,
-          content: template.blocks[i].content,
+          block_type: template.blocks[i]!.type,
+          content: template.blocks[i]!.content,
           order_index: i,
         });
       }
@@ -517,7 +517,7 @@ export function BioTemplateGallery({ open, onOpenChange, onPageCreated }: BioTem
                         <Icon className="h-10 w-10 text-white/90" />
                         <Badge
                           variant="secondary"
-                          className="absolute top-2 right-2 text-[10px] bg-white/20 text-white border-0 backdrop-blur-sm"
+                          className="absolute top-2 right-2 text-[10px] bg-white/20 text-white border-0 backdrop-blur-xs"
                         >
                           {template.blocks.length} blocos
                         </Badge>
@@ -536,7 +536,7 @@ export function BioTemplateGallery({ open, onOpenChange, onPageCreated }: BioTem
                       </div>
 
                       <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div className="bg-background/95 backdrop-blur-sm rounded-lg px-4 py-2 shadow-lg border">
+                        <div className="bg-background/95 backdrop-blur-xs rounded-lg px-4 py-2 shadow-lg border">
                           <span className="text-sm font-medium flex items-center gap-1.5">
                             <Sparkles className="h-3.5 w-3.5" /> Usar Template
                           </span>

@@ -8,9 +8,9 @@ import { pt } from "date-fns/locale";
 
 interface Props {
   conversationId: string | null;
-  onInsertReply?: (text: string) => void;
-  onCreateOpportunity?: () => void;
-  onScheduleFollowup?: () => void;
+  onInsertReply?: ((text: string) => void) | undefined;
+  onCreateOpportunity?: (() => void) | undefined;
+  onScheduleFollowup?: (() => void) | undefined;
 }
 
 const INTENT_LABEL: Record<ConversationAIAnalysis["intent"], string> = {
@@ -132,7 +132,7 @@ export function ConversationAIAnalysisPanel({ conversationId, onInsertReply, onC
       </div>
 
       {analysis.main_objection && (
-        <div className="bg-amber-50 border border-amber-200 rounded p-2">
+        <div className="bg-amber-50 border border-amber-200 rounded-xs p-2">
           <div className="flex items-center gap-1.5 text-amber-700 text-xs font-medium mb-0.5">
             <AlertTriangle className="h-3 w-3" />
             Objeção principal
@@ -141,7 +141,7 @@ export function ConversationAIAnalysisPanel({ conversationId, onInsertReply, onC
         </div>
       )}
 
-      <div className="bg-muted/50 rounded p-2 space-y-2">
+      <div className="bg-muted/50 rounded-xs p-2 space-y-2">
         <p className="text-xs text-muted-foreground">Resposta sugerida</p>
         <p className="text-sm leading-relaxed">{analysis.suggested_reply}</p>
         {onInsertReply && (

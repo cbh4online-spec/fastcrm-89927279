@@ -7,12 +7,12 @@ export interface ObjectionItem {
 
 export interface SalesPlaybookExport {
   productName: string;
-  productSku?: string | null;
-  productCategory?: string | null;
+  productSku?: string | null | undefined;
+  productCategory?: string | null | undefined;
   script: string;
   objections: ObjectionItem[];
   warranty: string;
-  updatedAt?: string | null;
+  updatedAt?: string | null | undefined;
 }
 
 /**
@@ -40,11 +40,11 @@ export function generateSalesPlaybookPdf(data: SalesPlaybookExport): jsPDF {
   const drawText = (
     text: string,
     opts: {
-      size?: number;
-      style?: "normal" | "bold" | "italic";
-      color?: [number, number, number];
-      lineGap?: number;
-      indent?: number;
+      size?: number | undefined;
+      style?: "normal" | "bold" | "italic" | undefined;
+      color?: [number, number, number] | undefined;
+      lineGap?: number | undefined;
+      indent?: number | undefined;
     } = {},
   ) => {
     const { size = 11, style = "normal", color = [33, 33, 33], lineGap = 4, indent = 0 } = opts;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ChevronLeft, ChevronRight, Sparkles, GraduationCap, PackageOpen, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -10,9 +10,9 @@ import {
 } from "@/hooks/usePartnerPortalSlides";
 
 interface PartnerHeroCarouselProps {
-  workspaceId?: string | null;
+  workspaceId?: string | null | undefined;
   /** Slides estáticos de fallback, mostrados quando não existem registos na BD. */
-  fallback?: PartnerPortalSlide[];
+  fallback?: PartnerPortalSlide[] | undefined;
 }
 
 const KIND_ICON = {
@@ -53,7 +53,7 @@ export function PartnerHeroCarousel({ workspaceId, fallback = [] }: PartnerHeroC
   if (slides.length === 0) return null;
 
   const current = slides[idx];
-  const Icon = KIND_ICON[current.kind] ?? Sparkles;
+  const Icon = KIND_ICON[current!.kind] ?? Sparkles;
 
   const goTo = (n: number) => setIdx((n + slides.length) % slides.length);
 
@@ -65,9 +65,9 @@ export function PartnerHeroCarousel({ workspaceId, fallback = [] }: PartnerHeroC
     >
       {/* Imagem de fundo */}
       <div className="absolute inset-0">
-        {current.image_url ? (
+        {current!.image_url ? (
           <img
-            src={current.image_url}
+            src={current!.image_url}
             alt=""
             className="w-full h-full object-cover transition-opacity duration-700"
             loading="eager"
@@ -84,39 +84,39 @@ export function PartnerHeroCarousel({ workspaceId, fallback = [] }: PartnerHeroC
         <div className="px-8 sm:px-14 max-w-2xl space-y-5">
           <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[hsl(var(--editorial-accent))] font-medium">
             <Icon className="h-3.5 w-3.5" />
-            <span>{current.eyebrow || PARTNER_SLIDE_KIND_ACCENT[current.kind]}</span>
+            <span>{current!.eyebrow || PARTNER_SLIDE_KIND_ACCENT[current!.kind]}</span>
           </div>
           <h2 className="font-editorial text-4xl sm:text-5xl leading-[1.05] tracking-tight text-[hsl(var(--editorial-ink))]">
-            {current.title}
+            {current!.title}
           </h2>
-          {current.subtitle && (
+          {current!.subtitle && (
             <p className="text-base sm:text-lg text-[hsl(var(--editorial-ink))]/85 font-light max-w-xl">
-              {current.subtitle}
+              {current!.subtitle}
             </p>
           )}
-          {current.description && (
+          {current!.description && (
             <p className="text-sm text-[hsl(var(--editorial-ink))]/65 max-w-lg leading-relaxed">
-              {current.description}
+              {current!.description}
             </p>
           )}
-          {current.cta_label && current.cta_url && (
+          {current!.cta_label && current!.cta_url && (
             <div className="pt-2">
-              {current.cta_url.startsWith("http") ? (
-                <a href={current.cta_url} target="_blank" rel="noreferrer">
+              {current!.cta_url.startsWith("http") ? (
+                <a href={current!.cta_url} target="_blank" rel="noreferrer">
                   <Button
                     size="lg"
                     className="bg-[hsl(var(--editorial-ink))] text-[hsl(var(--editorial-cream))] hover:bg-[hsl(var(--editorial-ink))]/90 rounded-full px-7"
                   >
-                    {current.cta_label}
+                    {current!.cta_label}
                   </Button>
                 </a>
               ) : (
-                <Link to={current.cta_url}>
+                <Link to={current!.cta_url}>
                   <Button
                     size="lg"
                     className="bg-[hsl(var(--editorial-ink))] text-[hsl(var(--editorial-cream))] hover:bg-[hsl(var(--editorial-ink))]/90 rounded-full px-7"
                   >
-                    {current.cta_label}
+                    {current!.cta_label}
                   </Button>
                 </Link>
               )}
@@ -131,14 +131,14 @@ export function PartnerHeroCarousel({ workspaceId, fallback = [] }: PartnerHeroC
           <button
             onClick={() => goTo(idx - 1)}
             aria-label="Slide anterior"
-            className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/70 backdrop-blur hover:bg-white text-[hsl(var(--editorial-ink))] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+            className="absolute left-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/70 backdrop-blur-sm hover:bg-white text-[hsl(var(--editorial-ink))] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
           <button
             onClick={() => goTo(idx + 1)}
             aria-label="Próximo slide"
-            className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/70 backdrop-blur hover:bg-white text-[hsl(var(--editorial-ink))] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+            className="absolute right-3 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/70 backdrop-blur-sm hover:bg-white text-[hsl(var(--editorial-ink))] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

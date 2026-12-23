@@ -69,13 +69,13 @@ export function selectBehavioralMode(
   const alternativeModes = scores.slice(1, 3).map(s => s.mode);
   
   // Get mode definition
-  const definition = getModeDefinition(selectedMode.mode);
+  const definition = getModeDefinition(selectedMode!.mode);
   
   return {
-    selectedMode: selectedMode.mode,
+    selectedMode: selectedMode!.mode,
     definition,
-    selectionReason: selectedMode.reasons.join('; '),
-    confidenceInSelection: Math.min(selectedMode.score, 1),
+    selectionReason: selectedMode!.reasons.join('; '),
+    confidenceInSelection: Math.min(selectedMode!.score, 1),
     alternativeModes,
     wasOverridden: false,
   };
@@ -219,7 +219,7 @@ function calculateModeScores(
 
 interface ScoreResult {
   value: number;  // 0-1
-  reason?: string;
+  reason?: string | undefined;
 }
 
 function scoreDataCompleteness(mode: BehavioralMode, completeness: number): ScoreResult {
@@ -266,7 +266,7 @@ function scoreConfidenceLevel(mode: BehavioralMode, confidence: 'low' | 'medium'
     ? 'Alta confiança favorece modo execução'
     : undefined;
     
-  return { value, reason };
+  return { value: value!, reason };
 }
 
 function scorePipelineStage(
@@ -409,13 +409,13 @@ function getModeDefinition(mode: BehavioralMode) {
 export function buildModeSelectionContext(params: {
   entityType: 'lead' | 'opportunity' | 'contact' | 'company';
   entityId: string;
-  entityData?: Record<string, unknown>;
-  pipelineStage?: string;
-  dealValue?: number;
-  userRole?: 'owner' | 'admin' | 'agent' | 'viewer';
-  businessStrategy?: BusinessStrategy;
-  isPreAction?: boolean;
-  actionType?: string;
+  entityData?: Record<string, unknown> | undefined;
+  pipelineStage?: string | undefined;
+  dealValue?: number | undefined;
+  userRole?: 'owner' | 'admin' | 'agent' | 'viewer' | undefined;
+  businessStrategy?: BusinessStrategy | undefined;
+  isPreAction?: boolean | undefined;
+  actionType?: string | undefined;
 }): ModeSelectionContext {
   const {
     entityType,
@@ -444,13 +444,13 @@ export function buildModeSelectionContext(params: {
   else if (dataCompleteness > 0.8) confidenceLevel = 'high';
   
   // Calculate entity age
-  const createdAt = entityData.created_at as string;
+  const createdAt = entityData["created_at"] as string;
   const entityAge = createdAt 
     ? Math.floor((Date.now() - new Date(createdAt).getTime()) / (1000 * 60 * 60 * 24))
     : undefined;
   
   // Calculate last activity
-  const lastActivity = entityData.last_activity_at as string || entityData.updated_at as string;
+  const lastActivity = entityData["last_activity_at"] as string || entityData["updated_at"] as string;
   const lastActivityDays = lastActivity
     ? Math.floor((Date.now() - new Date(lastActivity).getTime()) / (1000 * 60 * 60 * 24))
     : undefined;
@@ -496,8 +496,8 @@ function getRequiredFieldsForEntity(entityType: string): string[] {
 function checkForConflictingData(data: Record<string, unknown>): boolean {
   // Check for obvious conflicts
   // e.g., status is 'won' but probability is 0
-  if (data.status === 'won' && data.probability === 0) return true;
-  if (data.status === 'lost' && data.probability === 100) return true;
+  if (data["status"] === 'won' && data["probability"] === 0) return true;
+  if (data["status"] === 'lost' && data["probability"] === 100) return true;
   
   return false;
 }

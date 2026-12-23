@@ -31,23 +31,23 @@ export interface TimelinePhase {
   id: string;
   type: "phase" | "milestone";
   title: string;
-  duration?: number; // in days, for phases
-  week?: number; // for milestones
-  description?: string;
+  duration?: number | undefined; // in days, for phases
+  week?: number | undefined; // for milestones
+  description?: string | undefined;
 }
 
 export interface TimelineData {
   phases: TimelinePhase[];
-  startDate?: string;
-  isAIGenerated?: boolean;
+  startDate?: string | undefined;
+  isAIGenerated?: boolean | undefined;
 }
 
 interface ProposalTimelineSectionProps {
   data: TimelineData;
   onChange: (data: TimelineData) => void;
-  disabled?: boolean;
-  onGenerateWithAI?: () => void;
-  isGenerating?: boolean;
+  disabled?: boolean | undefined;
+  onGenerateWithAI?: (() => void) | undefined;
+  isGenerating?: boolean | undefined;
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 9);
@@ -84,7 +84,7 @@ export function ProposalTimelineSection({
     // Find last phase index without using findLastIndex (ES2023)
     let lastPhaseIndex = -1;
     for (let i = data.phases.length - 1; i >= 0; i--) {
-      if (data.phases[i].type === "phase") {
+      if (data.phases[i]!.type === "phase") {
         lastPhaseIndex = i;
         break;
       }
@@ -135,10 +135,7 @@ export function ProposalTimelineSection({
 
     const newPhases = [...data.phases];
     const swapIndex = direction === "up" ? index - 1 : index + 1;
-    [newPhases[index], newPhases[swapIndex]] = [
-      newPhases[swapIndex],
-      newPhases[index],
-    ];
+    [newPhases[index], newPhases[swapIndex]] = [newPhases[swapIndex]!, newPhases[index]!];
 
     onChange({ ...data, phases: newPhases });
   };

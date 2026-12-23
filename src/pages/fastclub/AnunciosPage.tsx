@@ -3,7 +3,7 @@ import { ArrowLeft, Megaphone, AlertCircle, Info, Star, Inbox } from "lucide-rea
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -73,7 +73,7 @@ export default function AnunciosPage() {
           <div className="space-y-4">
             {announcements.map((announcement, i) => {
               const type = (announcement.metadata as any)?.type || "novo";
-              const config = TYPE_CONFIG[type] || TYPE_CONFIG.novo;
+              const config = (TYPE_CONFIG[type] || TYPE_CONFIG["novo"])!;
               const date = announcement.created_at
                 ? new Date(announcement.created_at).toLocaleString("pt-PT", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
                 : "";
@@ -89,9 +89,9 @@ export default function AnunciosPage() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="space-y-1 flex-1">
                           <div className="flex items-center gap-2">
-                            <Badge variant={config.variant} className="text-[10px] gap-1">
+                            <Badge variant={config!.variant} className="text-[10px] gap-1">
                               <config.icon className="w-3 h-3" />
-                              {config.label}
+                              {config!.label}
                             </Badge>
                             <span className="text-xs text-muted-foreground">{date}</span>
                           </div>

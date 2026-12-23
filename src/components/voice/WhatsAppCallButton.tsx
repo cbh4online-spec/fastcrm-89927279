@@ -14,14 +14,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 interface Props {
-  phone?: string | null;
+  phone?: string | null | undefined;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string;
-  variant?: "default" | "outline" | "ghost" | "secondary";
-  size?: "default" | "sm" | "icon";
-  label?: string;
-  className?: string;
+  entityName?: string | undefined;
+  variant?: "default" | "outline" | "ghost" | "secondary" | undefined;
+  size?: "default" | "sm" | "icon" | undefined;
+  label?: string | undefined;
+  className?: string | undefined;
 }
 
 export function WhatsAppCallButton({

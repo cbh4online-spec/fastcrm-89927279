@@ -6,8 +6,8 @@ interface EntitySelectionBarProps {
   onMerge: () => void;
   onClear: () => void;
   entityLabel: string;
-  children?: React.ReactNode;
-  fixedOnMobile?: boolean;
+  children?: React.ReactNode | undefined;
+  fixedOnMobile?: boolean | undefined;
 }
 
 export function EntitySelectionBar({ count, onMerge, onClear, entityLabel, children, fixedOnMobile }: EntitySelectionBarProps) {

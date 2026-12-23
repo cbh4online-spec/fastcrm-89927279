@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, BookOpen, Mail, User, Phone, ExternalLink, Check } from "lucide-react";
 import { FlipbookReader } from "@/components/ebooks/FlipbookReader";
@@ -12,53 +12,53 @@ interface EbookChapter {
   id: string;
   title: string;
   content: string;
-  cover_image?: string;
+  cover_image?: string | undefined;
 }
 
 interface EbookContactPage {
-  email?: string;
-  phone?: string;
-  website?: string;
-  slogan?: string;
-  logo_url?: string;
-  social_links?: { label: string; url: string }[];
+  email?: string | undefined;
+  phone?: string | undefined;
+  website?: string | undefined;
+  slogan?: string | undefined;
+  logo_url?: string | undefined;
+  social_links?: { label: string; url: string }[] | undefined;
 }
 
 interface EbookData {
   id: string;
   title: string;
-  subtitle?: string;
-  author_name?: string;
-  cover_url?: string;
+  subtitle?: string | undefined;
+  author_name?: string | undefined;
+  cover_url?: string | undefined;
   chapters: EbookChapter[];
-  header_text?: string;
-  footer_text?: string;
-  contact_page?: EbookContactPage;
-  global_styles?: Record<string, unknown>;
-  protection_enabled?: boolean;
-  lead_gate_enabled?: boolean;
-  lead_gate_trigger?: "never" | "always" | "after_pages";
-  lead_gate_after_pages?: number;
-  lead_gate_require_name?: boolean;
-  lead_gate_require_email?: boolean;
-  lead_gate_require_phone?: boolean;
-  lead_gate_title?: string;
-  lead_gate_description?: string;
-  lead_gate_subtitle?: string;
-  lead_gate_benefits?: string[];
-  lead_gate_cta_label?: string;
-  consent_required?: boolean;
+  header_text?: string | undefined;
+  footer_text?: string | undefined;
+  contact_page?: EbookContactPage | undefined;
+  global_styles?: Record<string, unknown> | undefined;
+  protection_enabled?: boolean | undefined;
+  lead_gate_enabled?: boolean | undefined;
+  lead_gate_trigger?: "never" | "always" | "after_pages" | undefined;
+  lead_gate_after_pages?: number | undefined;
+  lead_gate_require_name?: boolean | undefined;
+  lead_gate_require_email?: boolean | undefined;
+  lead_gate_require_phone?: boolean | undefined;
+  lead_gate_title?: string | undefined;
+  lead_gate_description?: string | undefined;
+  lead_gate_subtitle?: string | undefined;
+  lead_gate_benefits?: string[] | undefined;
+  lead_gate_cta_label?: string | undefined;
+  consent_required?: boolean | undefined;
   workspace_id: string;
-  consent_text?: string;
-  privacy_policy_url?: string;
-  marketing_opt_in_enabled?: boolean;
-  marketing_opt_in_label?: string;
-  seo_title?: string;
-  seo_description?: string;
-  og_image_url?: string;
-  canonical_url?: string;
-  noindex?: boolean;
-  slug?: string;
+  consent_text?: string | undefined;
+  privacy_policy_url?: string | undefined;
+  marketing_opt_in_enabled?: boolean | undefined;
+  marketing_opt_in_label?: string | undefined;
+  seo_title?: string | undefined;
+  seo_description?: string | undefined;
+  og_image_url?: string | undefined;
+  canonical_url?: string | undefined;
+  noindex?: boolean | undefined;
+  slug?: string | undefined;
 }
 
 function getDeviceType(): string {
@@ -307,7 +307,7 @@ export default function PublicEbookPage() {
 
   // Lead gate overlay (renderizado por cima do reader quando trigger=after_pages)
   const gateForm = gateOpen && (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 backdrop-blur-sm p-4 overflow-y-auto">
       <div className="w-full max-w-md bg-white/5 border border-white/10 rounded-2xl p-8 my-8">
         {ebook.cover_url ? (
           <img src={ebook.cover_url} alt={ebook.title} className="w-20 h-28 object-cover rounded-md mx-auto mb-5 border border-white/10 shadow-xl" />
@@ -376,7 +376,7 @@ export default function PublicEbookPage() {
                 type="checkbox"
                 checked={gateConsent}
                 onChange={e => setGateConsent(e.target.checked)}
-                className="rounded border-white/20 mt-0.5"
+                className="rounded-xs border-white/20 mt-0.5"
               />
               <span className="text-xs text-white/60 leading-tight">
                 {ebook.consent_text || "Aceito a recolha e tratamento dos meus dados pessoais."}
@@ -400,7 +400,7 @@ export default function PublicEbookPage() {
                 type="checkbox"
                 checked={gateMarketingOptIn}
                 onChange={e => setGateMarketingOptIn(e.target.checked)}
-                className="rounded border-white/20 mt-0.5"
+                className="rounded-xs border-white/20 mt-0.5"
               />
               <span className="text-xs text-white/60 leading-tight">
                 {ebook.marketing_opt_in_label || "Quero receber comunicações e novidades"}

@@ -37,7 +37,7 @@ const CHANNEL_LABELS: Record<string, string> = {
 };
 
 interface Props {
-  mode?: "templates" | "sequences" | "all";
+  mode?: "templates" | "sequences" | "all" | undefined;
 }
 
 export function RevenueAttributionDashboard({ mode = "all" }: Props) {
@@ -147,7 +147,7 @@ function KPICard({
   loading,
 }: {
   title: string;
-  value?: string;
+  value?: string | undefined;
   icon: React.ReactNode;
   loading: boolean;
 }) {
@@ -180,13 +180,13 @@ function Leaderboard({
   formatter,
 }: {
   title: string;
-  data?: RevenueAggregation[];
+  data?: RevenueAggregation[] | undefined;
   loading: boolean;
   nameResolver: (key: string) => string;
   formatter: (v: number) => string;
 }) {
   const top = (data || []).filter((d) => d.key !== "unknown").slice(0, 10);
-  const maxRevenue = top.length > 0 ? top[0].revenue : 1;
+  const maxRevenue = top.length > 0 ? top[0]!.revenue : 1;
 
   return (
     <Card>

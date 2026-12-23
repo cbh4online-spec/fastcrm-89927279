@@ -3,7 +3,11 @@
  * O RESEND_API_KEY ligado pelo conector é uma chave de ligação ao gateway,
  * não uma chave direta da API do Resend — todos os envios passam por aqui.
  */
+import { fetchWithRateLimitRetry, type RetryState } from "./resendRetry.ts";
+
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+/** Espera acumulada nesta execução da função (partilhada por todos os envios). */
+const retryState: RetryState = { waitedMs: 0 };
 
 function gatewayHeaders(extra?: HeadersInit): Headers {
   const lovableKey = Deno.env.get("LOVABLE_API_KEY");
@@ -20,10 +24,11 @@ function gatewayHeaders(extra?: HeadersInit): Headers {
 /** Substituto de fetch("https://api.resend.com/<path>", init). */
 export function resendFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const clean = path.replace(/^https:\/\/api\.resend\.com/, "");
-  return fetch(`${GATEWAY_URL}${clean.startsWith("/") ? clean : `/${clean}`}`, {
-    ...init,
-    headers: gatewayHeaders(init.headers),
-  });
+  const url = `${GATEWAY_URL}${clean.startsWith("/") ? clean : `/${clean}`}`;
+  const doFetch = () => fetch(url, { ...init, headers: gatewayHeaders(init.headers) });
+  // Só se repete quando o corpo pode ser reenviado tal e qual.
+  const replayable = init.body == null || typeof init.body === "string";
+  return replayable ? fetchWithRateLimitRetry(doFetch, retryState) : doFetch();
 }
 
 type SendResult = { data: { id: string } | null; error: { message: string; statusCode?: number } | null };

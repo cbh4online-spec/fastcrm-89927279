@@ -12,10 +12,10 @@ export async function findOrCreateLeadByField(
     name: string;
     source: string;
     status: string;
-    created_by?: string;
-    phone?: string;
-    email?: string;
-    external_username?: string;
+    created_by?: string | undefined;
+    phone?: string | undefined;
+    email?: string | undefined;
+    external_username?: string | undefined;
   }
 ): Promise<string> {
   // Use RPC or direct query - wrap in any to avoid type issues

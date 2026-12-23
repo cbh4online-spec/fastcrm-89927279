@@ -18,10 +18,10 @@ import { proposalNetUnitPrice } from "@/lib/pricing/proposalPricing";
 export interface CartItem {
   product: Product;
   quantity: number;
-  priceOverride?: number;
-  discount?: number;
-  nameOverride?: string;
-  descriptionOverride?: string;
+  priceOverride?: number | undefined;
+  discount?: number | undefined;
+  nameOverride?: string | undefined;
+  descriptionOverride?: string | undefined;
 }
 
 interface ProposalCartProps {
@@ -33,9 +33,9 @@ interface ProposalCartProps {
   onUpdateDescription: (productId: string, description: string) => void;
   onRemoveItem: (productId: string) => void;
   onClear: () => void;
-  tierName?: string | null;
-  tierColor?: string | null;
-  discountPercentage?: number;
+  tierName?: string | null | undefined;
+  tierColor?: string | null | undefined;
+  discountPercentage?: number | undefined;
 }
 
 export function ProposalCart({

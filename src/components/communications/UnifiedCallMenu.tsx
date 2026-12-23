@@ -12,11 +12,11 @@ import { WhatsAppCallButton } from "@/components/voice/WhatsAppCallButton";
 import type { WhatsAppCallEntityType } from "@/hooks/useWhatsAppCall";
 
 interface Props {
-  phone?: string | null;
+  phone?: string | null | undefined;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string | null;
-  contactId?: string;
+  entityName?: string | null | undefined;
+  contactId?: string | undefined;
 }
 
 export function UnifiedCallMenu({ phone, entityType, entityId, entityName, contactId }: Props) {

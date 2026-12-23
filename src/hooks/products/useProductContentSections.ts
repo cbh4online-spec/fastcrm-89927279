@@ -63,8 +63,8 @@ export function useProductContentSections(productId: string | undefined) {
   const upsert = useMutation({
     mutationFn: async (payload: {
       sectionKey: ProductSectionKey;
-      bodyMarkdown?: string | null;
-      attributes?: Record<string, any>;
+      bodyMarkdown?: string | null | undefined;
+      attributes?: Record<string, any> | undefined;
     }) => {
       const { data, error } = await sb.rpc("upsert_product_section", {
         p_product_id: productId,

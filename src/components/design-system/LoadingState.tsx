@@ -8,9 +8,9 @@ import { Loader2 } from "lucide-react";
 // ============================================
 
 interface LoadingSpinnerProps {
-  size?: "sm" | "md" | "lg";
-  className?: string;
-  label?: string;
+  size?: "sm" | "md" | "lg" | undefined;
+  className?: string | undefined;
+  label?: string | undefined;
 }
 
 const spinnerSizes = {
@@ -30,7 +30,7 @@ export function LoadingSpinner({ size = "md", className, label }: LoadingSpinner
 
 // Full Page Loading
 interface PageLoadingProps {
-  message?: string;
+  message?: string | undefined;
 }
 
 export function PageLoading({ message = "A carregar..." }: PageLoadingProps) {
@@ -44,10 +44,10 @@ export function PageLoading({ message = "A carregar..." }: PageLoadingProps) {
 
 // Card Skeleton
 interface CardSkeletonProps {
-  showAvatar?: boolean;
-  showBadge?: boolean;
-  lines?: number;
-  className?: string;
+  showAvatar?: boolean | undefined;
+  showBadge?: boolean | undefined;
+  lines?: number | undefined;
+  className?: string | undefined;
 }
 
 export function CardSkeleton({ showAvatar = true, showBadge = true, lines = 2, className }: CardSkeletonProps) {
@@ -73,7 +73,7 @@ export function CardSkeleton({ showAvatar = true, showBadge = true, lines = 2, c
 // Table Row Skeleton
 interface TableRowSkeletonProps {
   columns: number;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function TableRowSkeleton({ columns, className }: TableRowSkeletonProps) {
@@ -90,10 +90,10 @@ export function TableRowSkeleton({ columns, className }: TableRowSkeletonProps) 
 
 // Table Skeleton
 interface TableSkeletonProps {
-  rows?: number;
-  columns?: number;
-  showHeader?: boolean;
-  className?: string;
+  rows?: number | undefined;
+  columns?: number | undefined;
+  showHeader?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function TableSkeleton({ rows = 5, columns = 4, showHeader = true, className }: TableSkeletonProps) {
@@ -122,7 +122,7 @@ export function TableSkeleton({ rows = 5, columns = 4, showHeader = true, classN
 }
 
 // KPI Card Skeleton
-export function KPICardSkeleton({ className }: { className?: string }) {
+export function KPICardSkeleton({ className }: { className?: string | undefined }) {
   return (
     <Card className={cn("", className)}>
       <CardHeader className="pb-2">
@@ -138,8 +138,8 @@ export function KPICardSkeleton({ className }: { className?: string }) {
 
 // KPI Grid Skeleton
 interface KPIGridSkeletonProps {
-  count?: number;
-  className?: string;
+  count?: number | undefined;
+  className?: string | undefined;
 }
 
 export function KPIGridSkeleton({ count = 4, className }: KPIGridSkeletonProps) {
@@ -154,9 +154,9 @@ export function KPIGridSkeleton({ count = 4, className }: KPIGridSkeletonProps) 
 
 // List Skeleton
 interface ListSkeletonProps {
-  count?: number;
-  showAvatar?: boolean;
-  className?: string;
+  count?: number | undefined;
+  showAvatar?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function ListSkeleton({ count = 5, showAvatar = true, className }: ListSkeletonProps) {
@@ -176,9 +176,9 @@ export function ListSkeleton({ count = 5, showAvatar = true, className }: ListSk
 }
 
 // Kanban Column Skeleton
-export function KanbanColumnSkeleton({ className }: { className?: string }) {
+export function KanbanColumnSkeleton({ className }: { className?: string | undefined }) {
   return (
-    <div className={cn("w-80 flex-shrink-0", className)}>
+    <div className={cn("w-80 shrink-0", className)}>
       <div className="flex items-center gap-2 mb-4">
         <Skeleton className="h-5 w-24" />
         <Skeleton className="h-5 w-8 rounded-full" />

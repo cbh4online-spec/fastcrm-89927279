@@ -48,7 +48,7 @@ export interface ConversationObjection {
 }
 
 export interface SuggestedProduct {
-  product_id?: string | null;
+  product_id?: string | null | undefined;
   product_name: string;
   reason: string;
   confidence: number;
@@ -69,7 +69,7 @@ export interface SuggestedTicket {
 export interface SuggestedDeal {
   title: string;
   stage: string;
-  value_estimate?: number | null;
+  value_estimate?: number | null | undefined;
   reason: string;
 }
 
@@ -135,8 +135,8 @@ export function useAnalyzeWhatsAppConversation() {
   return useMutation({
     mutationFn: async (vars: {
       conversationId: string;
-      force?: boolean;
-      triggerType?: string;
+      force?: boolean | undefined;
+      triggerType?: string | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke(
         "whatsapp-conversation-ai-analyze",
@@ -172,7 +172,7 @@ export function useAnalyzeWhatsAppConversation() {
 
 export function useRewriteReply() {
   return useMutation({
-    mutationFn: async (vars: { text: string; variant: RewriteVariant; context?: string }) => {
+    mutationFn: async (vars: { text: string; variant: RewriteVariant; context?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("whatsapp-rewrite-reply", {
         body: vars,
       });

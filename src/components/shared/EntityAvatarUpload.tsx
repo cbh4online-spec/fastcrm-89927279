@@ -7,16 +7,16 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 interface EntityAvatarUploadProps {
-  value?: string | null;
+  value?: string | null | undefined;
   onChange: (url: string | null) => void;
-  name?: string;
+  name?: string | undefined;
   workspaceId: string;
   /** Folder prefix inside the `avatars` bucket — e.g. "contacts", "companies", "leads" */
   folder: string;
-  size?: "md" | "lg" | "xl";
+  size?: "md" | "lg" | "xl" | undefined;
   /** Esconde os botões e a nota de ajuda — o upload faz-se clicando no avatar */
-  compact?: boolean;
-  className?: string;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const sizeMap = {
@@ -68,7 +68,7 @@ export function EntityAvatarUpload({
     setIsUploading(true);
     try {
       const ext = (file.name.split(".").pop() || "png").toLowerCase();
-      const id = (crypto as Crypto & { randomUUID?: () => string }).randomUUID?.() ??
+      const id = (crypto as Crypto & { randomUUID?: (() => string) | undefined }).randomUUID?.() ??
         `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const path = `${folder}/${workspaceId}/${id}.${ext}`;
 
@@ -93,7 +93,7 @@ export function EntityAvatarUpload({
       <button
         type="button"
         onClick={() => fileInputRef.current?.click()}
-        className="group relative rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+        className="group relative rounded-full focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-2"
         aria-label="Alterar imagem"
       >
         <Avatar className={cn(sizeMap[size], "ring-1 ring-border")}>

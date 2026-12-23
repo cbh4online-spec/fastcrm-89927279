@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useState, useCallback, useRef, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -49,12 +50,12 @@ interface ParsedItem {
   notes: string | null;
   confidence: string;
   // matching state
-  matched_product_id?: string | null;
-  matched_image_url?: string | null;
-  matched_name?: string | null;
-  matched_sku?: string | null;
-  suggestions?: Array<{ id: string; name: string; sku: string | null; image_url: string | null; base_price: number | null; reason: string; score: number }>;
-  confirmed?: boolean;
+  matched_product_id?: string | null | undefined;
+  matched_image_url?: string | null | undefined;
+  matched_name?: string | null | undefined;
+  matched_sku?: string | null | undefined;
+  suggestions?: Array<{ id: string; name: string; sku: string | null; image_url: string | null; base_price: number | null; reason: string; score: number }> | undefined;
+  confirmed?: boolean | undefined;
   include: boolean;
 }
 
@@ -70,7 +71,7 @@ interface CatalogProduct {
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  onConfirm: (items: OCRLineItemDraft[], opts?: { clientUserId?: string }) => void;
+  onConfirm: (items: OCRLineItemDraft[], opts?: { clientUserId?: string | undefined }) => void;
 }
 
 function fileToBase64(file: File): Promise<{ base64: string; mime: string }> {
@@ -80,8 +81,8 @@ function fileToBase64(file: File): Promise<{ base64: string; mime: string }> {
     reader.onload = () => {
       const result = reader.result as string;
       const [meta, b64] = result.split(",");
-      const mimeMatch = meta.match(/data:(.*?);base64/);
-      resolve({ base64: b64, mime: mimeMatch?.[1] ?? file.type });
+      const mimeMatch = meta!.match(/data:(.*?);base64/);
+      resolve({ base64: b64!, mime: mimeMatch?.[1] ?? file.type });
     };
     reader.readAsDataURL(file);
   });
@@ -108,7 +109,7 @@ async function compressImage(file: File, maxDim = 1600, quality = 0.82): Promise
     const buf = await blob.arrayBuffer();
     let bin = "";
     const bytes = new Uint8Array(buf);
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]!);
     return { base64: btoa(bin), mime: "image/jpeg" };
   } catch {
     return fileToBase64(file);
@@ -200,14 +201,14 @@ function findSuggestions(item: ParsedItem, products: CatalogProduct[]): Suggesti
   //    (ex.: OCR lê "448" mas catálogo só tem "442" → distância 6, sugere como "SKU próximo")
   if (out.size === 0 && uniqueDigits.length > 0) {
     const targetNum = uniqueDigits.find((d) => d.length >= 3) ?? uniqueDigits[0];
-    const targetInt = parseInt(targetNum, 10);
+    const targetInt = parseInt(targetNum!, 10);
     if (Number.isFinite(targetInt)) {
       const candidates: Array<{ p: CatalogProduct; dist: number; numStr: string }> = [];
       for (const p of products) {
         const psDigits = (p.sku ?? "").replace(/\D/g, "");
         if (!psDigits) continue;
         // Comparar pelos últimos N dígitos do SKU vs targetNum
-        const tail = psDigits.slice(-targetNum.length);
+        const tail = psDigits.slice(-targetNum!.length);
         const tailInt = parseInt(tail, 10);
         if (!Number.isFinite(tailInt)) continue;
         const dist = Math.abs(tailInt - targetInt);
@@ -389,9 +390,9 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
   // Pré-preenche o formulário "novo cliente" com o cabeçalho OCR e abre-o
   const openCreateClientForm = useCallback(() => {
     setNewClient({
-      name: String(headerInfo?.client_name ?? ""),
+      name: String(headerInfo?.["client_name"] ?? ""),
       email: "",
-      tax_id: String(headerInfo?.client_tax_id ?? ""),
+      tax_id: String(headerInfo?.["client_tax_id"] ?? ""),
       phone: "",
     });
     setClientPickerOpen(false);
@@ -495,12 +496,12 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
 
       // Auto-match fuzzy do cliente: top-3 sugestões; auto-seleciona só se score >= 0.95
       if (header && clients.length > 0) {
-        const headerName = String(header.client_name ?? "");
-        const headerNif = String(header.client_tax_id ?? "");
+        const headerName = String(header["client_name"] ?? "");
+        const headerNif = String(header["client_tax_id"] ?? "");
         const sugg = findClientSuggestions(headerName, headerNif, clients, 3);
         setClientSuggestions(sugg);
-        if (sugg.length > 0 && sugg[0].score >= 0.95) {
-          setSelectedClient(sugg[0].client);
+        if (sugg.length > 0 && sugg[0]!.score >= 0.95) {
+          setSelectedClient(sugg[0]!.client);
           setClientAutoMatched(true);
         } else {
           setSelectedClient(null);
@@ -682,7 +683,7 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
             <p className="text-sm font-medium">A processar imagem com IA…</p>
             <p className="text-xs text-muted-foreground">Pode demorar 5-15 segundos</p>
             {previewUrl && (
-              <img src={previewUrl} alt="" className="max-h-40 rounded border mt-2" />
+              <img src={previewUrl} alt="" className="max-h-40 rounded-xs border mt-2" />
             )}
           </div>
         )}
@@ -718,17 +719,17 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
               </Button>
             </div>
 
-            {headerInfo && (headerInfo.client_name || headerInfo.client_tax_id || headerInfo.order_reference) && (
+            {(headerInfo && (headerInfo["client_name"] || headerInfo["client_tax_id"] || headerInfo["order_reference"]) && (
               <Card className="p-3 bg-muted/30">
                 <p className="text-xs text-muted-foreground mb-1">Cabeçalho detetado (informativo)</p>
                 <div className="text-sm space-y-0.5">
-                  {headerInfo.client_name && <p><span className="text-muted-foreground">Cliente:</span> {String(headerInfo.client_name)}</p>}
-                  {headerInfo.client_tax_id && <p><span className="text-muted-foreground">NIF:</span> {String(headerInfo.client_tax_id)}</p>}
-                  {headerInfo.order_reference && <p><span className="text-muted-foreground">Referência:</span> {String(headerInfo.order_reference)}</p>}
-                  {headerInfo.order_date && <p><span className="text-muted-foreground">Data:</span> {String(headerInfo.order_date)}</p>}
+                  {(headerInfo["client_name"] && <p><span className="text-muted-foreground">Cliente:</span> {String(headerInfo["client_name"])}</p>) as ReactNode}
+                  {(headerInfo["client_tax_id"] && <p><span className="text-muted-foreground">NIF:</span> {String(headerInfo["client_tax_id"])}</p>) as ReactNode}
+                  {(headerInfo["order_reference"] && <p><span className="text-muted-foreground">Referência:</span> {String(headerInfo["order_reference"])}</p>) as ReactNode}
+                  {(headerInfo["order_date"] && <p><span className="text-muted-foreground">Data:</span> {String(headerInfo["order_date"])}</p>) as ReactNode}
                 </div>
               </Card>
-            )}
+            )) as ReactNode}
 
             {/* Seleção / confirmação de cliente — obrigatório antes de adicionar */}
             <Card className={`p-3 border ${selectedClient ? "border-emerald-300 bg-emerald-50/40" : "border-amber-300 bg-amber-50/40"}`}>
@@ -750,10 +751,10 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
                       </p>
                     ) : (
                       <p className="text-sm text-amber-900">
-                        {headerInfo?.client_name
+                        {headerInfo?.["client_name"]
                           ? clientSuggestions.length > 0
-                            ? `Sem correspondência exata para "${String(headerInfo.client_name)}". Confirma uma sugestão abaixo ou seleciona/cria.`
-                            : `Sem correspondência para "${String(headerInfo.client_name)}". Seleciona ou cria o cliente.`
+                            ? `Sem correspondência exata para "${String(headerInfo["client_name"])}". Confirma uma sugestão abaixo ou seleciona/cria.`
+                            : `Sem correspondência para "${String(headerInfo["client_name"])}". Seleciona ou cria o cliente.`
                           : "Seleciona o cliente B2B desta encomenda."}
                       </p>
                     )}
@@ -827,7 +828,7 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
                       key={s.client.id}
                       className="flex items-center gap-2 rounded-md border border-amber-200 bg-white p-2"
                     >
-                      <UserIcon className="h-4 w-4 text-amber-700 flex-shrink-0" />
+                      <UserIcon className="h-4 w-4 text-amber-700 shrink-0" />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium truncate">{s.client.name}</p>
                         <p className="text-[11px] text-muted-foreground truncate">
@@ -945,7 +946,7 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
                       <TableCell>
                         <div className="flex items-center gap-2">
                           {isMatched && item.matched_image_url && (
-                            <img src={item.matched_image_url} alt="" className="h-8 w-8 rounded object-cover flex-shrink-0" />
+                            <img src={item.matched_image_url} alt="" className="h-8 w-8 rounded-xs object-cover shrink-0" />
                           )}
                           <Input
                             value={isMatched ? (item.matched_name ?? "") : item.product_name}
@@ -997,15 +998,15 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
                         ) : (item.suggestions && item.suggestions.length > 0) ? (
                           <div className="flex flex-col gap-1.5 rounded-md border border-amber-200 bg-amber-50 p-1.5">
                             <div className="flex items-center gap-1.5">
-                              {item.suggestions[0].image_url && (
-                                <img src={item.suggestions[0].image_url} alt="" className="h-7 w-7 rounded object-cover flex-shrink-0" />
+                              {item.suggestions[0]!.image_url && (
+                                <img src={item.suggestions[0]!.image_url} alt="" className="h-7 w-7 rounded-xs object-cover shrink-0" />
                               )}
                               <div className="min-w-0 flex-1">
-                                <p className="text-[11px] font-medium truncate text-amber-900" title={item.suggestions[0].name}>
-                                  {item.suggestions[0].name}
+                                <p className="text-[11px] font-medium truncate text-amber-900" title={item.suggestions[0]!.name}>
+                                  {item.suggestions[0]!.name}
                                 </p>
                                 <p className="text-[10px] text-amber-700 truncate">
-                                  {item.suggestions[0].sku ? `${item.suggestions[0].sku} · ` : ""}{item.suggestions[0].reason}
+                                  {item.suggestions[0]!.sku ? `${item.suggestions[0]!.sku} · ` : ""}{item.suggestions[0]!.reason}
                                 </p>
                               </div>
                             </div>
@@ -1014,7 +1015,7 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
                                 size="sm"
                                 className="h-7 px-2 flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px]"
                                 title="Preencher SKU e Nome do catálogo"
-                                onClick={() => confirmSuggestion(idx, item.suggestions![0])}
+                                onClick={() => confirmSuggestion(idx, item.suggestions![0] as never)}
                               >
                                 <Check className="h-3.5 w-3.5 mr-1" /> Confirmar SKU
                               </Button>
@@ -1053,7 +1054,7 @@ export function OrderNoteOCRDialog({ open, onOpenChange, onConfirm }: Props) {
             {previewUrl && (
               <details className="text-xs">
                 <summary className="cursor-pointer text-muted-foreground">Ver imagem original</summary>
-                <img src={previewUrl} alt="" className="mt-2 max-h-64 rounded border" />
+                <img src={previewUrl} alt="" className="mt-2 max-h-64 rounded-xs border" />
               </details>
             )}
           </div>

@@ -34,9 +34,9 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   messages: Message[];
-  leadData?: LeadData;
-  opportunityData?: OpportunityData;
-  channel?: string;
+  leadData?: LeadData | undefined;
+  opportunityData?: OpportunityData | undefined;
+  channel?: string | undefined;
   onInsertReply: (text: string) => void;
 }
 
@@ -173,7 +173,7 @@ export function EnhancedAIReplyPanel({
 
         {/* Safety Notice */}
         <div className="flex items-start gap-2 p-2 bg-amber-500/10 rounded-lg border border-amber-500/20">
-          <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <p className="text-xs text-amber-700">
             O AI nunca inventa dados pessoais. Revise sempre antes de enviar.
           </p>
@@ -232,7 +232,7 @@ export function EnhancedAIReplyPanel({
             {/* AI Reasoning */}
             {reasoning && (
               <div className="flex items-start gap-2 p-2 bg-primary/5 rounded-lg">
-                <Lightbulb className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 <p className="text-xs text-muted-foreground">{reasoning}</p>
               </div>
             )}
@@ -284,7 +284,7 @@ export function EnhancedAIReplyPanel({
           {/* Template Tab */}
           <TabsContent value="template" className="space-y-3 mt-3">
             <div className="flex items-start gap-2 p-2 bg-blue-500/10 rounded-lg border border-blue-500/20">
-              <Lightbulb className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+              <Lightbulb className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
               <p className="text-xs text-blue-700">
                 Escolha um template e o AI personaliza com base na conversa.
               </p>
@@ -354,7 +354,7 @@ export function EnhancedAIReplyPanel({
 
                 {missingVars.length > 0 && (
                   <div className="flex items-start gap-2 p-2 bg-amber-500/10 rounded-lg">
-                    <AlertCircle className="w-3 h-3 text-amber-600 flex-shrink-0 mt-0.5" />
+                    <AlertCircle className="w-3 h-3 text-amber-600 shrink-0 mt-0.5" />
                     <p className="text-[10px] text-amber-700">
                       Dados não disponíveis: {missingVars.join(", ")}
                     </p>

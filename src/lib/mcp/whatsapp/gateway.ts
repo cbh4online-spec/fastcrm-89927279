@@ -18,8 +18,8 @@ export interface ResolvedEntity {
 
 export interface SendResult {
   success: boolean;
-  providerMessageId?: string | null;
-  error?: string;
+  providerMessageId?: string | null | undefined;
+  error?: string | undefined;
 }
 
 export interface ConversationMessage {
@@ -30,12 +30,30 @@ export interface ConversationMessage {
   media_url: string | null;
   provider_status: string | null;
   external_message_id: string | null;
+  /** messageId da Z-API, para usar em reply_to_message_id. */
+  message_id?: string | null | undefined;
   sent_at: string;
   delivered_at: string | null;
   read_at: string | null;
 }
 
+export interface ResolvedGroup {
+  groupId: string;
+  name: string | null;
+  conversationId: string | null;
+}
+
+export interface QuotedMessageConversation {
+  id: string;
+  externalThreadId: string | null;
+  isGroup: boolean;
+}
+
 export interface WhatsAppMcpGateway {
+  /** Grupo WhatsApp do workspace (conversa de grupo ou grupo sincronizado); `null` se não existir. */
+  getGroup(workspaceId: string, groupId: string): Promise<ResolvedGroup | null>;
+  /** Conversas WhatsApp do workspace onde existe a mensagem com este messageId da Z-API. */
+  findMessageConversations(workspaceId: string, externalMessageId: string): Promise<QuotedMessageConversation[]>;
   getUserId(): string;
   getMembership(workspaceId: string): Promise<{ role: WorkspaceRole | null; isSuperAdmin: boolean }>;
   getContact(workspaceId: string, contactId: string): Promise<ResolvedEntity | null>;
@@ -51,9 +69,9 @@ export interface WhatsAppMcpGateway {
     phone: string;
     contactId: string | null;
     messageType: "text" | "image" | "video";
-    text?: string;
-    mediaUrl?: string;
-    delayMessage?: number;
+    text?: string | undefined;
+    mediaUrl?: string | undefined;
+    delayMessage?: number | undefined;
     metadata: Record<string, unknown>;
   }): Promise<SendResult>;
   findConversationId(workspaceId: string, e164: string): Promise<string | null>;
@@ -73,7 +91,7 @@ export interface WhatsAppMcpGateway {
     entityId: string;
     activityType: string;
     title: string;
-    description?: string;
+    description?: string | undefined;
     metadata: Record<string, unknown>;
   }): Promise<void>;
 }
@@ -102,6 +120,54 @@ export function createSupabaseWhatsAppGateway(
         .eq("user_id", userId)
         .maybeSingle();
       return { role: (data?.role as WorkspaceRole | undefined) ?? null, isSuperAdmin: false };
+    },
+
+    async getGroup(workspaceId, groupId) {
+      const { data: convs, error: convError } = await anyClient
+        .from("conversations")
+        .select("id, channel_metadata")
+        .eq("workspace_id", workspaceId)
+        .eq("channel", "whatsapp")
+        .eq("channel_metadata->>is_group", "true")
+        .eq("external_thread_id", groupId)
+        .limit(1);
+      if (convError) throw new Error("Não foi possível confirmar o grupo.");
+      const conv = convs?.[0];
+      const convName = typeof conv?.channel_metadata?.group_name === "string" ? conv.channel_metadata.group_name : null;
+      const { data: synced, error: syncedError } = await anyClient
+        .from("whatsapp_zapi_groups")
+        .select("group_id, name")
+        .eq("workspace_id", workspaceId)
+        .in("group_id", [groupId, groupId.replace(/-group$/, "")])
+        .limit(1);
+      if (syncedError && !conv) throw new Error("Não foi possível confirmar o grupo.");
+      const row = synced?.[0];
+      if (!conv && !row) return null;
+      return { groupId, name: convName || (typeof row?.name === "string" ? row.name : null), conversationId: conv?.id ?? null };
+    },
+
+    async findMessageConversations(workspaceId, externalMessageId) {
+      const { data: rows, error } = await anyClient
+        .from("messages")
+        .select("conversation_id")
+        .eq("workspace_id", workspaceId)
+        .eq("external_message_id", externalMessageId)
+        .limit(5);
+      if (error) throw new Error("Não foi possível confirmar a mensagem a que quer responder.");
+      const ids = [...new Set(((rows ?? []) as { conversation_id: string | null }[]).map((r) => r.conversation_id).filter(Boolean))];
+      if (ids.length === 0) return [];
+      const { data: convs, error: convError } = await anyClient
+        .from("conversations")
+        .select("id, external_thread_id, channel_metadata")
+        .eq("workspace_id", workspaceId)
+        .eq("channel", "whatsapp")
+        .in("id", ids);
+      if (convError) throw new Error("Não foi possível confirmar a mensagem a que quer responder.");
+      return ((convs ?? []) as { id: string; external_thread_id: string | null; channel_metadata: Record<string, unknown> | null }[]).map((c) => ({
+        id: c.id,
+        externalThreadId: c.external_thread_id,
+        isGroup: c.channel_metadata?.["is_group"] === true || c.channel_metadata?.["is_group"] === "true",
+      }));
     },
 
     async getContact(workspaceId, contactId) {
@@ -244,7 +310,7 @@ export function createSupabaseWhatsAppGateway(
       return ((data ?? []) as (ConversationMessage & {metadata?: unknown; attachments?: unknown})[]).reverse().map(m => {
         const readable = readableZapiMessage(m);
         const { metadata: _metadata, attachments: _attachments, ...publicMessage } = m;
-        return { ...publicMessage, content: readable.content, message_type: readable.messageType, media_url: readable.mediaUrl, attachments: readable.attachments, details: readable.details };
+        return { ...publicMessage, message_id: m.external_message_id ?? null, content: readable.content, message_type: readable.messageType, media_url: readable.mediaUrl, attachments: readable.attachments, details: readable.details };
       });
     },
 

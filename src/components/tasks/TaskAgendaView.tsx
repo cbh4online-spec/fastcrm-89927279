@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { DayContentProps } from "react-day-picker";
+import { DayButton as RdpDayButton, type DayButtonProps } from "react-day-picker";
 import { AlertCircle, CalendarDays, CalendarIcon, ChevronLeft, ChevronRight, Clock, Pencil, Plus, User } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ function AgendaTaskRow({
   onEdit,
 }: {
   task: Task;
-  compact?: boolean;
+  compact?: boolean | undefined;
   onToggleStatus: (taskId: string, currentStatus: TaskStatus) => void;
   onEdit: (task: Task) => void;
 }) {
@@ -176,11 +176,12 @@ export function TaskAgendaView({
   const weekDays = useMemo(() => weekDaysYmd(selectedYmd), [selectedYmd]);
   const step = mode === "week" ? 7 : 1;
 
-  const DayContent = ({ date }: DayContentProps) => {
-    const count = pendingCountByDay.get(localDateToYmd(date));
+  const DayButton = ({ children, ...buttonProps }: DayButtonProps) => {
+    const count = pendingCountByDay.get(localDateToYmd(buttonProps.day.date));
     return (
-      <span className="relative flex h-full w-full items-center justify-center">
-        {date.getDate()}
+      <RdpDayButton {...buttonProps}>
+        <span className="relative flex h-full w-full items-center justify-center">
+          {children}
         {count ? (
           <span
             className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-semibold leading-none text-primary-foreground"
@@ -189,13 +190,14 @@ export function TaskAgendaView({
             {count > 9 ? "9+" : count}
           </span>
         ) : null}
-      </span>
+        </span>
+      </RdpDayButton>
     );
   };
 
   const title =
     mode === "week"
-      ? `${formatYmdShort(weekDays[0])} a ${formatYmdShort(weekDays[6])}`
+      ? `${formatYmdShort(weekDays[0]!)} a ${formatYmdShort(weekDays[6]!)}`
       : formatYmdLong(selectedYmd);
 
   return (
@@ -250,9 +252,9 @@ export function TaskAgendaView({
                   setPickerOpen(false);
                 }}
                 components={{
-                  IconLeft: () => <ChevronLeft className="h-4 w-4" />,
-                  IconRight: () => <ChevronRight className="h-4 w-4" />,
-                  DayContent,
+                  Chevron: ({ orientation }) =>
+                    orientation === "left" ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />,
+                  DayButton,
                 }}
                 initialFocus
               />
@@ -335,7 +337,7 @@ export function TaskAgendaView({
                 >
                   <button
                     type="button"
-                    className="mb-2 flex w-full items-baseline justify-between gap-1 rounded text-left hover:underline"
+                    className="mb-2 flex w-full items-baseline justify-between gap-1 rounded-xs text-left hover:underline"
                     onClick={() => onOpenDay(ymd)}
                     aria-label={`Abrir ${formatYmdLong(ymd)}`}
                   >

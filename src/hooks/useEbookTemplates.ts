@@ -16,7 +16,7 @@ function mapTemplate(row: any): EbookTemplate {
   };
 }
 
-export function useEbookTemplates(filters?: { category?: string }) {
+export function useEbookTemplates(filters?: { category?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
     queryKey: ["ebook-templates", currentWorkspace?.id, filters],
@@ -60,12 +60,12 @@ export function useCreateEbookTemplate() {
   return useMutation({
     mutationFn: async (input: {
       name: string;
-      description?: string;
-      category?: string;
-      style_family?: string;
-      style_tokens?: Partial<StyleTokens>;
-      page_layouts?: LayoutKey[];
-      default_content?: Record<string, string>;
+      description?: string | undefined;
+      category?: string | undefined;
+      style_family?: string | undefined;
+      style_tokens?: Partial<StyleTokens> | undefined;
+      page_layouts?: LayoutKey[] | undefined;
+      default_content?: Record<string, string> | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const baseSlug = input.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);

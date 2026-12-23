@@ -3,17 +3,17 @@ import { CheckCircle, Search, FileText, Target, TrendingUp, Zap, BarChart3 } fro
 import type { LucideIcon } from 'lucide-react';
 
 interface Benefit {
-  icon?: LucideIcon;
+  icon?: LucideIcon | undefined;
   title: string;
   description: string;
 }
 
 interface BenefitsListProps {
-  title?: string;
-  benefits?: Benefit[];
-  variant?: 'cards' | 'list' | 'inline';
-  columns?: 2 | 3 | 4;
-  className?: string;
+  title?: string | undefined;
+  benefits?: Benefit[] | undefined;
+  variant?: 'cards' | 'list' | 'inline' | undefined;
+  columns?: 2 | 3 | 4 | undefined;
+  className?: string | undefined;
 }
 
 const defaultBenefits: Benefit[] = [
@@ -58,7 +58,7 @@ export function BenefitsList({
             const Icon = benefit.icon || CheckCircle;
             return (
               <li key={index} className="flex gap-4">
-                <div className="flex-shrink-0 mt-1">
+                <div className="shrink-0 mt-1">
                   <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
                     <Icon className="h-4 w-4 text-primary" />
                   </div>

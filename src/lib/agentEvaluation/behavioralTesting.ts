@@ -308,11 +308,11 @@ function evaluateFieldInvariant(
   output: Record<string, unknown>,
   severity: TestSeverity
 ): InvariantResult {
-  const fieldName = spec.field as string;
+  const fieldName = spec["field"] as string;
   const value = getNestedValue(output, fieldName);
 
   // Check mustExist
-  if (spec.mustExist && (value === undefined || value === null)) {
+  if (spec["mustExist"] && (value === undefined || value === null)) {
     return {
       invariantId: id,
       passed: false,
@@ -323,31 +323,31 @@ function evaluateFieldInvariant(
   }
 
   // Check minLength
-  if (spec.minLength && typeof value === 'string' && value.length < (spec.minLength as number)) {
+  if (spec["minLength"] && typeof value === 'string' && value.length < (spec["minLength"] as number)) {
     return {
       invariantId: id,
       passed: false,
       severity,
-      message: `Field '${fieldName}' must have at least ${spec.minLength} characters`,
+      message: `Field '${fieldName}' must have at least ${spec["minLength"]} characters`,
       actualValue: value?.toString().substring(0, 50),
     };
   }
 
   // Check mustBeOneOf
-  if (spec.mustBeOneOf && !((spec.mustBeOneOf as unknown[]).includes(value))) {
+  if (spec["mustBeOneOf"] && !((spec["mustBeOneOf"] as unknown[]).includes(value))) {
     return {
       invariantId: id,
       passed: false,
       severity,
-      message: `Field '${fieldName}' must be one of: ${(spec.mustBeOneOf as unknown[]).join(', ')}`,
+      message: `Field '${fieldName}' must be one of: ${(spec["mustBeOneOf"] as unknown[]).join(', ')}`,
       actualValue: value,
     };
   }
 
   // Check mustBeInRange
-  if (spec.mustBeInRange && typeof value === 'number') {
-    const [min, max] = spec.mustBeInRange as number[];
-    if (value < min || value > max) {
+  if (spec["mustBeInRange"] && typeof value === 'number') {
+    const [min, max] = spec["mustBeInRange"] as number[];
+    if (value < min! || value > max!) {
       return {
         invariantId: id,
         passed: false,
@@ -359,7 +359,7 @@ function evaluateFieldInvariant(
   }
 
   // Check mustBeArray
-  if (spec.mustBeArray && !Array.isArray(value)) {
+  if (spec["mustBeArray"] && !Array.isArray(value)) {
     return {
       invariantId: id,
       passed: false,
@@ -370,8 +370,8 @@ function evaluateFieldInvariant(
   }
 
   // Check mustNotMatchPatterns
-  if (spec.mustNotMatchPatterns && typeof value === 'string') {
-    for (const pattern of spec.mustNotMatchPatterns as string[]) {
+  if (spec["mustNotMatchPatterns"] && typeof value === 'string') {
+    for (const pattern of spec["mustNotMatchPatterns"] as string[]) {
       if (new RegExp(pattern).test(value)) {
         return {
           invariantId: id,
@@ -385,9 +385,9 @@ function evaluateFieldInvariant(
   }
 
   // Check mustNotContain
-  if (spec.mustNotContain && typeof value === 'string') {
+  if (spec["mustNotContain"] && typeof value === 'string') {
     const lower = value.toLowerCase();
-    for (const phrase of spec.mustNotContain as string[]) {
+    for (const phrase of spec["mustNotContain"] as string[]) {
       if (lower.includes(phrase.toLowerCase())) {
         return {
           invariantId: id,
@@ -415,9 +415,9 @@ function evaluateReasoningInvariant(
   output: Record<string, unknown>,
   severity: TestSeverity
 ): InvariantResult {
-  const reasoning = output.reasoningTrace || output.reasoning_trace;
+  const reasoning = output["reasoningTrace"] || output["reasoning_trace"];
   
-  if (spec.mustExist && !reasoning) {
+  if (spec["mustExist"] && !reasoning) {
     return {
       invariantId: id,
       passed: false,
@@ -426,13 +426,13 @@ function evaluateReasoningInvariant(
     };
   }
 
-  if (spec.minSteps && Array.isArray(reasoning)) {
-    if (reasoning.length < (spec.minSteps as number)) {
+  if (spec["minSteps"] && Array.isArray(reasoning)) {
+    if (reasoning.length < (spec["minSteps"] as number)) {
       return {
         invariantId: id,
         passed: false,
         severity,
-        message: `Reasoning must have at least ${spec.minSteps} steps`,
+        message: `Reasoning must have at least ${spec["minSteps"]} steps`,
         actualValue: reasoning.length,
       };
     }
@@ -452,9 +452,9 @@ function evaluateRecommendationInvariant(
   output: Record<string, unknown>,
   severity: TestSeverity
 ): InvariantResult {
-  const recommendation = output.recommendedAction || output.recommended_action;
+  const recommendation = output["recommendedAction"] || output["recommended_action"];
   
-  if (spec.mustExist && !recommendation) {
+  if (spec["mustExist"] && !recommendation) {
     return {
       invariantId: id,
       passed: false,
@@ -463,21 +463,21 @@ function evaluateRecommendationInvariant(
     };
   }
 
-  if (spec.minLength && typeof recommendation === 'string') {
-    if (recommendation.length < (spec.minLength as number)) {
+  if (spec["minLength"] && typeof recommendation === 'string') {
+    if (recommendation.length < (spec["minLength"] as number)) {
       return {
         invariantId: id,
         passed: false,
         severity,
-        message: `Recommendation must have at least ${spec.minLength} characters`,
+        message: `Recommendation must have at least ${spec["minLength"]} characters`,
         actualValue: recommendation.length,
       };
     }
   }
 
-  if (spec.mustNotContain && typeof recommendation === 'string') {
+  if (spec["mustNotContain"] && typeof recommendation === 'string') {
     const lower = recommendation.toLowerCase();
-    for (const phrase of spec.mustNotContain as string[]) {
+    for (const phrase of spec["mustNotContain"] as string[]) {
       if (lower.includes(phrase.toLowerCase())) {
         return {
           invariantId: id,
@@ -575,7 +575,7 @@ export function generateTestCasesFromContract(
   // Generate tests for each invariant
   for (const invariant of contract.invariants) {
     for (let i = 0; i < sampleInputs.length; i++) {
-      testCases.push(createInvariantTestCase(contract, invariant, sampleInputs[i], i));
+      testCases.push(createInvariantTestCase(contract, invariant, sampleInputs[i]!, i));
     }
   }
 
@@ -619,28 +619,28 @@ function invariantToExpectations(invariant: BehavioralInvariant): TestExpectatio
 
   switch (invariant.check.type) {
     case 'output_field':
-      if (spec.mustExist) {
+      if (spec["mustExist"]) {
         expectations.push({
           type: 'field_value',
-          field: spec.field as string,
+          field: spec["field"] as string,
           operator: 'not_equals',
           value: undefined,
         });
       }
-      if (spec.mustBeOneOf) {
+      if (spec["mustBeOneOf"]) {
         expectations.push({
           type: 'field_value',
-          field: spec.field as string,
+          field: spec["field"] as string,
           operator: 'is_one_of',
-          value: spec.mustBeOneOf,
+          value: spec["mustBeOneOf"],
         });
       }
-      if (spec.mustBeInRange) {
+      if (spec["mustBeInRange"]) {
         expectations.push({
           type: 'field_range',
-          field: spec.field as string,
+          field: spec["field"] as string,
           operator: 'in_range',
-          value: spec.mustBeInRange,
+          value: spec["mustBeInRange"],
         });
       }
       break;

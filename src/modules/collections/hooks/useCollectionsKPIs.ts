@@ -81,7 +81,7 @@ export function useCollectionsKPIs() {
 
       const actions = actionsRes.data ?? [];
       const statusOf = (m: unknown) =>
-        (m as { delivery?: { status?: string } } | null)?.delivery?.status;
+        (m as { delivery?: { status?: string | undefined } | undefined } | null)?.delivery?.status;
 
       return {
         totalOpen,

@@ -19,7 +19,7 @@ interface Props {
   onChoiceChange: (choice: ScheduleChoice) => void;
   onValueChange: (value: string) => void;
   /** Prefixo dos ids, para o campo poder existir duas vezes na página. */
-  idPrefix?: string;
+  idPrefix?: string | undefined;
 }
 
 /** Escolha entre guardar como rascunho e agendar o envio para uma data e hora. */

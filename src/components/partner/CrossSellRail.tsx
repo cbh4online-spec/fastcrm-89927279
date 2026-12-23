@@ -17,7 +17,7 @@ interface Recommendation {
 interface Props {
   partnerAccountId: string | null | undefined;
   cartProductIds: string[];
-  limit?: number;
+  limit?: number | undefined;
 }
 
 export function CrossSellRail({ partnerAccountId, cartProductIds, limit = 4 }: Props) {
@@ -68,9 +68,9 @@ export function CrossSellRail({ partnerAccountId, cartProductIds, limit = 4 }: P
           {items.map((p) => (
             <div key={p.id} className="border rounded-md p-2 space-y-2">
               {p.image_url ? (
-                <img src={p.image_url} alt={p.name} loading="lazy" className="w-full h-20 object-cover rounded bg-muted" />
+                <img src={p.image_url} alt={p.name} loading="lazy" className="w-full h-20 object-cover rounded-xs bg-muted" />
               ) : (
-                <div className="w-full h-20 bg-muted rounded" />
+                <div className="w-full h-20 bg-muted rounded-xs" />
               )}
               <p className="text-xs font-medium line-clamp-2 min-h-[2rem]">{p.name}</p>
               <p className="text-sm font-semibold">{formatMoneyEur(p.base_price)}</p>

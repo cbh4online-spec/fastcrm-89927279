@@ -20,8 +20,10 @@ import {
   useMarketResearchHistory,
   usePricingRules,
   getMarginStatus,
+  VALIDATED_RESEARCH_SOURCE,
   type MarketResearchResult,
 } from "@/hooks/useProductPricingIntelligence";
+import { MarketSourceChecks } from "./MarketSourceChecks";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
 
@@ -29,16 +31,16 @@ interface MarketResearchPanelProps {
   productId: string;
   workspaceId: string;
   productName: string;
-  sku?: string;
-  brand?: string;
-  category?: string;
-  barcode?: string;
-  currentPrice?: number;
-  costPrice?: number;
+  sku?: string | undefined;
+  brand?: string | undefined;
+  category?: string | undefined;
+  barcode?: string | undefined;
+  currentPrice?: number | undefined;
+  costPrice?: number | undefined;
   /** Taxa de IVA do produto (%), usada para converter PVP de lojas em preço sem IVA. */
-  vatRate?: number;
+  vatRate?: number | undefined;
   /** Recebe o preço sem IVA e o PVP com IVA do valor sugerido. */
-  onApplyPrice?: (netPrice: number, grossPrice: number) => void;
+  onApplyPrice?: ((netPrice: number, grossPrice: number) => void) | undefined;
 }
 
 
@@ -93,19 +95,37 @@ export function MarketResearchPanel({
   const latestResearch: MarketResearchResult | null =
     liveResult ||
     (history.length > 0
-      ? {
+      ? history[0]!.research_source !== VALIDATED_RESEARCH_SOURCE
+        ? {
+            // Pesquisa feita antes da validação no servidor: mostrada só para revisão, nunca para adotar.
+            success: true,
+            grounded: false,
+            price_status: "not_confirmed",
+            market_summary:
+              "A última pesquisa é anterior à validação das fontes e os preços não foram confirmados. Pesquise de novo.",
+            source_checks: (history[0]!.competitors_json || []).map((c) => ({
+              url: c.url ?? "",
+              host: hostOf(c.url),
+              status: "unverified" as const,
+              reason: "Não validado: pesquisa anterior à validação no servidor",
+              price: c.price,
+            })),
+          }
+        : {
           success: true,
-          grounded: (history[0].competitors_json || []).length > 0,
-          market_avg_price: history[0].market_avg_price ?? undefined,
-          market_min_price: history[0].market_min_price ?? undefined,
-          market_max_price: history[0].market_max_price ?? undefined,
-          suggested_price: history[0].suggested_price ?? undefined,
-          suggested_margin_pct: history[0].suggested_margin_pct ?? undefined,
-          competitors: history[0].competitors_json,
+          grounded: (history[0]!.competitors_json || []).length > 0,
+          market_avg_price: history[0]!.market_avg_price ?? undefined,
+          market_min_price: history[0]!.market_min_price ?? undefined,
+          market_max_price: history[0]!.market_max_price ?? undefined,
+          suggested_price: history[0]!.suggested_price ?? undefined,
+          suggested_margin_pct: history[0]!.suggested_margin_pct ?? undefined,
+          competitors: history[0]!.competitors_json,
         }
       : null);
 
-  const hasPrices = !!latestResearch?.competitors?.length;
+  // Só um resultado confirmado pelo servidor mostra preços e sugestão; o resto é «Preço não confirmado».
+  const hasPrices =
+    !!latestResearch?.competitors?.length && latestResearch.price_status !== "not_confirmed";
 
   const positionIcon = () => {
     if (!currentPrice || !latestResearch?.market_avg_price) return null;
@@ -126,7 +146,8 @@ export function MarketResearchPanel({
             </CardTitle>
             <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
               <Coins className="h-3 w-3" />
-              Preços de lojas com IVA incluído. 1 crédito por pesquisa. Nunca estima preços.
+              Só preços confirmados na página da loja (referência exata, EUR, IVA incluído). 1 crédito por
+              pesquisa. Nunca estima preços.
             </p>
           </div>
           <Button
@@ -155,9 +176,15 @@ export function MarketResearchPanel({
 
         {/* Sem resultados verificáveis — nunca inventar */}
         {!runResearch.isPending && latestResearch && !hasPrices && (
-          <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
-            {latestResearch.market_summary ||
-              "Nenhuma loja encontrada com esta referência. Não foi estimado nenhum preço."}
+          <div className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground space-y-2">
+            <p className="font-medium text-foreground">Preço não confirmado</p>
+            <p>
+              {latestResearch.market_summary ||
+                "Nenhuma loja encontrada com esta referência. Não foi estimado nenhum preço."}
+            </p>
+            {!!latestResearch.source_checks?.length && (
+              <MarketSourceChecks checks={latestResearch.source_checks} />
+            )}
           </div>
         )}
 
@@ -165,7 +192,7 @@ export function MarketResearchPanel({
           <>
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-lg bg-muted/50 p-2.5 text-center">
-                <p className="text-[10px] text-muted-foreground uppercase">Mín</p>
+                <p className="text-[10px] text-muted-foreground uppercase">Mín. encontrado</p>
                 <p className="text-sm font-semibold">
                   {latestResearch.market_min_price ? `${latestResearch.market_min_price.toFixed(2)} €` : "—"}
                 </p>
@@ -189,7 +216,9 @@ export function MarketResearchPanel({
               <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs text-muted-foreground">PVP sugerido (c/ IVA)</p>
+                    <p className="text-xs text-muted-foreground">
+                      PVP sugerido (c/ IVA) — regra: {latestResearch.suggestion_rule ?? "1% abaixo da loja mais barata"}
+                    </p>
                     <p className="text-lg font-bold text-primary">
                       {latestResearch.suggested_price.toFixed(2)} €
                     </p>
@@ -244,7 +273,7 @@ export function MarketResearchPanel({
                 {latestResearch.competitors!.map((c, i) => (
                   <div
                     key={i}
-                    className="flex items-center justify-between text-xs bg-muted/30 rounded px-2 py-1.5"
+                    className="flex items-center justify-between text-xs bg-muted/30 rounded-xs px-2 py-1.5"
                   >
                     <div className="min-w-0 mr-2">
                       <p className="truncate font-medium">{c.name}</p>
@@ -272,6 +301,17 @@ export function MarketResearchPanel({
                 Cada preço vem de uma página real. Confirme no link antes de alterar o seu preço.
               </p>
             </div>
+
+            {!!latestResearch.source_checks?.length && (
+              <details className="text-xs">
+                <summary className="cursor-pointer text-muted-foreground">
+                  Fontes analisadas e motivos ({latestResearch.source_checks.length})
+                </summary>
+                <div className="mt-2">
+                  <MarketSourceChecks checks={latestResearch.source_checks} />
+                </div>
+              </details>
+            )}
 
             {history.length > 1 && (
               <div className="pt-2 border-t">

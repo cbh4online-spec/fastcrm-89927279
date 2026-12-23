@@ -1,4 +1,4 @@
-import { useNavigate, Navigate } from "react-router-dom";
+import { useNavigate, Navigate } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { ModuleGuard } from "@/components/guards/ModuleGuard";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -128,7 +128,7 @@ export default function AccountBriefDashboardPage() {
                   key={k.label}
                   onClick={k.onClick}
                   disabled={!k.onClick}
-                  className={`text-left rounded-2xl border border-border bg-card p-5 shadow-sm ${k.onClick ? "hover:border-foreground/20 transition-colors cursor-pointer" : "cursor-default"}`}
+                  className={`text-left rounded-2xl border border-border bg-card p-5 shadow-xs ${k.onClick ? "hover:border-foreground/20 transition-colors cursor-pointer" : "cursor-default"}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{k.label}</p>
@@ -195,7 +195,7 @@ export default function AccountBriefDashboardPage() {
                           <p className="text-xs text-muted-foreground truncate">{account.domain || "—"}</p>
                         </div>
                       </div>
-                      <Badge variant="outline" className={`shrink-0 ${scoreColor(account.score_label)}`}>
+                      <Badge variant="outline" className={`shrink-0 ${scoreColor(account.score_label!)}`}>
                         <span className="tabular-nums font-semibold">{account.total_score}</span>
                         <span className="mx-1.5 opacity-50">·</span>
                         <span>{account.score_label}</span>

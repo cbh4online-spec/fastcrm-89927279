@@ -22,33 +22,33 @@ export type EmailBlockType =
 
 export interface EmailBlockStyles {
   // Text styles
-  color?: string;
-  fontSize?: string;
-  fontWeight?: string;
-  textAlign?: 'left' | 'center' | 'right';
-  fontFamily?: string;
-  lineHeight?: string;
+  color?: string | undefined;
+  fontSize?: string | undefined;
+  fontWeight?: string | undefined;
+  textAlign?: 'left' | 'center' | 'right' | undefined;
+  fontFamily?: string | undefined;
+  lineHeight?: string | undefined;
   
   // Layout styles
-  backgroundColor?: string;
-  backgroundImage?: string;
-  backgroundSize?: string;
-  backgroundPosition?: string;
-  padding?: string;
-  paddingTop?: string;
-  paddingBottom?: string;
-  paddingLeft?: string;
-  paddingRight?: string;
-  margin?: string;
-  borderRadius?: string;
-  border?: string;
-  boxShadow?: string;
+  backgroundColor?: string | undefined;
+  backgroundImage?: string | undefined;
+  backgroundSize?: string | undefined;
+  backgroundPosition?: string | undefined;
+  padding?: string | undefined;
+  paddingTop?: string | undefined;
+  paddingBottom?: string | undefined;
+  paddingLeft?: string | undefined;
+  paddingRight?: string | undefined;
+  margin?: string | undefined;
+  borderRadius?: string | undefined;
+  border?: string | undefined;
+  boxShadow?: string | undefined;
   
   // Image/Button specific
-  width?: string;
-  maxWidth?: string;
-  height?: string;
-  minHeight?: string;
+  width?: string | undefined;
+  maxWidth?: string | undefined;
+  height?: string | undefined;
+  minHeight?: string | undefined;
 }
 
 export interface TextBlockContent {
@@ -58,23 +58,23 @@ export interface TextBlockContent {
 export interface ImageBlockContent {
   src: string;
   alt: string;
-  link?: string;
+  link?: string | undefined;
 }
 
 export interface ButtonBlockContent {
   text: string;
   url: string;
-  backgroundColor?: string;
-  textColor?: string;
-  borderRadius?: string;
-  size?: 'small' | 'medium' | 'large';
-  fullWidth?: boolean;
+  backgroundColor?: string | undefined;
+  textColor?: string | undefined;
+  borderRadius?: string | undefined;
+  size?: 'small' | 'medium' | 'large' | undefined;
+  fullWidth?: boolean | undefined;
 }
 
 export interface DividerBlockContent {
-  color?: string;
-  thickness?: string;
-  style?: 'solid' | 'dashed' | 'dotted';
+  color?: string | undefined;
+  thickness?: string | undefined;
+  style?: 'solid' | 'dashed' | 'dotted' | undefined;
 }
 
 export interface SpacerBlockContent {
@@ -83,8 +83,8 @@ export interface SpacerBlockContent {
 
 export interface ColumnsBlockContent {
   columns: number;
-  gap?: string;
-  layout?: '50-50' | '60-40' | '40-60' | '70-30' | '30-70' | '33-33-33';
+  gap?: string | undefined;
+  layout?: '50-50' | '60-40' | '40-60' | '70-30' | '30-70' | '33-33-33' | undefined;
 }
 
 export interface SocialBlockContent {
@@ -92,21 +92,21 @@ export interface SocialBlockContent {
     type: 'facebook' | 'twitter' | 'instagram' | 'linkedin' | 'youtube' | 'tiktok' | 'whatsapp';
     url: string;
   }[];
-  iconSize?: string;
-  iconColor?: string;
-  iconStyle?: 'circle' | 'square' | 'rounded';
+  iconSize?: string | undefined;
+  iconColor?: string | undefined;
+  iconStyle?: 'circle' | 'square' | 'rounded' | undefined;
 }
 
 export interface FooterBlockContent {
   text: string;
-  showUnsubscribe?: boolean;
-  companyInfo?: string;
+  showUnsubscribe?: boolean | undefined;
+  companyInfo?: string | undefined;
 }
 
 export interface VideoBlockContent {
   thumbnailUrl: string;
   videoUrl: string;
-  playButtonColor?: string;
+  playButtonColor?: string | undefined;
 }
 
 export interface HtmlBlockContent {
@@ -116,16 +116,16 @@ export interface HtmlBlockContent {
 // Premium block content types
 export interface HeroBlockContent {
   backgroundImage: string;
-  backgroundColor?: string;
-  overlayColor?: string;
-  overlayOpacity?: number;
+  backgroundColor?: string | undefined;
+  overlayColor?: string | undefined;
+  overlayOpacity?: number | undefined;
   title: string;
-  subtitle?: string;
-  buttonText?: string;
-  buttonUrl?: string;
-  buttonColor?: string;
-  height?: string;
-  alignment?: 'left' | 'center' | 'right';
+  subtitle?: string | undefined;
+  buttonText?: string | undefined;
+  buttonUrl?: string | undefined;
+  buttonColor?: string | undefined;
+  height?: string | undefined;
+  alignment?: 'left' | 'center' | 'right' | undefined;
 }
 
 export interface ImageTextBlockContent {
@@ -135,42 +135,42 @@ export interface ImageTextBlockContent {
   imageWidth: '30' | '40' | '50' | '60';
   title: string;
   text: string;
-  buttonText?: string;
-  buttonUrl?: string;
-  buttonColor?: string;
+  buttonText?: string | undefined;
+  buttonUrl?: string | undefined;
+  buttonColor?: string | undefined;
 }
 
 export interface ProductBlockContent {
   imageSrc: string;
   imageAlt: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   price: string;
-  originalPrice?: string;
-  badge?: string;
+  originalPrice?: string | undefined;
+  badge?: string | undefined;
   buttonText: string;
   buttonUrl: string;
-  buttonColor?: string;
+  buttonColor?: string | undefined;
 }
 
 export interface TestimonialBlockContent {
   quote: string;
   authorName: string;
-  authorTitle?: string;
-  authorImage?: string;
-  rating?: number;
-  companyLogo?: string;
+  authorTitle?: string | undefined;
+  authorImage?: string | undefined;
+  rating?: number | undefined;
+  companyLogo?: string | undefined;
 }
 
 export interface CountdownBlockContent {
   targetDate: string;
-  title?: string;
-  subtitle?: string;
-  expiredMessage?: string;
-  style?: 'boxes' | 'inline' | 'minimal';
-  backgroundColor?: string;
-  textColor?: string;
-  accentColor?: string;
+  title?: string | undefined;
+  subtitle?: string | undefined;
+  expiredMessage?: string | undefined;
+  style?: 'boxes' | 'inline' | 'minimal' | undefined;
+  backgroundColor?: string | undefined;
+  textColor?: string | undefined;
+  accentColor?: string | undefined;
 }
 
 export interface MenuBlockContent {
@@ -178,8 +178,8 @@ export interface MenuBlockContent {
     text: string;
     url: string;
   }[];
-  separator?: string;
-  alignment?: 'left' | 'center' | 'right';
+  separator?: string | undefined;
+  alignment?: 'left' | 'center' | 'right' | undefined;
 }
 
 export type EmailBlockContent = 
@@ -205,7 +205,7 @@ export interface EmailBlock {
   type: EmailBlockType;
   content: EmailBlockContent;
   styles: EmailBlockStyles;
-  children?: EmailBlock[]; // For columns
+  children?: EmailBlock[] | undefined; // For columns
 }
 
 export interface EmailGlobalStyles {
@@ -458,10 +458,10 @@ export interface EmailLayout {
   id: string;
   name: string;
   description: string;
-  thumbnail?: string;
+  thumbnail?: string | undefined;
   category: 'blank' | 'newsletter' | 'promotional' | 'ecommerce' | 'transactional' | 'event';
   blocks: EmailBlock[];
-  globalStyles?: Partial<EmailGlobalStyles>;
+  globalStyles?: Partial<EmailGlobalStyles> | undefined;
 }
 
 export const PREDEFINED_LAYOUTS: EmailLayout[] = [
@@ -782,7 +782,7 @@ export interface ElementCategory {
     name: string;
     icon: string;
     description: string;
-    premium?: boolean;
+    premium?: boolean | undefined;
   }[];
 }
 

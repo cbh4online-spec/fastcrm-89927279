@@ -127,17 +127,17 @@ export function WhatsAppWebhookLogsTable() {
                   <TabsTrigger value="headers">Headers</TabsTrigger>
                 </TabsList>
                 <TabsContent value="payload">
-                  <pre className="bg-muted p-3 rounded text-[11px] overflow-x-auto max-h-[60vh]">
+                  <pre className="bg-muted p-3 rounded-xs text-[11px] overflow-x-auto max-h-[60vh]">
                     {JSON.stringify(selected.payload, null, 2)}
                   </pre>
                 </TabsContent>
                 <TabsContent value="normalized">
-                  <pre className="bg-muted p-3 rounded text-[11px] overflow-x-auto max-h-[60vh]">
+                  <pre className="bg-muted p-3 rounded-xs text-[11px] overflow-x-auto max-h-[60vh]">
                     {selected.normalized_payload ? JSON.stringify(selected.normalized_payload, null, 2) : "—"}
                   </pre>
                 </TabsContent>
                 <TabsContent value="headers">
-                  <pre className="bg-muted p-3 rounded text-[11px] overflow-x-auto max-h-[60vh]">
+                  <pre className="bg-muted p-3 rounded-xs text-[11px] overflow-x-auto max-h-[60vh]">
                     {JSON.stringify(selected.headers ?? {}, null, 2)}
                   </pre>
                 </TabsContent>

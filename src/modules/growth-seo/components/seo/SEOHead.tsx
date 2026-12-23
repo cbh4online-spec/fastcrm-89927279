@@ -2,15 +2,15 @@ import { Helmet } from 'react-helmet-async';
 import type { SEOEntity, SEOComparison, Breadcrumb, SchemaOrg } from '../../types';
 
 interface SEOHeadProps {
-  entity?: SEOEntity | null;
-  comparison?: SEOComparison | null;
-  title?: string;
-  description?: string;
-  canonicalUrl?: string;
-  ogImage?: string;
-  noIndex?: boolean;
-  breadcrumbs?: Breadcrumb[];
-  additionalSchema?: SchemaOrg[];
+  entity?: SEOEntity | null | undefined;
+  comparison?: SEOComparison | null | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  canonicalUrl?: string | undefined;
+  ogImage?: string | undefined;
+  noIndex?: boolean | undefined;
+  breadcrumbs?: Breadcrumb[] | undefined;
+  additionalSchema?: SchemaOrg[] | undefined;
 }
 
 const BASE_URL = 'https://fastcrm.metodopare.ai';

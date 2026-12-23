@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export interface ProductionGuideItem {
   label: string;
   done: boolean;
-  hint?: string;
+  hint?: string | undefined;
 }
 
 export interface ProductionGuideConfig {

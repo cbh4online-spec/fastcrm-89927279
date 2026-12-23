@@ -26,7 +26,7 @@ export function LandingComparisonSection() {
   const { t } = useTranslation("landing");
 
   const comparisons = comparisonKeys.map((key, i) => ({
-    icon: comparisonIcons[i],
+    icon: comparisonIcons[i]!,
     title: t(`comparison.${key}`).toUpperCase(),
     pain: t(`comparison.${key}P`),
     solution: t(`comparison.${key}S`),

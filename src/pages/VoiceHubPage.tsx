@@ -50,8 +50,8 @@ function directionIcon(d: string) {
 export default function VoiceHubPage() {
   const [tab, setTab] = useState("calls");
   const [search, setSearch] = useState("");
-  const [providerDialog, setProviderDialog] = useState<{ open: boolean; initial?: VoiceProviderInstance | null }>({ open: false });
-  const [numberDialog, setNumberDialog] = useState<{ open: boolean; initial?: VoiceNumber | null }>({ open: false });
+  const [providerDialog, setProviderDialog] = useState<{ open: boolean; initial?: VoiceProviderInstance | null | undefined }>({ open: false });
+  const [numberDialog, setNumberDialog] = useState<{ open: boolean; initial?: VoiceNumber | null | undefined }>({ open: false });
   const [callDialog, setCallDialog] = useState(false);
   const [detailCallId, setDetailCallId] = useState<string | null>(null);
 

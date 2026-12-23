@@ -21,16 +21,16 @@ import {
 type EntityType = "leads" | "contacts" | "companies" | "opportunities" | "proposals" | "tasks" | "messages" | "products" | "calendar" | "generic";
 
 interface EmptyStateProps {
-  type?: EntityType;
-  title?: string;
-  description?: string;
-  icon?: ReactNode;
+  type?: EntityType | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  icon?: ReactNode | undefined;
   action?: {
     label: string;
     onClick: () => void;
-  };
-  className?: string;
-  size?: "sm" | "md" | "lg";
+  } | undefined;
+  className?: string | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
 }
 
 const entityConfig: Record<EntityType, { title: string; description: string; icon: typeof Users }> = {
@@ -144,7 +144,7 @@ export function EmptyState({
 // Search Empty State
 interface SearchEmptyStateProps {
   query: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function SearchEmptyState({ query, className }: SearchEmptyStateProps) {
@@ -165,8 +165,8 @@ export function SearchEmptyState({ query, className }: SearchEmptyStateProps) {
 
 // Filter Empty State
 interface FilterEmptyStateProps {
-  onClearFilters?: () => void;
-  className?: string;
+  onClearFilters?: (() => void) | undefined;
+  className?: string | undefined;
 }
 
 export function FilterEmptyState({ onClearFilters, className }: FilterEmptyStateProps) {

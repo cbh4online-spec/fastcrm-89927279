@@ -119,10 +119,10 @@ export function LooterSettings() {
       setRateLimit(config.rate_limit_seconds || 3);
       const configFeatures = config.enabled_features as Record<string, boolean> | null;
       setFeatures({
-        global_search: configFeatures?.global_search ?? true,
-        hashtag: configFeatures?.hashtag ?? true,
-        location: configFeatures?.location ?? true,
-        explore: configFeatures?.explore ?? true,
+        global_search: configFeatures?.["global_search"] ?? true,
+        hashtag: configFeatures?.["hashtag"] ?? true,
+        location: configFeatures?.["location"] ?? true,
+        explore: configFeatures?.["explore"] ?? true,
       });
     }
   }, [config]);

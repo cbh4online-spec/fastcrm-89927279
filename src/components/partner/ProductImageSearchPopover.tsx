@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 interface ProductImageSearchPopoverProps {
   productName: string;
   /** Estilo do botão sobreposto à imagem do card. */
-  className?: string;
+  className?: string | undefined;
 }
 
 /**
@@ -38,7 +38,7 @@ export function ProductImageSearchPopover({
           aria-label="Pesquisar imagens"
           title="Pesquisar imagens deste produto"
           className={cn(
-            "h-8 w-8 backdrop-blur bg-background/80 hover:bg-background shadow-sm",
+            "h-8 w-8 backdrop-blur-sm bg-background/80 hover:bg-background shadow-xs",
             className,
           )}
           onClick={(e) => e.stopPropagation()}

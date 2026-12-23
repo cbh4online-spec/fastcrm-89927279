@@ -135,10 +135,10 @@ export function AvailabilityDashboard() {
   }, [availabilities, statusFilter, defaultFilter, searchValue, sortValue]);
 
   // Pagination
-  const totalPages = Math.ceil(filteredAvailabilities.length / pageSize);
+  const totalPages = Math.ceil(filteredAvailabilities.length / pageSize!);
   const paginatedAvailabilities = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredAvailabilities.slice(start, start + pageSize);
+    const start = (currentPage - 1) * pageSize!;
+    return filteredAvailabilities.slice(start, start + pageSize!);
   }, [filteredAvailabilities, currentPage, pageSize]);
 
   // Handlers
@@ -157,8 +157,8 @@ export function AvailabilityDashboard() {
     timezone: string;
     is_default: boolean;
     slots: CreateSlotData[];
-    pendingExceptions?: CreateExceptionData[];
-    pendingCalendarIds?: string[];
+    pendingExceptions?: CreateExceptionData[] | undefined;
+    pendingCalendarIds?: string[] | undefined;
   }) => {
     if (selectedAvailability) {
       await updateAvailability(selectedAvailability.id, {
@@ -234,10 +234,10 @@ export function AvailabilityDashboard() {
     const [group, value] = filterId.split('_');
 
     if (group === 'status') {
-      setStatusFilter(value);
+      setStatusFilter(value!);
       setDefaultFilter('all');
     } else if (group === 'type') {
-      setDefaultFilter(value);
+      setDefaultFilter(value!);
       setStatusFilter('all');
     }
   };
@@ -480,7 +480,7 @@ export function AvailabilityDashboard() {
                     setPageSize(Number(e.target.value));
                     setCurrentPage(1);
                   }}
-                  className="text-sm border rounded px-2 py-1 bg-background"
+                  className="text-sm border rounded-xs px-2 py-1 bg-background"
                 >
                   {PAGE_SIZE_OPTIONS.map(size => (
                     <option key={size} value={size}>{size} por página</option>

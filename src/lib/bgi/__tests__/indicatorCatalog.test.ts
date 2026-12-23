@@ -21,8 +21,8 @@ describe("BGI catálogo", () => {
     expect(r).toContain("enrollments");
   });
   it("faturado e recebido são indicadores distintos", () => {
-    expect(INDICATORS.revenue_invoiced.kind).toBe("invoiced");
-    expect(INDICATORS.revenue_received.kind).toBe("received");
+    expect(INDICATORS["revenue_invoiced"]!.kind).toBe("invoiced");
+    expect(INDICATORS["revenue_received"]!.kind).toBe("received");
   });
   it("só fórmulas da lista permitida", () => {
     expect(isAllowedFormula("eval(1)")).toBe(false);

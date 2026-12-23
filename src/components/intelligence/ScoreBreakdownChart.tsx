@@ -13,7 +13,7 @@ interface ScoreBreakdownChartProps {
   } | null;
 }
 
-const COMPONENTS: Array<{ key: string; label: string; color: string; isNegative?: boolean }> = [
+const COMPONENTS: Array<{ key: string; label: string; color: string; isNegative?: boolean | undefined }> = [
   { key: "engagement_score", label: "Envolvimento", color: "bg-blue-500" },
   { key: "recency_score", label: "Recency", color: "bg-emerald-500" },
   { key: "trust_score", label: "Trust", color: "bg-violet-500" },

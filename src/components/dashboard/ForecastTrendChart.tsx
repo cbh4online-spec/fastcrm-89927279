@@ -113,26 +113,26 @@ export function ForecastTrendChart() {
         </div>
         <div className="flex items-center justify-center gap-4 mt-2 flex-wrap">
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <div className="w-3 h-0.5 rounded bg-primary" />
+            <div className="w-3 h-0.5 rounded-xs bg-primary" />
             {t('expected')}
           </div>
           {hasStageWeighted && (
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <div className="w-3 h-0.5 rounded bg-primary opacity-60" style={{ borderTop: "1px dashed" }} />
+              <div className="w-3 h-0.5 rounded-xs bg-primary opacity-60" style={{ borderTop: "1px dashed" }} />
               {t('stageWtd')}
             </div>
           )}
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <div className="w-3 h-0.5 rounded bg-emerald-600" />
+            <div className="w-3 h-0.5 rounded-xs bg-emerald-600" />
             {t('best')}
           </div>
           <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-            <div className="w-3 h-0.5 rounded bg-destructive" />
+            <div className="w-3 h-0.5 rounded-xs bg-destructive" />
             {t('worst')}
           </div>
           {hasRiskAdj && (
             <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-              <div className="w-3 h-0.5 rounded bg-primary border-dashed" style={{ borderTop: "1px dashed" }} />
+              <div className="w-3 h-0.5 rounded-xs bg-primary border-dashed" style={{ borderTop: "1px dashed" }} />
               {t('riskAdj')}
             </div>
           )}

@@ -16,7 +16,7 @@ export interface EntityMessage {
 export interface EntityConversation {
   id: string;
   workspace_id: string;
-  workspace_name?: string;
+  workspace_name?: string | undefined;
   channel: string;
   status: string;
   last_message_at: string | null;
@@ -61,7 +61,7 @@ export function useEntityMessages(
         const cols = entityType === 'lead' ? 'workspace_id, phone' : 'workspace_id, phone, whatsapp_number';
         const { data: ent, error: entityError } = await supabase.from(table).select(cols).eq('id', entityId).maybeSingle();
         if (entityError) throw entityError;
-        const e = ent as { workspace_id?: string; phone?: string | null; whatsapp_number?: string | null } | null;
+        const e = ent as { workspace_id?: string | undefined; phone?: string | null | undefined; whatsapp_number?: string | null | undefined } | null;
         const variants = [...new Set([...phoneOptOutVariants(e?.phone), ...phoneOptOutVariants(e?.whatsapp_number)])];
         if (e?.workspace_id && variants.length) {
           // Only exact recipient variants in accessible workspaces; RLS also enforces

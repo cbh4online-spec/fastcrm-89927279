@@ -33,8 +33,8 @@ export interface AgentTestCase {
   input: {
     entityType: string;
     entityData: Record<string, unknown>;
-    context?: Record<string, unknown>;
-    memories?: string[];
+    context?: Record<string, unknown> | undefined;
+    memories?: string[] | undefined;
   };
   
   // Expected behavior (not exact output)
@@ -45,7 +45,7 @@ export interface AgentTestCase {
     runs: number;           // Number of times to run (for statistical testing)
     timeoutMs: number;
     retryOnFailure: boolean;
-    warmupRuns?: number;    // Runs to discard before measuring
+    warmupRuns?: number | undefined;    // Runs to discard before measuring
   };
   
   // Metadata
@@ -56,12 +56,12 @@ export interface AgentTestCase {
 
 export interface TestExpectation {
   type: ExpectationType;
-  field?: string;          // For field-based expectations
+  field?: string | undefined;          // For field-based expectations
   operator: ExpectationOperator;
   value?: unknown;
-  tolerance?: number;      // For numeric comparisons
-  pattern?: string;        // For regex matching
-  customValidator?: string; // Function name for custom validation
+  tolerance?: number | undefined;      // For numeric comparisons
+  pattern?: string | undefined;        // For regex matching
+  customValidator?: string | undefined; // Function name for custom validation
 }
 
 export type ExpectationType =
@@ -101,7 +101,7 @@ export interface TestRun {
   // Execution details
   status: TestRunStatus;
   startedAt: string;
-  completedAt?: string;
+  completedAt?: string | undefined;
   
   // Statistical results (for multiple runs)
   statistics: TestStatistics;
@@ -114,9 +114,9 @@ export interface TestRun {
   
   // Environment info
   environment: {
-    promptVersion?: string;
-    modelVersion?: string;
-    agentVersion?: string;
+    promptVersion?: string | undefined;
+    modelVersion?: string | undefined;
+    agentVersion?: string | undefined;
   };
 }
 
@@ -133,35 +133,35 @@ export interface SingleRunResult {
   
   // Agent output
   output?: {
-    executiveSummary?: string;
-    statusAssessment?: string;
-    keySignals?: string[];
-    riskIndicators?: string[];
-    recommendedAction?: string;
-    confidenceLevel?: string;
-    rawOutput?: Record<string, unknown>;
-  };
+    executiveSummary?: string | undefined;
+    statusAssessment?: string | undefined;
+    keySignals?: string[] | undefined;
+    riskIndicators?: string[] | undefined;
+    recommendedAction?: string | undefined;
+    confidenceLevel?: string | undefined;
+    rawOutput?: Record<string, unknown> | undefined;
+  } | undefined;
   
   // Expectation results
   expectationResults: ExpectationResult[];
   
   // Metrics
   latencyMs: number;
-  tokensUsed?: number;
+  tokensUsed?: number | undefined;
   
   // Error info if failed
   error?: {
     type: string;
     message: string;
-    stack?: string;
-  };
+    stack?: string | undefined;
+  } | undefined;
 }
 
 export interface ExpectationResult {
   expectation: TestExpectation;
   passed: boolean;
   actualValue?: unknown;
-  message?: string;
+  message?: string | undefined;
 }
 
 export interface TestStatistics {
@@ -183,7 +183,7 @@ export interface TestStatistics {
   latencyStdDev: number;
   
   // Token usage
-  avgTokensUsed?: number;
+  avgTokensUsed?: number | undefined;
   
   // Expectation-level statistics
   expectationPassRates: Record<string, number>;
@@ -196,10 +196,10 @@ export interface TestVerdict {
   
   // Flakiness detection
   isFlaky: boolean;
-  flakyExpectations?: string[];
+  flakyExpectations?: string[] | undefined;
   
   // Recommendations
-  recommendations?: string[];
+  recommendations?: string[] | undefined;
 }
 
 // ============================================
@@ -227,13 +227,13 @@ export interface TestSuite {
     enabled: boolean;
     cronExpression: string;
     timezone: string;
-  };
+  } | undefined;
   
   // Metadata
   createdAt: string;
   updatedAt: string;
-  lastRunAt?: string;
-  lastRunStatus?: TestVerdict['status'];
+  lastRunAt?: string | undefined;
+  lastRunStatus?: TestVerdict['status'] | undefined;
 }
 
 export interface TestSuiteRun {
@@ -243,7 +243,7 @@ export interface TestSuiteRun {
   
   status: TestRunStatus;
   startedAt: string;
-  completedAt?: string;
+  completedAt?: string | undefined;
   
   // Individual test run IDs
   testRunIds: string[];
@@ -274,7 +274,7 @@ export interface AgentBenchmark {
   
   // Scoring
   scoringMethod: 'weighted_average' | 'minimum' | 'custom';
-  weights?: Record<string, number>;
+  weights?: Record<string, number> | undefined;
   
   // Thresholds
   thresholds: {
@@ -308,7 +308,7 @@ export interface BenchmarkResult {
     score: number;
     delta: number;
     improved: boolean;
-  };
+  } | undefined;
   
   // Pass/fail
   status: 'pass' | 'warn' | 'fail';
@@ -489,8 +489,8 @@ export interface AgentEvaluationReport {
   };
   
   // Benchmark score
-  benchmarkScore?: number;
-  benchmarkDelta?: number;
+  benchmarkScore?: number | undefined;
+  benchmarkDelta?: number | undefined;
   
   // Reliability metrics
   reliability: ReliabilityMetrics;
@@ -511,6 +511,6 @@ export interface EvaluationIssue {
   type: string;
   severity: TestSeverity;
   description: string;
-  affectedTests?: string[];
-  suggestedFix?: string;
+  affectedTests?: string[] | undefined;
+  suggestedFix?: string | undefined;
 }

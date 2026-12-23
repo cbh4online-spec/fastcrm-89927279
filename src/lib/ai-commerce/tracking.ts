@@ -2,11 +2,12 @@
  * Tracking de AI Commerce — deteta e persiste a origem da visita (incluindo
  * motores de IA) e registra eventos do funil em `ai_commerce_events`.
  */
+import { currentStorePathname } from "@/lib/store/storeShortPath";
 import { supabase } from "@/integrations/supabase/client";
+import { storeAnalyticsAllowed } from "@/lib/store/storeConsent";
 
 const ATTRIBUTION_KEY = "ai_commerce_attribution";
 const SESSION_KEY = "store_view_session_id";
-const CONSENT_KEY = "gdpr_consent";
 
 export type CommerceChannel =
   | "chatgpt"
@@ -61,9 +62,9 @@ function hostOf(url: string | null): string | null {
 
 /** Classifica canal a partir de UTMs e referrer. Nunca deduz o que não existe. */
 export function resolveChannel(params: {
-  source?: string | null;
-  medium?: string | null;
-  referrer?: string | null;
+  source?: string | null | undefined;
+  medium?: string | null | undefined;
+  referrer?: string | null | undefined;
 }): { channel: CommerceChannel; isAi: boolean } {
   const source = (params.source || "").toLowerCase().trim();
   const medium = (params.medium || "").toLowerCase().trim();
@@ -88,17 +89,6 @@ export function resolveChannel(params: {
   if (host) return { channel: "referral", isAi: false };
   if (medium === "organic") return { channel: "organic", isAi: false };
   return { channel: "direct", isAi: false };
-}
-
-function analyticsAllowed(): boolean {
-  try {
-    const raw = localStorage.getItem(CONSENT_KEY);
-    if (!raw) return true; // ainda não foi pedido consentimento
-    const consent = JSON.parse(raw);
-    return consent?.hasConsented ? !!consent.analytics : true;
-  } catch {
-    return true;
-  }
 }
 
 const FIRST_TOUCH_KEY = "ai_commerce_first_touch";
@@ -128,7 +118,7 @@ function writeJson(store: Storage | null, key: string, value: unknown): void {
  * - `last touch` fica em sessionStorage e é atualizado sempre que há novo sinal.
  */
 export function captureAttribution(): CommerceAttribution | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || !storeAnalyticsAllowed()) return null;
   const params = new URLSearchParams(window.location.search);
   const utmSource = params.get("utm_source");
   const utmMedium = params.get("utm_medium");
@@ -146,7 +136,7 @@ export function captureAttribution(): CommerceAttribution | null {
       medium: utmMedium,
       campaign: utmCampaign,
       referrer,
-      landing_page: window.location.pathname,
+      landing_page: currentStorePathname(),
       channel,
       is_ai_channel: isAi,
       captured_at: new Date().toISOString(),
@@ -239,13 +229,13 @@ const CLIENT_ALLOWED_EVENTS: CommerceEventType[] = [
 export interface TrackCommerceEventInput {
   workspaceId: string;
   eventType: CommerceEventType;
-  productId?: string | null;
-  variantId?: string | null;
-  orderId?: string | null;
-  customerId?: string | null;
-  value?: number | null;
-  currency?: string | null;
-  country?: string | null;
+  productId?: string | null | undefined;
+  variantId?: string | null | undefined;
+  orderId?: string | null | undefined;
+  customerId?: string | null | undefined;
+  value?: number | null | undefined;
+  currency?: string | null | undefined;
+  country?: string | null | undefined;
 }
 
 /**
@@ -257,11 +247,15 @@ export interface TrackCommerceEventInput {
  */
 export async function trackCommerceEvent(input: TrackCommerceEventInput): Promise<void> {
   if (!input.workspaceId) return;
-  if (!analyticsAllowed()) return;
+  const allowed = storeAnalyticsAllowed();
+  // Sem consentimento só segue o registo da própria encomenda (validado no servidor), sem sessão nem origem.
+  if (!allowed && !input.orderId) return;
 
-  const attribution = getAttribution() ?? captureAttribution();
-  const first = getFirstTouch();
-  const sessionId = currentSessionId();
+  const attribution = allowed
+    ? (getAttribution() ?? captureAttribution())
+    : null;
+  const first = allowed ? getFirstTouch() : null;
+  const sessionId = allowed ? currentSessionId() : null;
 
   // Eventos de receita/estado: validados no servidor.
   if (!CLIENT_ALLOWED_EVENTS.includes(input.eventType)) {
@@ -274,7 +268,7 @@ export async function trackCommerceEvent(input: TrackCommerceEventInput): Promis
           product_id: input.productId ?? null,
           variant_id: input.variantId ?? null,
           session_id: sessionId,
-          attribution: attributionPayload(),
+          attribution: allowed ? attributionPayload() : {},
         },
       });
     } catch {
@@ -282,6 +276,7 @@ export async function trackCommerceEvent(input: TrackCommerceEventInput): Promis
     }
     return;
   }
+  if (!allowed) return;
 
   try {
     await supabase.from("ai_commerce_events").insert({

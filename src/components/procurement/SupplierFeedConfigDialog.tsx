@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { suggestImageField } from "../../../supabase/functions/_shared/productImportImages";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,10 @@ import { useSupplierFeeds, SupplierFeed } from "@/hooks/useSupplierFeeds";
 import { useFeedCategorySuggestions } from "@/hooks/useFeedCategorySuggestions";
 import { SupplierFeedCategoryPreview } from "./SupplierFeedCategoryPreview";
 import { toast } from "sonner";
+import { SUPPLIER_ATTRIBUTE_MAPPINGS, type SupplierFormat } from "@/lib/products/supplierAttributes";
+
+/** Chave reservada em column_mapping com o formato explícito dos atributos do fornecedor. */
+const ATTRIBUTES_FORMAT_KEY = "__attributes_format";
 
 const PRODUCT_FIELDS = [
   { value: "sku", label: "SKU / Referência" },
@@ -25,7 +30,8 @@ const PRODUCT_FIELDS = [
   { value: "subcategory", label: "Subcategoria" },
   { value: "brand", label: "Marca" },
   { value: "barcode", label: "Código de barras (legacy)" },
-  { value: "image_url", label: "URL da imagem" },
+  { value: "image_url", label: "Imagem principal (URL)" },
+  { value: "image_details", label: "Imagens de detalhe (JSON ou URLs)" },
   { value: "stock", label: "Stock" },
   { value: "weight", label: "Peso (kg)" },
   { value: "dimensions", label: "Dimensões" },
@@ -33,13 +39,14 @@ const PRODUCT_FIELDS = [
   { value: "family", label: "Linha / Família" },
   { value: "warranty", label: "Garantia" },
   { value: "datasheet_url", label: "Ficha técnica (URL)" },
+  { value: "attributes", label: "Atributos do fornecedor (JSON)" },
 ];
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  supplierId?: string;
-  feed?: SupplierFeed | null;
+  supplierId?: string | undefined;
+  feed?: SupplierFeed | null | undefined;
 }
 
 export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed }: Props) {
@@ -60,6 +67,8 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
   const [aiCategoriesEnabled, setAiCategoriesEnabled] = useState(false);
   // Default markup
   const [defaultMarkup, setDefaultMarkup] = useState(30);
+  // Formato dos atributos (gama, uso, stock…): escolhido explicitamente, nunca adivinhado
+  const [attributesFormat, setAttributesFormat] = useState<SupplierFormat>("generic");
 
   // Preview state
   const [previewHeaders, setPreviewHeaders] = useState<string[]>([]);
@@ -79,7 +88,11 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       // Convert system→csv mapping to csv→system mapping
       const inverted: Record<string, string> = {};
       const cols = new Set<string>();
+      const savedFormat = (feed.column_mapping || {})[ATTRIBUTES_FORMAT_KEY];
+      setAttributesFormat(savedFormat && savedFormat in SUPPLIER_ATTRIBUTE_MAPPINGS ? (savedFormat as SupplierFormat) : "generic");
       for (const [sysField, csvCol] of Object.entries(feed.column_mapping || {})) {
+        if (sysField.startsWith("__")) continue;
+        if (!csvCol) continue;
         inverted[csvCol] = sysField;
         cols.add(csvCol);
       }
@@ -99,6 +112,7 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       categorySuggestions.clearSuggestions();
       setAiCategoriesEnabled(false);
       setDefaultMarkup(30);
+      setAttributesFormat("generic");
     }
   }, [feed, open]);
 
@@ -109,6 +123,10 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       if (sysField && selectedColumns.has(csvCol)) {
         mapping[sysField] = csvCol;
       }
+    }
+    if (attributesFormat !== "generic") mapping[ATTRIBUTES_FORMAT_KEY] = attributesFormat;
+    if (mapping["image_url"] && !mapping["image_details"] && (previewHeaders.length || feed?.column_mapping?.["image_details"] === "")) {
+      mapping["image_details"] = "";
     }
     return mapping;
   };
@@ -159,21 +177,31 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
         else if (/subcateg/i.test(lower)) mapped = 'subcategory';
         else if (/^(categ|familia|group|tipo$|type$)/i.test(lower)) mapped = 'category';
         else if (/^(marca|brand|fabricante|manufacturer)/i.test(lower)) mapped = 'brand';
-        else if (/^(image|foto|photo|picture|img)/i.test(lower)) mapped = 'image_url';
         else if (/^(stock|qty|quantity|disponible|available)/i.test(lower)) mapped = 'stock';
         else if (/^(peso|weight|kg)/i.test(lower)) mapped = 'weight';
         else if (/^(dimen)/i.test(lower)) mapped = 'dimensions';
         else if (/^(model)/i.test(lower)) mapped = 'model';
         else if (/^(garant|warranty)/i.test(lower)) mapped = 'warranty';
         else if (/^(ficha|datasheet|spec|technical)/i.test(lower)) mapped = 'datasheet_url';
+        else mapped = suggestImageField(h, result.sample_rows.map(row => row[h]) as never) ?? "";
 
+        if (mapped === "image_details" && feed?.column_mapping?.["image_details"] === "") continue;
         if (mapped && !usedFields.has(mapped)) {
           usedFields.add(mapped);
           autoInverted[h] = mapped;
           autoCols.add(h);
         }
       }
-      setInvertedMapping(prev => ({ ...autoInverted, ...prev }));
+      setInvertedMapping(prev => {
+        const merged = { ...autoInverted, ...prev };
+        // Older feeds could only map the JSON column as the main image.
+        if (!Object.values(prev).includes("image_details")) {
+          for (const h of result.headers) {
+            if (prev[h] === "image_url" && autoInverted[h] === "image_details") merged[h] = "image_details";
+          }
+        }
+        return merged;
+      });
       setSelectedColumns(prev => {
         const next = new Set(prev);
         autoCols.forEach(c => next.add(c));
@@ -248,7 +276,7 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
       toast.error("Sem nomes de produtos no preview");
       return;
     }
-    categorySuggestions.suggestCategories.mutate(names);
+    categorySuggestions.suggestCategories.mutate(names as never);
   };
 
   const selectedCount = selectedColumns.size;
@@ -338,7 +366,7 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
                 </span>
               </div>
               <ScrollArea className="w-full">
-                <div className="overflow-x-auto border rounded max-h-[200px]">
+                <div className="overflow-x-auto border rounded-xs max-h-[200px]">
                   <table className="text-xs w-max min-w-full">
                     <thead>
                       <tr className="bg-muted/50">
@@ -439,6 +467,25 @@ export function SupplierFeedConfigDialog({ open, onOpenChange, supplierId, feed 
               onEnabledChange={setAiCategoriesEnabled}
             />
           )}
+
+          {/* Formato dos atributos do fornecedor */}
+          <div className="border rounded-lg p-4 space-y-2">
+            <Label className="text-sm font-medium">Formato dos atributos do fornecedor</Label>
+            <p className="text-xs text-muted-foreground">
+              Define como a coluna «Atributos do fornecedor (JSON)» e o stock são lidos: cada atributo vira uma
+              especificação, a categoria segue para a categoria do produto e o stock para a disponibilidade no fornecedor.
+            </p>
+            <Select value={attributesFormat} onValueChange={v => setAttributesFormat(v as SupplierFormat)}>
+              <SelectTrigger className="w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {Object.values(SUPPLIER_ATTRIBUTE_MAPPINGS).map(m => (
+                  <SelectItem key={m.format} value={m.format}>{m.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {/* Markup default */}
           <div className="border rounded-lg p-4 space-y-2">

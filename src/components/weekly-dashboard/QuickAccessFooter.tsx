@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { GitBranch, Brain, Bell, Download } from "lucide-react";
 
 const LINKS = [
@@ -19,7 +19,7 @@ export function QuickAccessFooter() {
           <button
             key={link.label}
             onClick={() => navigate(link.route)}
-            className="flex items-center gap-2.5 px-4 py-3 rounded-lg border border-border/50 bg-card hover:shadow-sm hover:border-border transition-all text-left group"
+            className="flex items-center gap-2.5 px-4 py-3 rounded-lg border border-border/50 bg-card hover:shadow-xs hover:border-border transition-all text-left group"
           >
             <div className="p-1.5 rounded-md bg-muted/50 group-hover:bg-primary/10 transition-colors">
               <Icon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />

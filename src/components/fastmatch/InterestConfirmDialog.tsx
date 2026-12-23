@@ -14,7 +14,7 @@ interface InterestConfirmDialogProps {
   onOpenChange: (open: boolean) => void;
   companyName: string;
   onConfirm: () => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function InterestConfirmDialog({ open, onOpenChange, companyName, onConfirm, isLoading }: InterestConfirmDialogProps) {

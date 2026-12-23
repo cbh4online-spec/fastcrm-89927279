@@ -46,9 +46,9 @@ function lisbonParts(at: Date): LisbonParts {
   }
   const pad = (n: number) => String(n).padStart(2, "0");
   return {
-    ymd: `${p.year}-${pad(p.month)}-${pad(p.day)}`,
-    minutes: p.hour * 60 + p.minute,
-    wallMs: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second),
+    ymd: `${p["year"]}-${pad(p["month"]!)}-${pad(p["day"]!)}`,
+    minutes: p["hour"]! * 60 + p["minute"]!,
+    wallMs: Date.UTC(p["year"]!, p["month"]! - 1, p["day"], p["hour"], p["minute"], p["second"]),
   };
 }
 
@@ -60,14 +60,14 @@ export function queueLisbonDay(at: Date): string {
 /** Instante UTC de uma hora certa de Lisboa num dia de calendário de Lisboa. */
 function lisbonHourToUtc(ymd: string, hour: number): Date {
   const [y, m, d] = ymd.split("-").map(Number);
-  const guess = Date.UTC(y, m - 1, d, hour, 0, 0);
+  const guess = Date.UTC(y!, m! - 1, d, hour, 0, 0);
   const offset = lisbonParts(new Date(guess)).wallMs - guess;
   return new Date(guess - offset);
 }
 
 function nextDay(ymd: string): string {
   const [y, m, d] = ymd.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(y!, m! - 1, d! + 1)).toISOString().slice(0, 10);
 }
 
 /** Puxa o instante para dentro do horário de envio (8h00–22h00 de Lisboa). */
@@ -81,11 +81,11 @@ export function clampToSendingHours(at: Date): Date {
 export interface SlotInput {
   now: Date;
   /** Hora pedida (ISO). Sem valor, o mais cedo possível. */
-  requestedAt?: string | null;
+  requestedAt?: string | null | undefined;
   /** Horas (ISO) das mensagens do conector já em fila ou enviadas pelo mesmo utilizador. */
   taken: string[];
-  gapSeconds?: number | null;
-  dailyLimit?: number | null;
+  gapSeconds?: number | null | undefined;
+  dailyLimit?: number | null | undefined;
 }
 
 export type SlotResult =

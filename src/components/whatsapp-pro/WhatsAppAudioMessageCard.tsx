@@ -8,11 +8,11 @@ import { useAudioInsight, useTranscribeAndAnalyze, useAnalyzeAudio, type Transcr
 interface WhatsAppAudioMessageCardProps {
   messageId: string;
   conversationId: string;
-  mediaUrl?: string | null;
-  durationSeconds?: number | null;
-  isOutbound?: boolean;
-  onUseSuggestedReply?: (text: string) => void;
-  onCreateTask?: (title: string, description: string, priority: string | null) => void;
+  mediaUrl?: string | null | undefined;
+  durationSeconds?: number | null | undefined;
+  isOutbound?: boolean | undefined;
+  onUseSuggestedReply?: ((text: string) => void) | undefined;
+  onCreateTask?: ((title: string, description: string, priority: string | null) => void) | undefined;
 }
 
 const STATUS_LABELS: Record<TranscriptionStatus, { label: string; variant: "secondary" | "default" | "destructive" | "outline" }> = {
@@ -110,7 +110,7 @@ export function WhatsAppAudioMessageCard({
 
       {/* Erro */}
       {status === "failed" && insight?.transcription_error && (
-        <div className="flex items-start gap-2 text-[11px] text-destructive bg-destructive/5 border border-destructive/20 rounded p-2">
+        <div className="flex items-start gap-2 text-[11px] text-destructive bg-destructive/5 border border-destructive/20 rounded-xs p-2">
           <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
           <div>
             <p className="font-medium">Não foi possível transcrever este áudio.</p>
@@ -121,7 +121,7 @@ export function WhatsAppAudioMessageCard({
 
       {/* Painel transcrição/resumo */}
       {(hasTranscript || hasAnalysis) && (
-        <div className="border rounded-lg bg-background/60 backdrop-blur-sm">
+        <div className="border rounded-lg bg-background/60 backdrop-blur-xs">
           <button
             type="button"
             onClick={() => setExpanded((v) => !v)}
@@ -179,7 +179,7 @@ export function WhatsAppAudioMessageCard({
                   {insight.suggested_reply && (
                     <div className="space-y-1.5">
                       <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Resposta sugerida</p>
-                      <p className="text-xs leading-relaxed bg-muted/60 rounded p-2">{insight.suggested_reply}</p>
+                      <p className="text-xs leading-relaxed bg-muted/60 rounded-xs p-2">{insight.suggested_reply}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {onUseSuggestedReply && (
                           <Button

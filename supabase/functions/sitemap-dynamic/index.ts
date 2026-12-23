@@ -105,12 +105,13 @@ Deno.serve(async (req) => {
         const prefix = TYPE_PREFIX[row.entity_type as string];
         if (!prefix || !row.slug) return null;
         const loc = row.canonical_url || `${BASE_URL}${prefix}/${row.slug}`;
+        // Só a data real de publicação; sem ela, o <lastmod> é omitido.
         const lastmod = row.published_at
           ? new Date(row.published_at as string).toISOString().slice(0, 10)
-          : new Date().toISOString().slice(0, 10);
+          : null;
         const priority = (row.priority ?? 0.6).toString();
         const changefreq = row.change_frequency ?? "monthly";
-        return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${escapeXml(changefreq)}</changefreq>\n    <priority>${escapeXml(priority)}</priority>\n  </url>`;
+        return `  <url>\n    <loc>${escapeXml(loc)}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ""}    <changefreq>${escapeXml(changefreq)}</changefreq>\n    <priority>${escapeXml(priority)}</priority>\n  </url>`;
       })
       .filter(Boolean) as string[];
 
@@ -121,7 +122,7 @@ Deno.serve(async (req) => {
       const entries = await loadStoreEntries(supabase);
       storeUrls = entries
         .slice(0, Math.max(0, MAX_URLS - urls.length))
-        .map((e) => `  <url>\n    <loc>${escapeXml(e.loc)}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`);
+        .map((e) => `  <url>\n    <loc>${escapeXml(e.loc)}</loc>\n${e.lastmod ? `    <lastmod>${e.lastmod}</lastmod>\n` : ""}    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`);
     } catch (storeErr) {
       console.error("[sitemap-dynamic] store entries failed", storeErr);
     }

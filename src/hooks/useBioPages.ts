@@ -60,11 +60,11 @@ export function useCreateBioPage() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { name: string; slug: string; primary_color?: string }) => {
+    mutationFn: async (input: { name: string; slug: string; primary_color?: string | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase
         .from("bio_pages")
-        .insert({ ...input, workspace_id: currentWorkspace.id })
+        .insert({ ...input, workspace_id: currentWorkspace.id } as never)
         .select()
         .single();
       if (error) throw error;

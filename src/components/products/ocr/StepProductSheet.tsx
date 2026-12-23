@@ -16,9 +16,9 @@ interface Props {
 interface FieldProps {
   label: string;
   k: keyof ProductSheetData;
-  conf?: string;
-  type?: string;
-  placeholder?: string;
+  conf?: string | undefined;
+  type?: string | undefined;
+  placeholder?: string | undefined;
   sheet: ProductSheetData;
   fieldConfidence: Record<string, ConfidenceLevel>;
   onChange: (s: ProductSheetData) => void;
@@ -159,8 +159,8 @@ function SugToggle({ label, checked, onChange, status, onStatus }: {
   label: string;
   checked: boolean;
   onChange: (v: boolean) => void;
-  status?: "pending" | "approved" | "rejected";
-  onStatus?: (s: "pending" | "approved" | "rejected") => void;
+  status?: "pending" | "approved" | "rejected" | undefined;
+  onStatus?: ((s: "pending" | "approved" | "rejected") => void) | undefined;
 }) {
   return (
     <div className="flex items-center justify-between gap-3 p-2 rounded-md bg-muted/30">

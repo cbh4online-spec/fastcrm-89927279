@@ -5,21 +5,23 @@ import type { TaskPriority } from "@/types/taskTemplate";
 export type SequenceChannel = "whatsapp" | "email" | "call" | "task" | "other";
 export interface SequenceStepDraft {
   key: string;
-  id?: string;
+  id?: string | undefined;
   channel: SequenceChannel;
   title_template: string;
   description_template: string;
   delay_days: number;
   due_time: string;
   priority: TaskPriority;
-  message_subject?: string;
-  message_body?: string;
-  send_mode?: "manual" | "automatic";
-  whatsapp_template_name?: string;
-  whatsapp_template_language?: string;
+  message_subject?: string | undefined;
+  message_body?: string | undefined;
+  /** Até 4 textos alternativos da mensagem de WhatsApp (ver sequenceVariants.ts). */
+  message_variants?: string[] | undefined;
+  send_mode?: "manual" | "automatic" | undefined;
+  whatsapp_template_name?: string | undefined;
+  whatsapp_template_language?: string | undefined;
 }
 export interface SequenceDraft {
-  id?: string;
+  id?: string | undefined;
   name: string;
   description: string;
   steps: SequenceStepDraft[];
@@ -42,6 +44,7 @@ export const sequenceDraftSchema = z.object({
     priority: z.enum(["high", "medium", "low"]),
     message_subject: z.string().max(500).optional().default(""),
     message_body: z.string().max(10000).optional().default(""),
+    message_variants: z.array(z.string().max(10000)).max(4, "Cada passo aceita até 5 textos.").optional().default([]),
     send_mode: z.enum(["manual", "automatic"]).optional().default("manual"),
     whatsapp_template_name: z.string().max(512).optional().default(""),
     whatsapp_template_language: z.string().max(20).optional().default(""),
@@ -61,8 +64,8 @@ export const sequenceDraftSchema = z.object({
 export type SequenceDisplayState = "ativas" | "inativas" | "rascunhos";
 export type SequenceFilter = SequenceDisplayState | "todas";
 export interface SequenceMessageStep {
-  channel: string; send_mode?: string | null; message_subject?: string | null;
-  message_body?: string | null; whatsapp_template_name?: string | null; whatsapp_template_language?: string | null;
+  channel: string; send_mode?: string | null | undefined; message_subject?: string | null | undefined;
+  message_body?: string | null | undefined; whatsapp_template_name?: string | null | undefined; whatsapp_template_language?: string | null | undefined;
 }
 export function isSequenceStepInvalid(step: SequenceMessageStep): boolean {
   if (step.send_mode !== "automatic") return false;
@@ -70,7 +73,7 @@ export function isSequenceStepInvalid(step: SequenceMessageStep): boolean {
   if (step.channel === "whatsapp") return step.whatsapp_template_name?.trim() ? !step.whatsapp_template_language?.trim() : !step.message_body?.trim();
   return true;
 }
-export function sequenceDisplayState(sequence: { is_active?: boolean | null; archived_at?: string | null }, steps: SequenceMessageStep[]): SequenceDisplayState {
+export function sequenceDisplayState(sequence: { is_active?: boolean | null | undefined; archived_at?: string | null | undefined }, steps: SequenceMessageStep[]): SequenceDisplayState {
   if (sequence.is_active && !sequence.archived_at) return "ativas";
   return !steps.length || steps.some(isSequenceStepInvalid) ? "rascunhos" : "inativas";
 }
@@ -80,7 +83,7 @@ export function sequenceStepHasNoMessage(step: SequenceMessageStep): boolean {
 }
 export const SEQUENCE_VARIABLES = ["primeiro_nome", "nome", "horario_proposto"] as const;
 export function unknownSequenceVariables(text: string): string[] {
-  return [...new Set([...text.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map((match) => match[1].trim()).filter((name) => !SEQUENCE_VARIABLES.some((known) => known === name)))];
+  return [...new Set([...text.matchAll(/\{\{\s*([^{}]+?)\s*\}\}/g)].map((match) => match[1]!.trim()).filter((name) => !SEQUENCE_VARIABLES.some((known) => known === name)))];
 }
 export function insertSequenceVariable(text: string, variable: typeof SEQUENCE_VARIABLES[number], start = text.length, end = start) {
   const token = `{{${variable}}}`;
@@ -100,7 +103,7 @@ export function nextSequenceExampleSchedule(now = new Date()): string {
 }
 export function renderSequenceMessage(text: string, name: string | null | undefined, schedule: string): string {
   const values: Record<string, string> = { nome: name?.trim() || "[nome em falta]", primeiro_nome: name?.trim().split(/\s+/)[0] || "[primeiro nome em falta]", horario_proposto: schedule };
-  return text.replace(/\{\{\s*(primeiro_nome|nome|horario_proposto)\s*\}\}/g, (_token, variable: string) => values[variable]);
+  return text.replace(/\{\{\s*(primeiro_nome|nome|horario_proposto)\s*\}\}/g, ((_token: any, variable: string) => values[variable]) as never);
 }
 
 export function sequenceDuration(steps: Pick<SequenceStepDraft, "delay_days">[]): number {
@@ -118,7 +121,7 @@ export function sequencePreview(steps: SequenceStepDraft[], startYmd: string, na
 }
 
 export function sequenceErrorMessage(error: unknown, saving = false): string {
-  const value = error as { code?: string; message?: string; status?: number };
+  const value = error as { code?: string | undefined; message?: string | undefined; status?: number | undefined };
   if (value?.code === "42501" || value?.code === "PGRST116" || value?.status === 403 || /permission|row.level security|not authorized|not permitted/i.test(value?.message ?? "")) {
     return "Não tem permissão para esta ação.";
   }

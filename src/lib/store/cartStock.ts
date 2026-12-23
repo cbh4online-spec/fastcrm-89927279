@@ -7,10 +7,10 @@
  * - track_stock ligado sem quantidade registada → sem limite (sob encomenda).
  */
 export interface StockFacts {
-  track_stock?: boolean | null;
-  stock_quantity?: number | null;
-  stock_reserved?: number | null;
-  stock_status?: string | null;
+  track_stock?: boolean | null | undefined;
+  stock_quantity?: number | null | undefined;
+  stock_reserved?: number | null | undefined;
+  stock_status?: string | null | undefined;
 }
 
 export const MAX_LINE_QUANTITY = 999;

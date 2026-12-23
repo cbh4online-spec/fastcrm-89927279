@@ -1,3 +1,4 @@
+import { firecrawlFetch } from "../_shared/firecrawlV2Compat.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
@@ -144,7 +145,7 @@ async function tryNifPt(cleanNif: string): Promise<SourceResult> {
 
 // ─── Firecrawl scrape with retry ───
 async function firecrawlScrape(firecrawlKey: string, url: string, timeoutMs: number): Promise<{ ok: boolean; markdown: string; transient: boolean }> {
-  const response = await fetch('https://api.firecrawl.dev/v1/scrape', {
+  const response = await firecrawlFetch('/scrape', {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${firecrawlKey}`,
@@ -187,7 +188,7 @@ async function tryFirecrawlRacius(cleanNif: string): Promise<SourceResult> {
   let searchTransientError = false;
 
   try {
-    const searchResponse = await fetch('https://api.firecrawl.dev/v1/search', {
+    const searchResponse = await firecrawlFetch('/search', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${firecrawlKey}`,

@@ -47,34 +47,34 @@ const truncateText = (text: string, maxLength: number): string => {
 interface WorkspaceData {
   id: string;
   name: string;
-  company_name?: string | null;
-  logo_url?: string | null;
-  billing_address?: string | null;
-  billing_city?: string | null;
-  billing_postal_code?: string | null;
-  phone?: string | null;
-  website?: string | null;
-  billing_email?: string | null;
-  tax_id?: string | null;
-  company_iban?: string | null;
-  signature_name?: string | null;
-  signature_title?: string | null;
-  payment_info?: string | null;
+  company_name?: string | null | undefined;
+  logo_url?: string | null | undefined;
+  billing_address?: string | null | undefined;
+  billing_city?: string | null | undefined;
+  billing_postal_code?: string | null | undefined;
+  phone?: string | null | undefined;
+  website?: string | null | undefined;
+  billing_email?: string | null | undefined;
+  tax_id?: string | null | undefined;
+  company_iban?: string | null | undefined;
+  signature_name?: string | null | undefined;
+  signature_title?: string | null | undefined;
+  payment_info?: string | null | undefined;
 }
 
 interface ProposalClientDocumentProps {
   proposal: Proposal;
-  items?: (PreviewItem & { is_enabled?: boolean })[];
-  workspace?: WorkspaceData | null;
-  showActions?: boolean;
-  allowItemToggle?: boolean;
-  onItemToggle?: (itemId: string, enabled: boolean) => void;
-  onPrint?: () => void;
-  onDownload?: () => void;
+  items?: (PreviewItem & { is_enabled?: boolean | undefined })[] | undefined;
+  workspace?: WorkspaceData | null | undefined;
+  showActions?: boolean | undefined;
+  allowItemToggle?: boolean | undefined;
+  onItemToggle?: ((itemId: string, enabled: boolean) => void) | undefined;
+  onPrint?: (() => void) | undefined;
+  onDownload?: (() => void) | undefined;
   // New props for additional sections
-  scopeData?: ScopeData;
-  timelineData?: TimelineData;
-  referencesData?: ReferencesData;
+  scopeData?: ScopeData | undefined;
+  timelineData?: TimelineData | undefined;
+  referencesData?: ReferencesData | undefined;
 }
 
 function formatCurrency(value: number, currency: string = "EUR"): string {
@@ -210,7 +210,7 @@ export function ProposalClientDocument({
             </p>
 
             {/* Divider */}
-            <div className="w-24 h-1 bg-primary rounded mb-8"></div>
+            <div className="w-24 h-1 bg-primary rounded-xs mb-8"></div>
 
             {/* Client Section */}
             <div className="text-center mb-8">
@@ -384,9 +384,9 @@ export function ProposalClientDocument({
                       <TableCell className="py-2">
                         <div className="flex items-center gap-2">
                           {phase.type === 'milestone' ? (
-                            <Flag className="h-4 w-4 text-amber-500 flex-shrink-0" />
+                            <Flag className="h-4 w-4 text-amber-500 shrink-0" />
                           ) : (
-                            <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0" />
+                            <div className="w-2 h-2 bg-primary rounded-full shrink-0" />
                           )}
                           <div>
                             <p className={cn(
@@ -448,7 +448,7 @@ export function ProposalClientDocument({
               {referencesData?.testimonial && referencesData.testimonial.quote && (
                 <div className="bg-primary/5 border border-primary/20 rounded-lg p-5">
                   <div className="flex gap-3">
-                    <Quote className="h-6 w-6 text-primary/50 flex-shrink-0 mt-1" />
+                    <Quote className="h-6 w-6 text-primary/50 shrink-0 mt-1" />
                     <div>
                       <p className="text-gray-700 italic text-sm leading-relaxed mb-3">
                         "{referencesData.testimonial.quote}"
@@ -552,7 +552,7 @@ export function ProposalClientDocument({
                                   src={item.image_url} 
                                   alt={item.name}
                                   className={cn(
-                                    "w-10 h-10 object-cover rounded border border-gray-200 flex-shrink-0",
+                                    "w-10 h-10 object-cover rounded-xs border border-gray-200 shrink-0",
                                     !isEnabled && "opacity-50"
                                   )}
                                   onError={(e) => {
@@ -565,7 +565,7 @@ export function ProposalClientDocument({
                               ) : null}
                               {/* Fallback - hidden when image loads successfully */}
                               <div className={cn(
-                                "w-10 h-10 bg-gray-100 rounded border border-gray-200 flex-shrink-0 flex items-center justify-center",
+                                "w-10 h-10 bg-gray-100 rounded-xs border border-gray-200 shrink-0 flex items-center justify-center",
                                 !isEnabled && "opacity-50",
                                 item.image_url && "hidden"
                               )}>

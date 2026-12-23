@@ -171,7 +171,7 @@ export function EmailConnectionCard({ connection }: EmailConnectionCardProps) {
         </div>
 
         {connection.sync_error && (
-          <div className="mt-2 p-2 bg-destructive/10 text-destructive text-xs rounded">
+          <div className="mt-2 p-2 bg-destructive/10 text-destructive text-xs rounded-xs">
             {connection.sync_error}
           </div>
         )}

@@ -15,8 +15,8 @@ interface KernelSignal {
   title: string;
   detail: string;
   command: string; // Command to execute when clicked
-  entityId?: string;
-  entityName?: string;
+  entityId?: string | undefined;
+  entityName?: string | undefined;
 }
 
 const signalConfig: Record<string, { icon: any; color: string; badgeVariant: string }> = {
@@ -95,7 +95,7 @@ export function CommandProactiveFeed({ onSignalClick }: CommandProactiveFeedProp
           type: "overdue_task",
           severity: count > 3 ? "critical" : "warning",
           title: `${count} tarefa${count > 1 ? "s" : ""} em atraso`,
-          detail: overdueTasks![0].title || "Tarefas pendentes ultrapassaram o prazo",
+          detail: overdueTasks![0]!.title || "Tarefas pendentes ultrapassaram o prazo",
           command: "Quais são as minhas tarefas em atraso e como priorizá-las?",
         });
       }
@@ -250,7 +250,7 @@ export function CommandProactiveFeed({ onSignalClick }: CommandProactiveFeedProp
                 >
                   <CardContent className="p-3 space-y-1.5">
                     <div className="flex items-start gap-2">
-                      <TypeIcon className={cn("h-4 w-4 mt-0.5 shrink-0", config.color)} />
+                      <TypeIcon className={cn("h-4 w-4 mt-0.5 shrink-0", config!.color)} />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors leading-tight">
                           {signal.title}
@@ -259,7 +259,7 @@ export function CommandProactiveFeed({ onSignalClick }: CommandProactiveFeedProp
                           {signal.detail}
                         </p>
                       </div>
-                      <Badge className={cn("text-[9px] shrink-0 border", config.badgeVariant)}>
+                      <Badge className={cn("text-[9px] shrink-0 border", config!.badgeVariant)}>
                         {signal.severity === "critical" ? "Crítico" : signal.severity === "warning" ? "Alerta" : "Info"}
                       </Badge>
                     </div>

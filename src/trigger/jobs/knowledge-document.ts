@@ -62,15 +62,15 @@ export function validateKnowledgeDocumentPayload(payload: unknown): payload is K
   
   const p = payload as Record<string, unknown>;
   
-  if (p.jobType !== 'knowledge-document') return false;
-  if (!p.workspaceId || typeof p.workspaceId !== 'string') return false;
-  if (!p.inputData || typeof p.inputData !== 'object') return false;
+  if (p["jobType"] !== 'knowledge-document') return false;
+  if (!p["workspaceId"] || typeof p["workspaceId"] !== 'string') return false;
+  if (!p["inputData"] || typeof p["inputData"] !== 'object') return false;
   
-  const inputData = p.inputData as Record<string, unknown>;
-  if (!inputData.sourceId || typeof inputData.sourceId !== 'string') return false;
-  if (!inputData.filePath || typeof inputData.filePath !== 'string') return false;
-  if (!inputData.fileName || typeof inputData.fileName !== 'string') return false;
-  if (!inputData.knowledgeBaseId || typeof inputData.knowledgeBaseId !== 'string') return false;
+  const inputData = p["inputData"] as Record<string, unknown>;
+  if (!inputData["sourceId"] || typeof inputData["sourceId"] !== 'string') return false;
+  if (!inputData["filePath"] || typeof inputData["filePath"] !== 'string') return false;
+  if (!inputData["fileName"] || typeof inputData["fileName"] !== 'string') return false;
+  if (!inputData["knowledgeBaseId"] || typeof inputData["knowledgeBaseId"] !== 'string') return false;
   
   return true;
 }

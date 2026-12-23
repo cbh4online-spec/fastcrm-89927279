@@ -70,7 +70,7 @@ describe("taskDueBucket e groupTasksByDue", () => {
       NOW,
     );
     expect(groups.map((g) => g.bucket)).toEqual(["overdue", "later", "none"]);
-    expect(groups[0].label).toBe("Atrasadas");
+    expect(groups[0]!.label).toBe("Atrasadas");
   });
 });
 

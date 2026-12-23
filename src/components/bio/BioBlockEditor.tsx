@@ -24,10 +24,10 @@ function DebouncedInput({ value, onDebouncedChange, blockId, delay = 500, ...pro
   value: string;
   onDebouncedChange: (val: string) => void;
   blockId: string;
-  delay?: number;
+  delay?: number | undefined;
 } & Omit<React.ComponentProps<typeof Input>, "value" | "onChange">) {
   const [local, setLocal] = useState(value);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isTypingRef = useRef(false);
 
   useEffect(() => { setLocal(value); }, [blockId]);
@@ -50,10 +50,10 @@ function DebouncedTextarea({ value, onDebouncedChange, blockId, delay = 500, ...
   value: string;
   onDebouncedChange: (val: string) => void;
   blockId: string;
-  delay?: number;
+  delay?: number | undefined;
 } & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "value" | "onChange">) {
   const [local, setLocal] = useState(value);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const isTypingRef = useRef(false);
 
   useEffect(() => { setLocal(value); }, [blockId]);
@@ -400,15 +400,15 @@ function WhatsAppFields({ block, content, onUpdate, onBulkUpdate, page }: {
       </Button>
       <div>
         <label className="text-xs font-medium">Texto do Botão</label>
-        <DebouncedInput blockId={block.id} value={content.text || ""} onDebouncedChange={(v) => onUpdate("text", v)} placeholder="WhatsApp" />
+        <DebouncedInput blockId={block.id} value={content["text"] || ""} onDebouncedChange={(v) => onUpdate("text", v)} placeholder="WhatsApp" />
       </div>
       <div>
         <label className="text-xs font-medium">Número de Telefone</label>
-        <DebouncedInput blockId={block.id} value={content.phone || ""} onDebouncedChange={(v) => onUpdate("phone", v)} placeholder="+351 912 345 678" />
+        <DebouncedInput blockId={block.id} value={content["phone"] || ""} onDebouncedChange={(v) => onUpdate("phone", v)} placeholder="+351 912 345 678" />
       </div>
       <div>
         <label className="text-xs font-medium">Mensagem Pré-definida</label>
-        <DebouncedInput blockId={block.id} value={content.message || ""} onDebouncedChange={(v) => onUpdate("message", v)} placeholder="Olá, gostava de saber mais..." />
+        <DebouncedInput blockId={block.id} value={content["message"] || ""} onDebouncedChange={(v) => onUpdate("message", v)} placeholder="Olá, gostava de saber mais..." />
       </div>
     </div>
   );
@@ -424,7 +424,7 @@ function BlockFields({ block, content, onUpdate, onSmartGenerated, workspaceId, 
 }) {
   switch (block.block_type) {
     case "hero": {
-      const heroMediaType = content.hero_media_type || "icon";
+      const heroMediaType = content["hero_media_type"] || "icon";
       return (
         <div className="space-y-3">
           {/* Media Type Selector */}
@@ -454,7 +454,7 @@ function BlockFields({ block, content, onUpdate, onSmartGenerated, workspaceId, 
 
           {/* Conditional: Icon picker or Image uploader */}
           {heroMediaType === "icon" ? (
-            <IconPickerField blockId={block.id} value={content.icon || "Sparkles"} onUpdate={onUpdate} />
+            <IconPickerField blockId={block.id} value={content["icon"] || "Sparkles"} onUpdate={onUpdate} />
           ) : (
             <div>
               <label className="text-xs font-medium">
@@ -462,7 +462,7 @@ function BlockFields({ block, content, onUpdate, onSmartGenerated, workspaceId, 
               </label>
               <BioImageUploader
                 workspaceId={workspaceId}
-                currentImage={content.hero_image || ""}
+                currentImage={content["hero_image"] || ""}
                 onImageSelected={(url) => onUpdate("hero_image", url)}
                 label={heroMediaType === "avatar" ? "Escolher Avatar" : "Escolher Logotipo"}
               />
@@ -471,25 +471,25 @@ function BlockFields({ block, content, onUpdate, onSmartGenerated, workspaceId, 
 
           <div>
             <label className="text-xs font-medium">Título</label>
-            <DebouncedInput blockId={block.id} value={content.title || ""} onDebouncedChange={(v) => onUpdate("title", v)} placeholder="Título do bloco" />
+            <DebouncedInput blockId={block.id} value={content["title"] || ""} onDebouncedChange={(v) => onUpdate("title", v)} placeholder="Título do bloco" />
           </div>
           <div>
             <label className="text-xs font-medium">Subtítulo</label>
-            <DebouncedInput blockId={block.id} value={content.subtitle || ""} onDebouncedChange={(v) => onUpdate("subtitle", v)} placeholder="Subtítulo" />
+            <DebouncedInput blockId={block.id} value={content["subtitle"] || ""} onDebouncedChange={(v) => onUpdate("subtitle", v)} placeholder="Subtítulo" />
           </div>
           <div>
             <label className="text-xs font-medium">Texto do CTA</label>
-            <DebouncedInput blockId={block.id} value={content.cta_text || ""} onDebouncedChange={(v) => onUpdate("cta_text", v)} placeholder="Saiba Mais" />
+            <DebouncedInput blockId={block.id} value={content["cta_text"] || ""} onDebouncedChange={(v) => onUpdate("cta_text", v)} placeholder="Saiba Mais" />
           </div>
           <div>
             <label className="text-xs font-medium">URL do CTA</label>
-            <DebouncedInput blockId={block.id} value={content.cta_url || ""} onDebouncedChange={(v) => onUpdate("cta_url", v)} placeholder="https://..." />
+            <DebouncedInput blockId={block.id} value={content["cta_url"] || ""} onDebouncedChange={(v) => onUpdate("cta_url", v)} placeholder="https://..." />
           </div>
           <div>
             <label className="text-xs font-medium">Imagem de fundo</label>
             <BioImageUploader
               workspaceId={workspaceId}
-              currentImage={content.bg_image || ""}
+              currentImage={content["bg_image"] || ""}
               onImageSelected={(url) => onUpdate("bg_image", url)}
               label="Escolher Imagem de Fundo"
             />
@@ -502,25 +502,25 @@ function BlockFields({ block, content, onUpdate, onSmartGenerated, workspaceId, 
         <div className="space-y-3">
           <div>
             <label className="text-xs font-medium">Título</label>
-            <DebouncedInput blockId={block.id} value={content.title || ""} onDebouncedChange={(v) => onUpdate("title", v)} placeholder="Título do bloco" />
+            <DebouncedInput blockId={block.id} value={content["title"] || ""} onDebouncedChange={(v) => onUpdate("title", v)} placeholder="Título do bloco" />
           </div>
           <div>
             <label className="text-xs font-medium">Subtítulo</label>
-            <DebouncedInput blockId={block.id} value={content.subtitle || ""} onDebouncedChange={(v) => onUpdate("subtitle", v)} placeholder="Subtítulo" />
+            <DebouncedInput blockId={block.id} value={content["subtitle"] || ""} onDebouncedChange={(v) => onUpdate("subtitle", v)} placeholder="Subtítulo" />
           </div>
           <div>
             <label className="text-xs font-medium">Texto do CTA</label>
-            <DebouncedInput blockId={block.id} value={content.cta_text || ""} onDebouncedChange={(v) => onUpdate("cta_text", v)} placeholder="Saiba Mais" />
+            <DebouncedInput blockId={block.id} value={content["cta_text"] || ""} onDebouncedChange={(v) => onUpdate("cta_text", v)} placeholder="Saiba Mais" />
           </div>
           <div>
             <label className="text-xs font-medium">URL do CTA</label>
-            <DebouncedInput blockId={block.id} value={content.cta_url || ""} onDebouncedChange={(v) => onUpdate("cta_url", v)} placeholder="https://..." />
+            <DebouncedInput blockId={block.id} value={content["cta_url"] || ""} onDebouncedChange={(v) => onUpdate("cta_url", v)} placeholder="https://..." />
           </div>
           <div>
             <label className="text-xs font-medium">Imagem de fundo</label>
             <BioImageUploader
               workspaceId={workspaceId}
-              currentImage={content.bg_image || ""}
+              currentImage={content["bg_image"] || ""}
               onImageSelected={(url) => onUpdate("bg_image", url)}
               label="Escolher Imagem de Fundo"
             />
@@ -533,11 +533,11 @@ function BlockFields({ block, content, onUpdate, onSmartGenerated, workspaceId, 
         <div className="space-y-3">
           <div>
             <label className="text-xs font-medium">Texto</label>
-            <DebouncedInput blockId={block.id} value={content.text || ""} onDebouncedChange={(v) => onUpdate("text", v)} placeholder="Texto do link" />
+            <DebouncedInput blockId={block.id} value={content["text"] || ""} onDebouncedChange={(v) => onUpdate("text", v)} placeholder="Texto do link" />
           </div>
           <div>
             <label className="text-xs font-medium">URL</label>
-            <DebouncedInput blockId={block.id} value={content.url || ""} onDebouncedChange={(v) => onUpdate("url", v)} placeholder="https://..." />
+            <DebouncedInput blockId={block.id} value={content["url"] || ""} onDebouncedChange={(v) => onUpdate("url", v)} placeholder="https://..." />
           </div>
         </div>
       );
@@ -545,7 +545,7 @@ function BlockFields({ block, content, onUpdate, onSmartGenerated, workspaceId, 
       return (
         <div>
           <label className="text-xs font-medium">Conteúdo</label>
-          <DebouncedTextarea blockId={block.id} value={content.text || ""} onDebouncedChange={(v) => onUpdate("text", v)} />
+          <DebouncedTextarea blockId={block.id} value={content["text"] || ""} onDebouncedChange={(v) => onUpdate("text", v)} />
         </div>
       );
     case "image":
@@ -555,14 +555,14 @@ function BlockFields({ block, content, onUpdate, onSmartGenerated, workspaceId, 
             <label className="text-xs font-medium">Imagem</label>
             <BioImageUploader
               workspaceId={workspaceId}
-              currentImage={content.url || ""}
+              currentImage={content["url"] || ""}
               onImageSelected={(url) => onUpdate("url", url)}
               label="Escolher Imagem"
             />
           </div>
           <div>
             <label className="text-xs font-medium">Alt Text</label>
-            <DebouncedInput blockId={block.id} value={content.alt || ""} onDebouncedChange={(v) => onUpdate("alt", v)} placeholder="Descrição da imagem" />
+            <DebouncedInput blockId={block.id} value={content["alt"] || ""} onDebouncedChange={(v) => onUpdate("alt", v)} placeholder="Descrição da imagem" />
           </div>
         </div>
       );

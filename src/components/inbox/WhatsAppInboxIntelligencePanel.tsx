@@ -51,12 +51,12 @@ import { toast } from "sonner";
 
 interface Props {
   conversationId: string | null;
-  workspaceId?: string | null;
-  onInsertReply?: (text: string) => void;
-  onCreateOpportunity?: (prefill?: { title?: string; reason?: string }) => void;
-  onCreateTask?: (prefill: { title: string; description: string; priority: string }) => void;
-  onCreateTicket?: (prefill: { title: string; description: string; priority: string }) => void;
-  onSendProduct?: (productName: string) => void;
+  workspaceId?: string | null | undefined;
+  onInsertReply?: ((text: string) => void) | undefined;
+  onCreateOpportunity?: ((prefill?: { title?: string | undefined; reason?: string | undefined }) => void) | undefined;
+  onCreateTask?: ((prefill: { title: string; description: string; priority: string }) => void) | undefined;
+  onCreateTicket?: ((prefill: { title: string; description: string; priority: string }) => void) | undefined;
+  onSendProduct?: ((productName: string) => void) | undefined;
 }
 
 const INTENT_LABEL: Record<InsightIntent, string> = {
@@ -273,7 +273,7 @@ export function WhatsAppInboxIntelligencePanel({
 
           {/* Resposta sugerida */}
           {reply && (
-            <div className="bg-muted/50 rounded p-2 space-y-2 border border-border/60">
+            <div className="bg-muted/50 rounded-xs p-2 space-y-2 border border-border/60">
               <div className="flex items-center justify-between">
                 <p className="text-[11px] text-muted-foreground">Resposta sugerida</p>
                 <DropdownMenu>
@@ -313,7 +313,7 @@ export function WhatsAppInboxIntelligencePanel({
               <textarea
                 value={reply}
                 onChange={(e) => setEditedReply(e.target.value)}
-                className="w-full text-sm bg-background rounded border border-input p-2 min-h-[80px] resize-y leading-relaxed"
+                className="w-full text-sm bg-background rounded-xs border border-input p-2 min-h-[80px] resize-y leading-relaxed"
               />
               <div className="flex gap-1.5">
                 <Button
@@ -343,7 +343,7 @@ export function WhatsAppInboxIntelligencePanel({
           {/* Objeções */}
           {Array.isArray(insight.objections) && insight.objections.length > 0 && (
             <Collapsible open={openObj} onOpenChange={setOpenObj}>
-              <CollapsibleTrigger className="flex items-center justify-between w-full p-2 rounded bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30">
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-2 rounded-xs bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/30">
                 <span className="text-xs font-medium text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
                   <AlertTriangle className="h-3.5 w-3.5" />
                   Objeções detetadas ({insight.objections.length})
@@ -356,7 +356,7 @@ export function WhatsAppInboxIntelligencePanel({
               </CollapsibleTrigger>
               <CollapsibleContent className="pt-2 space-y-2">
                 {insight.objections.map((obj, i) => (
-                  <div key={i} className="rounded border border-border/60 bg-background p-2">
+                  <div key={i} className="rounded-xs border border-border/60 bg-background p-2">
                     <div className="flex items-center gap-1.5 mb-1">
                       <Badge variant="outline" className="text-[10px] capitalize">
                         {obj.objection_type}
@@ -394,7 +394,7 @@ export function WhatsAppInboxIntelligencePanel({
           {/* Produtos sugeridos */}
           {Array.isArray(insight.suggested_products) && insight.suggested_products.length > 0 && (
             <Collapsible open={openProducts} onOpenChange={setOpenProducts}>
-              <CollapsibleTrigger className="flex items-center justify-between w-full p-2 rounded bg-muted/40 hover:bg-muted/60">
+              <CollapsibleTrigger className="flex items-center justify-between w-full p-2 rounded-xs bg-muted/40 hover:bg-muted/60">
                 <span className="text-xs font-medium flex items-center gap-1.5">
                   <Package className="h-3.5 w-3.5 text-primary" />
                   Produtos sugeridos ({insight.suggested_products.length})
@@ -409,7 +409,7 @@ export function WhatsAppInboxIntelligencePanel({
                 {insight.suggested_products.map((p, i) => (
                   <div
                     key={i}
-                    className="flex items-start justify-between gap-2 rounded border border-border/60 bg-background p-2"
+                    className="flex items-start justify-between gap-2 rounded-xs border border-border/60 bg-background p-2"
                   >
                     <div className="text-xs flex-1">
                       <p className="font-medium">{p.product_name}</p>

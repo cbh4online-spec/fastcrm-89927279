@@ -6,7 +6,7 @@ import { Check, AlertTriangle, Download, RefreshCw } from "lucide-react";
 interface ImportSummaryProps {
   commitStats: { total_matched: number; updated: number; created: number; unchanged: number; errors: number } | null;
   onReset: () => void;
-  onExportErrors?: () => void;
+  onExportErrors?: (() => void) | undefined;
 }
 
 export function ImportSummary({ commitStats, onReset, onExportErrors }: ImportSummaryProps) {

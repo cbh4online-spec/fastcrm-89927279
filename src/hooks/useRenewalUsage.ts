@@ -70,7 +70,7 @@ export function useLogRenewalUsage() {
 
       if (item && item.item_type === "hours_pack") {
         const meta = (item.meta_json || {}) as Record<string, unknown>;
-        const hoursRemaining = ((meta.hours_remaining as number) || 0) - input.amount;
+        const hoursRemaining = ((meta["hours_remaining"] as number) || 0) - input.amount;
         console.info('[B2B-FINANCE] HOURS_REMAINING_UPDATED', input.renewal_item_id, Math.max(0, hoursRemaining));
         await workspaceClient
           .from("renewal_items")

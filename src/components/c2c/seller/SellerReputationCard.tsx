@@ -11,13 +11,13 @@ import { useSellerFollowerCount, getFollowerMilestones } from "@/hooks/useC2CFol
 interface SellerReputationCardProps {
   sellerId: string;
   workspaceId: string;
-  sellerUserId?: string;
+  sellerUserId?: string | undefined;
   avgRating: number;
   totalReviews: number;
   totalSales: number;
   isVerified: boolean;
   memberSince: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 interface BadgeInfo {

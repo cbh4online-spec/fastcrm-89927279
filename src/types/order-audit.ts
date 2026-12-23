@@ -25,13 +25,13 @@ export type WorkflowActionType =
 export interface WorkflowAction {
   type: WorkflowActionType;
   config: {
-    template_id?: string;
-    task_title?: string;
-    task_assignee?: string;
-    notification_message?: string;
-    webhook_url?: string;
-    field_name?: string;
-    field_value?: string;
+    template_id?: string | undefined;
+    task_title?: string | undefined;
+    task_assignee?: string | undefined;
+    notification_message?: string | undefined;
+    webhook_url?: string | undefined;
+    field_name?: string | undefined;
+    field_value?: string | undefined;
   };
 }
 
@@ -54,15 +54,15 @@ export interface CreateOrderWorkflowData {
   name: string;
   status_from: string;
   status_to: string;
-  actions?: WorkflowAction[];
-  conditions?: Record<string, unknown>;
+  actions?: WorkflowAction[] | undefined;
+  conditions?: Record<string, unknown> | undefined;
 }
 
 export interface UpdateOrderWorkflowData {
-  name?: string;
-  is_active?: boolean;
-  actions?: WorkflowAction[];
-  conditions?: Record<string, unknown>;
+  name?: string | undefined;
+  is_active?: boolean | undefined;
+  actions?: WorkflowAction[] | undefined;
+  conditions?: Record<string, unknown> | undefined;
 }
 
 // Helper to format audit action for display

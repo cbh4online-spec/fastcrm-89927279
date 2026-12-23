@@ -358,7 +358,7 @@ export function WhatsAppConsentImportCard() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded border bg-muted/40 p-2">
+    <div className="rounded-xs border bg-muted/40 p-2">
       <div className="text-muted-foreground">{label}</div>
       <div className="text-base font-semibold">{value}</div>
     </div>

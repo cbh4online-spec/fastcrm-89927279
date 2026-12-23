@@ -17,8 +17,8 @@ export function buildRevolutLink(raw: string, amount: number): string {
 export interface ManualMessageLine { name: string; qty: number; amountLabel: string }
 
 export function buildManualMessage(opts: {
-  method: ManualMethod | "stripe"; clientName: string; amountLabel: string; reference: string; link?: string; phone?: string;
-  title?: string; lines?: ManualMessageLine[]; periodLabel?: string;
+  method: ManualMethod | "stripe"; clientName: string; amountLabel: string; reference: string; link?: string | undefined; phone?: string | undefined;
+  title?: string | undefined; lines?: ManualMessageLine[] | undefined; periodLabel?: string | undefined;
 }): string {
   const hello = opts.clientName ? `Olá ${opts.clientName},` : "Olá,";
   const head = opts.title?.trim() ? `*${opts.title.trim()}*\n\n` : "";

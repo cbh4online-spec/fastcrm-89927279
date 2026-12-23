@@ -44,7 +44,7 @@ describe("computeGroupFinancials", () => {
     expect(r.byWorkspace.map((w) => [w.name, w.net, w.invoices])).toEqual([
       ["Mymia Hub", 300, 2], ["Metodopare", 50, 1], ["JCDF", 0, 0],
     ]);
-    expect(r.byWorkspace[0].share).toBeCloseTo(300 / 350);
+    expect(r.byWorkspace[0]!.share).toBeCloseTo(300 / 350);
   });
 
   it("notas de crédito abatem ao faturado", () => {
@@ -64,11 +64,11 @@ describe("computeGroupFinancials", () => {
     ], { workspaceNames: names });
     expect(r.totals.clients).toBe(2);
     const lux = r.clients[0];
-    expect(lux.name).toBe("Salão Lux, Lda");
-    expect(lux.net).toBe(400);
-    expect(lux.invoices).toBe(2);
-    expect(lux.lastInvoiceDate).toBe("2026-04-02");
-    expect(lux.workspaces.map((w) => [w.name, w.net])).toEqual([["Metodopare", 300], ["Mymia Hub", 100]]);
+    expect(lux!.name).toBe("Salão Lux, Lda");
+    expect(lux!.net).toBe(400);
+    expect(lux!.invoices).toBe(2);
+    expect(lux!.lastInvoiceDate).toBe("2026-04-02");
+    expect(lux!.workspaces.map((w) => [w.name, w.net])).toEqual([["Metodopare", 300], ["Mymia Hub", 100]]);
     // O mesmo cliente conta uma vez no total do grupo e uma vez em cada workspace
     expect(r.byWorkspace.find((w) => w.workspaceId === "ws-a")?.clients).toBe(1);
     expect(r.byWorkspace.find((w) => w.workspaceId === "ws-b")?.clients).toBe(2);
@@ -151,7 +151,7 @@ describe("groupPeriodRange e groupClientsCsv", () => {
   it("exporta CSV com vírgula decimal e aspas quando necessário", () => {
     const r = computeGroupFinancials([inv({ client_name: 'Lux; "Salão"', client_tax_id: "509123456", subtotal: 1234.5, total: 1518.44, amount_paid: 0, status: "sent" })], { workspaceNames: names });
     const lines = groupClientsCsv(r.clients).split("\n");
-    expect(lines[0].split(";")[0]).toBe("Cliente");
+    expect(lines[0]!.split(";")[0]).toBe("Cliente");
     expect(lines[1]).toBe('"Lux; ""Salão""";509123456;;1234,50;0,00;1518,44;1;2026-03-10;Mymia Hub');
   });
 });

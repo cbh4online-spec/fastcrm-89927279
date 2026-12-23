@@ -34,7 +34,7 @@ interface ProfileFormData {
   bio: string;
 }
 
-export function ProfileSetupWizard({ onComplete }: { onComplete?: () => void }) {
+export function ProfileSetupWizard({ onComplete }: { onComplete?: (() => void) | undefined }) {
   const [step, setStep] = useState(0);
   const [newServiceOffered, setNewServiceOffered] = useState("");
   const [newServiceNeeded, setNewServiceNeeded] = useState("");

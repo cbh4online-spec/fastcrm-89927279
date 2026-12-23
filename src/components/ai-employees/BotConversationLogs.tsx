@@ -139,8 +139,8 @@ export function BotConversationLogs({ bot }: BotConversationLogsProps) {
       ) : (
         <div className="space-y-1.5">
           {filteredRuns.map((run: any) => {
-            const config = STATUS_MAP[run.status] || STATUS_MAP.ok;
-            const Icon = config.icon;
+            const config = STATUS_MAP[run.status] || STATUS_MAP["ok"];
+            const Icon = config!.icon;
             const isOpen = expandedIds.has(run.id);
 
             return (
@@ -148,14 +148,14 @@ export function BotConversationLogs({ bot }: BotConversationLogsProps) {
                 <CollapsibleTrigger asChild>
                   <button className="w-full flex items-center gap-3 rounded-lg border border-border/60 bg-card px-4 py-3 hover:bg-muted/50 transition-colors text-left">
                     {isOpen ? <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" /> : <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />}
-                    <Icon className={`h-4 w-4 shrink-0 ${config.color.split(" ")[0]}`} />
+                    <Icon className={`h-4 w-4 shrink-0 ${config!.color.split(" ")[0]}`} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium truncate">
                           {run.conversation_id ? `Conversa #${run.conversation_id.slice(0, 8)}` : `Run #${run.id.slice(0, 8)}`}
                         </span>
-                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${config.color}`}>
-                          {config.label}
+                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${config!.color}`}>
+                          {config!.label}
                         </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground mt-0.5">
@@ -171,13 +171,13 @@ export function BotConversationLogs({ bot }: BotConversationLogsProps) {
                     {run.error_message && (
                       <div>
                         <p className="font-semibold text-destructive mb-1">Erro</p>
-                        <pre className="whitespace-pre-wrap text-destructive/80 bg-destructive/5 rounded p-2">{run.error_message}</pre>
+                        <pre className="whitespace-pre-wrap text-destructive/80 bg-destructive/5 rounded-xs p-2">{run.error_message}</pre>
                       </div>
                     )}
                     {run.input_payload && (
                       <div>
                         <p className="font-semibold text-muted-foreground mb-1">Input</p>
-                        <pre className="whitespace-pre-wrap bg-background rounded p-2 max-h-48 overflow-auto border border-border/40">
+                        <pre className="whitespace-pre-wrap bg-background rounded-xs p-2 max-h-48 overflow-auto border border-border/40">
                           {JSON.stringify(run.input_payload, null, 2)}
                         </pre>
                       </div>
@@ -185,7 +185,7 @@ export function BotConversationLogs({ bot }: BotConversationLogsProps) {
                     {run.output_payload && (
                       <div>
                         <p className="font-semibold text-muted-foreground mb-1">Output</p>
-                        <pre className="whitespace-pre-wrap bg-background rounded p-2 max-h-48 overflow-auto border border-border/40">
+                        <pre className="whitespace-pre-wrap bg-background rounded-xs p-2 max-h-48 overflow-auto border border-border/40">
                           {JSON.stringify(run.output_payload, null, 2)}
                         </pre>
                       </div>

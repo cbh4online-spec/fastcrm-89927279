@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { format, startOfDay, endOfDay } from "date-fns";
 import { motion } from "framer-motion";
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
-export function TodayCard({ delay = 0 }: { delay?: number }) {
+export function TodayCard({ delay = 0 }: { delay?: number | undefined }) {
   const navigate = useNavigate();
   const { data: tasks, isLoading: tasksLoading, isError: tasksError } = useTasks({ status: "pending" });
   const { calendars } = useCalendars();

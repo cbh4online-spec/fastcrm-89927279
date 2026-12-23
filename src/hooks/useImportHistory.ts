@@ -11,7 +11,7 @@ export interface ImportHistoryRecord {
   workspace_id: string;
   import_type: string;
   file_name: string;
-  file_size?: number;
+  file_size?: number | undefined;
   total_rows: number;
   success_count: number;
   error_count: number;
@@ -20,12 +20,12 @@ export interface ImportHistoryRecord {
   column_mapping: Record<string, unknown>;
   field_transformations: Record<string, unknown>;
   conflict_policy: string;
-  errors: Array<{ row: number; field?: string; error: string }>;
+  errors: Array<{ row: number; field?: string | undefined; error: string }>;
   created_fields: string[];
-  started_at?: string;
-  completed_at?: string;
+  started_at?: string | undefined;
+  completed_at?: string | undefined;
   created_at: string;
-  created_by?: string;
+  created_by?: string | undefined;
 }
 
 export function useImportHistory() {
@@ -67,7 +67,7 @@ export function useCreateImportRecord() {
     }: {
       importType: string;
       fileName: string;
-      fileSize?: number;
+      fileSize?: number | undefined;
       totalRows: number;
       config: ImportConfig;
     }) => {
@@ -130,31 +130,31 @@ export function useUpdateImportRecord() {
     }: {
       id: string;
       status: 'processing' | 'complete' | 'error';
-      result?: ImportResult;
+      result?: ImportResult | undefined;
     }) => {
       const updateData: Record<string, unknown> = {
         status,
       };
 
       if (status === 'processing') {
-        updateData.started_at = new Date().toISOString();
+        updateData["started_at"] = new Date().toISOString();
       }
 
       if (status === 'complete' || status === 'error') {
-        updateData.completed_at = new Date().toISOString();
+        updateData["completed_at"] = new Date().toISOString();
       }
 
       if (result) {
-        updateData.success_count = result.success;
-        updateData.error_count = result.errors;
-        updateData.skip_count = result.skipped;
-        updateData.errors = result.errorDetails;
-        updateData.created_fields = result.fieldsCreated;
+        updateData["success_count"] = result.success;
+        updateData["error_count"] = result.errors;
+        updateData["skip_count"] = result.skipped;
+        updateData["errors"] = result.errorDetails;
+        updateData["created_fields"] = result.fieldsCreated;
       }
 
       const { data, error } = await workspaceClient
         .from("import_history")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", id)
         .select()
         .single();

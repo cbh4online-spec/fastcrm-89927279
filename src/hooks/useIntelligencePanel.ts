@@ -38,8 +38,8 @@ export interface IntelligencePanelData {
     deals_missing_value: number;
     deals_missing_close_date: number;
   };
-  stage_benchmarks?: StageBenchmark[];
-  portfolio_momentum?: PortfolioMomentum;
+  stage_benchmarks?: StageBenchmark[] | undefined;
+  portfolio_momentum?: PortfolioMomentum | undefined;
   computed_at: string;
 }
 

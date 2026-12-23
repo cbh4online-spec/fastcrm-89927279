@@ -51,13 +51,13 @@ const FIELDS =
   "id, workspace_id, conversation_id, contact_id, lead_id, deal_id, appointment_id, assigned_to, title, description, due_at, priority, status, source, suggested_by_ai, prepared_message, template_id, completed_at, created_by, created_at, updated_at";
 
 export interface FollowupFilters {
-  status?: FollowupStatus[] | null;
-  assigned_to?: string | null;
-  conversation_id?: string | null;
-  contact_id?: string | null;
-  source?: FollowupSource | null;
-  overdueOnly?: boolean;
-  limit?: number;
+  status?: FollowupStatus[] | null | undefined;
+  assigned_to?: string | null | undefined;
+  conversation_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  source?: FollowupSource | null | undefined;
+  overdueOnly?: boolean | undefined;
+  limit?: number | undefined;
 }
 
 export function useWhatsAppFollowups(filters: FollowupFilters = {}) {
@@ -96,18 +96,18 @@ export function useWhatsAppFollowups(filters: FollowupFilters = {}) {
 
 export interface CreateFollowupInput {
   title: string;
-  description?: string | null;
-  due_at?: string | null;
-  priority?: "low" | "medium" | "high" | "urgent";
-  source?: FollowupSource;
-  conversation_id?: string | null;
-  contact_id?: string | null;
-  lead_id?: string | null;
-  deal_id?: string | null;
-  appointment_id?: string | null;
-  assigned_to?: string | null;
-  suggested_by_ai?: boolean;
-  prepared_message?: string | null;
+  description?: string | null | undefined;
+  due_at?: string | null | undefined;
+  priority?: "low" | "medium" | "high" | "urgent" | undefined;
+  source?: FollowupSource | undefined;
+  conversation_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  lead_id?: string | null | undefined;
+  deal_id?: string | null | undefined;
+  appointment_id?: string | null | undefined;
+  assigned_to?: string | null | undefined;
+  suggested_by_ai?: boolean | undefined;
+  prepared_message?: string | null | undefined;
 }
 
 export function useCreateFollowup() {
@@ -163,7 +163,7 @@ export function useUpdateFollowupStatus() {
   return useMutation({
     mutationFn: async (input: { id: string; status: FollowupStatus }) => {
       const patch: Record<string, unknown> = { status: input.status };
-      if (input.status === "completed") patch.completed_at = new Date().toISOString();
+      if (input.status === "completed") patch["completed_at"] = new Date().toISOString();
       const { data, error } = await supabase
         .from("conversation_followups" as never)
         .update(patch as never)

@@ -47,7 +47,7 @@ export function CatalogProductPicker({ workspaceId, excludeProductIds, onAdd }: 
           {filtered.map((p) => (
             <div key={p.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
               {p.images?.[0] && (
-                <img src={p.images[0]} alt="" className="w-10 h-10 rounded object-cover" />
+                <img src={p.images[0]} alt="" className="w-10 h-10 rounded-xs object-cover" />
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{p.name}</p>

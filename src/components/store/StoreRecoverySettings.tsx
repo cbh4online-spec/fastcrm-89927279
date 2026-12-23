@@ -16,7 +16,7 @@ import { useCreateRecoverySequence } from "@/hooks/useCreateRecoverySequence";
 const sb = supabase as any;
 
 interface RecoverySettings {
-  id?: string;
+  id?: string | undefined;
   is_enabled: boolean;
   default_sequence_id: string | null;
   auto_enroll_enabled: boolean;

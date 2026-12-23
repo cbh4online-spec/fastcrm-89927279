@@ -54,8 +54,8 @@ function ScenarioCard({
   label: string;
   value: number;
   description: string;
-  highlight?: boolean;
-  trend?: number | null;
+  highlight?: boolean | undefined;
+  trend?: number | null | undefined;
 }) {
   return (
     <div
@@ -85,7 +85,7 @@ function ScenarioCard({
 function DistributionDot({ color, label, count }: { color: string; label: string; count: number }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className={cn("w-2 h-2 rounded-full flex-shrink-0", color)} />
+      <span className={cn("w-2 h-2 rounded-full shrink-0", color)} />
       <span className="text-xs text-muted-foreground">{count} {label}</span>
     </div>
   );
@@ -190,7 +190,7 @@ function OpportunityForecastTable() {
 
 // ── Main Card ─────────────────────────────────────────────────────────────────
 
-export function RevenueIntelligenceCard({ showTable = false }: { showTable?: boolean }) {
+export function RevenueIntelligenceCard({ showTable = false }: { showTable?: boolean | undefined }) {
   const { latestForecast, trend, isLoading } = useRevenueForecast();
   const generate = useGenerateRevenueForecast();
 

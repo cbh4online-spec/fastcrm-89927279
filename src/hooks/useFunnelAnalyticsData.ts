@@ -37,8 +37,8 @@ export function useFunnelCtaRanking(funnelId: string | null, dateFrom?: string, 
       for (const ev of events) {
         if (!ev.step_id) continue;
         if (!byStep[ev.step_id]) byStep[ev.step_id] = { clicks: 0, views: 0 };
-        if (ev.event_type === "cta_clicked") byStep[ev.step_id].clicks++;
-        else byStep[ev.step_id].views++;
+        if (ev.event_type === "cta_clicked") byStep[ev.step_id]!.clicks++;
+        else byStep[ev.step_id]!.views++;
       }
 
       return Object.entries(byStep)

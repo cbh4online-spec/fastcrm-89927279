@@ -97,19 +97,19 @@ const TYPE_LABELS: Record<string, string> = {
 };
 
 function StatusBadge({ status }: { status: string }) {
-  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG.pending;
-  const Icon = cfg.icon;
+  const cfg = STATUS_CONFIG[status] || STATUS_CONFIG["pending"];
+  const Icon = cfg!.icon;
   const isAnimated = ["processing", "ocr", "classifying", "extracting", "embedding"].includes(status);
 
   return (
-    <Badge variant="outline" className={cn("gap-1", cfg.color)}>
+    <Badge variant="outline" className={cn("gap-1", cfg!.color)}>
       <Icon className={cn("h-3 w-3", isAnimated && "animate-spin")} />
-      {cfg.label}
+      {cfg!.label}
     </Badge>
   );
 }
 
-function ConfidenceMeter({ value, label }: { value: number | null; label?: string }) {
+function ConfidenceMeter({ value, label }: { value: number | null; label?: string | undefined }) {
   if (value === null || value === undefined) return null;
   const pct = Math.round(value * 100);
   return (
@@ -560,12 +560,12 @@ function StatsTab({ stats }: { stats: NonNullable<ReturnType<typeof useDocumentP
           <CardContent className="p-4">
             <p className="text-xs text-muted-foreground">Em Processamento</p>
             <p className="text-2xl font-bold">
-              {(stats.byStatus.pending || 0) +
-                (stats.byStatus.processing || 0) +
-                (stats.byStatus.ocr || 0) +
-                (stats.byStatus.classifying || 0) +
-                (stats.byStatus.extracting || 0) +
-                (stats.byStatus.embedding || 0)}
+              {(stats.byStatus["pending"] || 0) +
+                (stats.byStatus["processing"] || 0) +
+                (stats.byStatus["ocr"] || 0) +
+                (stats.byStatus["classifying"] || 0) +
+                (stats.byStatus["extracting"] || 0) +
+                (stats.byStatus["embedding"] || 0)}
             </p>
           </CardContent>
         </Card>

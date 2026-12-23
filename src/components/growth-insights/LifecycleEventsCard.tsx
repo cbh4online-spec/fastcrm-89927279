@@ -20,10 +20,10 @@ import { cn } from '@/lib/utils';
 interface LifecycleEventsCardProps {
   events: LifecycleEvent[];
   triggers: LifecycleTrigger[];
-  isLoading?: boolean;
-  onExecuteEvent?: (event: LifecycleEvent) => void;
-  onDismissEvent?: (eventId: string) => void;
-  onViewCustomer?: (customerId: string) => void;
+  isLoading?: boolean | undefined;
+  onExecuteEvent?: ((event: LifecycleEvent) => void) | undefined;
+  onDismissEvent?: ((eventId: string) => void) | undefined;
+  onViewCustomer?: ((customerId: string) => void) | undefined;
 }
 
 export function LifecycleEventsCard({ 
@@ -51,8 +51,8 @@ export function LifecycleEventsCard({
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="p-4 border rounded-lg animate-pulse">
-                <div className="h-4 w-48 bg-muted rounded mb-2" />
-                <div className="h-3 w-64 bg-muted rounded" />
+                <div className="h-4 w-48 bg-muted rounded-xs mb-2" />
+                <div className="h-3 w-64 bg-muted rounded-xs" />
               </div>
             ))}
           </div>
@@ -114,7 +114,7 @@ export function LifecycleEventsCard({
           "p-4 rounded-lg border transition-all",
           isPastDue 
             ? "border-orange-200 dark:border-orange-900/30 bg-orange-50/30 dark:bg-orange-900/10"
-            : "border-border hover:shadow-sm"
+            : "border-border hover:shadow-xs"
         )}
       >
         {/* Header */}

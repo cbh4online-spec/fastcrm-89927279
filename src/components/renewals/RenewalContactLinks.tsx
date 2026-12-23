@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ExternalLink, Link2 } from "lucide-react";
@@ -9,10 +9,10 @@ import { useState } from "react";
 
 interface Props {
   contractId: string;
-  companyId?: string | null;
-  companyName?: string;
-  contactId?: string | null;
-  contactName?: string;
+  companyId?: string | null | undefined;
+  companyName?: string | undefined;
+  contactId?: string | null | undefined;
+  contactName?: string | undefined;
 }
 
 /** Linhas Empresa/Contacto clicáveis, com fallback para o contacto da empresa. */
@@ -47,13 +47,14 @@ export function RenewalContactLinks({ contractId, companyId, companyName, contac
     toast.success("Contacto ligado ao contrato");
     qc.invalidateQueries({ queryKey: ["renewal-contract"] });
     qc.invalidateQueries({ queryKey: ["renewal-contracts"] });
-  };
+    return undefined;
+};
 
   const linkBtn = (label: string, to: string) => (
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="inline-flex items-center gap-1 font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+      className="inline-flex items-center gap-1 font-medium text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs"
     >
       {label}
       <ExternalLink className="h-3 w-3" aria-hidden />

@@ -277,8 +277,8 @@ export async function exportPitchToPptx(tokens: PitchTokens) {
     ch.forEach((c, i) => {
       const x = 8.5 + (i % 2) * 2;
       const y = 3.4 + Math.floor(i / 2) * 1;
-      s.addShape('roundRect', { x, y, w: 1.8, h: 0.85, fill: { color: c[1] }, line: { color: c[1] }, rectRadius: 0.08 });
-      s.addText(c[0], { x, y, w: 1.8, h: 0.85, fontSize: 14, bold: true, color: WHITE, align: 'center', valign: 'middle', fontFace: 'Calibri' });
+      s.addShape('roundRect', { x, y, w: 1.8, h: 0.85, fill: { color: c[1] } as never, line: { color: c[1] } as never, rectRadius: 0.08 });
+      s.addText(c[0]!, { x, y, w: 1.8, h: 0.85, fontSize: 14, bold: true, color: WHITE, align: 'center', valign: 'middle', fontFace: 'Calibri' });
     });
     s.addShape('roundRect', { x: 8.5, y: 5.6, w: 3.8, h: 1, fill: { color: CYAN }, line: { color: CYAN }, rectRadius: 0.08 });
     s.addText('+62%', { x: 8.5, y: 5.65, w: 3.8, h: 0.55, fontSize: 28, bold: true, color: NAVY, align: 'center', fontFace: 'Calibri' });

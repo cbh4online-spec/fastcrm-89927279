@@ -79,9 +79,9 @@ export function useCRMAnalytics() {
     (data: {
       priority_score: number;
       sla_risk: boolean;
-      pipeline_stage?: string;
-      potential_value?: number;
-      conversion_probability?: number;
+      pipeline_stage?: string | undefined;
+      potential_value?: number | undefined;
+      conversion_probability?: number | undefined;
       channel: string;
     }) => {
       push('conversation.opened', {
@@ -146,8 +146,8 @@ export function useCRMAnalytics() {
       structure_type: string;
       dynamic: boolean;
       ai_adapted: boolean;
-      pipeline_stage_when_used?: string;
-      lead_score?: number;
+      pipeline_stage_when_used?: string | undefined;
+      lead_score?: number | undefined;
     }) => {
       push('template.used', {
         structure_type: data.structure_type,
@@ -182,7 +182,7 @@ export function useCRMAnalytics() {
   // ════════════════════════════════════════
 
   const trackLeadCreated = useCallback(
-    (data: { source_type: string; industry_segment?: string; lead_score?: number }) => {
+    (data: { source_type: string; industry_segment?: string | undefined; lead_score?: number | undefined }) => {
       push('lead.created', {
         source_type: data.source_type,
         industry_segment: data.industry_segment,
@@ -204,7 +204,7 @@ export function useCRMAnalytics() {
   );
 
   const trackOpportunityCreated = useCallback(
-    (data: { value?: number; industry_segment?: string; origin: string }) => {
+    (data: { value?: number | undefined; industry_segment?: string | undefined; origin: string }) => {
       push('opportunity.created', {
         value_bucket: bucketizeValue(data.value || 0),
         industry_segment: data.industry_segment,
@@ -219,21 +219,21 @@ export function useCRMAnalytics() {
   // ════════════════════════════════════════
 
   const trackAISuggestionGenerated = useCallback(
-    (data: { context: string; intent_detected?: string; recommended_tone?: string }) => {
+    (data: { context: string; intent_detected?: string | undefined; recommended_tone?: string | undefined }) => {
       push('ai.suggestion.generated', data);
     },
     [push]
   );
 
   const trackAISuggestionAccepted = useCallback(
-    (data: { context: string; tone_used?: string; edited_before_send: boolean }) => {
+    (data: { context: string; tone_used?: string | undefined; edited_before_send: boolean }) => {
       push('ai.suggestion.accepted', data);
     },
     [push]
   );
 
   const trackAISuggestionRejected = useCallback(
-    (data: { context: string; intent_detected?: string }) => {
+    (data: { context: string; intent_detected?: string | undefined }) => {
       push('ai.suggestion.rejected', data);
     },
     [push]
@@ -266,7 +266,7 @@ export function useCRMAnalytics() {
   // ════════════════════════════════════════
 
   const trackCheckoutStarted = useCallback(
-    (data: { plan_type: string; upgrade_from_plan?: string }) => {
+    (data: { plan_type: string; upgrade_from_plan?: string | undefined }) => {
       push('checkout.started', data);
     },
     [push]

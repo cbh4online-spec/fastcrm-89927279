@@ -28,9 +28,9 @@ interface Props {
   dailyBrief: DailyBrief | null;
   strategy: WeeklyStrategy | null;
   pipelineReport: PipelineRiskReport | null;
-  workspaceName?: string;
-  pipelineBuckets?: PipelineRiskBucket[];
-  growthData?: GrowthData;
+  workspaceName?: string | undefined;
+  pipelineBuckets?: PipelineRiskBucket[] | undefined;
+  growthData?: GrowthData | undefined;
 }
 
 // Colors
@@ -144,8 +144,8 @@ export function CEOCopilotExport({ dailyBrief, strategy, pipelineReport, workspa
           ];
           autoTable(doc, {
             startY: y,
-            head: [kpis.map(k => k[0])],
-            body: [kpis.map(k => k[1])],
+            head: [kpis.map(k => k[0]) as never],
+            body: [kpis.map(k => k[1]) as never],
             margin: { left: lm + 2, right: lm + 2 },
             theme: "grid",
             headStyles: { fillColor: PRIMARY, textColor: [255, 255, 255], fontSize: 7, fontStyle: "bold", halign: "center" },
@@ -497,8 +497,8 @@ export function CEOCopilotExport({ dailyBrief, strategy, pipelineReport, workspa
 
         autoTable(doc, {
           startY: y,
-          head: [summaryKpis.map(k => k[0])],
-          body: [summaryKpis.map(k => k[1])],
+          head: [summaryKpis.map(k => k[0]) as never],
+          body: [summaryKpis.map(k => k[1]) as never],
           margin: { left: lm + 2, right: lm + 2 },
           theme: "grid",
           headStyles: { fillColor: PRIMARY, textColor: [255, 255, 255], fontSize: 7, fontStyle: "bold", halign: "center" },

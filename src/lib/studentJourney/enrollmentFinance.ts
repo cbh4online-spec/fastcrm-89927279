@@ -13,7 +13,7 @@ export interface InvoiceLinkLike {
   invoice_id: string;
   allocated_amount: number | null;
   invoice_total: number;
-  invoice_status?: string | null; // 'cancelled' / 'void' / 'draft' não contam
+  invoice_status?: string | null | undefined; // 'cancelled' / 'void' / 'draft' não contam
 }
 
 export interface EnrollmentFinance {
@@ -64,7 +64,7 @@ export function computeEnrollmentFinance(
 export interface EnrollmentKey {
   profile_id: string;
   cohort_id: string | null;
-  admin_status?: string | null;
+  admin_status?: string | null | undefined;
 }
 
 /** Duplicado = mesmo aluno já inscrito (não cancelado) na mesma edição. */
@@ -88,13 +88,13 @@ export type PlanFrequency = "mensal" | "quinzenal" | "semanal";
 function addToYmd(ymd: string, freq: PlanFrequency, steps: number): string {
   const [y, m, d] = ymd.split("-").map(Number);
   if (freq === "mensal") {
-    const target = new Date(Date.UTC(y, m - 1 + steps, 1));
+    const target = new Date(Date.UTC(y!, m! - 1 + steps, 1));
     const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-    target.setUTCDate(Math.min(d, last));
+    target.setUTCDate(Math.min(d!, last));
     return target.toISOString().slice(0, 10);
   }
   const days = (freq === "quinzenal" ? 14 : 7) * steps;
-  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(y!, m! - 1, d! + days)).toISOString().slice(0, 10);
 }
 
 /** Divide o valor em N prestações (cêntimos exatos; a diferença fica na última). */
@@ -137,9 +137,9 @@ export function deriveFinancialStatus(installments: InstallmentLike[], today: st
 
 // ---------- Finanças desconhecidas (importação histórica) ----------
 export interface FinanceKnownInput {
-  financial_unknown?: boolean | null;
-  base_amount?: number | null;
-  agreed_amount?: number | null;
+  financial_unknown?: boolean | null | undefined;
+  base_amount?: number | null | undefined;
+  agreed_amount?: number | null | undefined;
 }
 export const FINANCE_UNKNOWN_LABEL = "Não informado";
 

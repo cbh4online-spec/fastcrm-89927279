@@ -54,13 +54,13 @@ interface TemplateSelectorProps {
   entityType: 'lead' | 'opportunity' | 'contact' | 'company';
   entityId: string;
   entityData: VariableContext;
-  channel?: string;
-  stage?: string;
-  status?: string;
-  goal?: TemplateGoal;
+  channel?: string | undefined;
+  stage?: string | undefined;
+  status?: string | undefined;
+  goal?: TemplateGoal | undefined;
   onApply: (renderedContent: string, renderedSubject?: string, template?: Template) => void;
-  onAIPersonalize?: (template: Template, context: VariableContext) => void;
-  trigger?: React.ReactNode;
+  onAIPersonalize?: ((template: Template, context: VariableContext) => void) | undefined;
+  trigger?: React.ReactNode | undefined;
 }
 
 const typeConfig: Record<TemplateType, { icon: React.ElementType; color: string }> = {
@@ -85,10 +85,10 @@ function computeRecommendationScore(
   template: Template,
   context: {
     entityType: string;
-    channel?: string;
-    stage?: string;
-    status?: string;
-    goal?: TemplateGoal;
+    channel?: string | undefined;
+    stage?: string | undefined;
+    status?: string | undefined;
+    goal?: TemplateGoal | undefined;
   }
 ): TemplateRecommendation {
   let score = 0;

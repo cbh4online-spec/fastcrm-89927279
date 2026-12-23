@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -138,10 +138,10 @@ export default function ResultadosPage() {
                       </div>
                       <div>
                         <p className="text-2xl font-extrabold text-foreground">
-                          {val?.value ?? "—"}
+                          {val?.["value"] ?? "—"}
                         </p>
                         <p className="text-sm text-muted-foreground mt-0.5">
-                          {val?.label ?? m.metric_key}
+                          {val?.["label"] ?? m.metric_key}
                         </p>
                       </div>
                     </CardContent>
@@ -172,21 +172,21 @@ export default function ResultadosPage() {
                     <Card className="border-border/50 hover:shadow-md transition-shadow h-full bg-gradient-to-br from-background to-muted/20">
                       <CardContent className="p-6 space-y-4">
                         <div className="flex items-center gap-2">
-                          {meta?.empresa && (
-                            <Badge variant="secondary" className="text-xs">{meta.empresa}</Badge>
+                          {meta?.["empresa"] && (
+                            <Badge variant="secondary" className="text-xs">{meta["empresa"]}</Badge>
                           )}
-                          {meta?.setor && (
-                            <Badge variant="outline" className="text-xs">{meta.setor}</Badge>
+                          {meta?.["setor"] && (
+                            <Badge variant="outline" className="text-xs">{meta["setor"]}</Badge>
                           )}
                         </div>
                         <h4 className="font-bold text-foreground">{c.title}</h4>
                         <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
                           {c.content}
                         </p>
-                        {meta?.metrica && (
+                        {meta?.["metrica"] && (
                           <div className="flex items-center gap-2 pt-2 border-t border-border/50">
                             <TrendingUp className="w-4 h-4 text-primary" />
-                            <span className="text-sm font-semibold text-primary">{meta.metrica}</span>
+                            <span className="text-sm font-semibold text-primary">{meta["metrica"]}</span>
                           </div>
                         )}
                       </CardContent>

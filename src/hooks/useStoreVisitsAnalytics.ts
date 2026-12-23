@@ -235,7 +235,7 @@ export function useStoreVisitsAnalytics(days: number) {
         conversionRate: d.sessions > 0 ? (d.converted / d.sessions) * 100 : 0,
       };
     })
-    .sort((a, b) => b.sessions - a.sessions);
+    .sort((a, b) => b.sessions - a.sessions) as never;
 
   // Top pages (products)
   const productViewMap = new Map<string, number>();

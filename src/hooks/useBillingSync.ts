@@ -45,12 +45,12 @@ export function useBillingSyncRuns(integrationId?: string) {
 export function useTriggerBillingSync() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { integration_id: string; since?: string }) => {
+    mutationFn: async (input: { integration_id: string; since?: string | undefined }) => {
       const { data, error } = await supabase.functions.invoke("invoicexpress-sync-invoices", {
         body: { ...input, trigger: "manual" },
       });
       if (error) throw error;
-      const r = data as { ok: boolean; error?: string; imported?: number; updated?: number; failed?: number };
+      const r = data as { ok: boolean; error?: string | undefined; imported?: number | undefined; updated?: number | undefined; failed?: number | undefined };
       if (!r.ok) throw new Error(r.error || "Falha na sincronização");
       return r;
     },

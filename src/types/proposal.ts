@@ -75,7 +75,7 @@ export interface Proposal {
     full_name: string | null;
     email: string | null;
     avatar_url: string | null;
-  } | null;
+  } | null | undefined;
   opportunity?: {
     id: string;
     title: string;
@@ -84,22 +84,22 @@ export interface Proposal {
       id: string;
       name: string;
       email: string | null;
-    } | null;
-  };
+    } | null | undefined;
+  } | undefined;
   contact?: {
     id: string;
     name: string;
     email: string | null;
     tax_id: string | null;
     address: string | null;
-  } | null;
+  } | null | undefined;
   company?: {
     id: string;
     name: string;
     email: string | null;
     tax_id: string | null;
     address: string | null;
-  } | null;
+  } | null | undefined;
 }
 
 export interface ProposalVersion {
@@ -126,51 +126,51 @@ export interface ProposalActivityLog {
 
 export interface CreateProposalInput {
   opportunity_id: string;
-  template_id?: string;
+  template_id?: string | undefined;
   title: string;
   content_blocks: ContentBlock[];
-  variables?: Record<string, string>;
-  styles?: Record<string, unknown>;
-  cta_text?: string;
-  cta_color?: string;
-  price?: number;
-  currency?: string;
-  expires_at?: string;
-  contact_id?: string | null;
-  company_id?: string | null;
+  variables?: Record<string, string> | undefined;
+  styles?: Record<string, unknown> | undefined;
+  cta_text?: string | undefined;
+  cta_color?: string | undefined;
+  price?: number | undefined;
+  currency?: string | undefined;
+  expires_at?: string | undefined;
+  contact_id?: string | null | undefined;
+  company_id?: string | null | undefined;
 }
 
 export interface UpdateProposalInput {
-  title?: string;
-  content_blocks?: ContentBlock[];
-  variables?: Record<string, string>;
-  styles?: Record<string, unknown>;
-  cta_text?: string;
-  cta_color?: string;
-  price?: number;
-  currency?: string;
-  expires_at?: string;
-  status?: ProposalStatus;
+  title?: string | undefined;
+  content_blocks?: ContentBlock[] | undefined;
+  variables?: Record<string, string> | undefined;
+  styles?: Record<string, unknown> | undefined;
+  cta_text?: string | undefined;
+  cta_color?: string | undefined;
+  price?: number | undefined;
+  currency?: string | undefined;
+  expires_at?: string | undefined;
+  status?: ProposalStatus | undefined;
   // Client fields
-  contact_id?: string | null;
-  company_id?: string | null;
+  contact_id?: string | null | undefined;
+  company_id?: string | null | undefined;
   // Conditions fields
-  payment_conditions?: string;
-  validity_days?: number;
-  notes?: string;
-  billing_address?: string;
-  billing_nif?: string;
+  payment_conditions?: string | undefined;
+  validity_days?: number | undefined;
+  notes?: string | undefined;
+  billing_address?: string | undefined;
+  billing_nif?: string | undefined;
   // Account manager
-  assigned_to?: string | null;
+  assigned_to?: string | null | undefined;
 }
 
 export interface CreateProposalTemplateInput {
   name: string;
-  description?: string;
+  description?: string | undefined;
   content_blocks: ContentBlock[];
-  styles?: Record<string, unknown>;
-  cta_text?: string;
-  cta_color?: string;
+  styles?: Record<string, unknown> | undefined;
+  cta_text?: string | undefined;
+  cta_color?: string | undefined;
 }
 
 // Scope Section Types
@@ -179,7 +179,7 @@ export interface ScopeData {
   deliverables: string[];
   exclusions: string[];
   assumptions: string;
-  isAIGenerated?: boolean;
+  isAIGenerated?: boolean | undefined;
 }
 
 // Timeline Section Types
@@ -187,15 +187,15 @@ export interface TimelinePhase {
   id: string;
   type: "phase" | "milestone";
   title: string;
-  duration?: number;
-  week?: number;
-  description?: string;
+  duration?: number | undefined;
+  week?: number | undefined;
+  description?: string | undefined;
 }
 
 export interface TimelineData {
   phases: TimelinePhase[];
-  startDate?: string;
-  isAIGenerated?: boolean;
+  startDate?: string | undefined;
+  isAIGenerated?: boolean | undefined;
 }
 
 // References Section Types
@@ -203,21 +203,21 @@ export interface ProjectReference {
   id: string;
   title: string;
   description: string;
-  imageUrl?: string;
+  imageUrl?: string | undefined;
 }
 
 export interface Testimonial {
   quote: string;
   author: string;
   company: string;
-  role?: string;
+  role?: string | undefined;
 }
 
 export interface ReferencesData {
   projects: ProjectReference[];
   testimonial: Testimonial;
   certifications: string[];
-  isAIGenerated?: boolean;
+  isAIGenerated?: boolean | undefined;
 }
 
 // Conditions Section Types
@@ -226,5 +226,5 @@ export interface ConditionsData {
   customPaymentConditions: string;
   validityDays: number;
   notes: string;
-  isAIGenerated?: boolean;
+  isAIGenerated?: boolean | undefined;
 }

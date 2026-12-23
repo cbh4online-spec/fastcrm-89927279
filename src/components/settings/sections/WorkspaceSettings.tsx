@@ -60,8 +60,8 @@ import { WorkspaceLayoutConfigPanel } from "../WorkspaceLayoutConfigPanel";
 import { ClientInviteTemplateEditor } from "./client-portal/ClientInviteTemplateEditor";
 
 interface WorkspaceSettingsProps {
-  searchQuery?: string;
-  matchedSections?: Set<string>;
+  searchQuery?: string | undefined;
+  matchedSections?: Set<string> | undefined;
 }
 
 const roleLabels: Record<WorkspaceRole, string> = {

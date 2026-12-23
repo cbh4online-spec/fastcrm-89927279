@@ -15,15 +15,15 @@ export interface ScopeData {
   deliverables: string[];
   exclusions: string[];
   assumptions: string;
-  isAIGenerated?: boolean;
+  isAIGenerated?: boolean | undefined;
 }
 
 interface ProposalScopeSectionProps {
   data: ScopeData;
   onChange: (data: ScopeData) => void;
-  disabled?: boolean;
-  onGenerateWithAI?: () => void;
-  isGenerating?: boolean;
+  disabled?: boolean | undefined;
+  onGenerateWithAI?: (() => void) | undefined;
+  isGenerating?: boolean | undefined;
 }
 
 export function ProposalScopeSection({

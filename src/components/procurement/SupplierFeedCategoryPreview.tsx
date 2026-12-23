@@ -71,7 +71,7 @@ export function SupplierFeedCategoryPreview({
           )}
 
           {suggestions.length > 0 && (
-            <div className="overflow-auto max-h-[300px] border rounded">
+            <div className="overflow-auto max-h-[300px] border rounded-xs">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -89,7 +89,7 @@ export function SupplierFeedCategoryPreview({
                       <TableCell className="p-1">
                         <button
                           onClick={() => onToggle(i)}
-                          className="p-1 rounded hover:bg-muted"
+                          className="p-1 rounded-xs hover:bg-muted"
                         >
                           {s.accepted ? (
                             <Check className="h-3.5 w-3.5 text-primary" />

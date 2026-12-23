@@ -3,11 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Package } from "lucide-react";
 
 interface ProcurementEmptyStateProps {
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   title: string;
-  description?: string;
-  actionLabel?: string;
-  onAction?: () => void;
+  description?: string | undefined;
+  actionLabel?: string | undefined;
+  onAction?: (() => void) | undefined;
 }
 
 export function ProcurementEmptyState({

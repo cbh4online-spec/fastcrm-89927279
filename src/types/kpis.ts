@@ -109,7 +109,7 @@ export interface PipelineBottleneck {
   count: number;
   avgDaysInStage: number;
   isBottleneck: boolean;
-  suggestion?: string;
+  suggestion?: string | undefined;
 }
 
 export interface PipelineAnalysis {
@@ -127,11 +127,11 @@ export interface KPIInsight {
   priority: "high" | "medium" | "low";
   title: string;
   description: string;
-  metric?: string;
-  change?: string;
-  suggestion?: string;
-  actionLabel?: string;
-  actionRoute?: string;
+  metric?: string | undefined;
+  change?: string | undefined;
+  suggestion?: string | undefined;
+  actionLabel?: string | undefined;
+  actionRoute?: string | undefined;
 }
 
 export interface AIKPIAnalysis {
@@ -146,14 +146,14 @@ export interface KPICardConfig {
   id: string;
   label: string;
   value: number | string;
-  format?: "number" | "currency" | "percentage" | "time" | "days";
-  trend?: TrendDirection;
-  trendValue?: string;
-  icon?: string;
-  description?: string;
+  format?: "number" | "currency" | "percentage" | "time" | "days" | undefined;
+  trend?: TrendDirection | undefined;
+  trendValue?: string | undefined;
+  icon?: string | undefined;
+  description?: string | undefined;
   visible: boolean;
   pinned: boolean;
-  industry?: IndustryType[];
+  industry?: IndustryType[] | undefined;
 }
 
 // User Preferences
@@ -168,11 +168,11 @@ export interface KPIPreferences {
 // Complete KPIs State
 export interface KPIsState {
   core: CoreKPIs;
-  industry?: IndustrySpecificKPIs;
+  industry?: IndustrySpecificKPIs | undefined;
   industryType: IndustryType;
   forecast: Forecast;
   pipelineAnalysis: PipelineAnalysis;
-  aiAnalysis?: AIKPIAnalysis;
+  aiAnalysis?: AIKPIAnalysis | undefined;
   preferences: KPIPreferences;
   lastUpdated: string;
   isLoading: boolean;

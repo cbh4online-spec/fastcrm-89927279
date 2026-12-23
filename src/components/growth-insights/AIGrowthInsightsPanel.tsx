@@ -15,8 +15,8 @@ import { cn } from '@/lib/utils';
 
 interface AIGrowthInsightsPanelProps {
   analysis: AIGrowthAnalysis | null;
-  isLoading?: boolean;
-  onRefresh?: () => void;
+  isLoading?: boolean | undefined;
+  onRefresh?: (() => void) | undefined;
 }
 
 export function AIGrowthInsightsPanel({ 
@@ -162,7 +162,7 @@ export function AIGrowthInsightsPanel({
               {analysis.nextBestActions.map((action, i) => (
                 <div 
                   key={i} 
-                  className="flex items-center gap-2 text-sm bg-background/50 rounded px-3 py-2"
+                  className="flex items-center gap-2 text-sm bg-background/50 rounded-xs px-3 py-2"
                 >
                   <span className="font-medium text-primary">{i + 1}.</span>
                   {action}

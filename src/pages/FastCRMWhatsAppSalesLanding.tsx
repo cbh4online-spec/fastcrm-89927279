@@ -421,7 +421,7 @@ export default function FastCRMWhatsAppSalesLanding() {
               {PROBLEMS.map((p, i) => (
                 <Reveal key={p} delay={i * 0.05}>
                   <div className="flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-3">
-                    <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-500" />
+                    <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
                     <span className="text-navy-700">{p}</span>
                   </div>
                 </Reveal>
@@ -476,7 +476,7 @@ export default function FastCRMWhatsAppSalesLanding() {
               {TARGETS.map((t, i) => (
                 <Reveal key={t} delay={i * 0.04}>
                   <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
-                    <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-brand" />
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-brand" />
                     <span className="text-navy-700">{t}</span>
                   </div>
                 </Reveal>
@@ -508,7 +508,7 @@ export default function FastCRMWhatsAppSalesLanding() {
                 <ul className="mb-8 grid gap-3 sm:grid-cols-2">
                   {FOUNDER_INCLUDES.map((item) => (
                     <li key={item} className="flex items-start gap-3">
-                      <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand" />
+                      <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                       <span className="text-navy-700">{item}</span>
                     </li>
                   ))}
@@ -553,7 +553,7 @@ export default function FastCRMWhatsAppSalesLanding() {
                 ) : (
                   <form
                     onSubmit={onSubmit}
-                    className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm md:p-8"
+                    className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-xs md:p-8"
                   >
                     <div className="grid gap-4 sm:grid-cols-2">
                       <Field label="Nome" required>
@@ -708,7 +708,7 @@ function Field({
   children,
 }: {
   label: string;
-  required?: boolean;
+  required?: boolean | undefined;
   children: React.ReactNode;
 }) {
   return (

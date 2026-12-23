@@ -50,14 +50,14 @@ interface ContextualTemplatePanelProps {
   entityType: 'lead' | 'opportunity' | 'contact' | 'company';
   entityId: string;
   entityData: VariableContext;
-  channel?: string;
-  stage?: string;
-  status?: string;
-  goal?: TemplateGoal;
+  channel?: string | undefined;
+  stage?: string | undefined;
+  status?: string | undefined;
+  goal?: TemplateGoal | undefined;
   onApply: (renderedContent: string, renderedSubject?: string, template?: Template) => void;
-  onViewAll?: () => void;
-  className?: string;
-  maxVisible?: number;
+  onViewAll?: (() => void) | undefined;
+  className?: string | undefined;
+  maxVisible?: number | undefined;
 }
 
 const typeConfig: Record<TemplateType, { icon: React.ElementType; color: string; label: string }> = {
@@ -82,10 +82,10 @@ function computeRecommendationScore(
   template: Template,
   context: {
     entityType: string;
-    channel?: string;
-    stage?: string;
-    status?: string;
-    goal?: TemplateGoal;
+    channel?: string | undefined;
+    stage?: string | undefined;
+    status?: string | undefined;
+    goal?: TemplateGoal | undefined;
   }
 ): TemplateRecommendation {
   let score = 0;

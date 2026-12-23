@@ -24,10 +24,10 @@ export interface PriceWithVatInputProps {
   vatRate: string;
   onVatRateChange: (value: string) => void;
   currency: string;
-  label?: string;
-  required?: boolean;
-  disabled?: boolean;
-  placeholder?: string;
+  label?: string | undefined;
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
+  placeholder?: string | undefined;
 }
 
 /** Aceita vírgula decimal (pt-PT) e devolve número. */

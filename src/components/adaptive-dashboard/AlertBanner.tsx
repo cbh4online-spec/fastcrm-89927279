@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { AlertTriangle, AlertCircle, Lightbulb, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import type { AdaptiveAlert, AlertLevel } from "@/data/adaptiveDashboardMock";
 
 const levelConfig: Record<AlertLevel, { icon: React.ElementType; bg: string; border: string; text: string }> = {
@@ -27,7 +27,7 @@ const levelConfig: Record<AlertLevel, { icon: React.ElementType; bg: string; bor
 
 interface AlertBannerItemProps {
   alert: AdaptiveAlert;
-  textSizeClass?: string;
+  textSizeClass?: string | undefined;
 }
 
 function AlertBannerItem({ alert, textSizeClass = 'text-base' }: AlertBannerItemProps) {
@@ -67,8 +67,8 @@ function AlertBannerItem({ alert, textSizeClass = 'text-base' }: AlertBannerItem
 
 interface AlertBannerListProps {
   alerts: AdaptiveAlert[];
-  maxAlerts?: number;
-  textSizeClass?: string;
+  maxAlerts?: number | undefined;
+  textSizeClass?: string | undefined;
 }
 
 export function AlertBannerList({ alerts, maxAlerts = 5, textSizeClass }: AlertBannerListProps) {

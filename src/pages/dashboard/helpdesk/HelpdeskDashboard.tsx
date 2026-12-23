@@ -16,7 +16,7 @@ import {
   VolumeHeatmap,
   SLAByDepartmentChart,
 } from "@/components/helpdesk/HelpdeskCharts";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useMemo } from "react";
 import TimeAgo from "react-timeago";
 

@@ -220,7 +220,7 @@ export default function HROKRsPage() {
             <div className="space-y-4">
               {okrs.map(okr => {
                 const computedProgress = getOKRProgress(okr);
-                const statusInfo = STATUS_MAP[okr.status] || STATUS_MAP.draft;
+                const statusInfo = STATUS_MAP[okr.status] || STATUS_MAP["draft"];
                 return (
                   <Card key={okr.id}>
                     <CardHeader className="pb-3">
@@ -238,7 +238,7 @@ export default function HROKRsPage() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                          <Badge variant={statusInfo!.variant}>{statusInfo!.label}</Badge>
                           <Badge variant="outline">{TYPES.find(t => t.value === okr.type)?.label || okr.type}</Badge>
                         </div>
                       </div>

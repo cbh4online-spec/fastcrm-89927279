@@ -118,7 +118,7 @@ export function useEntityKPIs(entityType: "lead" | "contact", entityId: string |
 
       // Last interaction date
       const lastMessageDate = entityMessages.length > 0 
-        ? entityMessages[0].sent_at 
+        ? entityMessages[0]!.sent_at 
         : null;
       const lastConversationDate = conversations.length > 0 
         ? conversations.reduce((latest, c) => 
@@ -131,7 +131,7 @@ export function useEntityKPIs(entityType: "lead" | "contact", entityId: string |
       const lastInteractionDate = lastMessageDate || lastConversationDate;
 
       // Tasks
-      const openActivities = tasks.filter((t) => t.status !== "done").length;
+      const openActivities = tasks.filter((t) => t.status === "pending").length;
       const closedActivities = tasks.filter((t) => t.status === "done").length;
 
       // Opportunities
@@ -203,10 +203,10 @@ export function useEntityAIInsights(
   entityId: string | undefined,
   entityData: {
     name: string;
-    status?: string;
-    source?: string;
-    tags?: string[];
-    notes?: string;
+    status?: string | undefined;
+    source?: string | undefined;
+    tags?: string[] | undefined;
+    notes?: string | undefined;
   } | null
 ) {
   const { currentWorkspace } = useWorkspace();

@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2 } from "lucide-react";
 
-export function VerifiedBadge({ className }: { className?: string }) {
+export function VerifiedBadge({ className }: { className?: string | undefined }) {
   return (
     <Badge
       variant="outline"

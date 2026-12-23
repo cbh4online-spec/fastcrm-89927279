@@ -14,7 +14,7 @@ export function LandingPositioningSection() {
   const bgX = useTransform(scrollYProgress, [0, 1], ["-3%", "3%"]);
 
   const segments = segmentKeys.map((key, i) => ({
-    icon: segmentIcons[i],
+    icon: segmentIcons[i]!,
     title: t(`positioning.${key}`),
     desc: t(`positioning.${key}Desc`),
   }));

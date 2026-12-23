@@ -32,16 +32,16 @@ import {
 interface CompleteSocialAnalysisSectionProps {
   companyId: string;
   companyName: string;
-  linkedinUrl?: string | null;
-  instagramUrl?: string | null;
-  facebookUrl?: string | null;
+  linkedinUrl?: string | null | undefined;
+  instagramUrl?: string | null | undefined;
+  facebookUrl?: string | null | undefined;
   currentCompanyData?: {
-    industry?: string;
-    website?: string;
-    size?: string;
-    employee_count?: number;
-  };
-  onCreateContact?: (contact: SuggestedContact) => void;
+    industry?: string | undefined;
+    website?: string | undefined;
+    size?: string | undefined;
+    employee_count?: number | undefined;
+  } | undefined;
+  onCreateContact?: ((contact: SuggestedContact) => void) | undefined;
 }
 
 const maturityColors = {
@@ -484,7 +484,7 @@ export function CompleteSocialAnalysisSection({
             </div>
             <div className="space-y-1.5">
               {analysis.dataSuggestions.map((s, i) => (
-                <div key={i} className="flex items-center justify-between text-xs bg-muted/50 rounded px-2 py-1.5">
+                <div key={i} className="flex items-center justify-between text-xs bg-muted/50 rounded-xs px-2 py-1.5">
                   <span className="text-muted-foreground">{s.field}:</span>
                   <span className="font-medium">{s.suggestedValue}</span>
                 </div>
@@ -547,9 +547,9 @@ export function CompleteSocialAnalysisSection({
 
 // Manual Input Form Component
 interface ManualInputFormProps {
-  linkedinUrl?: string | null;
-  facebookUrl?: string | null;
-  instagramUrl?: string | null;
+  linkedinUrl?: string | null | undefined;
+  facebookUrl?: string | null | undefined;
+  instagramUrl?: string | null | undefined;
   linkedinText: string;
   setLinkedinText: (v: string) => void;
   employeesText: string;

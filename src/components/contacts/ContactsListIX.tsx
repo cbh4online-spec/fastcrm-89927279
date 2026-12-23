@@ -7,7 +7,7 @@ import { displayLabel } from "@/lib/crm/displayLabels";
 import { mobileCellClass, mobileCellLabel } from "@/components/documents/listing/mobileCardCell";
 import { ListColumnsHeader } from "@/components/documents/listing/ListColumnsHeader";
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Plus, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -372,7 +372,7 @@ export function ContactsListIX() {
           </DropdownMenu>
           <Button
             onClick={() => navigate("/dashboard/contacts/new")}
-            className="h-12 min-w-0 rounded-full bg-primary px-6 max-md:h-10 max-md:flex-1 text-sm font-semibold shadow-sm hover:bg-primary/90"
+            className="h-12 min-w-0 rounded-full bg-primary px-6 max-md:h-10 max-md:flex-1 text-sm font-semibold shadow-xs hover:bg-primary/90"
           >
             <Plus className="mr-2 h-4 w-4" />
             Criar Contacto
@@ -404,7 +404,7 @@ export function ContactsListIX() {
             <div className="flex items-center gap-2">
               <EntityArchiveFilter value={archiveState} onChange={(v) => { setArchiveState(v); setPage(0); }} />
               <EntityFacetFilters facets={facets} />
-              <TableViewsMenu storageKey="contacts-ix" getState={() => ({ visibleColumns: columns, columnOrder: columns, filters: { sourceFilter, tagFilter, statusFilter, cityFilter, presenceFilter }, sortValue: `${sortBy}:${sortDir}`, searchValue: search })} onApply={(v) => { const fv = v.filters as Record<string, unknown>; setSourceFilter(Array.isArray(fv.sourceFilter) ? fv.sourceFilter as string[] : []); setTagFilter(Array.isArray(fv.tagFilter) ? fv.tagFilter as string[] : []); setStatusFilter(Array.isArray(fv.statusFilter) ? fv.statusFilter as string[] : []); setCityFilter(Array.isArray(fv.cityFilter) ? fv.cityFilter as string[] : []); setPresenceFilter(Array.isArray(fv.presenceFilter) ? fv.presenceFilter as string[] : []); if (v.visibleColumns?.length) setColumns(v.visibleColumns as any); if (v.sortValue) { const [b, d] = v.sortValue.split(":"); setSortBy(b as SortKey); setSortDir(d === "desc" ? "desc" : "asc"); } setSearch(v.searchValue ?? ""); setPage(0); }} />
+              <TableViewsMenu storageKey="contacts-ix" getState={() => ({ visibleColumns: columns, columnOrder: columns, filters: { sourceFilter, tagFilter, statusFilter, cityFilter, presenceFilter }, sortValue: `${sortBy}:${sortDir}`, searchValue: search })} onApply={(v) => { const fv = v.filters as Record<string, unknown>; setSourceFilter(Array.isArray(fv["sourceFilter"]) ? fv["sourceFilter"] as string[] : []); setTagFilter(Array.isArray(fv["tagFilter"]) ? fv["tagFilter"] as string[] : []); setStatusFilter(Array.isArray(fv["statusFilter"]) ? fv["statusFilter"] as string[] : []); setCityFilter(Array.isArray(fv["cityFilter"]) ? fv["cityFilter"] as string[] : []); setPresenceFilter(Array.isArray(fv["presenceFilter"]) ? fv["presenceFilter"] as string[] : []); if (v.visibleColumns?.length) setColumns(v.visibleColumns as any); if (v.sortValue) { const [b, d] = v.sortValue.split(":"); setSortBy(b as SortKey); setSortDir(d === "desc" ? "desc" : "asc"); } setSearch(v.searchValue ?? ""); setPage(0); }} />
               <div className="hidden md:block"><ListColumnsPicker definitions={availableColumns} value={columns} onChange={setColumns} /></div>
             </div>
           }
@@ -457,7 +457,7 @@ export function ContactsListIX() {
                 navigate(`/dashboard/contacts/${c.id}`);
               }}
               className={cn(
-                "flex cursor-pointer items-center gap-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 md:overflow-x-auto rounded-xl border border-border px-4 py-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-accent/40 hover:shadow-md",
+                "flex cursor-pointer items-center gap-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-1 md:overflow-x-auto rounded-xl border border-border px-4 py-3 shadow-xs transition-colors hover:border-primary/40 hover:bg-accent/40 hover:shadow-md",
                 idx % 2 === 1 ? "bg-muted/20" : "bg-card",
                 ((c as any).is_blocked || (c as any).archived_at) && "opacity-60",
                 selection.isSelected(c.id) && "border-primary/50 bg-primary/5",

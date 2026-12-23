@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
@@ -159,8 +159,8 @@ export default function C2CPublicListingDetail() {
         url={`${window.location.origin}/marketplace/${workspaceSlug}/listing/${id}`}
         condition={listing.condition}
         sellerName={seller?.display_name}
-        rating={seller?.avg_rating}
-        reviewCount={seller?.total_reviews}
+        rating={seller?.avg_rating!}
+        reviewCount={seller?.total_reviews!}
       />
 
       <div className="min-h-screen bg-gray-50 text-gray-900">
@@ -204,13 +204,13 @@ export default function C2CPublicListingDetail() {
                 {photos.length > 1 && (
                   <>
                     <button
-                      className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-800 rounded-full p-2 transition-colors shadow border border-gray-200"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-800 rounded-full p-2 transition-colors shadow-sm border border-gray-200"
                       onClick={() => setPhotoIndex((i) => (i - 1 + photos.length) % photos.length)}
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
                     <button
-                      className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-800 rounded-full p-2 transition-colors shadow border border-gray-200"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white text-gray-800 rounded-full p-2 transition-colors shadow-sm border border-gray-200"
                       onClick={() => setPhotoIndex((i) => (i + 1) % photos.length)}
                     >
                       <ChevronRight className="h-5 w-5" />
@@ -230,7 +230,7 @@ export default function C2CPublicListingDetail() {
                       key={i}
                       onClick={() => setPhotoIndex(i)}
                       className={cn(
-                        "flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all",
+                        "shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all",
                         i === photoIndex ? "border-[#09B1BA] ring-1 ring-[#09B1BA]/50" : "border-gray-200 opacity-70 hover:opacity-100"
                       )}
                     >

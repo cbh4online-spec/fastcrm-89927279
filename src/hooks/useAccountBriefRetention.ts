@@ -24,7 +24,7 @@ export function useAccountBriefRetention() {
   });
 
   const updatePolicy = useMutation({
-    mutationFn: async (input: { policy_key: string; retention_days: number; archive_after_days?: number; purge_after_days?: number }) => {
+    mutationFn: async (input: { policy_key: string; retention_days: number; archive_after_days?: number | undefined; purge_after_days?: number | undefined }) => {
       if (!workspaceId) throw new Error("Workspace não encontrado");
       const existing = policiesQuery.data?.find((p) => p.policy_key === input.policy_key);
       if (existing) {

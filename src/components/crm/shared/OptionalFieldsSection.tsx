@@ -11,7 +11,7 @@ interface OptionalFieldsSectionProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
-  label?: string;
+  label?: string | undefined;
 }
 
 /**

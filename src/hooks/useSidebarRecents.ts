@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { ROUTE_MANIFEST } from "@/config/routeManifest";
 
 const STORAGE_KEY = "watidy_sidebar_recents";

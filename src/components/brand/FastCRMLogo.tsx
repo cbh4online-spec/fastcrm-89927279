@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
-import logoFull from "@/assets/fastcrm-logo.png";
-import logoMark from "@/assets/fastcrm-mark.png";
+import logoFull from "@/assets/fastcrm-logo.webp";
+import logoMark from "@/assets/fastcrm-mark.webp";
 
 /**
  * Presets oficiais de tamanho do FastCRMLogo (em px de altura).
@@ -27,13 +27,13 @@ export type FastCRMLogoSize = keyof typeof LOGO_SIZE;
 
 interface FastCRMLogoProps {
   /** "full" para lockup completo, "mark" só para o símbolo */
-  variant?: "full" | "mark";
+  variant?: "full" | "mark" | undefined;
   /** Preset de tamanho (preferido). Default: "md" */
-  size?: FastCRMLogoSize;
+  size?: FastCRMLogoSize | undefined;
   /** Override numérico em px. Usar apenas em casos excepcionais. */
-  height?: number;
-  className?: string;
-  alt?: string;
+  height?: number | undefined;
+  className?: string | undefined;
+  alt?: string | undefined;
 }
 
 /**

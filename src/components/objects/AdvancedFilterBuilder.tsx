@@ -10,7 +10,7 @@ interface Props {
   fields: FilterableField[];
   conditions: FilterCondition[];
   onChange: (conditions: FilterCondition[]) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function AdvancedFilterBuilder({ fields, conditions, onChange, className }: Props) {
@@ -18,7 +18,7 @@ export function AdvancedFilterBuilder({ fields, conditions, onChange, className 
     const firstField = fields[0];
     if (!firstField) return;
     const operators = getOperatorsForFieldType(firstField.field_type);
-    onChange([...conditions, { field: firstField.slug, operator: operators[0]?.value || "eq", value: "" }]);
+    onChange([...conditions, { field: firstField.slug, operator: operators![0]?.value || "eq", value: "" }]);
   };
 
   const updateCondition = (index: number, updates: Partial<FilterCondition>) => {
@@ -34,7 +34,7 @@ export function AdvancedFilterBuilder({ fields, conditions, onChange, className 
     const field = fields.find((f) => f.slug === fieldSlug);
     if (!field) return;
     const operators = getOperatorsForFieldType(field.field_type);
-    updateCondition(index, { field: fieldSlug, operator: operators[0]?.value || "eq", value: "" });
+    updateCondition(index, { field: fieldSlug, operator: operators![0]?.value || "eq", value: "" });
   };
 
   if (conditions.length === 0) {
@@ -78,7 +78,7 @@ export function AdvancedFilterBuilder({ fields, conditions, onChange, className 
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-popover">
-                {operators.map((op) => (
+                {operators!.map((op) => (
                   <SelectItem key={op.value} value={op.value} className="text-xs">{op.label}</SelectItem>
                 ))}
               </SelectContent>
@@ -110,7 +110,7 @@ function FilterValueInput({
   onChange,
 }: {
   fieldType: string;
-  field?: FilterableField;
+  field?: FilterableField | undefined;
   value: unknown;
   onChange: (v: unknown) => void;
 }) {

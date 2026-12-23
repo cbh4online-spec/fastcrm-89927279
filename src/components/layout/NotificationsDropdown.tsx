@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -95,12 +95,12 @@ export function NotificationsDropdown() {
                   )}
                   onClick={() => {
                     if (!notification.is_read) markAsRead.mutate(notification.id);
-                    const link = (notification as { metadata?: { link?: unknown } }).metadata?.link;
+                    const link = (notification as { metadata?: { link?: unknown } | undefined }).metadata?.link;
                     if (typeof link === "string" && link.startsWith("/")) { setOpen(false); navigate(link); }
                   }}
                 >
                   <div className="flex gap-3">
-                    <div className="flex-shrink-0 mt-0.5">
+                    <div className="shrink-0 mt-0.5">
                       {typeIcons[notification.type] || defaultIcon}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -112,7 +112,7 @@ export function NotificationsDropdown() {
                           {notification.title}
                         </p>
                         {!notification.is_read && (
-                          <span className="w-2 h-2 bg-primary rounded-full flex-shrink-0" />
+                          <span className="w-2 h-2 bg-primary rounded-full shrink-0" />
                         )}
                       </div>
                       {notification.message && (

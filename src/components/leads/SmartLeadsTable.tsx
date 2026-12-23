@@ -1,8 +1,10 @@
+import { useLeadsContactPause } from "@/hooks/useLeadContactPause";
+import { ContactPauseBadge } from "@/components/leads/ContactPauseBadge";
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { LeadCourseLine, LeadNewBadge } from "@/components/leads/LeadArrivalBadges";
 import { useLeadsArrival } from "@/hooks/useLeadArrival";
 import { useSidebarBadges } from "@/hooks/useSidebarBadges";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "@/lib/router-compat";
 import { 
   useSmartLeads, 
   useAnalyzeLead, 
@@ -276,6 +278,7 @@ export function SmartLeadsTable() {
   const totalLeads = serverTotalCount;
   const totalPages = Math.ceil(totalLeads / pageSize);
   const paginatedLeads = displayLeads;
+  const { data: pauseById } = useLeadsContactPause(useMemo(() => displayLeads.map((lead) => lead.id), [displayLeads]));
   const { data: arrivalById } = useLeadsArrival(useMemo(() => displayLeads.map((lead) => lead.id), [displayLeads]));
   const { pendingLeads: newLeadsCount } = useSidebarBadges();
   const handlePageSizeChange = (newSize: string) => { setPageSize(Number(newSize)); };
@@ -552,11 +555,11 @@ export function SmartLeadsTable() {
                     {Array.from({ length: 5 }).map((_, i) => (
                       <div key={i} className="rounded-lg border bg-card p-3 animate-pulse">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-5 w-5 rounded bg-muted" />
+                          <div className="h-5 w-5 rounded-xs bg-muted" />
                           <div className="h-9 w-9 rounded-full bg-muted" />
                           <div className="flex-1 space-y-1.5">
-                            <div className="h-4 w-32 rounded bg-muted" />
-                            <div className="h-3 w-20 rounded bg-muted" />
+                            <div className="h-4 w-32 rounded-xs bg-muted" />
+                            <div className="h-3 w-20 rounded-xs bg-muted" />
                           </div>
                         </div>
                       </div>
@@ -581,6 +584,7 @@ export function SmartLeadsTable() {
                       duplicateCount={duplicateLeadIds.get(lead.id)}
                       onShowDuplicates={() => setActiveTab("duplicates")}
                       arrival={arrivalById?.get(lead.id)}
+                      contactPause={pauseById?.[lead.id]}
                     />
                   ))
                 )}
@@ -625,6 +629,7 @@ export function SmartLeadsTable() {
                                   <div className="flex items-center gap-1.5">
                                     <Link to={`/dashboard/leads/${lead.id}`} className="font-medium text-foreground hover:text-primary hover:underline truncate block relative z-10">{lead.name}</Link>
                                     <LeadNewBadge info={arrivalById?.get(lead.id)} />
+                                    <ContactPauseBadge pause={pauseById?.[lead.id]} />
                                     {dupCount && (
                                       <Badge 
                                         variant="outline" 

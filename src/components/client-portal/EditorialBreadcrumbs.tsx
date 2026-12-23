@@ -1,16 +1,16 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ChevronRight, Home } from "lucide-react";
 import { Fragment } from "react";
 
 export interface BreadcrumbItem {
   label: string;
-  to?: string;
+  to?: string | undefined;
 }
 
 interface EditorialBreadcrumbsProps {
   items: BreadcrumbItem[];
   /** Mostra ícone Home no primeiro item se ele tiver `to` (default: true) */
-  showHomeIcon?: boolean;
+  showHomeIcon?: boolean | undefined;
 }
 
 /**

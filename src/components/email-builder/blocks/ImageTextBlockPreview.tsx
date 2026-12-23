@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 
 interface ImageTextBlockPreviewProps {
   content: ImageTextBlockContent;
-  isEditing?: boolean;
+  isEditing?: boolean | undefined;
 }
 
 export function ImageTextBlockPreview({ content, isEditing }: ImageTextBlockPreviewProps) {
@@ -25,7 +25,7 @@ export function ImageTextBlockPreview({ content, isEditing }: ImageTextBlockPrev
 
   const ImageComponent = (
     <div
-      className="flex-shrink-0"
+      className="shrink-0"
       style={{ width: `${imageWidthPercent}%` }}
     >
       {imageSrc ? (

@@ -164,8 +164,8 @@ function Field({
 }: {
   id: string;
   label: string;
-  hint?: string;
-  over?: boolean;
+  hint?: string | undefined;
+  over?: boolean | undefined;
   children: React.ReactNode;
 }) {
   return (

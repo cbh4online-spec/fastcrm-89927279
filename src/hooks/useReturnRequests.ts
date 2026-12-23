@@ -35,8 +35,8 @@ export interface ReturnRequest {
   refunded_at: string | null;
   created_at: string;
   updated_at: string;
-  items?: ReturnRequestItem[];
-  store_orders?: Record<string, unknown>;
+  items?: ReturnRequestItem[] | undefined;
+  store_orders?: Record<string, unknown> | undefined;
 }
 
 export const RETURN_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
@@ -56,7 +56,7 @@ export const RETURN_REASON_CATEGORIES: Record<string, string> = {
   other: "Outro",
 };
 
-export function useReturnRequests(filters?: { status?: string; orderId?: string }) {
+export function useReturnRequests(filters?: { status?: string | undefined; orderId?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
 
   return useQuery({
@@ -120,10 +120,10 @@ export function useCreateReturnRequest() {
       orderId: string;
       returnType: "full" | "partial";
       reason: string;
-      reasonCategory?: string;
-      customerNotes?: string;
-      refundAmount?: number;
-      items?: Array<{ product_id?: string; product_name: string; quantity: number; unit_price: number; reason?: string }>;
+      reasonCategory?: string | undefined;
+      customerNotes?: string | undefined;
+      refundAmount?: number | undefined;
+      items?: Array<{ product_id?: string | undefined; product_name: string; quantity: number; unit_price: number; reason?: string | undefined }> | undefined;
       requestedBy: "client" | "admin";
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
@@ -197,7 +197,7 @@ export function useProcessReturn() {
     }: {
       returnRequestId: string;
       action: "approve" | "reject";
-      adminNotes?: string;
+      adminNotes?: string | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke("process-refund", {
         body: { returnRequestId, action, adminNotes },

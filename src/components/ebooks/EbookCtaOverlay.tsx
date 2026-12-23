@@ -8,9 +8,9 @@ interface EbookCtaOverlayProps {
   position: "end" | "inline" | string;
   ebookId: string;
   workspaceId: string;
-  viewId?: string;
-  contactId?: string;
-  chapterId?: string;
+  viewId?: string | undefined;
+  contactId?: string | undefined;
+  chapterId?: string | undefined;
 }
 
 const CTA_ICONS: Record<string, typeof ExternalLink> = {

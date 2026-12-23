@@ -13,8 +13,8 @@ interface MetricCardProps {
   title: string;
   value: string | number;
   icon: React.ElementType;
-  description?: string;
-  highlight?: boolean;
+  description?: string | undefined;
+  highlight?: boolean | undefined;
 }
 
 function MetricCard({ title, value, icon: Icon, description, highlight }: MetricCardProps) {

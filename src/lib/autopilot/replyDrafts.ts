@@ -33,7 +33,7 @@ export const DRAFT_SOURCE_LABEL: Record<ReplyDraft["source"], string> = {
 
 /** Normaliza a linha lida da base (alternatives é jsonb). */
 export function toReplyDraft(row: Record<string, unknown> | null | undefined): ReplyDraft | null {
-  if (!row || row.status !== "pending" || typeof row.body !== "string" || !row.body.trim()) return null;
-  const alts = Array.isArray(row.alternatives) ? row.alternatives.filter((a): a is string => typeof a === "string" && !!a.trim()) : [];
+  if (!row || row["status"] !== "pending" || typeof row["body"] !== "string" || !row["body"].trim()) return null;
+  const alts = Array.isArray(row["alternatives"]) ? row["alternatives"].filter((a): a is string => typeof a === "string" && !!a.trim()) : [];
   return { ...(row as unknown as ReplyDraft), alternatives: alts.slice(0, 2) };
 }

@@ -15,8 +15,8 @@ import { Phone, PhoneOutgoing } from "lucide-react";
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  defaultContactId?: string;
-  defaultToNumber?: string;
+  defaultContactId?: string | undefined;
+  defaultToNumber?: string | undefined;
 }
 
 export function LogCallDialog({ open, onOpenChange, defaultContactId, defaultToNumber }: Props) {

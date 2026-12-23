@@ -52,7 +52,7 @@ export default function HelpdeskSLAPolicies() {
 
   const updateRow = (idx: number, field: keyof EditableRow, value: any) => {
     const rows = [...displayRows];
-    rows[idx] = { ...rows[idx], [field]: value };
+    rows[idx] = { ...rows[idx], [field]: value } as never;
     setEditRows(rows);
   };
 
@@ -76,7 +76,7 @@ export default function HelpdeskSLAPolicies() {
 
   const formatPreview = (row: EditableRow) => {
     const p = getPriorityMeta(row.priority);
-    return `Um ticket ${p.label.toLowerCase()} deve ser respondido em ${row.first_response_hours}h e resolvido em ${row.resolution_hours}h`;
+    return `Um ticket ${p!.label.toLowerCase()} deve ser respondido em ${row.first_response_hours}h e resolvido em ${row.resolution_hours}h`;
   };
 
   return (
@@ -139,7 +139,7 @@ export default function HelpdeskSLAPolicies() {
                     return (
                       <TableRow key={row.priority}>
                         <TableCell>
-                          <Badge variant="outline" className={meta.color}>{meta.label}</Badge>
+                          <Badge variant="outline" className={meta!.color}>{meta!.label}</Badge>
                         </TableCell>
                         <TableCell>
                           <Input
@@ -216,7 +216,7 @@ export default function HelpdeskSLAPolicies() {
                 const meta = getPriorityMeta(row.priority);
                 return (
                   <div key={row.priority} className="flex items-center gap-2 text-sm">
-                    <Badge variant="outline" className={meta.color}>{meta.label}</Badge>
+                    <Badge variant="outline" className={meta!.color}>{meta!.label}</Badge>
                     <span className="text-muted-foreground">{formatPreview(row)}</span>
                     {row.escalation_after_hours && (
                       <span className="text-muted-foreground">

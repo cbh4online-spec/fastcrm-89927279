@@ -41,9 +41,9 @@ export function useCampaignBenchmarks(periodDays = 30) {
       const totals = campaigns.reduce(
         (acc, c) => {
           const d = c.delivered_count || 1;
-          acc.openRates.push(d > 0 ? (c.opened_count / d) * 100 : 0);
-          acc.clickRates.push(d > 0 ? (c.clicked_count / d) * 100 : 0);
-          acc.bounceRates.push(c.sent_count > 0 ? (c.bounced_count / c.sent_count) * 100 : 0);
+          acc.openRates.push(d > 0 ? (c.opened_count! / d) * 100 : 0);
+          acc.clickRates.push(d > 0 ? (c.clicked_count! / d) * 100 : 0);
+          acc.bounceRates.push(c.sent_count! > 0 ? (c.bounced_count! / c.sent_count!) * 100 : 0);
           return acc;
         },
         { openRates: [] as number[], clickRates: [] as number[], bounceRates: [] as number[] }
@@ -63,8 +63,8 @@ export function useCampaignBenchmarks(periodDays = 30) {
         const d = c.delivered_count || 1;
         return {
           ...c,
-          openRate: d > 0 ? (c.opened_count / d) * 100 : 0,
-          clickRate: d > 0 ? (c.clicked_count / d) * 100 : 0,
+          openRate: d > 0 ? (c.opened_count! / d) * 100 : 0,
+          clickRate: d > 0 ? (c.clicked_count! / d) * 100 : 0,
         };
       });
 
@@ -77,8 +77,8 @@ export function useCampaignBenchmarks(periodDays = 30) {
       campaigns.forEach(c => {
         if (c.send_hour != null) {
           if (!hourBuckets[c.send_hour]) hourBuckets[c.send_hour] = { opens: 0, delivered: 0 };
-          hourBuckets[c.send_hour].opens += c.opened_count;
-          hourBuckets[c.send_hour].delivered += c.delivered_count;
+          hourBuckets[c.send_hour]!.opens += c.opened_count!;
+          hourBuckets[c.send_hour]!.delivered += c.delivered_count!;
         }
       });
       const bestHours = Object.entries(hourBuckets)

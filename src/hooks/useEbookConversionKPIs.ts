@@ -53,8 +53,8 @@ export function useEbookConversionKPIs(
     const ctaMap: Record<string, { impressions: number; clicks: number }> = {};
     ctaEvents.forEach(e => {
       if (!ctaMap[e.cta_id]) ctaMap[e.cta_id] = { impressions: 0, clicks: 0 };
-      if (e.event_type === "cta_impression") ctaMap[e.cta_id].impressions++;
-      if (e.event_type === "cta_click") ctaMap[e.cta_id].clicks++;
+      if (e.event_type === "cta_impression") ctaMap[e.cta_id]!.impressions++;
+      if (e.event_type === "cta_click") ctaMap[e.cta_id]!.clicks++;
     });
 
     const ctaRanking = Object.entries(ctaMap)

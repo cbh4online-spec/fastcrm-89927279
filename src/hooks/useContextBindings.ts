@@ -26,9 +26,9 @@ export function useContextBindings(blockId?: string) {
   });
 
   const addBinding = useMutation({
-    mutationFn: async (binding: { block_id: string; asset_kind: string; asset_id: string; binding_type?: string }) => {
+    mutationFn: async (binding: { block_id: string; asset_kind: string; asset_id: string; binding_type?: string | undefined }) => {
       if (!workspaceId) throw new Error('No workspace');
-      const { error } = await supabase.from('context_bindings').insert({ workspace_id: workspaceId, ...binding });
+      const { error } = await supabase.from('context_bindings').insert({ workspace_id: workspaceId, ...binding } as never);
       if (error) throw error;
       return binding;
     },

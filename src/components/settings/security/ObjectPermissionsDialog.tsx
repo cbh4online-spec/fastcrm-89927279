@@ -92,7 +92,7 @@ export function ObjectPermissionsDialog({
       const { data, error } = await supabase
         .from("object_permissions")
         .select("*")
-        .eq("workspace_id", currentWorkspace?.id);
+        .eq("workspace_id", currentWorkspace?.id!);
 
       if (error) throw error;
       return data as ObjectPermission[];

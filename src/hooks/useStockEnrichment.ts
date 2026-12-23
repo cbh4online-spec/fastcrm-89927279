@@ -26,7 +26,7 @@ export function useStockEnrichment() {
       const { data: products, error: pErr } = await supabase
         .from("products")
         .select("id, default_supplier_id, distributor")
-        .eq("workspace_id", wsId);
+        .eq("workspace_id", wsId!);
       if (pErr) throw pErr;
 
       const supplierIds = Array.from(

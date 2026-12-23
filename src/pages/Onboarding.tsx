@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { Building2, Loader2, Plus, Sparkles } from "lucide-react";
@@ -13,6 +13,7 @@ import { ConfirmStep } from "@/components/onboarding/b2b/ConfirmStep";
 import { usePendingInvites } from "@/hooks/onboarding/usePendingInvites";
 import { useOnboardingActions } from "@/hooks/onboarding/useOnboardingActions";
 import { readOnboardingIntent, clearOnboardingIntent } from "@/lib/onboardingIntent";
+import { getStarterPack } from "@/config/businessModelStarterPacks";
 
 type Step = "choose" | "details" | "confirm";
 
@@ -44,8 +45,13 @@ export default function Onboarding() {
     if (intentApplied || authLoading || workspaceLoading || !user) return;
     if (hasWorkspaces || invitesLoading || invites.length > 0) return;
     const intent = readOnboardingIntent();
-    if (intent?.name) {
-      setDetails((prev) => ({ ...prev, name: prev.name || intent.name! }));
+    const pack = getStarterPack(intent?.businessModel);
+    if (intent?.name || pack) {
+      setDetails((prev) => ({
+        ...prev,
+        name: prev.name || intent?.name || "",
+        business_type: prev.business_type || pack?.label || "",
+      }));
       setStep("details");
     }
     setIntentApplied(true);
@@ -83,7 +89,7 @@ export default function Onboarding() {
     );
   }
 
-  const firstName = user.user_metadata?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "";
+  const firstName = user.user_metadata?.["full_name"]?.split(" ")[0] || user.email?.split("@")[0] || "";
 
   const handleAcceptInvite = async (token: string) => {
     try {
@@ -104,6 +110,11 @@ export default function Onboarding() {
         primary_objective: details.primary_objective || undefined,
         my_title: details.my_title.trim() || undefined,
       });
+      // Quem veio do botão de teste grátis do site segue para o checkout do teste
+      if (readOnboardingIntent()?.trialPlan) {
+        navigate("/dashboard/comecar-teste", { replace: true });
+        return;
+      }
       clearOnboardingIntent();
       navigate("/dashboard?onboarding=complete", { replace: true });
     } catch {/* toast já tratado */}

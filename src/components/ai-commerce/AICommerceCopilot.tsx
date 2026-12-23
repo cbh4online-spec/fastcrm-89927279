@@ -5,7 +5,7 @@
  * sempre baseadas em eventos reais. Cada recomendação tem ação direta.
  */
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ function SeverityBadge({ severity }: { severity: CopilotSeverity }) {
   return <Badge variant="outline">{SEVERITY_LABEL.opportunity}</Badge>;
 }
 
-function KpiCard({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function KpiCard({ label, value, hint }: { label: string; value: string; hint?: string | undefined }) {
   return (
     <Card>
       <CardContent className="space-y-1 p-4">

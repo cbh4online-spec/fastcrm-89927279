@@ -48,13 +48,13 @@ export function useCreateStoreCoupon() {
       code: string;
       discount_type: "percentage" | "fixed";
       discount_value: number;
-      min_order_amount?: number;
-      max_uses?: number | null;
-      valid_until?: string | null;
-      single_use_per_customer?: boolean;
-      category_ids?: string[] | null;
-      max_discount_amount?: number | null;
-      description?: string | null;
+      min_order_amount?: number | undefined;
+      max_uses?: number | null | undefined;
+      valid_until?: string | null | undefined;
+      single_use_per_customer?: boolean | undefined;
+      category_ids?: string[] | null | undefined;
+      max_discount_amount?: number | null | undefined;
+      description?: string | null | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("No workspace");
       const { error } = await supabase.from("store_coupons").insert({

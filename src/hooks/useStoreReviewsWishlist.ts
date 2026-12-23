@@ -46,8 +46,8 @@ export function useAddStoreReview() {
       product_id: string;
       workspace_id: string;
       rating: number;
-      title?: string;
-      comment?: string;
+      title?: string | undefined;
+      comment?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Deve estar autenticado para avaliar");

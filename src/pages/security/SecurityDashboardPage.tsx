@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useSecurityDashboard } from "@/hooks/security/useSecurityDashboard";
 import { useSecurityDashboardCharts } from "@/hooks/security/useSecurityDashboardCharts";
 import {
@@ -165,7 +165,7 @@ export default function SecurityDashboardPage() {
                         <span className="text-xs text-muted-foreground w-24 text-right shrink-0">{stage.label}</span>
                         <div className="flex-1 relative">
                           <div
-                            className="h-8 rounded flex items-center justify-center text-xs font-bold transition-all"
+                            className="h-8 rounded-xs flex items-center justify-center text-xs font-bold transition-all"
                             style={{
                               width: `${width}%`,
                               backgroundColor: COLORS[i % COLORS.length],

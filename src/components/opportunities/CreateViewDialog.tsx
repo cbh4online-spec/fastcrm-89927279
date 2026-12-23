@@ -22,7 +22,7 @@ import { Loader2 } from "lucide-react";
 interface CreateViewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreated?: (viewId: string) => void;
+  onCreated?: ((viewId: string) => void) | undefined;
 }
 
 export function CreateViewDialog({ open, onOpenChange, onCreated }: CreateViewDialogProps) {

@@ -19,7 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface CustomHtmlEditorProps {
   pageId: string;
-  initialHtml?: string;
+  initialHtml?: string | undefined;
   onSave: (html: string) => void;
 }
 
@@ -70,8 +70,8 @@ export function CustomHtmlEditor({ pageId, initialHtml = "", onSave }: CustomHtm
       .eq("id", pageId)
       .maybeSingle();
     if (error || !data) return null;
-    const wsSlug = (data as { workspaces?: { slug?: string | null } | null }).workspaces?.slug;
-    const pageSlug = (data as { slug?: string | null }).slug;
+    const wsSlug = (data as { workspaces?: { slug?: string | null | undefined } | null | undefined }).workspaces?.slug;
+    const pageSlug = (data as { slug?: string | null | undefined }).slug;
     if (!wsSlug || !pageSlug) return null;
     return `/p/${wsSlug}/${pageSlug}`;
   };
@@ -214,7 +214,7 @@ export function CustomHtmlEditor({ pageId, initialHtml = "", onSave }: CustomHtm
           <iframe
             srcDoc={html}
             sandbox="allow-scripts"
-            className="w-full min-h-[400px] rounded border border-border bg-white"
+            className="w-full min-h-[400px] rounded-xs border border-border bg-white"
             title="Preview"
           />
         </div>
@@ -270,7 +270,7 @@ export function CustomHtmlEditor({ pageId, initialHtml = "", onSave }: CustomHtm
         <p className="font-medium text-foreground">💡 Dicas</p>
         <p>• O HTML é servido tal como está — inclui todos os teus estilos e scripts</p>
         <p>
-          • Usa <code className="bg-muted px-1 rounded">{"{{workspace_id}}"}</code> no HTML para
+          • Usa <code className="bg-muted px-1 rounded-xs">{"{{workspace_id}}"}</code> no HTML para
           injecção dinâmica do workspace
         </p>
       </div>

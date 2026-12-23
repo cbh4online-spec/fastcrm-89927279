@@ -18,7 +18,7 @@ export interface LayoutPreset {
   visibleColumns: string[];
   columnOrder: string[];
   columnWidths: Record<string, number>;
-  isBuiltIn?: boolean;
+  isBuiltIn?: boolean | undefined;
 }
 
 interface LayoutPresetsManagerProps {

@@ -6,12 +6,12 @@ import Hls from "hls.js";
 interface Props {
   isLive: boolean;
   title: string;
-  sellerName?: string;
-  thumbnailUrl?: string;
+  sellerName?: string | undefined;
+  thumbnailUrl?: string | undefined;
   /** Local camera stream for broadcaster */
-  stream?: MediaStream | null;
+  stream?: MediaStream | null | undefined;
   /** Mux playback ID for HLS streaming */
-  playbackId?: string | null;
+  playbackId?: string | null | undefined;
 }
 
 /**
@@ -123,8 +123,8 @@ export function SimulatedVideoFeed({ isLive, title, sellerName, thumbnailUrl, st
             </motion.div>
             <p className="text-white font-bold text-xl tracking-tight">{title}</p>
             {sellerName && <p className="text-white/50 text-sm mt-1">{sellerName}</p>}
-            <div className="mt-4 mx-auto max-w-xs bg-black/50 backdrop-blur-sm rounded-lg px-4 py-2 flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0" />
+            <div className="mt-4 mx-auto max-w-xs bg-black/50 backdrop-blur-xs rounded-lg px-4 py-2 flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
               <p className="text-white/70 text-xs text-left">
                 A aguardar o sinal de vídeo do broadcaster...
               </p>
@@ -173,8 +173,8 @@ function MuxHlsPlayer({
 }: {
   playbackId: string;
   title: string;
-  sellerName?: string;
-  thumbnailUrl?: string;
+  sellerName?: string | undefined;
+  thumbnailUrl?: string | undefined;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
@@ -235,7 +235,8 @@ function MuxHlsPlayer({
     } else {
       setError(true);
     }
-  }, [playbackUrl]);
+    return undefined;
+}, [playbackUrl]);
 
   if (error) {
     return (

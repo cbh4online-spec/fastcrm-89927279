@@ -14,13 +14,13 @@ type ConvLike = { channel_metadata?: unknown } | null | undefined;
 
 export function isGroupConversation(conv: ConvLike): boolean {
   const meta = (conv?.channel_metadata ?? null) as Record<string, unknown> | null;
-  return !!meta && meta.is_group === true;
+  return !!meta && meta["is_group"] === true;
 }
 
 export function groupDisplayName(conv: ConvLike): string | null {
   if (!isGroupConversation(conv)) return null;
   const meta = conv!.channel_metadata as Record<string, unknown>;
-  const name = typeof meta.group_name === "string" ? meta.group_name.trim() : "";
+  const name = typeof meta["group_name"] === "string" ? meta["group_name"].trim() : "";
   if (name) return name;
   return "Grupo de WhatsApp";
 }
@@ -34,8 +34,8 @@ export function matchesConversationKind(conv: ConvLike, filter: ConversationKind
 export function groupMessageSender(metadata: unknown): string | null {
   const m = (metadata ?? null) as Record<string, unknown> | null;
   if (!m) return null;
-  const name = typeof m.participant_name === "string" ? m.participant_name.trim() : "";
+  const name = typeof m["participant_name"] === "string" ? m["participant_name"].trim() : "";
   if (name) return name;
-  const phone = typeof m.participant_phone === "string" ? m.participant_phone.trim() : "";
+  const phone = typeof m["participant_phone"] === "string" ? m["participant_phone"].trim() : "";
   return phone ? `+${phone.replace(/^\+/, "")}` : null;
 }

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientAuth } from "@/hooks/client-portal/useClientAuth";
 import { useProtocolKits, kitLevelConfig } from "@/hooks/client-portal/useProtocolKits";
@@ -145,7 +145,7 @@ export default function ClientProtocolDetailPage() {
               {protocol.description && (
                 <p className="text-sm text-muted-foreground">{protocol.description}</p>
               )}
-              {protocol.discount_percentage > 0 && (
+              {protocol.discount_percentage! > 0 && (
                 <Badge variant="default">-{protocol.discount_percentage}% no kit</Badge>
               )}
             </div>
@@ -164,7 +164,7 @@ export default function ClientProtocolDetailPage() {
         {kits.length > 1 && (
           <div className="flex gap-2">
             {kits.map((kit) => {
-              const config = kitLevelConfig[kit.kit_level] || kitLevelConfig.basic;
+              const config = kitLevelConfig[kit.kit_level] || kitLevelConfig["basic"];
               return (
                 <Button
                   key={kit.id}
@@ -172,7 +172,7 @@ export default function ClientProtocolDetailPage() {
                   onClick={() => setSelectedKitId(kit.id)}
                   className="gap-2"
                 >
-                  <Badge className={`${config.bgColor} ${config.color} border-0`}>{config.label}</Badge>
+                  <Badge className={`${config!.bgColor} ${config!.color} border-0`}>{config!.label}</Badge>
                   {kit.kit_name}
                 </Button>
               );
@@ -242,10 +242,10 @@ export default function ClientProtocolDetailPage() {
                   <span>Subtotal (s/IVA)</span>
                   <span>{totals.subtotal.toFixed(2)}€</span>
                 </div>
-                {totals.discount > 0 && (
+                {totals.discount! > 0 && (
                   <div className="flex justify-between text-sm text-green-600">
                     <span>Desconto Kit (-{protocol?.discount_percentage}%)</span>
-                    <span>-{totals.discount.toFixed(2)}€</span>
+                    <span>-{totals.discount!.toFixed(2)}€</span>
                   </div>
                 )}
                 <div className="flex justify-between text-sm">

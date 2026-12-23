@@ -8,7 +8,7 @@ import { SendProductFromConversationDialog } from "@/components/whatsapp-pro/Sen
 interface Props {
   conversationId: string;
   channel: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 }
 
 /**
@@ -22,13 +22,13 @@ export function ConversationSendProductButton({ conversationId, channel, disable
   if (channel !== "whatsapp") return null;
 
   // Tentar resolver telefone/contact a partir da conversa
-  const lead = (conv as { lead?: { id?: string | null; phone?: string | null; contact_id?: string | null } } | undefined)?.lead;
-  const channelMeta = (conv as { channel_metadata?: Record<string, unknown> } | undefined)?.channel_metadata;
+  const lead = (conv as { lead?: { id?: string | null | undefined; phone?: string | null | undefined; contact_id?: string | null | undefined } | undefined } | undefined)?.lead;
+  const channelMeta = (conv as { channel_metadata?: Record<string, unknown> | undefined } | undefined)?.channel_metadata;
   const contactId = (lead?.contact_id as string | null) ?? null;
   const phone =
     lead?.phone ??
-    (typeof channelMeta?.from_phone === "string" ? (channelMeta.from_phone as string) : null) ??
-    (typeof channelMeta?.phone === "string" ? (channelMeta.phone as string) : null) ??
+    (typeof channelMeta?.["from_phone"] === "string" ? (channelMeta["from_phone"] as string) : null) ??
+    (typeof channelMeta?.["phone"] === "string" ? (channelMeta["phone"] as string) : null) ??
     null;
 
   return (

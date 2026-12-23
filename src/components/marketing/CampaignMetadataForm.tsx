@@ -26,19 +26,19 @@ interface CampaignMetadataFormProps {
   onSubmit: (data: {
     name: string;
     subject: string;
-    previewText?: string;
+    previewText?: string | undefined;
     fromName: string;
-    replyTo?: string;
-    segmentId?: string;
-    sendMode?: string;
-    batchSize?: number;
-    batchIntervalMinutes?: number;
-    scheduledAt?: string;
+    replyTo?: string | undefined;
+    segmentId?: string | undefined;
+    sendMode?: string | undefined;
+    batchSize?: number | undefined;
+    batchIntervalMinutes?: number | undefined;
+    scheduledAt?: string | undefined;
   }) => void;
   onBack: () => void;
   onCancel: () => void;
   isLoading: boolean;
-  campaignId?: string;
+  campaignId?: string | undefined;
 }
 
 export function CampaignMetadataForm({
@@ -276,7 +276,7 @@ export function CampaignMetadataForm({
             <ScrollArea className="flex-1">
               <div className="p-4">
                 <div
-                  className="bg-white rounded-lg shadow-sm overflow-hidden"
+                  className="bg-white rounded-lg shadow-xs overflow-hidden"
                   style={{ minHeight: '400px' }}
                 >
                   {html ? (

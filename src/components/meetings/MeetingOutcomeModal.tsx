@@ -33,7 +33,7 @@ interface MeetingOutcomeModalProps {
     nextSteps?: string,
     followUpDate?: string
   ) => Promise<void>;
-  onCreateTask?: (title: string, description?: string, dueDate?: string) => Promise<void>;
+  onCreateTask?: ((title: string, description?: string, dueDate?: string) => Promise<void>) | undefined;
 }
 
 const OUTCOMES: { value: MeetingOutcome; label: string; icon: typeof CheckCircle; color: string }[] = [

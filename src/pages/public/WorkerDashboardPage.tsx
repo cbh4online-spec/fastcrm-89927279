@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "@/lib/router-compat";
 import { usePublicWorkspace } from "@/hooks/hr/usePublicJobs";
 import { useMyPortalWorker, useMyWorkerListings, useCreateWorkerListing, type PortalWorkerListing } from "@/hooks/hr/usePortalWorker";
 import { supabase } from "@/integrations/supabase/client";
@@ -244,7 +244,7 @@ function CreateListingDialog({ workerId, workspaceId }: { workerId: string; work
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <input type="checkbox" id="immediate" checked={isImmediate} onChange={e => setIsImmediate(e.target.checked)} className="rounded" />
+            <input type="checkbox" id="immediate" checked={isImmediate} onChange={e => setIsImmediate(e.target.checked)} className="rounded-xs" />
             <Label htmlFor="immediate" className="cursor-pointer">Disponível imediatamente</Label>
           </div>
           <Button type="submit" className="w-full" disabled={createListing.isPending}>

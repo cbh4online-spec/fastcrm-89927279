@@ -1,39 +1,41 @@
 import { useEffect, ReactNode } from 'react';
+import { useLocation } from "@/lib/router-compat";
+import { isStoreLocation } from "@/lib/store/storeMetaPixel";
 import { useConsent } from '../../hooks/useConsent';
 
 interface GTMProviderProps {
   children: ReactNode;
-  containerId?: string;
+  containerId?: string | undefined;
 }
 
 // Extend Window interface for tracking scripts
 declare global {
   interface Window {
     dataLayer: Record<string, unknown>[];
-    fbq: ((...args: unknown[]) => void) & {
-      callMethod?: (...args: unknown[]) => void;
+    fbq?: ((...args: unknown[]) => void) & {
+      callMethod?: ((...args: unknown[]) => void) | undefined;
       queue: unknown[];
       push: (...args: unknown[]) => void;
       loaded: boolean;
       version: string;
     };
-    _fbq?: typeof window.fbq;
+    _fbq?: typeof window.fbq | undefined;
   }
 }
 
 export function GTMProvider({ children, containerId }: GTMProviderProps) {
   const { consent, hasConsented } = useConsent();
+  const { pathname } = useLocation();
+  // As lojas dos clientes não carregam as etiquetas do site do FastCRM: cada uma tem o seu pixel.
+  const enabled =
+    !!containerId && !isStoreLocation(window.location.hostname, pathname);
 
   useEffect(() => {
-    if (!containerId) return;
+    if (!containerId || !enabled) return;
 
-    // Check if GTM is already loaded
-    const gtmKey = `__gtm_loaded_${containerId}`;
+    // Já carregado nesta página (depois de recarregar a página tem de voltar a carregar)
     const existingScript = document.querySelector(`script[src*="googletagmanager.com/gtm.js?id=${containerId}"]`);
-    if (existingScript || sessionStorage.getItem(gtmKey) === '1') {
-      return;
-    }
-    sessionStorage.setItem(gtmKey, '1');
+    if (existingScript) return;
 
     // Initialize dataLayer using Google's exact implementation
     (function(w: Window, d: Document, s: string, l: string, i: string) {
@@ -76,7 +78,7 @@ export function GTMProvider({ children, containerId }: GTMProviderProps) {
         document.body.removeChild(noscript);
       }
     };
-  }, [containerId]);
+  }, [containerId, enabled]);
 
   // Update consent when it changes
   useEffect(() => {
@@ -106,42 +108,6 @@ export function initializeGA4(measurementId: string, hasConsent: boolean) {
   window.dataLayer = window.dataLayer || [];
   window.dataLayer.push({ js: new Date() });
   window.dataLayer.push({ config: measurementId, send_page_view: false });
-}
-
-export function initializeMetaPixel(pixelId: string, hasConsent: boolean) {
-  if (!pixelId || !hasConsent) return;
-  
-  // Check if already initialized
-  if (window.fbq) return;
-  
-  // Initialize fbq BEFORE script loads (official Meta Pixel implementation)
-  const n = function(...args: unknown[]) {
-    if (n.callMethod) {
-      n.callMethod.apply(n, args);
-    } else {
-      n.queue.push(args);
-    }
-  } as typeof window.fbq;
-  
-  n.push = n;
-  n.loaded = true;
-  n.version = '2.0';
-  n.queue = [];
-  
-  window.fbq = n;
-  if (!window._fbq) window._fbq = n;
-  
-  // Load the Facebook SDK script
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-  
-  const firstScript = document.getElementsByTagName('script')[0];
-  firstScript.parentNode?.insertBefore(script, firstScript);
-  
-  // Initialize pixel and track PageView
-  window.fbq('init', pixelId);
-  window.fbq('track', 'PageView');
 }
 
 export function initializeClarity(projectId: string, hasConsent: boolean) {

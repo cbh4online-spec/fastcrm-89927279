@@ -8,11 +8,11 @@ import { cn } from "@/lib/utils";
 interface CohortPhaseProgressProps {
   cohortId: string;
   /** Datas da própria turma — usadas como fallback quando não há fases registadas. */
-  fallbackStartDate?: string | null;
-  fallbackEndDate?: string | null;
-  fallbackTitle?: string;
-  className?: string;
-  compact?: boolean;
+  fallbackStartDate?: string | null | undefined;
+  fallbackEndDate?: string | null | undefined;
+  fallbackTitle?: string | undefined;
+  className?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 /**

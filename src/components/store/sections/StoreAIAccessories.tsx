@@ -2,7 +2,8 @@
  * Bloco de acessórios recomendados (cross-sell) na ficha pública de produto.
  * Os itens vêm do catálogo real; preço, moeda e stock nunca são estimados.
  */
-import { Link } from "react-router-dom";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
+import { Link } from "@/lib/router-compat";
 import { Package, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -10,15 +11,16 @@ import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { useStoreAccessorySuggestions } from "@/hooks/store/useStoreAccessorySuggestions";
 import { toast } from "sonner";
+import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreAIAccessoriesProps {
   productId: string;
   workspaceId: string;
   workspaceSlug: string;
-  name?: string | null;
-  category?: string | null;
-  subcategory?: string | null;
-  price?: number | null;
+  name?: string | null | undefined;
+  category?: string | null | undefined;
+  subcategory?: string | null | undefined;
+  price?: number | null | undefined;
 }
 
 export function StoreAIAccessories({
@@ -48,13 +50,13 @@ export function StoreAIAccessories({
         Acessórios recomendados
       </h2>
       <p className="text-sm text-muted-foreground mb-6">
-        Complementos do catálogo para instalar e usar este produto.
+        Complementos do catálogo para usar com este produto.
       </p>
 
       <ScrollArea className="w-full">
         <div className="flex gap-4 pb-4">
           {items.map((item) => (
-            <div key={item.id} className="w-44 flex-shrink-0 rounded-xl border p-3">
+            <div key={item.id} className="w-44 shrink-0 rounded-xl border p-3">
               <Link
                 to={`/store/${workspaceSlug}/product/${item.slug || item.id}`}
                 className="group block"
@@ -79,7 +81,7 @@ export function StoreAIAccessories({
               </Link>
               <p className="mt-1 text-[11px] text-muted-foreground">{item.reason}</p>
               <p className="mt-1 text-sm font-bold text-primary">
-                €{(item.price || 0).toFixed(2)} <StoreVatLabel />
+                {formatStorePrice((item.price || 0))} <StoreVatLabel />
               </p>
               <Button
                 size="sm"
@@ -98,7 +100,7 @@ export function StoreAIAccessories({
                 }}
               >
                 <Plus className="h-3.5 w-3.5" />
-                Adicionar
+                {STORE_ADD_TO_CART_LABEL}
               </Button>
             </div>
           ))}

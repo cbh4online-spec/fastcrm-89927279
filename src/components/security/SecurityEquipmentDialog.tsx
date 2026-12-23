@@ -95,7 +95,7 @@ export function SecurityEquipmentDialog({ open, onOpenChange }: Props) {
             {Object.entries(specs).length > 0 && (
               <div className="space-y-1">
                 {Object.entries(specs).map(([key, val]) => (
-                  <div key={key} className="flex items-center gap-2 text-sm bg-muted/50 rounded px-2 py-1">
+                  <div key={key} className="flex items-center gap-2 text-sm bg-muted/50 rounded-xs px-2 py-1">
                     <span className="font-medium flex-1">{key}</span>
                     <span className="text-muted-foreground flex-1">{val}</span>
                     <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => removeSpec(key)}>

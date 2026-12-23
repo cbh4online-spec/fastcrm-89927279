@@ -76,10 +76,10 @@ export function CreditDashboard() {
         {[1, 2, 3, 4].map(i => (
           <Card key={i} className="animate-pulse">
             <CardHeader className="pb-2">
-              <div className="h-4 bg-muted rounded w-24" />
+              <div className="h-4 bg-muted rounded-xs w-24" />
             </CardHeader>
             <CardContent>
-              <div className="h-8 bg-muted rounded w-32" />
+              <div className="h-8 bg-muted rounded-xs w-32" />
             </CardContent>
           </Card>
         ))}

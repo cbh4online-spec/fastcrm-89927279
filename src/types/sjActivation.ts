@@ -36,7 +36,7 @@ export interface ActivationOpportunity {
   score: number; // 0-100
   reason: string;
   suggestedAction: string;
-  suggestedCourses?: SJCourse[];
+  suggestedCourses?: SJCourse[] | undefined;
   lastContact: string | null;
   daysSinceLastActivity: number;
   enrollmentsCompleted: number;

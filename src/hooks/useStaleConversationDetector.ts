@@ -1,49 +1,62 @@
 import { useEffect, useRef } from "react";
 import { useConversations } from "./useConversations";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
+import {
+  readSentStaleKeys,
+  staleEventsToSend,
+  writeSentStaleKeys,
+} from "@/lib/inbox/staleEvents";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
-import { generateRequestId } from "@/lib/requestId";
 
-const STALE_THRESHOLD_MS = 48 * 60 * 60 * 1000; // 48h
-const SLA_BREACH_THRESHOLD_MS = 24 * 60 * 60 * 1000; // 24h
+/** Espera antes de registar, para não disputar a rede com a abertura da Caixa de entrada. */
+const START_DELAY_MS = 8000;
+/** Pedidos em simultâneo. */
+const PARALLEL = 2;
 
+/** Regista no kernel, uma vez por dia, as conversas que esperam resposta há mais de 24 h. */
 export function useStaleConversationDetector() {
   const { currentWorkspace } = useWorkspace();
+  const workspaceId = currentWorkspace?.id;
   const { data: conversations } = useConversations({ status: "open" });
-  const hasRun = useRef(false);
+  const latest = useRef(conversations);
+  latest.current = conversations;
+  const ready = !!conversations?.length;
 
   useEffect(() => {
-    if (!conversations?.length || !currentWorkspace?.id || hasRun.current) return;
-    hasRun.current = true;
+    if (!ready || !workspaceId) return;
+    let cancelled = false;
 
-    const now = Date.now();
+    const run = async () => {
+      const now = new Date();
+      const sent = readSentStaleKeys(workspaceId, now);
+      const queue = staleEventsToSend(latest.current ?? [], sent, now);
+      const worker = async () => {
+        for (
+          let event = queue.shift();
+          event && !cancelled;
+          event = queue.shift()
+        ) {
+          const accepted = await emitKernelEvent({
+            workspace_id: workspaceId,
+            type: event.type,
+            entity_kind: "conversation",
+            entity_id: event.conversationId,
+            payload: event.payload,
+            source_module: "comm-inbox",
+            idempotency_key: event.key,
+          });
+          if (!accepted) continue;
+          sent.add(event.key);
+          writeSentStaleKeys(workspaceId, sent, now);
+        }
+      };
+      await Promise.all(Array.from({ length: PARALLEL }, worker));
+    };
 
-    for (const conv of conversations) {
-      if (!conv.last_message_at) continue;
-      const lastMsg = (conv as any).last_message_direction;
-      if (lastMsg !== "inbound") continue;
-
-      const age = now - new Date(conv.last_message_at).getTime();
-
-      if (age > SLA_BREACH_THRESHOLD_MS) {
-        const correlationId = generateRequestId();
-        const eventType = age > STALE_THRESHOLD_MS ? "CONVERSATION.STALE" : "CONVERSATION.SLA_BREACHED";
-
-        emitKernelEvent({
-          workspace_id: currentWorkspace.id,
-          type: eventType,
-          entity_kind: "conversation",
-          entity_id: conv.id,
-          payload: {
-            hours_waiting: Math.round(age / 3600000),
-            channel: conv.channel,
-            lead_id: conv.lead_id,
-          },
-          source_module: "comm-inbox",
-          correlation_id: correlationId,
-          idempotency_key: `${eventType.toLowerCase()}-${conv.id}-${new Date().toISOString().slice(0, 10)}`,
-        });
-      }
-    }
-  }, [conversations, currentWorkspace?.id]);
+    const timer = window.setTimeout(() => void run(), START_DELAY_MS);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [ready, workspaceId]);
 }

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import {
   Building2, ArrowRight, Users, Zap, BarChart3, MessageSquare,
@@ -38,7 +38,7 @@ const ctaOptions = [
 
 function DashboardPreview() {
   return (
-    <div className="rounded-2xl border border-border/50 bg-card/80 backdrop-blur-sm shadow-2xl shadow-black/20 overflow-hidden">
+    <div className="rounded-2xl border border-border/50 bg-card/80 backdrop-blur-xs shadow-2xl shadow-black/20 overflow-hidden">
       {/* Top bar */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/50 bg-muted/30">
         <div className="flex items-center gap-2">
@@ -289,7 +289,7 @@ export default function Index() {
               <DashboardPreview />
 
               {/* Floating badges */}
-              <div className="absolute -left-4 top-1/3 z-20 hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl border border-border/50 bg-card/90 backdrop-blur-sm shadow-lg">
+              <div className="absolute -left-4 top-1/3 z-20 hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl border border-border/50 bg-card/90 backdrop-blur-xs shadow-lg">
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/15 flex items-center justify-center">
                   <TrendingUp className="w-4 h-4 text-emerald-500" />
                 </div>
@@ -299,7 +299,7 @@ export default function Index() {
                 </div>
               </div>
 
-              <div className="absolute -right-4 bottom-1/3 z-20 hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl border border-border/50 bg-card/90 backdrop-blur-sm shadow-lg">
+              <div className="absolute -right-4 bottom-1/3 z-20 hidden lg:flex items-center gap-2 px-3 py-2 rounded-xl border border-border/50 bg-card/90 backdrop-blur-xs shadow-lg">
                 <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center">
                   <Sparkles className="w-4 h-4 text-primary" />
                 </div>
@@ -382,7 +382,7 @@ export default function Index() {
             {testimonials.map((testimonial) => (
               <div
                 key={testimonial.author}
-                className="p-6 rounded-2xl border border-border/50 bg-card/80 backdrop-blur-sm space-y-4"
+                className="p-6 rounded-2xl border border-border/50 bg-card/80 backdrop-blur-xs space-y-4"
               >
                 <div className="flex gap-1">
                   {[...Array(testimonial.rating)].map((_, i) => (

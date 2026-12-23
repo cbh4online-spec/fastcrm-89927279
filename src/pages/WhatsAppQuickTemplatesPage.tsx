@@ -42,7 +42,7 @@ export default function WhatsAppQuickTemplatesPage() {
 
   const [search, setSearch] = useState("");
   const [editorOpen, setEditorOpen] = useState(false);
-  const [editor, setEditor] = useState<{ id?: string; name: string; body: string; category: string }>({
+  const [editor, setEditor] = useState<{ id?: string | undefined; name: string; body: string; category: string }>({
     name: "",
     body: "",
     category: "vendas",
@@ -50,7 +50,7 @@ export default function WhatsAppQuickTemplatesPage() {
 
   const quickTemplates = useMemo(
     () =>
-      (templates || []).filter((t) => (t.tags || []).includes("quick")),
+      (templates || []).filter((t: any) => (t.tags || []).includes("quick")),
     [templates],
   );
 
@@ -58,7 +58,7 @@ export default function WhatsAppQuickTemplatesPage() {
     const q = search.trim().toLowerCase();
     if (!q) return quickTemplates;
     return quickTemplates.filter(
-      (t) => t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)) || t.body.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)),
+      (t: any) => t.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)) || t.body.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(normalizeSearchTerm(q)),
     );
   }, [quickTemplates, search]);
 
@@ -69,7 +69,7 @@ export default function WhatsAppQuickTemplatesPage() {
     setEditorOpen(true);
   }
 
-  function openEdit(t: { id: string; name: string; body: string; category?: string | null }) {
+  function openEdit(t: { id: string; name: string; body: string; category?: string | null | undefined }) {
     setEditor({ id: t.id, name: t.name, body: t.body, category: t.category || "vendas" });
     setEditorOpen(true);
   }
@@ -163,7 +163,7 @@ export default function WhatsAppQuickTemplatesPage() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {filtered.map((t) => {
+                {filtered.map((t: any) => {
                   const vars = detectQuickVariables(t.body);
                   return (
                     <Card key={t.id} className="hover:shadow-md transition-shadow">
@@ -184,7 +184,7 @@ export default function WhatsAppQuickTemplatesPage() {
                             {vars.slice(0, 5).map((v) => (
                               <span
                                 key={v}
-                                className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono"
+                                className="text-[10px] px-1.5 py-0.5 rounded-xs bg-primary/10 text-primary font-mono"
                               >
                                 {`{{${v}}}`}
                               </span>
@@ -246,7 +246,7 @@ export default function WhatsAppQuickTemplatesPage() {
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <div className="text-xs whitespace-pre-line bg-muted/40 rounded p-2 border">
+                    <div className="text-xs whitespace-pre-line bg-muted/40 rounded-xs p-2 border">
                       {seed.body}
                     </div>
                     <Button
@@ -280,7 +280,7 @@ export default function WhatsAppQuickTemplatesPage() {
                         key={v.key}
                         type="button"
                         onClick={() => copyVar(v.key)}
-                        className="text-left p-2 rounded border hover:bg-accent transition-colors"
+                        className="text-left p-2 rounded-xs border hover:bg-accent transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <code className="text-xs font-mono text-primary">{`{{${v.key}}}`}</code>

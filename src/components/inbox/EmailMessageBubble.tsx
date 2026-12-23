@@ -60,7 +60,7 @@ function plainTextToHtml(text: string): string {
 
 interface EmailMessageBubbleProps {
   message: Message;
-  channelMetadata?: Record<string, unknown> | null;
+  channelMetadata?: Record<string, unknown> | null | undefined;
 }
 
 /** Sandboxed iframe for HTML email rendering */
@@ -186,7 +186,7 @@ function HtmlEmailFrame({ html, isOutbound }: { html: string; isOutbound: boolea
     <iframe
       ref={iframeRef}
       sandbox="allow-same-origin"
-      className="w-full min-w-0 border-0 rounded"
+      className="w-full min-w-0 border-0 rounded-xs"
       style={{ height: `${height}px`, background: "transparent" }}
       title="Email HTML"
     />
@@ -203,9 +203,9 @@ export function EmailMessageBubble({ message, channelMetadata }: EmailMessageBub
   
   const displaySubject = hasSubject ? fixEncoding(message.email_subject!) : null;
 
-  const fromEmail = (channelMetadata?.from_email as string) || (channelMetadata?.from_name as string) || null;
-  const toEmail = (channelMetadata?.to_email as string) || (channelMetadata?.email as string) || null;
-  const ccEmail = (channelMetadata?.cc as string) || null;
+  const fromEmail = (channelMetadata?.["from_email"] as string) || (channelMetadata?.["from_name"] as string) || null;
+  const toEmail = (channelMetadata?.["to_email"] as string) || (channelMetadata?.["email"] as string) || null;
+  const ccEmail = (channelMetadata?.["cc"] as string) || null;
   
   const cleanedContent = cleanEmailContent(message.content);
   const hasHtmlContentCleaned = isHtmlContent(cleanedContent);
@@ -226,7 +226,7 @@ export function EmailMessageBubble({ message, channelMetadata }: EmailMessageBub
           )}>
             {displaySubject && (
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 flex-shrink-0" />
+                <Mail className="w-4 h-4 shrink-0" />
                 <span className="text-sm font-medium truncate flex-1">{displaySubject}</span>
                 {hasHtmlContent && (
                   <Button

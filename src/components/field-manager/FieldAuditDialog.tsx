@@ -70,7 +70,7 @@ export function FieldAuditDialog({ field, open, onOpenChange }: FieldAuditDialog
                       </Badge>
                     </div>
                     <span className="text-xs text-muted-foreground">
-                      {format(new Date(log.created_at), "dd MMM yyyy, HH:mm", { locale: pt })}
+                      {format(new Date(log.created_at!), "dd MMM yyyy, HH:mm", { locale: pt })}
                     </span>
                   </div>
                   

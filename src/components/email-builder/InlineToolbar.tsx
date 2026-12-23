@@ -175,7 +175,7 @@ export function InlineToolbar({ position, onCommand, onInsertVariable }: InlineT
             {COLORS.map((color) => (
               <button
                 key={color}
-                className="w-6 h-6 rounded border border-border hover:scale-110 transition-transform"
+                className="w-6 h-6 rounded-xs border border-border hover:scale-110 transition-transform"
                 style={{ backgroundColor: color }}
                 onClick={() => onCommand('foreColor', color)}
               />
@@ -220,7 +220,7 @@ export function InlineToolbar({ position, onCommand, onInsertVariable }: InlineT
             {DYNAMIC_VARIABLES.slice(0, 6).map((variable) => (
               <button
                 key={variable.key}
-                className="w-full text-left px-2 py-1.5 text-sm rounded hover:bg-accent flex items-center justify-between"
+                className="w-full text-left px-2 py-1.5 text-sm rounded-xs hover:bg-accent flex items-center justify-between"
                 onClick={() => onInsertVariable(variable.key)}
               >
                 <span>{variable.label}</span>

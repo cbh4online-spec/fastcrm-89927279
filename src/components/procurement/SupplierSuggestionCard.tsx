@@ -15,9 +15,9 @@ interface Suggestion {
 
 interface Props {
   suggestions: Suggestion[];
-  aiExplanation?: string | null;
+  aiExplanation?: string | null | undefined;
   onChoose: (supplierId: string, unitPrice: number) => void;
-  onSetDefault?: (supplierId: string) => void;
+  onSetDefault?: ((supplierId: string) => void) | undefined;
 }
 
 export function SupplierSuggestionCard({ suggestions, aiExplanation, onChoose, onSetDefault }: Props) {

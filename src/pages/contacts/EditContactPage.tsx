@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
@@ -79,14 +79,14 @@ const CURRENCIES = ["Euro (€)", "Dólar (USD)", "Libra (GBP)", "Real (BRL)"];
 const COPIES = ["Original", "Original + Duplicado", "Original + 2 Cópias"];
 
 type BillingPrefs = {
-  use_account_defaults?: boolean;
-  vat_exemption_reason?: string;
-  payment_method?: string;
-  language?: string;
-  currency?: string;
-  payment_terms?: string;
-  copies?: string;
-  notes?: string | null;
+  use_account_defaults?: boolean | undefined;
+  vat_exemption_reason?: string | undefined;
+  payment_method?: string | undefined;
+  language?: string | undefined;
+  currency?: string | undefined;
+  payment_terms?: string | undefined;
+  copies?: string | undefined;
+  notes?: string | null | undefined;
 };
 
 const emptyForm = {
@@ -176,24 +176,24 @@ export default function EditContactPage() {
         return;
       }
       const c = data as Record<string, unknown>;
-      const billing = (c.billing_preferences ?? {}) as BillingPrefs;
+      const billing = (c["billing_preferences"] ?? {}) as BillingPrefs;
       const next = {
-        nif_country: (c.nif_country as string) || "PT",
-        tax_id: (c.tax_id as string) || "",
-        external_code: (c.external_code as string) || "",
-        is_final_consumer: !!c.is_final_consumer,
-        name: (c.name as string) || "",
-        avatar_url: (c.avatar_url as string) || "",
-        email: (c.email as string) || "",
-        phone: (c.phone as string) || "",
-        address: (c.address as string) || "",
-        phone_mobile: (c.phone_mobile as string) || "",
-        city: (c.city as string) || "",
-        postal_code: (c.postal_code as string) || "",
-        website: (c.website as string) || "",
-        preferred_contact_name: (c.preferred_contact_name as string) || "",
-        preferred_contact_email: (c.preferred_contact_email as string) || "",
-        preferred_contact_phone: (c.preferred_contact_phone as string) || "",
+        nif_country: (c["nif_country"] as string) || "PT",
+        tax_id: (c["tax_id"] as string) || "",
+        external_code: (c["external_code"] as string) || "",
+        is_final_consumer: !!c["is_final_consumer"],
+        name: (c["name"] as string) || "",
+        avatar_url: (c["avatar_url"] as string) || "",
+        email: (c["email"] as string) || "",
+        phone: (c["phone"] as string) || "",
+        address: (c["address"] as string) || "",
+        phone_mobile: (c["phone_mobile"] as string) || "",
+        city: (c["city"] as string) || "",
+        postal_code: (c["postal_code"] as string) || "",
+        website: (c["website"] as string) || "",
+        preferred_contact_name: (c["preferred_contact_name"] as string) || "",
+        preferred_contact_email: (c["preferred_contact_email"] as string) || "",
+        preferred_contact_phone: (c["preferred_contact_phone"] as string) || "",
         use_account_defaults: billing.use_account_defaults ?? true,
         vat_exemption_reason: billing.vat_exemption_reason || "none",
         payment_method: billing.payment_method || PAYMENT_METHODS[0],
@@ -202,10 +202,10 @@ export default function EditContactPage() {
         payment_terms: billing.payment_terms || PAYMENT_TERMS[0],
         copies: billing.copies || COPIES[0],
         billing_notes: billing.notes || "",
-        company: (c.company as string) || "",
-        job_title: (c.job_title as string) || "",
-        tags: Array.isArray(c.tags) ? (c.tags as string[]).join(", ") : "",
-        notes: (c.notes as string) || "",
+        company: (c["company"] as string) || "",
+        job_title: (c["job_title"] as string) || "",
+        tags: Array.isArray(c["tags"]) ? (c["tags"] as string[]).join(", ") : "",
+        notes: (c["notes"] as string) || "",
       };
       initialFormRef.current = JSON.stringify(next);
       setForm(next);
@@ -220,7 +220,7 @@ export default function EditContactPage() {
     return !!(form.name.trim() || form.email.trim() || form.phone.trim());
   }, [form.name, form.email, form.phone]);
 
-  const handleSubmit = async (options?: { redirect?: boolean }): Promise<boolean> => {
+  const handleSubmit = async (options?: { redirect?: boolean | undefined }): Promise<boolean> => {
     const redirect = options?.redirect ?? true;
     if (!id || !currentWorkspace || !user) {
       toast.error("Sessão inválida");

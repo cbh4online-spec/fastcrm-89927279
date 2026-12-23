@@ -16,41 +16,41 @@ import { toast } from "sonner";
 interface ActivityItem {
   id: string;
   name: string;
-  email?: string;
-  subtitle?: string;
-  avatar?: string;
+  email?: string | undefined;
+  subtitle?: string | undefined;
+  avatar?: string | undefined;
   badge?: {
     label: string;
-    variant?: "default" | "secondary" | "outline" | "destructive";
-  };
-  timestamp?: string;
+    variant?: "default" | "secondary" | "outline" | "destructive" | undefined;
+  } | undefined;
+  timestamp?: string | undefined;
 }
 
 interface NexusActivityListProps {
   title: string;
   items: ActivityItem[];
-  isLoading?: boolean;
-  maxHeight?: string;
-  onItemClick?: (item: ActivityItem) => void;
-  onViewAll?: () => void;
-  onRefresh?: () => void;
-  onExport?: () => void;
-  onSettings?: () => void;
+  isLoading?: boolean | undefined;
+  maxHeight?: string | undefined;
+  onItemClick?: ((item: ActivityItem) => void) | undefined;
+  onViewAll?: (() => void) | undefined;
+  onRefresh?: (() => void) | undefined;
+  onExport?: (() => void) | undefined;
+  onSettings?: (() => void) | undefined;
   emptyState?: {
     title: string;
-    description?: string;
-  };
+    description?: string | undefined;
+  } | undefined;
 }
 
-function ListSkeleton({ count = 5 }: { count?: number }) {
+function ListSkeleton({ count = 5 }: { count?: number | undefined }) {
   return (
     <div className="space-y-2">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 p-2">
           <div className="h-9 w-9 rounded-full bg-muted animate-pulse" />
           <div className="flex-1 space-y-1.5">
-            <div className="h-3.5 w-24 bg-muted rounded animate-pulse" />
-            <div className="h-3 w-32 bg-muted rounded animate-pulse" />
+            <div className="h-3.5 w-24 bg-muted rounded-xs animate-pulse" />
+            <div className="h-3 w-32 bg-muted rounded-xs animate-pulse" />
           </div>
         </div>
       ))}
@@ -63,9 +63,9 @@ function OptionsMenu({
   onExport,
   onSettings 
 }: { 
-  onRefresh?: () => void;
-  onExport?: () => void;
-  onSettings?: () => void;
+  onRefresh?: (() => void) | undefined;
+  onExport?: (() => void) | undefined;
+  onSettings?: (() => void) | undefined;
 }) {
   return (
     <DropdownMenu>
@@ -134,7 +134,7 @@ export function NexusActivityList({
 }: NexusActivityListProps) {
   if (isLoading) {
     return (
-      <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+      <Card className="border-border/50 bg-card/80 backdrop-blur-xs">
         <CardHeader className="pb-2 px-4 pt-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">{title}</CardTitle>
@@ -150,7 +150,7 @@ export function NexusActivityList({
 
   if (items.length === 0) {
     return (
-      <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+      <Card className="border-border/50 bg-card/80 backdrop-blur-xs">
         <CardHeader className="pb-2 px-4 pt-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold">{title}</CardTitle>
@@ -173,7 +173,7 @@ export function NexusActivityList({
   }
 
   return (
-    <Card className="border-border/50 bg-card/80 backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:shadow-black/5">
+    <Card className="border-border/50 bg-card/80 backdrop-blur-xs transition-all duration-300 hover:shadow-lg hover:shadow-black/5">
       <CardHeader className="pb-2 px-4 pt-4">
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-semibold">{title}</CardTitle>

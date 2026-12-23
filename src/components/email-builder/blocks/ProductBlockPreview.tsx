@@ -3,7 +3,7 @@ import type { ProductBlockContent } from '@/types/emailBuilder';
 
 interface ProductBlockPreviewProps {
   content: ProductBlockContent;
-  isEditing?: boolean;
+  isEditing?: boolean | undefined;
 }
 
 export function ProductBlockPreview({ content, isEditing }: ProductBlockPreviewProps) {

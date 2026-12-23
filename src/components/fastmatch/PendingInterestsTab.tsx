@@ -21,7 +21,7 @@ interface ProfileInfo {
 interface PendingInterestsTabProps {
   profiles: ProfileInfo[];
   onAccept: (interestId: string, fromProfileId: string) => Promise<void>;
-  isAccepting?: boolean;
+  isAccepting?: boolean | undefined;
 }
 
 export function PendingInterestsTab({ profiles, onAccept, isAccepting }: PendingInterestsTabProps) {
@@ -49,7 +49,7 @@ export function PendingInterestsTab({ profiles, onAccept, isAccepting }: Pending
   const received = interests?.received?.filter((i) => i.status === "pending") || [];
   const sent = interests?.sent || [];
 
-  const subTabs: { id: "received" | "sent"; label: string; count: number; icon?: typeof Send }[] = [
+  const subTabs: { id: "received" | "sent"; label: string; count: number; icon?: typeof Send | undefined }[] = [
     { id: "received", label: "Recebidos", count: received.length },
     { id: "sent", label: "Enviados", count: sent.length, icon: Send },
   ];
@@ -108,7 +108,7 @@ export function PendingInterestsTab({ profiles, onAccept, isAccepting }: Pending
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.03 }}
-                    className="group flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 hover:border-primary/40 hover:shadow-sm transition-all"
+                    className="group flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 hover:border-primary/40 hover:shadow-xs transition-all"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
                       <Building2 className="h-4 w-4 text-muted-foreground" />

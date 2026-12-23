@@ -86,7 +86,7 @@ export function BioSettingsTab({ pageId }: BioSettingsTabProps) {
           <div>
             <label className="text-sm font-medium">Cor primária</label>
             <div className="flex items-center gap-2">
-              <input type="color" value={form.primary_color} onChange={(e) => setForm((f) => ({ ...f, primary_color: e.target.value }))} className="h-10 w-10 rounded border cursor-pointer" />
+              <input type="color" value={form.primary_color} onChange={(e) => setForm((f) => ({ ...f, primary_color: e.target.value }))} className="h-10 w-10 rounded-xs border cursor-pointer" />
               <Input value={form.primary_color} onChange={(e) => setForm((f) => ({ ...f, primary_color: e.target.value }))} className="flex-1" />
             </div>
           </div>

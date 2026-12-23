@@ -35,6 +35,12 @@ import { toast } from "sonner";
 import { QuickWhatsAppZapiDialog } from "./QuickWhatsAppZapiDialog";
 import { QuickTwilioSMSDialog } from "./QuickTwilioSMSDialog";
 import { useWhatsAppZapiConnection } from "@/hooks/useWhatsAppZapiConnection";
+import { useNavigate } from "@/lib/router-compat";
+import { useQuery } from "@tanstack/react-query";
+import { useMetaLeadAdsStatus } from "@/hooks/useMetaLeadAds";
+import { useInstagramConnection } from "@/hooks/useInstagramConnection";
+import { metaChannelStatus } from "@/lib/inbox/metaReplyWindow";
+import { MetaConversationPickerDialog, type MetaPickerChannel } from "./MetaConversationPickerDialog";
 
 interface RecipientSuggestion {
   id: string;
@@ -49,7 +55,7 @@ function RecipientAutocomplete({
   onManualEmail,
   onClear,
 }: {
-  value: { id?: string; name: string; email: string; type?: "contact" | "lead" } | null;
+  value: { id?: string | undefined; name: string; email: string; type?: "contact" | "lead" | undefined } | null;
   onSelect: (s: RecipientSuggestion) => void;
   onManualEmail: (email: string, name: string) => void;
   onClear: () => void;
@@ -139,7 +145,7 @@ function RecipientAutocomplete({
             if (e.key === "Enter" && search.includes("@")) {
               e.preventDefault();
               const namePart = search.split("@")[0];
-              onManualEmail(search.trim(), namePart);
+              onManualEmail(search.trim(), namePart!);
               setSearch("");
               setShowDropdown(false);
             }
@@ -188,7 +194,7 @@ function RecipientAutocomplete({
             <div className="p-3 text-center text-sm text-muted-foreground">
               {search.includes("@") ? (
                 <span>
-                  Pressione <kbd className="px-1 py-0.5 rounded bg-muted text-[10px] font-mono">Enter</kbd> para usar <strong>{search}</strong>
+                  Pressione <kbd className="px-1 py-0.5 rounded-xs bg-muted text-[10px] font-mono">Enter</kbd> para usar <strong>{search}</strong>
                 </span>
               ) : (
                 "Nenhum resultado. Digite um email completo para enviar manualmente."
@@ -208,7 +214,7 @@ function QuickComposeDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConversationStarted?: (conversationId: string) => void;
+  onConversationStarted?: ((conversationId: string) => void) | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const { user } = useAuth();
@@ -216,10 +222,10 @@ function QuickComposeDialog({
   const { signatureHtml } = useEmailSignature();
 
   const [recipient, setRecipient] = useState<{
-    id?: string;
+    id?: string | undefined;
     name: string;
     email: string;
-    type?: "contact" | "lead";
+    type?: "contact" | "lead" | undefined;
   } | null>(null);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -251,7 +257,7 @@ function QuickComposeDialog({
         const { data: existingContact } = await supabase
           .from("contacts")
           .select("id")
-          .eq("workspace_id", currentWorkspace?.id)
+          .eq("workspace_id", currentWorkspace?.id!)
           .eq("email", recipient.email)
           .maybeSingle();
 
@@ -262,7 +268,7 @@ function QuickComposeDialog({
           const { data: existingLead } = await supabase
             .from("leads")
             .select("id")
-            .eq("workspace_id", currentWorkspace?.id)
+            .eq("workspace_id", currentWorkspace?.id!)
             .eq("email", recipient.email)
             .maybeSingle();
 
@@ -273,13 +279,13 @@ function QuickComposeDialog({
             const { data: newLead, error: createError } = await supabase
               .from("leads")
               .insert([{
-                workspace_id: currentWorkspace?.id,
+                workspace_id: currentWorkspace?.id!,
                 email: recipient.email,
-                name: recipient.name || recipient.email.split("@")[0],
+                name: (recipient.name || recipient.email.split("@")[0])!,
                 source: "email" as const,
                 status: "new" as const,
                 created_by: user?.id,
-              }])
+              } as never])
               .select("id")
               .single();
 
@@ -293,7 +299,7 @@ function QuickComposeDialog({
       const { data: conversation, error: convError } = await supabase
         .from("conversations")
         .insert({
-          workspace_id: currentWorkspace?.id,
+          workspace_id: currentWorkspace?.id!,
           channel: "email",
           status: "open",
           last_message_at: new Date().toISOString(),
@@ -458,16 +464,19 @@ function QuickComposeDialog({
 }
 
 interface ComposeButtonProps {
-  className?: string;
-  variant?: "default" | "floating";
+  className?: string | undefined;
+  variant?: "default" | "floating" | undefined;
   /** Chamado com a conversa acabada de criar ou reaberta, para o ecrã a abrir. */
-  onConversationStarted?: (conversationId: string) => void;
+  onConversationStarted?: ((conversationId: string) => void) | undefined;
 }
 
 export function ComposeButton({ className, variant = "default", onConversationStarted }: ComposeButtonProps) {
   const [showEmailCompose, setShowEmailCompose] = useState(false);
   const [showEvolutionWhatsApp, setShowEvolutionWhatsApp] = useState(false);
   const [showTwilioSMS, setShowTwilioSMS] = useState(false);
+  const [metaPicker, setMetaPicker] = useState<MetaPickerChannel | null>(null);
+  const navigate = useNavigate();
+  const { currentWorkspace } = useWorkspace();
 
   // Check connection status
   const { data: emailConnections } = useEmailConnections();
@@ -477,6 +486,27 @@ export function ComposeButton({ className, variant = "default", onConversationSt
   const hasEmailConnection = emailConnections?.some(c => c.is_active);
   const hasTwilioSMS = twilioConnection?.is_active;
   const hasWhatsAppZapi = whatsappZapiConnection?.status === "connected";
+
+  // Instagram e Messenger: Páginas ligadas em Meta → Formulários com mensagens ativas
+  // (e a ligação direta antiga ao Instagram, enquanto existir).
+  const { data: metaStatus } = useMetaLeadAdsStatus();
+  const { data: instagramConnection } = useInstagramConnection();
+  const metaChannels = metaChannelStatus(metaStatus?.pages, !!instagramConnection?.is_active);
+
+  // Chat do site: há pelo menos um widget ativo neste workspace.
+  const { data: hasActiveWidget } = useQuery({
+    queryKey: ["compose-website-widget", currentWorkspace?.id],
+    enabled: !!currentWorkspace?.id,
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("widget_configurations")
+        .select("id", { count: "exact", head: true })
+        .eq("workspace_id", currentWorkspace!.id)
+        .eq("is_active", true);
+      return (count ?? 0) > 0;
+    },
+  });
 
   const channels = [
     { 
@@ -501,8 +531,7 @@ export function ComposeButton({ className, variant = "default", onConversationSt
       icon: Instagram, 
       color: "text-pink-500 bg-pink-500/10", 
       available: true,
-      // O envio de novas DMs de Instagram dependia do GoHighLevel (removido).
-      configured: false,
+      configured: metaChannels.instagram,
     },
     { 
       id: "facebook", 
@@ -510,7 +539,7 @@ export function ComposeButton({ className, variant = "default", onConversationSt
       icon: Facebook, 
       color: "text-indigo-500 bg-indigo-500/10", 
       available: true,
-      configured: false,
+      configured: metaChannels.messenger,
     },
     { 
       id: "sms", 
@@ -525,8 +554,8 @@ export function ComposeButton({ className, variant = "default", onConversationSt
       label: "Website Chat", 
       icon: Globe, 
       color: "text-cyan-500 bg-cyan-500/10", 
-      available: false,
-      configured: false,
+      available: true,
+      configured: !!hasActiveWidget,
     },
   ];
 
@@ -546,8 +575,19 @@ export function ComposeButton({ className, variant = "default", onConversationSt
         }
         break;
       case "facebook":
+        setMetaPicker("messenger");
+        break;
       case "instagram":
-        toast.info("Ainda não é possível iniciar novas conversas por este canal.");
+        setMetaPicker("instagram");
+        break;
+      case "webchat":
+        // O chat do site é sempre começado pelo visitante; as conversas entram na Caixa de entrada.
+        toast.info(
+          hasActiveWidget
+            ? "O chat do site começa quando um visitante escreve. As conversas aparecem aqui, no filtro «Chat do site»."
+            : "Ative o widget de chat do site para receber conversas aqui.",
+        );
+        if (!hasActiveWidget) navigate("/dashboard/ai-assistants?tab=widget");
         break;
     }
   };
@@ -561,7 +601,7 @@ export function ComposeButton({ className, variant = "default", onConversationSt
         disabled={!channel.available}
         className="gap-3"
       >
-        <div className={cn("p-1.5 rounded", channel.color)}>
+        <div className={cn("p-1.5 rounded-xs", channel.color)}>
           <Icon className="w-4 h-4" />
         </div>
         <span className="flex-1">{channel.label}</span>
@@ -613,6 +653,12 @@ export function ComposeButton({ className, variant = "default", onConversationSt
           open={showTwilioSMS}
           onOpenChange={setShowTwilioSMS}
         />
+        <MetaConversationPickerDialog
+          channel={metaPicker}
+          connected={metaPicker === "instagram" ? metaChannels.instagram : metaChannels.messenger}
+          onOpenChange={(open) => { if (!open) setMetaPicker(null); }}
+          onPick={onConversationStarted}
+        />
       </>
     );
   }
@@ -653,6 +699,12 @@ export function ComposeButton({ className, variant = "default", onConversationSt
       <QuickTwilioSMSDialog
         open={showTwilioSMS}
         onOpenChange={setShowTwilioSMS}
+      />
+      <MetaConversationPickerDialog
+        channel={metaPicker}
+        connected={metaPicker === "instagram" ? metaChannels.instagram : metaChannels.messenger}
+        onOpenChange={(open) => { if (!open) setMetaPicker(null); }}
+        onPick={onConversationStarted}
       />
     </>
   );

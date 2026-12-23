@@ -31,7 +31,7 @@ export function PricingSuggestionsPanel({ suggestions, products, onApply, onDism
                 <p className="text-sm font-medium truncate">{product?.name || "Produto"}</p>
                 <p className="text-xs text-muted-foreground">{s.reasoning}</p>
               </div>
-              <div className="flex items-center gap-3 flex-shrink-0">
+              <div className="flex items-center gap-3 shrink-0">
                 <div className="text-right">
                   <p className="text-xs text-muted-foreground line-through">€{s.original_price.toFixed(2)}</p>
                   <p className="text-sm font-bold flex items-center gap-1">

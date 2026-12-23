@@ -145,7 +145,7 @@ export default function HRCheckinsPage() {
           ) : (
             <div className="space-y-3">
               {checkins.map(c => {
-                const statusInfo = STATUS_MAP[c.status] || STATUS_MAP.scheduled;
+                const statusInfo = STATUS_MAP[c.status] || STATUS_MAP["scheduled"];
                 const moodInfo = c.mood_rating ? MOOD_ICONS.find(m => m.value === c.mood_rating) : null;
                 const actionItems = Array.isArray(c.action_items) ? c.action_items : [];
 
@@ -168,7 +168,7 @@ export default function HRCheckinsPage() {
                             <span className="font-medium text-sm">{c.employee?.full_name}</span>
                             <span className="text-muted-foreground text-xs">↔</span>
                             <span className="text-sm">{c.manager?.full_name}</span>
-                            <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+                            <Badge variant={statusInfo!.variant}>{statusInfo!.label}</Badge>
                             {moodInfo && <moodInfo.icon className={`h-4 w-4 ${moodInfo.color}`} />}
                           </div>
                           <p className="text-xs text-muted-foreground">

@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Crown, Sparkles, ArrowUpRight, Plus, AlertTriangle, Building2, CreditCard, ExternalLink } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
@@ -131,7 +131,7 @@ export default function MyPlanPage() {
           </CardHeader>
           <CardContent className="space-y-2">
             {alerts.slice(0, 5).map((a: any) => (
-              <div key={a.id} className="text-sm flex justify-between border rounded p-2">
+              <div key={a.id} className="text-sm flex justify-between border rounded-xs p-2">
                 <span>{a.message ?? a.alert_type}</span>
                 <Badge variant={a.severity === "critical" ? "destructive" : "secondary"}>{a.severity}</Badge>
               </div>
@@ -302,7 +302,7 @@ function UpgradeDialog({ currentPlanId, plans }: { currentPlanId: string; plans:
   );
 }
 
-function EnterpriseDialog({ currentPlanId }: { currentPlanId?: string }) {
+function EnterpriseDialog({ currentPlanId }: { currentPlanId?: string | undefined }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ agents: "", volume: "", phone: "", email: "", notes: "" });
   const create = useCreateChangeRequest();

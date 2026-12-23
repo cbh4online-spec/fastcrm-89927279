@@ -10,7 +10,7 @@ const sb = supabase as any;
 interface ProductMessageCardProps {
   productId: string;
   isMe: boolean;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
 }
 
 export function ProductMessageCard({ productId, isMe, workspaceId }: ProductMessageCardProps) {

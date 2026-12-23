@@ -42,8 +42,8 @@ const EVENT_TYPE_CONFIG: Record<string, { label: string; icon: typeof Zap; color
 };
 
 interface AutopilotMonitorPanelProps {
-  conversationId?: string;
-  compact?: boolean;
+  conversationId?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function AutopilotMonitorPanel({ conversationId, compact }: AutopilotMonitorPanelProps = {}) {
@@ -179,9 +179,9 @@ export function AutopilotMonitorPanel({ conversationId, compact }: AutopilotMoni
                       <Badge variant={config.badgeVariant} className="text-xs px-1.5 py-0">
                         {config.label}
                       </Badge>
-                      {eventData.channel && (
+                      {eventData["channel"] && (
                         <Badge variant="outline" className="text-xs px-1.5 py-0">
-                          {eventData.channel}
+                          {eventData["channel"]}
                         </Badge>
                       )}
                       <span className="text-xs text-muted-foreground ml-auto whitespace-nowrap">
@@ -190,19 +190,19 @@ export function AutopilotMonitorPanel({ conversationId, compact }: AutopilotMoni
                     </div>
 
                     {/* Event-specific details */}
-                    {event.event_type === "response_sent" && eventData.message_preview && (
+                    {event.event_type === "response_sent" && eventData["message_preview"] && (
                       <p className="text-xs text-muted-foreground line-clamp-2">
-                        💬 {eventData.message_preview}
+                        💬 {eventData["message_preview"]}
                       </p>
                     )}
-                    {event.event_type === "error" && eventData.error && (
+                    {event.event_type === "error" && eventData["error"] && (
                       <p className="text-xs text-destructive line-clamp-2">
-                        ⚠️ {eventData.error}
+                        ⚠️ {eventData["error"]}
                       </p>
                     )}
-                    {event.event_type === "triggered" && eventData.delay_seconds && (
+                    {event.event_type === "triggered" && eventData["delay_seconds"] && (
                       <p className="text-xs text-muted-foreground">
-                        ⏱️ Delay: {eventData.delay_seconds}s
+                        ⏱️ Delay: {eventData["delay_seconds"]}s
                       </p>
                     )}
                   </div>

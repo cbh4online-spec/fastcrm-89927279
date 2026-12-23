@@ -115,7 +115,7 @@ export function useUpsertDocumentSeries() {
             is_active: series.is_active,
             is_default: series.is_default,
             description: series.description,
-          })
+          } as never)
           .eq("id", series.id);
         if (error) throw error;
       } else {
@@ -209,7 +209,7 @@ export function useUpsertVatRule() {
             exemption_reason: rule.exemption_reason,
             is_active: rule.is_active,
             priority: rule.priority,
-          })
+          } as never)
           .eq("id", rule.id);
         if (error) throw error;
       } else {

@@ -92,11 +92,11 @@ export function useWhatsAppGroupRouting(instanceId: string | null | undefined) {
       const groupsById = new Map<string, WhatsAppRoutableGroup>();
       for (const conversation of conversationsResult.data ?? []) {
         const metadata = (conversation.channel_metadata ?? {}) as Record<string, unknown>;
-        const id = String(metadata.group_id ?? conversation.external_thread_id ?? "").trim();
+        const id = String(metadata["group_id"] ?? conversation.external_thread_id ?? "").trim();
         if (!id || groupsById.has(id)) continue;
         groupsById.set(id, {
           id,
-          name: typeof metadata.group_name === "string" && metadata.group_name.trim() ? metadata.group_name : id,
+          name: typeof metadata["group_name"] === "string" && metadata["group_name"].trim() ? metadata["group_name"] : id,
         });
       }
       const groups = [...groupsById.values()].sort((a, b) => a.name.localeCompare(b.name, "pt"));

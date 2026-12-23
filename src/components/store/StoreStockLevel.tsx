@@ -1,60 +1,48 @@
 import { cn } from "@/lib/utils";
-
-export type StockLevel = "high" | "low" | "none";
+import {
+  storeAvailabilityDisplay,
+  type AvailabilityFacts,
+  type StoreAvailabilityDefault,
+  type AvailabilityLevel,
+} from "@/lib/store/storeAvailability";
 
 interface StoreStockLevelProps {
-  /** Estado geral do produto (out_of_stock força "sem stock") */
-  stockStatus?: string | null;
-  /** Quantidade disponível, quando o stock é controlado */
-  stockQuantity?: number | null;
-  /** Se o produto controla stock */
-  trackStock?: boolean | null;
-  /** Limite a partir do qual se considera stock abundante */
-  highThreshold?: number;
+  /**
+   * Factos do produto: metadata (ou store_availability da lista), stock_status,
+   * track_stock, stock_quantity, stock_reserved. A disponibilidade é por produto
+   * (Em stock / Por encomenda / Indisponível) — ver src/lib/store/storeAvailability.ts.
+   */
+  product: AvailabilityFacts;
+  /** Predefinição da loja do produto (useStoreAvailabilityDefault); sem ela, só a definição do produto. */
+  storeDefault?: StoreAvailabilityDefault | undefined;
   /** Mostrar a legenda ao lado dos blocos */
-  showLabel?: boolean;
-  className?: string;
+  showLabel?: boolean | undefined;
+  className?: string | undefined;
 }
 
-const LABELS: Record<StockLevel, string> = {
-  high: "Em stock",
-  low: "Últimas unidades",
-  none: "Sob encomenda",
+const FILLED: Record<AvailabilityLevel, number> = {
+  in_stock: 3,
+  made_to_order: 3,
+  quick_delivery: 3,
+  low_stock: 2,
+  out_of_stock: 0,
+  unavailable: 0,
 };
 
-export function resolveStockLevel(
-  stockStatus?: string | null,
-  stockQuantity?: number | null,
-  trackStock?: boolean | null,
-  highThreshold = 5,
-): StockLevel {
-  if (stockStatus === "out_of_stock") return "none";
-  if (trackStock && stockQuantity != null) {
-    if (stockQuantity <= 0) return "none";
-    return stockQuantity >= highThreshold ? "high" : "low";
-  }
-  if (stockStatus === "in_stock") return "high";
-  if (stockStatus === "low_stock" || stockStatus === "backorder") return "low";
-  return "high";
-}
-
-export function StoreStockLevel({
-  stockStatus,
-  stockQuantity,
-  trackStock,
-  highThreshold = 5,
-  showLabel = true,
-  className,
-}: StoreStockLevelProps) {
-  const level = resolveStockLevel(stockStatus, stockQuantity, trackStock, highThreshold);
-  const filled = level === "high" ? 3 : level === "low" ? 2 : 0;
+export function StoreStockLevel({ product, storeDefault, showLabel = true, className }: StoreStockLevelProps) {
+  const display = storeAvailabilityDisplay(product, storeDefault);
+  const { level, label } = display;
+  const filled = FILLED[level];
+  const tone =
+    level === "in_stock" || level === "quick_delivery" ? "success" : level === "low_stock" ? "warning" : level === "made_to_order" ? "primary" : "muted";
 
   return (
     <div
       className={cn("flex items-center gap-2", className)}
       role="img"
-      aria-label={LABELS[level]}
-      title={LABELS[level]}
+      aria-label={label}
+      title={display.detail ?? label}
+      data-availability={level}
     >
       <div className="flex items-center gap-1" aria-hidden="true">
         {[0, 1, 2].map((i) => (
@@ -63,9 +51,11 @@ export function StoreStockLevel({
             className={cn(
               "h-3 w-4 rounded-[2px] border",
               i < filled
-                ? level === "high"
+                ? tone === "success"
                   ? "bg-success border-success"
-                  : "bg-warning border-warning"
+                  : tone === "warning"
+                    ? "bg-warning border-warning"
+                    : "bg-primary border-primary"
                 : "bg-muted border-border",
             )}
           />
@@ -75,14 +65,16 @@ export function StoreStockLevel({
         <span
           className={cn(
             "text-[11px] font-medium",
-            level === "high"
+            tone === "success"
               ? "text-success"
-              : level === "low"
+              : tone === "warning"
                 ? "text-warning"
-                : "text-muted-foreground",
+                : tone === "primary"
+                  ? "text-primary"
+                  : "text-muted-foreground",
           )}
         >
-          {LABELS[level]}
+          {label}
         </span>
       )}
     </div>

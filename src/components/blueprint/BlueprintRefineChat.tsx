@@ -27,7 +27,7 @@ interface RefineResponse {
   isComplete: boolean;
   question: BlueprintClarifyingQuestion | null;
   updatedBlueprint: CrmBlueprint;
-  reasoning?: string;
+  reasoning?: string | undefined;
 }
 
 interface BlueprintRefineChatProps {

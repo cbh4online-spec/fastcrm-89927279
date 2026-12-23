@@ -258,14 +258,14 @@ export function WidgetTestChat({ widgetId, config, onClose }: WidgetTestChatProp
               >
                 {message.role === "assistant" && (
                   <div 
-                    className="h-7 w-7 rounded-full flex-shrink-0 flex items-center justify-center"
+                    className="h-7 w-7 rounded-full shrink-0 flex items-center justify-center"
                     style={{ backgroundColor: config.primary_color }}
                   >
                     <MessageCircle className="h-3.5 w-3.5 text-white" />
                   </div>
                 )}
                 <div
-                  className={`rounded-lg p-3 max-w-[85%] shadow-sm ${
+                  className={`rounded-lg p-3 max-w-[85%] shadow-xs ${
                     message.role === "user" 
                       ? "rounded-tr-none" 
                       : "rounded-tl-none bg-white"
@@ -301,12 +301,12 @@ export function WidgetTestChat({ widgetId, config, onClose }: WidgetTestChatProp
             {isLoading && (
               <div className="flex gap-2">
                 <div 
-                  className="h-7 w-7 rounded-full flex-shrink-0 flex items-center justify-center"
+                  className="h-7 w-7 rounded-full shrink-0 flex items-center justify-center"
                   style={{ backgroundColor: config.primary_color }}
                 >
                   <MessageCircle className="h-3.5 w-3.5 text-white" />
                 </div>
-                <div className="rounded-lg rounded-tl-none p-3 bg-white shadow-sm">
+                <div className="rounded-lg rounded-tl-none p-3 bg-white shadow-xs">
                   <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
                 </div>
               </div>

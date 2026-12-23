@@ -41,8 +41,8 @@ interface DuplicateGroupCardProps {
 }
 
 function DuplicateGroupCard({ group, onMerge, onIgnore, onMarkNotDuplicate, onQuickMerge }: DuplicateGroupCardProps) {
-  const config = matchTypeConfig[group.match_type] || matchTypeConfig.probable;
-  const Icon = config.icon;
+  const config = matchTypeConfig[group.match_type] || matchTypeConfig["probable"];
+  const Icon = config!.icon;
   const isHighConfidence = group.confidence_score >= 90;
 
   return (
@@ -51,9 +51,9 @@ function DuplicateGroupCard({ group, onMerge, onIgnore, onMarkNotDuplicate, onQu
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge variant="outline" className={cn("text-xs border", config.color)}>
+            <Badge variant="outline" className={cn("text-xs border", config!.color)}>
               <Icon className="h-3 w-3 mr-1" />
-              {config.label}
+              {config!.label}
             </Badge>
             <span className={cn("text-sm font-bold", getConfidenceColor(group.confidence_score))}>
               {Math.round(group.confidence_score)}%
@@ -168,7 +168,7 @@ export function LeadDuplicateReviewPanel() {
 
   const handleQuickMerge = (group: DuplicateGroup) => {
     const master = group.items.find(i => i.is_master_candidate) || group.items[0];
-    const mergedIds = group.items.filter(i => i.lead_id !== master.lead_id).map(i => i.lead_id);
+    const mergedIds = group.items.filter(i => i.lead_id !== master!.lead_id).map(i => i.lead_id);
     // Open merge dialog with pre-selections
     setMergeGroup(group);
   };

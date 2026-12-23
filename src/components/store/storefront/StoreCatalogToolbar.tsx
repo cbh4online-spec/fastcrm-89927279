@@ -15,6 +15,7 @@ import {
   countActiveFilters,
   type StoreFilters,
 } from "@/components/store/StoreFilterSidebar";
+import type { AttributeFacet } from "@/lib/store/attributeFacets";
 
 export type CatalogViewMode = "grid" | "list";
 export type CatalogDensity = "comfortable" | "compact";
@@ -25,7 +26,13 @@ interface StoreCatalogToolbarProps {
   onFiltersChange: (filters: StoreFilters) => void;
   categories: any[];
   brandFacets: { value: string; count: number }[];
+  attributeFacets?: AttributeFacet[] | undefined;
+  attributeHint?: string | null | undefined;
+  attributeFacetsLoading?: boolean | undefined;
   maxProductPrice: number;
+  /** Painel completo de filtros (folha), também aberto por «Mais filtros». */
+  filtersOpen: boolean;
+  onFiltersOpenChange: (open: boolean) => void;
   viewMode: CatalogViewMode;
   onViewModeChange: (mode: CatalogViewMode) => void;
   density: CatalogDensity;
@@ -49,7 +56,12 @@ export function StoreCatalogToolbar({
   onFiltersChange,
   categories,
   brandFacets,
+  attributeFacets,
+  attributeHint,
+  attributeFacetsLoading,
   maxProductPrice,
+  filtersOpen,
+  onFiltersOpenChange,
   viewMode,
   onViewModeChange,
   density,
@@ -61,7 +73,7 @@ export function StoreCatalogToolbar({
     <div className="flex flex-col gap-2 border-b pb-3 mb-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center justify-between gap-2 min-w-0 sm:justify-start">
         {/* Filtros — mobile */}
-        <Sheet>
+        <Sheet open={filtersOpen} onOpenChange={onFiltersOpenChange}>
           <SheetTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1.5 lg:hidden" aria-label="Abrir filtros">
               <SlidersHorizontal className="h-4 w-4" />
@@ -87,6 +99,9 @@ export function StoreCatalogToolbar({
                 onFiltersChange={onFiltersChange}
                 maxProductPrice={maxProductPrice}
                 brandFacets={brandFacets}
+                attributeFacets={attributeFacets}
+                attributeHint={attributeHint}
+                attributeFacetsLoading={attributeFacetsLoading}
               />
             </div>
           </SheetContent>

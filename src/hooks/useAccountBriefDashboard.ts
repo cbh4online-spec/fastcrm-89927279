@@ -19,7 +19,7 @@ export function useAccountBriefDashboard() {
         .order("total_score", { ascending: false });
 
       const all = accounts || [];
-      const topScored = all.filter(a => a.total_score > 0).slice(0, 5);
+      const topScored = all.filter(a => a.total_score! > 0).slice(0, 5);
       const recent = [...all].sort((a, b) => 
         (b.last_analysis_at || "").localeCompare(a.last_analysis_at || "")
       ).slice(0, 5);
@@ -30,7 +30,7 @@ export function useAccountBriefDashboard() {
         topScored,
         recent,
         favorites,
-        highScoreCount: all.filter(a => a.total_score >= 60).length,
+        highScoreCount: all.filter(a => a.total_score! >= 60).length,
         accounts: all,
       };
     },

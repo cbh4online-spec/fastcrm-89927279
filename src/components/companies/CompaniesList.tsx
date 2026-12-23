@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useCompanies, Company } from "@/hooks/useCompanies";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -201,8 +201,8 @@ export function CompaniesList() {
                   </TableCell>
                   <TableCell className="text-center">
                     {financing[company.id]?.rating ? (
-                      <Badge variant={ratingVariant(financing[company.id].rating)}>
-                        {financing[company.id].rating}
+                      <Badge variant={ratingVariant(financing[company.id]!.rating)}>
+                        {financing[company.id]!.rating}
                       </Badge>
                     ) : (
                       <span className="text-muted-foreground">—</span>

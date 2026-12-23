@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
@@ -93,7 +93,7 @@ export default function BuilderHubPage() {
               Cria sites, landings, funis, formulários e newsletters num só sítio.
             </p>
           </div>
-          <Button onClick={() => setCreateOpen(true)} size="lg" className="shadow-sm">
+          <Button onClick={() => setCreateOpen(true)} size="lg" className="shadow-xs">
             <Plus className="h-4 w-4 mr-2" /> Novo asset
           </Button>
         </div>

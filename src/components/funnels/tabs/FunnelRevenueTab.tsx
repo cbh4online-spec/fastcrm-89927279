@@ -34,9 +34,9 @@ export function FunnelRevenueTab({ funnelId }: Props) {
   const statsByStep: Record<string, Record<string, number>> = {};
   for (const stat of rawStats) {
     if (!statsByStep[stat.step_id]) statsByStep[stat.step_id] = {};
-    statsByStep[stat.step_id][stat.event_type] = (statsByStep[stat.step_id][stat.event_type] || 0) + (stat.count || 0);
+    statsByStep[stat.step_id]![stat.event_type] = (statsByStep[stat.step_id]![stat.event_type] || 0) + (stat.count || 0);
     if (stat.event_type === "sale") {
-      statsByStep[stat.step_id]["sale_amount"] = (statsByStep[stat.step_id]["sale_amount"] || 0) + Number(stat.amount || 0);
+      statsByStep[stat.step_id]!["sale_amount"] = (statsByStep[stat.step_id]!["sale_amount"] || 0) + Number(stat.amount || 0);
     }
   }
 

@@ -20,7 +20,7 @@ if (!enrollShape || !stopShape || !openShape) throw new Error("Ferramenta sem es
 const enrollSchema = z.object(enrollShape);
 const stopSchema = z.object(stopShape);
 const openSchema = z.object(openShape);
-type Reply = { data: unknown; error: unknown; count?: number };
+type Reply = { data: unknown; error: unknown; count?: number | undefined };
 function fakeClient(replies: Reply[] = []) {
   const calls: Array<{ table: string; operation: string; args: unknown[] }> = [];
   const from = vi.fn((table: string) => {
@@ -29,7 +29,7 @@ function fakeClient(replies: Reply[] = []) {
     for (const operation of ["select", "eq", "not", "is", "in", "or", "order", "limit", "range", "update", "insert", "maybeSingle"]) {
       builder[operation] = (...args: unknown[]) => { calls.push({ table, operation, args }); return builder; };
     }
-    builder.then = (resolve: (value: Reply) => unknown) => Promise.resolve(response).then(resolve);
+    builder["then"] = (resolve: (value: Reply) => unknown) => Promise.resolve(response).then(resolve);
     return builder;
   });
   const rpc = vi.fn().mockResolvedValue({ data: null, error: null });
@@ -76,11 +76,11 @@ describe("chamadas de ferramentas de sequências", () => {
   });
   it("último passo ou sequência parada devolve next_task null", async () => {
     fakeClient([{ data: { id: ID, title: "Fim", status: "done" }, error: null }, { data: null, error: null }]);
-    expect((await complete.handler({ workspace_id: WS, task_id: ID }, ctx)).structuredContent?.next_task).toBeNull();
+    expect((await complete.handler({ workspace_id: WS, task_id: ID }, ctx)).structuredContent?.["next_task"]).toBeNull();
   });
   it("uma conclusão concorrente é relida sem criar tarefas", async () => {
     const db = fakeClient([{ data: { id: ID, title: "Passo", status: "pending" }, error: null }, { data: null, error: null }, { data: { id: ID, title: "Passo", status: "done" }, error: null }, { data: null, error: null }]);
-    expect((await complete.handler({ workspace_id: WS, task_id: ID }, ctx)).structuredContent?.already_done).toBe(true);
+    expect((await complete.handler({ workspace_id: WS, task_id: ID }, ctx)).structuredContent?.["already_done"]).toBe(true);
     expect(db.calls.some((call) => call.operation === "insert")).toBe(false);
   });
   it("tarefa invisível é rejeitada e auditada como falha", async () => {
@@ -94,8 +94,8 @@ describe("chamadas de ferramentas de sequências", () => {
     const db = fakeClient();
     db.rpc.mockResolvedValueOnce({ data: 2, error: null }).mockResolvedValueOnce({ data: 0, error: null });
     const args = stopSchema.parse({ workspace_id: WS, related_type: "contact", related_id: ID });
-    expect((await stop.handler({ workspace_id: WS, related_type: "contact", related_id: ID, sequence_id: args.sequence_id }, ctx)).structuredContent?.stopped_tasks).toBe(2);
-    expect((await stop.handler({ workspace_id: WS, related_type: "contact", related_id: ID, sequence_id: args.sequence_id }, ctx)).structuredContent?.stopped_tasks).toBe(0);
+    expect((await stop.handler({ workspace_id: WS, related_type: "contact", related_id: ID, sequence_id: args.sequence_id }, ctx)).structuredContent?.["stopped_tasks"]).toBe(2);
+    expect((await stop.handler({ workspace_id: WS, related_type: "contact", related_id: ID, sequence_id: args.sequence_id }, ctx)).structuredContent?.["stopped_tasks"]).toBe(0);
     expect(db.rpc).toHaveBeenCalledWith("task_sequence_stop", { p_workspace_id: WS, p_related_type: "contact", p_related_id: ID, p_sequence_id: null });
     expect(db.from).not.toHaveBeenCalled();
   });
@@ -107,7 +107,7 @@ describe("chamadas de ferramentas de sequências", () => {
   it("lista sequências ativas e passos com uma consulta em lote", async () => {
     const db = fakeClient([{ data: [{ id: ID, name: "Cadência", description: null }], error: null }, { data: [{ id: OTHER, sequence_id: ID, position: 1, title_template: "Passo", channel: "call", delay_days: 0, due_time: "18:00", priority: "medium" }], error: null }]);
     const response = await list.handler({ workspace_id: WS }, ctx);
-    expect(response.structuredContent?.count).toBe(1);
+    expect(response.structuredContent?.["count"]).toBe(1);
     expect(db.from).toHaveBeenCalledTimes(2);
     expect(db.calls).toContainEqual({ table: "task_sequences", operation: "eq", args: ["is_active", true] });
     expect(db.calls).toContainEqual({ table: "task_sequences", operation: "is", args: ["archived_at", null] });

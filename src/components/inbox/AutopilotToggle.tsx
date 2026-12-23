@@ -21,11 +21,11 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Bot, Loader2, Settings2, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 interface AutopilotToggleProps {
-  variant?: "button" | "badge";
-  showSettings?: boolean;
+  variant?: "button" | "badge" | undefined;
+  showSettings?: boolean | undefined;
 }
 
 export function AutopilotToggle({ variant = "button", showSettings = true }: AutopilotToggleProps) {

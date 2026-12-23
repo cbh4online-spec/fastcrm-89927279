@@ -21,10 +21,10 @@ export function DomainVerificationCard({ domain, onDelete }: Props) {
     error: { icon: AlertCircle, color: "text-destructive", label: "Erro", bg: "bg-destructive/10" },
   };
 
-  const verifyStatus = statusConfig[domain.verification_status] || statusConfig.pending;
-  const sslStatus = statusConfig[domain.ssl_status] || statusConfig.pending;
-  const VerifyIcon = verifyStatus.icon;
-  const SslIcon = sslStatus.icon;
+  const verifyStatus = statusConfig[domain.verification_status] || statusConfig["pending"];
+  const sslStatus = statusConfig[domain.ssl_status] || statusConfig["pending"];
+  const VerifyIcon = verifyStatus!.icon;
+  const SslIcon = sslStatus!.icon;
 
   const copyDomain = () => {
     navigator.clipboard.writeText(domain.domain);
@@ -36,8 +36,8 @@ export function DomainVerificationCard({ domain, onDelete }: Props) {
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-lg ${verifyStatus.bg} flex items-center justify-center`}>
-              <Globe className={`h-5 w-5 ${verifyStatus.color}`} />
+            <div className={`w-10 h-10 rounded-lg ${verifyStatus!.bg} flex items-center justify-center`}>
+              <Globe className={`h-5 w-5 ${verifyStatus!.color}`} />
             </div>
             <div>
               <CardTitle className="text-base flex items-center gap-2">
@@ -62,12 +62,12 @@ export function DomainVerificationCard({ domain, onDelete }: Props) {
         {/* Status badges */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <VerifyIcon className={`h-3.5 w-3.5 ${verifyStatus.color}`} />
-            <span className="text-xs">DNS: {verifyStatus.label}</span>
+            <VerifyIcon className={`h-3.5 w-3.5 ${verifyStatus!.color}`} />
+            <span className="text-xs">DNS: {verifyStatus!.label}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <SslIcon className={`h-3.5 w-3.5 ${sslStatus.color}`} />
-            <span className="text-xs">SSL: {sslStatus.label}</span>
+            <SslIcon className={`h-3.5 w-3.5 ${sslStatus!.color}`} />
+            <span className="text-xs">SSL: {sslStatus!.label}</span>
           </div>
         </div>
 
@@ -75,7 +75,7 @@ export function DomainVerificationCard({ domain, onDelete }: Props) {
         {domain.verification_status === "pending" && (
           <div className="bg-muted/30 rounded-lg p-3 space-y-2">
             <p className="text-xs font-medium">Configuração DNS necessária:</p>
-            <div className="bg-background rounded p-2 font-mono text-[10px] space-y-0.5">
+            <div className="bg-background rounded-xs p-2 font-mono text-[10px] space-y-0.5">
               <p>A {domain.subdomain || "@"} → 185.158.133.1</p>
               <p>TXT _fastcrm → fastcrm_verify=...</p>
             </div>

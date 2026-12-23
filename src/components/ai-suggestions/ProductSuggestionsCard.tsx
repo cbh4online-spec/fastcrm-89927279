@@ -24,9 +24,9 @@ import {
 
 interface ProductSuggestionsCardProps {
   context: EntityContext;
-  onAddToOpportunity?: (productId: string) => void;
-  compact?: boolean;
-  className?: string;
+  onAddToOpportunity?: ((productId: string) => void) | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function ProductSuggestionsCard({
@@ -195,7 +195,7 @@ export function ProductSuggestionsCard({
 
                           {/* Suggested Approach */}
                           {suggestion.suggestedApproach && (
-                            <div className="bg-muted/50 rounded p-2 mt-2">
+                            <div className="bg-muted/50 rounded-xs p-2 mt-2">
                               <div className="flex items-start gap-1.5">
                                 <Target className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
                                 <p className="text-xs text-muted-foreground">

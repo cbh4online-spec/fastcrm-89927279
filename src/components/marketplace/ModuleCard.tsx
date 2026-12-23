@@ -11,10 +11,10 @@ import type { ExtensionManifest } from "@/types/extensionManifest";
 interface ModuleCardProps {
   module: MarketplaceModule;
   onViewDetails: (module: MarketplaceModule) => void;
-  isInstalled?: boolean;
-  manifest?: ExtensionManifest | null;
-  onToggle?: (module: MarketplaceModule) => void;
-  isToggling?: boolean;
+  isInstalled?: boolean | undefined;
+  manifest?: ExtensionManifest | null | undefined;
+  onToggle?: ((module: MarketplaceModule) => void) | undefined;
+  isToggling?: boolean | undefined;
 }
 
 export function ModuleCard({ module, onViewDetails, isInstalled = false, manifest, onToggle, isToggling }: ModuleCardProps) {
@@ -92,14 +92,14 @@ export function ModuleCard({ module, onViewDetails, isInstalled = false, manifes
           {manifestBullets.length > 0 ? (
             manifestBullets.slice(0, 3).map((bullet, idx) => (
               <div key={idx} className="flex items-center gap-2 text-xs">
-                <Box className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                <Box className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span className="text-muted-foreground">{bullet}</span>
               </div>
             ))
           ) : (
             module.expected_results.slice(0, 2).map((result, idx) => (
               <div key={idx} className="flex items-center gap-2 text-xs">
-                <Check className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" />
+                <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="text-muted-foreground truncate">{result}</span>
               </div>
             ))

@@ -55,7 +55,7 @@ function KanbanColumn({
 
   return (
     <div
-      className="flex-shrink-0 w-80 flex flex-col rounded-lg bg-muted/30 border border-border"
+      className="shrink-0 w-80 flex flex-col rounded-lg bg-muted/30 border border-border"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
@@ -99,7 +99,7 @@ function KanbanColumn({
             >
               <CardContent className="p-3">
                 <div className="flex items-start gap-2">
-                  <GripVertical className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                  <GripVertical className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
                     <h4 className="font-medium text-foreground truncate">
                       {opp.title}
@@ -219,7 +219,7 @@ export function OpportunitiesBoard() {
     });
     filteredOpportunities.forEach((opp) => {
       if (map[opp.stage_id]) {
-        map[opp.stage_id].push(opp);
+        map[opp.stage_id]!.push(opp);
       }
     });
     return map;
@@ -317,8 +317,8 @@ export function OpportunitiesBoard() {
         {isLoading ? (
           <div className="flex gap-4 mt-4">
             {[1, 2, 3, 4].map(i => (
-              <div key={i} className="flex-shrink-0 w-80 rounded-lg border bg-muted/30 p-3 space-y-3">
-                <div className="h-6 w-24 bg-muted animate-pulse rounded" />
+              <div key={i} className="shrink-0 w-80 rounded-lg border bg-muted/30 p-3 space-y-3">
+                <div className="h-6 w-24 bg-muted animate-pulse rounded-xs" />
                 <div className="h-20 w-full bg-muted animate-pulse rounded-lg" />
                 <div className="h-20 w-full bg-muted animate-pulse rounded-lg" />
               </div>

@@ -166,7 +166,7 @@ export function useB2BEmailTemplates(workspaceId: string | undefined) {
 
   const upsertMutation = useMutation({
     mutationFn: async (template: {
-      id?: string;
+      id?: string | undefined;
       workspace_id: string;
       template_type: string;
       subject_template: string;

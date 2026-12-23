@@ -14,8 +14,8 @@ export interface BillingPlan {
   monthly_price: number | null;
   annual_price: number | null;
   /** Preço por utilizador (EUR): por mês na faturação mensal, total do ano na anual */
-  seat_price_monthly?: number | null;
-  seat_price_annual?: number | null;
+  seat_price_monthly?: number | null | undefined;
+  seat_price_annual?: number | null | undefined;
   currency: string;
   billing_interval: string;
   is_public: boolean;
@@ -60,7 +60,7 @@ export interface WorkspaceAddon {
   status: string;
   started_at: string | null;
   ended_at: string | null;
-  addon?: BillingAddon;
+  addon?: BillingAddon | undefined;
 }
 
 export interface BillingChangeRequest {
@@ -145,15 +145,15 @@ export interface WorkspaceSubscription {
   current_period_end: string | null;
   cancel_at_period_end: boolean | null;
   trial_ends_at: string | null;
-  stripe_customer_id?: string | null;
-  stripe_subscription_id?: string | null;
-  stripe_price_id?: string | null;
-  stripe_latest_invoice_id?: string | null;
-  stripe_payment_status?: string | null;
-  last_payment_at?: string | null;
-  last_payment_amount?: number | null;
-  last_payment_failure_at?: string | null;
-  last_payment_failure_reason?: string | null;
+  stripe_customer_id?: string | null | undefined;
+  stripe_subscription_id?: string | null | undefined;
+  stripe_price_id?: string | null | undefined;
+  stripe_latest_invoice_id?: string | null | undefined;
+  stripe_payment_status?: string | null | undefined;
+  last_payment_at?: string | null | undefined;
+  last_payment_amount?: number | null | undefined;
+  last_payment_failure_at?: string | null | undefined;
+  last_payment_failure_reason?: string | null | undefined;
 }
 
 export function useWorkspaceSubscription() {
@@ -217,12 +217,12 @@ export function useCreateChangeRequest() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (input: {
-      requested_plan_id?: string;
-      requested_addon_id?: string;
+      requested_plan_id?: string | undefined;
+      requested_addon_id?: string | undefined;
       request_type: BillingChangeRequest["request_type"];
-      notes?: string;
-      contact_info?: Record<string, any>;
-      current_plan_id?: string | null;
+      notes?: string | undefined;
+      contact_info?: Record<string, any> | undefined;
+      current_plan_id?: string | null | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Workspace não selecionado");
       const { data: { user } } = await supabase.auth.getUser();

@@ -31,7 +31,7 @@ import {
 import { SmartForm, FormSubmission } from '@/types/smartForm';
 import { format } from 'date-fns';
 import { pt } from 'date-fns/locale';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 
 interface FormSubmissionsPanelProps {
   form: SmartForm;
@@ -166,7 +166,7 @@ export function FormSubmissionsPanel({ form, onBack }: FormSubmissionsPanelProps
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-medium">
-                            {String(rawData.name || rawData.nome || rawData.email || 'Submissão')}
+                            {String(rawData["name"] || rawData["nome"] || rawData["email"] || 'Submissão')}
                           </span>
                           <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs ${tempConfig.bg}`}>
                             <TempIcon className={`h-3 w-3 ${tempConfig.color}`} />
@@ -249,7 +249,7 @@ export function FormSubmissionsPanel({ form, onBack }: FormSubmissionsPanelProps
                 <Card className="bg-primary/5 border-primary/20">
                   <CardContent className="pt-4">
                     <div className="flex items-start gap-2">
-                      <Sparkles className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                      <Sparkles className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                       <div>
                         <p className="font-medium">{selectedSubmission.ai_summary}</p>
                         {selectedSubmission.ai_next_action && (

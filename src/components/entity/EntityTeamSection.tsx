@@ -27,7 +27,7 @@ interface TeamNote {
   profile?: {
     full_name: string | null;
     avatar_url: string | null;
-  } | null;
+  } | null | undefined;
 }
 
 function useTeamNotes(entityType: string, entityId: string) {

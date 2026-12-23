@@ -145,7 +145,7 @@ export default function PlanManagementPage() {
                     <CardTitle className="text-base">{p.name}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <pre className="text-xs bg-muted p-2 rounded overflow-auto">
+                    <pre className="text-xs bg-muted p-2 rounded-xs overflow-auto">
                       {JSON.stringify(p.limits ?? {}, null, 2)}
                     </pre>
                   </CardContent>

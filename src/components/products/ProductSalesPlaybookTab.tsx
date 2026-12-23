@@ -32,7 +32,7 @@ interface SalesPlaybook {
   script: string;
   objections: ObjectionItem[];
   warranty: string;
-  updated_at?: string;
+  updated_at?: string | undefined;
 }
 
 const objectionSchema = z.object({
@@ -241,7 +241,7 @@ export function ProductSalesPlaybookTab({ product }: Props) {
   return (
     <div className="space-y-4">
       {/* Sticky save bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 sticky top-0 z-10 bg-background/95 backdrop-blur py-2 -mx-1 px-1 border-b">
+      <div className="flex flex-wrap items-center justify-between gap-2 sticky top-0 z-10 bg-background/95 backdrop-blur-sm py-2 -mx-1 px-1 border-b">
         <div className="flex items-center gap-3">
           <ToggleGroup
             type="single"
@@ -328,7 +328,7 @@ export function ProductSalesPlaybookTab({ product }: Props) {
         <>
       {isUsingTemplate && (
         <div className="flex items-start gap-2 rounded-md border border-dashed bg-muted/40 p-3 text-sm">
-          <Info className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0" />
+          <Info className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
           <div className="space-y-1">
             <div className="font-medium">A usar o template padrão</div>
             <div className="text-muted-foreground">
@@ -415,7 +415,7 @@ export function ProductSalesPlaybookTab({ product }: Props) {
         </CardHeader>
         <CardContent className="space-y-3">
           {totalObjs === 0 ? (
-            <div className="text-sm text-muted-foreground text-center py-6 border border-dashed rounded">
+            <div className="text-sm text-muted-foreground text-center py-6 border border-dashed rounded-xs">
               Nenhuma objeção registada. Clica em "Adicionar" para criar a primeira.
             </div>
           ) : (
@@ -514,13 +514,13 @@ function SortableObjectionRow({
     <div
       ref={setNodeRef}
       style={style}
-      className="grid grid-cols-[auto_1fr_1.5fr_auto] gap-2 items-start p-3 rounded border bg-muted/30"
+      className="grid grid-cols-[auto_1fr_1.5fr_auto] gap-2 items-start p-3 rounded-xs border bg-muted/30"
     >
       <button
         type="button"
         {...attributes}
         {...listeners}
-        className="mt-5 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground rounded p-1 -ml-1 touch-none"
+        className="mt-5 cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground rounded-xs p-1 -ml-1 touch-none"
         aria-label={`Arrastar objeção ${index + 1}`}
         title="Arrastar para reordenar"
       >

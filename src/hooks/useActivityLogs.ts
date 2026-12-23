@@ -14,17 +14,17 @@ export interface ActivityLog {
   changed_fields: string[] | null;
   module: string | null;
   created_at: string;
-  profile?: { full_name: string | null; email: string | null } | null;
+  profile?: { full_name: string | null; email: string | null } | null | undefined;
 }
 
 export interface ActivityLogFilters {
-  module?: string;
-  action?: string;
-  userId?: string;
-  tableName?: string;
-  dateFrom?: string;
-  dateTo?: string;
-  search?: string;
+  module?: string | undefined;
+  action?: string | undefined;
+  userId?: string | undefined;
+  tableName?: string | undefined;
+  dateFrom?: string | undefined;
+  dateTo?: string | undefined;
+  search?: string | undefined;
 }
 
 const PAGE_SIZE = 50;

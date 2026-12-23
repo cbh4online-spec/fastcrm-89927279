@@ -57,7 +57,7 @@ export function useAccountBriefDedupe() {
 
   const createAlias = useMutation({
     mutationFn: async ({ accountId, domain, aliasType = "redirect" }: {
-      accountId: string; domain: string; aliasType?: string;
+      accountId: string; domain: string; aliasType?: string | undefined;
     }) => {
       if (!workspaceId) throw new Error("No workspace");
       const normalized = domain.replace(/^(https?:\/\/)?(www\.)?/, "").replace(/\/+$/, "").toLowerCase();

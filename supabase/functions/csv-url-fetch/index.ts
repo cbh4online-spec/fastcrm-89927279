@@ -1,4 +1,5 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts'
+import Papa from 'npm:papaparse@5.5.3'
 import { requireAuth, securityLog, getClientIP } from "../_shared/security.ts";
 
 const corsHeaders = {
@@ -47,19 +48,10 @@ serve(async (req) => {
       text = new TextDecoder('utf-8').decode(bytes)
     }
 
-    // Split lines
-    const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0)
-    if (lines.length === 0) {
-      return new Response(
-        JSON.stringify({ success: true, headers: [], rows: [], total_rows: 0 }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
-    }
-
     // Auto-detect delimiter if not provided
     let delim = delimiter
     if (!delim) {
-      const firstLine = lines[0]
+      const firstLine = text.split(/[\r\n]/, 1)[0]
       const counts: Record<string, number> = { ';': 0, ',': 0, '\t': 0, '|': 0 }
       for (const ch of firstLine) {
         if (ch in counts) counts[ch]++
@@ -72,20 +64,22 @@ serve(async (req) => {
       delim = max > 0 ? best : ';'
     }
 
-    // Parse headers
-    const headers = lines[0]
-      .split(delim)
-      .map(h => h.trim().replace(/^["']|["']$/g, ''))
-
-    // Parse data rows (up to maxRows)
-    const dataLines = lines.slice(1, 1 + maxRows)
+    // Parse quoted fields before limiting rows. JSON arrays contain CSV delimiters.
+    const headers: string[] = []
     const rows: string[][] = []
-    for (const line of dataLines) {
-      const cells = line.split(delim).map(c => c.trim().replace(/^["']|["']$/g, ''))
-      rows.push(cells)
-    }
-
-    const totalRows = lines.length - 1
+    let totalRows = 0
+    Papa.parse(text, {
+      delimiter: delim,
+      skipEmptyLines: 'greedy',
+      transform: (value: string) => value.trim(),
+      step: ({ data }: { data: string[] }) => {
+        if (!headers.length) {
+          headers.push(...data)
+          return
+        }
+        if (totalRows++ < maxRows) rows.push(data)
+      },
+    })
 
     return new Response(
       JSON.stringify({

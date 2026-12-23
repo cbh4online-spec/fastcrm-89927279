@@ -8,9 +8,9 @@ import { TrendingUp, TrendingDown, Minus, Info } from 'lucide-react';
 
 interface ScoreTemperatureDisplayProps {
   score: EntityScore | null;
-  isLoading?: boolean;
-  compact?: boolean;
-  showFactors?: boolean;
+  isLoading?: boolean | undefined;
+  compact?: boolean | undefined;
+  showFactors?: boolean | undefined;
 }
 
 export function ScoreTemperatureDisplay({
@@ -24,9 +24,9 @@ export function ScoreTemperatureDisplay({
       <Card>
         <CardContent className={cn("p-4", compact && "p-3")}>
           <div className="animate-pulse space-y-3">
-            <div className="h-4 bg-muted rounded w-1/2" />
-            <div className="h-2 bg-muted rounded" />
-            <div className="h-3 bg-muted rounded w-1/3" />
+            <div className="h-4 bg-muted rounded-xs w-1/2" />
+            <div className="h-2 bg-muted rounded-xs" />
+            <div className="h-3 bg-muted rounded-xs w-1/3" />
           </div>
         </CardContent>
       </Card>
@@ -135,7 +135,7 @@ function FactorRow({ factor }: { factor: ScoreFactor }) {
       <Tooltip>
         <TooltipTrigger asChild>
           <div className="flex items-center gap-2 text-xs cursor-help">
-            <config.Icon className={cn("h-3 w-3 flex-shrink-0", config.color)} />
+            <config.Icon className={cn("h-3 w-3 shrink-0", config.color)} />
             <span className="truncate">{factor.name}</span>
             <span className={cn(
               "ml-auto tabular-nums font-medium",

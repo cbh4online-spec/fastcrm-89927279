@@ -114,9 +114,9 @@ export function StatsAttentionTab({ sections, events }: Props) {
                           <span className="text-xs text-muted-foreground w-28 truncate shrink-0">
                             {d.section}
                           </span>
-                          <div className="flex-1 h-8 relative rounded overflow-hidden bg-muted/20">
+                          <div className="flex-1 h-8 relative rounded-xs overflow-hidden bg-muted/20">
                             <div
-                              className="absolute inset-y-0 left-0 rounded transition-all"
+                              className="absolute inset-y-0 left-0 rounded-xs transition-all"
                               style={{
                                 width: `${Math.max(5, intensity * 100)}%`,
                                 backgroundColor: color,
@@ -189,7 +189,7 @@ export function StatsAttentionTab({ sections, events }: Props) {
                       </span>
                       <div className="flex-1 relative">
                         <div
-                          className="h-6 rounded transition-all flex items-center justify-end pr-2"
+                          className="h-6 rounded-xs transition-all flex items-center justify-end pr-2"
                           style={{
                             width: `${width}%`,
                             backgroundColor: isLast

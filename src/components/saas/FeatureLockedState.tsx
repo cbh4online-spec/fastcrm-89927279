@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
 
 interface FeatureLockedStateProps {
   featureKey: string;
-  className?: string;
-  compact?: boolean;
-  children?: React.ReactNode;
+  className?: string | undefined;
+  compact?: boolean | undefined;
+  children?: React.ReactNode | undefined;
 }
 
 // Microcopy orientado a valor - nunca usar "erro" ou "não permitido"
@@ -68,7 +68,7 @@ export function FeatureLockedState({
         <Button 
           size="sm" 
           onClick={handleUpgrade} 
-          className="flex-shrink-0 gap-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
+          className="shrink-0 gap-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600"
         >
           <Crown className="w-3 h-3" />
           Ver planos
@@ -121,7 +121,7 @@ export function FeatureLockedState({
               <ul className="space-y-2">
                 {requiredPlanInfo.features.slice(0, 4).map((feat, i) => (
                   <li key={i} className="flex items-center gap-2.5">
-                    <div className="w-5 h-5 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
                       <Check className="w-3 h-3 text-emerald-600" />
                     </div>
                     <span className="text-sm">{feat}</span>

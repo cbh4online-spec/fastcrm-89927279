@@ -6,7 +6,7 @@ import type { ClientUser } from "@/types/client-user";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
 
 interface UseClientAuthConfig {
-  workspaceId?: string;
+  workspaceId?: string | undefined;
 }
 
 interface UseClientAuthReturn {

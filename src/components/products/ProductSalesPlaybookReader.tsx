@@ -17,7 +17,7 @@ interface Props {
     script: string;
     objections: ObjectionItem[];
     warranty: string;
-    updated_at?: string;
+    updated_at?: string | undefined;
   };
 }
 
@@ -64,7 +64,7 @@ export function ProductSalesPlaybookReader({ productName, data }: Props) {
     return lines.join("\n");
   };
 
-  const CopyButton = ({ k, text, label = "Copiar" }: { k: string; text: string; label?: string }) => {
+  const CopyButton = ({ k, text, label = "Copiar" }: { k: string; text: string; label?: string | undefined }) => {
     const isCopied = copiedKey === k;
     const isEmpty = !text || text.trim() === "";
     return (
@@ -93,7 +93,7 @@ export function ProductSalesPlaybookReader({ productName, data }: Props) {
   return (
     <div className="space-y-4">
       {/* Top action: copy everything */}
-      <div className="flex flex-wrap items-center justify-between gap-2 sticky top-0 z-10 bg-background/95 backdrop-blur py-2 -mx-1 px-1 border-b">
+      <div className="flex flex-wrap items-center justify-between gap-2 sticky top-0 z-10 bg-background/95 backdrop-blur-sm py-2 -mx-1 px-1 border-b">
         <div className="text-sm text-muted-foreground">
           Modo leitura — clica em <span className="font-medium">Copiar</span> para usar em chats, propostas ou treino.
         </div>

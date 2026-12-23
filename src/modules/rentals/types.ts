@@ -24,9 +24,9 @@ export interface RentalContract {
   created_at: string;
   updated_at: string;
   // joined
-  end_client?: { id: string; name: string; tax_id: string | null } | null;
-  financier?: { id: string; name: string; tax_id: string | null } | null;
-  items?: RentalContractItem[];
+  end_client?: { id: string; name: string; tax_id: string | null } | null | undefined;
+  financier?: { id: string; name: string; tax_id: string | null } | null | undefined;
+  items?: RentalContractItem[] | undefined;
 }
 
 export interface RentalContractItem {
@@ -38,8 +38,8 @@ export interface RentalContractItem {
   unit_price: number;
   total: number;
   position: number;
-  serial_numbers?: string[]; // virtual, derived from equipment_units
-  product?: { id: string; name: string; sku: string | null } | null;
+  serial_numbers?: string[] | undefined; // virtual, derived from equipment_units
+  product?: { id: string; name: string; sku: string | null } | null | undefined;
 }
 
 export interface EquipmentUnit {
@@ -57,9 +57,9 @@ export interface EquipmentUnit {
   notes: string | null;
   created_at: string;
   updated_at: string;
-  product?: { id: string; name: string; sku: string | null } | null;
-  current_contract?: { id: string; contract_number: string } | null;
-  current_client?: { id: string; name: string } | null;
+  product?: { id: string; name: string; sku: string | null } | null | undefined;
+  current_contract?: { id: string; contract_number: string } | null | undefined;
+  current_client?: { id: string; name: string } | null | undefined;
 }
 
 export interface EquipmentHistoryEvent {
@@ -85,27 +85,27 @@ export interface NewRentalLineInput {
   description: string;
   quantity: number;
   unit_price: number;
-  cost_price?: number;
+  cost_price?: number | undefined;
   serial_numbers: string[];
-  track_serials?: boolean;
+  track_serials?: boolean | undefined;
 }
 
 export type BillingFrequency = "monthly" | "quarterly";
 
 export interface CreateRentalContractInput {
   end_client_company_id: string;
-  end_client_contact_id?: string | null;
+  end_client_contact_id?: string | null | undefined;
   financier_company_id: string;
   start_date: string;
   duration_months: number;
   monthly_amount: number;
-  financier_commission?: number;
-  notes?: string;
+  financier_commission?: number | undefined;
+  notes?: string | undefined;
   items: NewRentalLineInput[];
   emit_financier_invoice: boolean;
   emit_client_note: boolean;
   /** Referência manual do contrato. Se vazio, é gerada automaticamente. */
-  contract_number_override?: string;
+  contract_number_override?: string | undefined;
   /** Periodicidade da renda (default: monthly). */
-  billing_frequency?: BillingFrequency;
+  billing_frequency?: BillingFrequency | undefined;
 }

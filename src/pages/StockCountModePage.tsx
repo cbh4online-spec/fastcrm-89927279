@@ -1,7 +1,7 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -50,7 +50,7 @@ export default function StockCountModePage() {
 
   // Seleciona automaticamente o primeiro por contar quando não há nada ativo
   useEffect(() => {
-    if (!activeId && pendingItems.length > 0 && !search) setActiveId(pendingItems[0].id);
+    if (!activeId && pendingItems.length > 0 && !search) setActiveId(pendingItems[0]!.id);
   }, [activeId, pendingItems, search]);
 
   useEffect(() => {
@@ -211,7 +211,7 @@ export default function StockCountModePage() {
                 <p className="text-lg font-semibold leading-snug">{active.product_name}</p>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   {active.sku && (
-                    <code className="font-mono text-xs bg-muted rounded px-2 py-1">{active.sku}</code>
+                    <code className="font-mono text-xs bg-muted rounded-xs px-2 py-1">{active.sku}</code>
                   )}
                   {!count?.blind_count && (
                     <span className="text-xs text-muted-foreground">Sistema: {active.expected_qty}</span>

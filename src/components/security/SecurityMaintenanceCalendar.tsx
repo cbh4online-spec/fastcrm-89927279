@@ -24,11 +24,11 @@ interface Visit {
   id: string;
   scheduled_at: string;
   visit_status: string;
-  notes?: string;
+  notes?: string | undefined;
   security_systems?: {
-    system_type?: string;
-    security_installation_sites?: { site_name?: string };
-  };
+    system_type?: string | undefined;
+    security_installation_sites?: { site_name?: string | undefined } | undefined;
+  } | undefined;
 }
 
 interface Props {
@@ -147,11 +147,11 @@ export function SecurityMaintenanceCalendar({ visits, onVisitClick }: Props) {
                           <TooltipTrigger asChild>
                             <button
                               onClick={() => onVisitClick(v.id)}
-                              className={`w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded flex items-center gap-1 hover:bg-accent/50 transition-colors truncate ${
+                              className={`w-full text-left text-[10px] leading-tight px-1 py-0.5 rounded-xs flex items-center gap-1 hover:bg-accent/50 transition-colors truncate ${
                                 isOverdue ? "bg-destructive/10 text-destructive" : "text-foreground"
                               }`}
                             >
-                              <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${dotColor}`} />
+                              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}`} />
                               <span className="truncate">{site?.site_name || sys?.system_type || "Visita"}</span>
                             </button>
                           </TooltipTrigger>

@@ -140,7 +140,7 @@ export function useRecordMessage() {
     }: {
       conversationId: string;
       direction: "inbound" | "outbound";
-      isAutomated?: boolean;
+      isAutomated?: boolean | undefined;
     }) => {
       recordMessage(conversationId, direction, isAutomated);
       return { conversationId, direction };
@@ -178,7 +178,7 @@ export function usePendingConfirmations(conversationId?: string) {
       action: ConfirmableAction;
       conversationId: string;
       data: Record<string, unknown>;
-      leadId?: string;
+      leadId?: string | undefined;
     }) => {
       return queueActionForConfirmation(action, conversationId, data, leadId);
     },

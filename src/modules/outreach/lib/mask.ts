@@ -15,8 +15,8 @@ export function maskEmail(email?: string | null): string {
   if (!email) return "—";
   const [user, domain] = email.split("@");
   if (!domain) return "•••";
-  const head = user.slice(0, 2);
-  return `${head}${"•".repeat(Math.max(user.length - 2, 2))}@${domain}`;
+  const head = user!.slice(0, 2);
+  return `${head}${"•".repeat(Math.max(user!.length - 2, 2))}@${domain}`;
 }
 
 /** Referência técnica de instância — mostra só os últimos caracteres. */

@@ -21,8 +21,8 @@ export interface PublicLivestream {
   category: string | null;
   tags: string[];
   created_at: string;
-  seller_name?: string;
-  seller_avatar?: string;
+  seller_name?: string | undefined;
+  seller_avatar?: string | undefined;
 }
 
 export function usePublicLivestreamById(id?: string) {

@@ -36,12 +36,12 @@ export function useBgiObjectives(period: BgiPeriod, periodStart: string | undefi
     },
   });
 
-  const friendly = (e: { code?: string; message: string }) =>
+  const friendly = (e: { code?: string | undefined; message: string }) =>
     new Error(e.code === "23505" ? "Já existe um objetivo para este indicador neste período"
       : e.code === "42501" || /row-level/i.test(e.message) ? "Sem permissão para alterar objetivos" : e.message);
 
   const upsert = useMutation({
-    mutationFn: async (input: ObjectiveInput & { id?: string }) => {
+    mutationFn: async (input: ObjectiveInput & { id?: string | undefined }) => {
       if (!wsId || !periodStart) throw new Error("Período não disponível");
       const v = objectiveSchema.parse(input);
       const row = { indicator_id: v.indicator_id as string, target_value: v.target_value as number, direction: v.direction as string, notes: v.notes || null };

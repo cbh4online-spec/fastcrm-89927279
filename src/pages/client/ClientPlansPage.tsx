@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useSubscriptionPlans, CADENCE_LABELS, PLAN_STATUS_CONFIG } from "@/hooks/client-portal/useSubscriptionPlans";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -78,7 +78,7 @@ export default function ClientPlansPage() {
         ) : (
           <div className="space-y-3">
             {plans.map((plan) => {
-              const statusConf = PLAN_STATUS_CONFIG[plan.status] || PLAN_STATUS_CONFIG.draft;
+              const statusConf = PLAN_STATUS_CONFIG[plan.status] || PLAN_STATUS_CONFIG["draft"];
               return (
                 <Link key={plan.id} to={`/client/plans/${plan.id}`}>
                   <Card className="hover:shadow-md transition-shadow cursor-pointer">
@@ -97,7 +97,7 @@ export default function ClientPlansPage() {
                             Próximo: {format(new Date(plan.next_run_at), "dd/MM", { locale: pt })}
                           </span>
                         )}
-                        <Badge className={`${statusConf.bgColor} ${statusConf.color}`}>{statusConf.label}</Badge>
+                        <Badge className={`${statusConf!.bgColor} ${statusConf!.color}`}>{statusConf!.label}</Badge>
                       </div>
                     </CardContent>
                   </Card>

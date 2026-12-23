@@ -17,16 +17,16 @@ import {
 } from 'lucide-react';
 import { EntityType, Entity, AISuggestionAction } from '@/types/entity';
 import { cn } from '@/lib/utils';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { toast } from 'sonner';
 
 interface EntityAISuggestionsPanelProps {
   entityType: EntityType;
   entity: Entity;
-  suggestions?: AISuggestionAction[];
-  isLoading?: boolean;
-  onRefresh?: () => void;
-  onExecuteAction?: (action: AISuggestionAction) => Promise<void>;
+  suggestions?: AISuggestionAction[] | undefined;
+  isLoading?: boolean | undefined;
+  onRefresh?: (() => void) | undefined;
+  onExecuteAction?: ((action: AISuggestionAction) => Promise<void>) | undefined;
 }
 
 const ACTION_ICONS: Record<AISuggestionAction['type'], React.ElementType> = {
@@ -225,7 +225,7 @@ export function EntityAISuggestionsPanel({
               className="flex items-start gap-3 p-3 rounded-lg border bg-card hover:bg-muted/50 transition-colors group"
             >
               <div className={cn(
-                'rounded-full p-2 flex-shrink-0',
+                'rounded-full p-2 shrink-0',
                 PRIORITY_COLORS[suggestion.priority]
               )}>
                 <Icon className="h-4 w-4" />

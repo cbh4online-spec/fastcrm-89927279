@@ -1,7 +1,7 @@
 import { useHelpdeskTickets, type SupportTicket } from "@/hooks/useHelpdeskTickets";
 import { Badge } from "@/components/ui/badge";
 import { MessageSquare } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import TimeAgo from "react-timeago";
 
 const STATUS_LABELS: Record<string, string> = {

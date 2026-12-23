@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { ArrowLeft, Send, ChevronLeft, ChevronRight, Download, FileText, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -23,7 +23,7 @@ import { LogRetainerTimeDialog } from "@/components/retainers/LogRetainerTimeDia
 
 function shiftMonth(key: string, delta: number) {
   const [y, m] = key.split("-").map(Number);
-  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  const d = new Date(Date.UTC(y!, m! - 1 + delta, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
@@ -98,7 +98,7 @@ export default function RetainerDetailPage() {
     monthKey, usage, feeDue, Number(vatRate));
   const invoiceNet = invoiceLines.reduce((a, l) => a + Math.round(l.quantity * l.unit_price * 100) / 100, 0);
   const [y, m] = monthKey.split("-").map(Number);
-  const { from, to } = monthRange(y, m);
+  const { from, to } = monthRange(y!, m!);
 
   const approval = summarizeApproval(entries);
   const toSend = approval.submitted + approval.disputed;

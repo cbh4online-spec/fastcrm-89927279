@@ -16,9 +16,9 @@ import {
 
 interface FormPreviewProps {
   title: string;
-  description?: string;
+  description?: string | undefined;
   fields: FormField[];
-  submitButtonText?: string;
+  submitButtonText?: string | undefined;
 }
 
 export function FormPreview({

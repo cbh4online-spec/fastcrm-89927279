@@ -40,7 +40,7 @@ export function useCreatePublicHoliday() {
   const wsId = currentWorkspace?.id;
 
   return useMutation({
-    mutationFn: async (values: { name: string; date: string; country?: string; is_mandatory?: boolean }) => {
+    mutationFn: async (values: { name: string; date: string; country?: string | undefined; is_mandatory?: boolean | undefined }) => {
       const { data, error } = await supabase
         .from("hr_public_holidays" as any)
         .insert({ ...values, workspace_id: wsId })

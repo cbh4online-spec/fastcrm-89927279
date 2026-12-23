@@ -101,15 +101,15 @@ export function useStockLocations(workspaceId: string | undefined) {
 interface AdjustStockInput {
   workspace_id: string;
   product_id: string;
-  variant_id?: string;
-  location_id?: string;
+  variant_id?: string | undefined;
+  location_id?: string | undefined;
   movement_type: string;
   quantity: number;
-  reason?: string;
-  reference_type?: string;
-  reference_id?: string;
-  notes?: string;
-  unit_cost?: number;
+  reason?: string | undefined;
+  reference_type?: string | undefined;
+  reference_id?: string | undefined;
+  notes?: string | undefined;
+  unit_cost?: number | undefined;
 }
 
 export function useAdjustStock() {
@@ -149,10 +149,10 @@ export function useCreateStockLocation() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async (input: { workspace_id: string; name: string; code?: string; address?: string; is_default?: boolean }) => {
+    mutationFn: async (input: { workspace_id: string; name: string; code?: string | undefined; address?: string | undefined; is_default?: boolean | undefined }) => {
       const { data, error } = await supabase
         .from("product_stock_locations")
-        .insert(input)
+        .insert(input as never)
         .select("id")
         .single();
       if (error) throw error;

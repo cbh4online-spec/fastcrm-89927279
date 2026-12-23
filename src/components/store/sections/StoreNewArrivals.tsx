@@ -1,10 +1,12 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useRef, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 import { Sparkles, Package, ArrowRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { StoreProduct } from "@/hooks/useStoreProducts";
+import { usePublicCategoryVisibility, type StoreProduct } from "@/hooks/useStoreProducts";
+import { publicCategoryLabel } from "@/lib/store/categoryTree";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
 import { getStorefrontItemPath } from "@/utils/getStorefrontItemPath";
 
@@ -14,6 +16,7 @@ interface StoreNewArrivalsProps {
 }
 
 export function StoreNewArrivals({ products, workspaceSlug }: StoreNewArrivalsProps) {
+  const categoryVisibility = usePublicCategoryVisibility(products[0]?.workspace_id);
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
@@ -90,7 +93,7 @@ export function StoreNewArrivals({ products, workspaceSlug }: StoreNewArrivalsPr
           return (
             <motion.div
               key={`${product.id}-${i}`}
-              className="flex-shrink-0 w-[260px] md:w-[280px]"
+              className="shrink-0 w-[260px] md:w-[280px]"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: Math.min(i, 4) * 0.07 }}
@@ -118,16 +121,16 @@ export function StoreNewArrivals({ products, workspaceSlug }: StoreNewArrivalsPr
                     </div>
                   </div>
                   <div className="p-3.5 space-y-1.5">
-                    {product.category && (
+                    {publicCategoryLabel(product, categoryVisibility) && (
                       <p className="text-[10px] font-semibold text-primary/70 uppercase tracking-widest">
-                        {product.category}
+                        {publicCategoryLabel(product, categoryVisibility)}
                       </p>
                     )}
                     <p className="text-sm font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors leading-tight">
                       {product.name}
                     </p>
                     <span className="block text-base font-bold text-primary">
-                      €{product.base_price.toFixed(2)} <StoreVatLabel />
+                      {formatStorePrice(product.base_price)} <StoreVatLabel />
                     </span>
                   </div>
                 </div>

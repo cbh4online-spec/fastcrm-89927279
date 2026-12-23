@@ -41,8 +41,8 @@ export const WIDGET_DEFINITIONS: Record<WidgetType, {
   label: string;
   description: string;
   icon: string;
-  hasTimeWindow?: boolean;
-  timeWindowOptions?: number[];
+  hasTimeWindow?: boolean | undefined;
+  timeWindowOptions?: number[] | undefined;
 }> = {
   messages_count: {
     label: "Mensagens",
@@ -120,7 +120,7 @@ export interface SidebarModuleConfig {
   enabled: boolean;
   position: number;
   settings: {
-    hide_if_empty?: boolean;
+    hide_if_empty?: boolean | undefined;
   };
 }
 
@@ -145,7 +145,7 @@ export const SIDEBAR_MODULE_DEFINITIONS: Record<SidebarModuleType, {
   description: string;
   icon: string;
   category: "context" | "activity" | "business" | "communication";
-  isCore?: boolean;
+  isCore?: boolean | undefined;
 }> = {
   overview: {
     label: "Visão Geral",

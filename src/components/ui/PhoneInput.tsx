@@ -6,13 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Check, AlertCircle } from "lucide-react";
 
 interface Props {
-  value?: string;
-  onChange?: (value: string) => void;
-  onValidChange?: (valid: boolean) => void;
-  className?: string;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultCountry?: CountryCode;
+  value?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+  onValidChange?: ((valid: boolean) => void) | undefined;
+  className?: string | undefined;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
+  defaultCountry?: CountryCode | undefined;
 }
 
 /**

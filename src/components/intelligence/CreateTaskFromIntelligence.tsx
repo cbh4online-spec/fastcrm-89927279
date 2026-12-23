@@ -11,7 +11,7 @@ import { addDays, format } from "date-fns";
 interface CreateTaskFromIntelligenceProps {
   dealId: string;
   prefilledTitle: string;
-  suggestedDueDays?: number;
+  suggestedDueDays?: number | undefined;
   nbaType: string;
   healthLabel: string;
   onClose: () => void;

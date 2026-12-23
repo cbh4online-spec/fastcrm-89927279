@@ -295,10 +295,10 @@ function ProductRow({ protocolProduct, selected, disabled, discountPercentage, o
         <img
           src={imageUrl}
           alt={product.name}
-          className="w-12 h-12 rounded object-cover"
+          className="w-12 h-12 rounded-xs object-cover"
         />
       ) : (
-        <div className="w-12 h-12 rounded bg-muted flex items-center justify-center">
+        <div className="w-12 h-12 rounded-xs bg-muted flex items-center justify-center">
           <Package className="h-5 w-5 text-muted-foreground" />
         </div>
       )}

@@ -160,9 +160,9 @@ export function useHandover() {
       workspaceId: string;
       conversationId: string;
       reason: string;
-      assignToUserId?: string;
-      closingMessage?: string;
-      botId?: string;
+      assignToUserId?: string | undefined;
+      closingMessage?: string | undefined;
+      botId?: string | undefined;
     }) => {
       const { data, error } = await supabase.functions.invoke('human-handover', {
         body: params,
@@ -183,7 +183,7 @@ export function useBotSleepWake() {
   return useMutation({
     mutationFn: async (params: {
       workspaceId: string;
-      conversationId?: string;
+      conversationId?: string | undefined;
       botId: string;
       action: 'sleep' | 'wake';
     }) => {

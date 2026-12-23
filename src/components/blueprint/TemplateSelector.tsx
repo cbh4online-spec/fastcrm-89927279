@@ -12,7 +12,7 @@ interface TemplateSelectorProps {
   onSelectTemplate: (template: BlueprintTemplate) => void;
   onStartFromScratch: () => void;
   onImportForm: () => void;
-  selectedTemplate?: BlueprintTemplate | null;
+  selectedTemplate?: BlueprintTemplate | null | undefined;
 }
 
 export function TemplateSelector({
@@ -196,7 +196,7 @@ export function TemplateSelector({
 
 interface TemplateGridProps {
   templates: BlueprintTemplate[];
-  selectedTemplate?: BlueprintTemplate | null;
+  selectedTemplate?: BlueprintTemplate | null | undefined;
   onSelect: (template: BlueprintTemplate) => void;
 }
 

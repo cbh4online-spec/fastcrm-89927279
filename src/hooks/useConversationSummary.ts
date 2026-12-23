@@ -12,10 +12,10 @@ export interface ConversationSummary {
 interface UseConversationSummaryProps {
   conversationId: string | null;
   messages: Message[] | undefined;
-  leadName?: string;
-  channel?: string;
-  lastMessageAt?: string;
-  workspaceId?: string;
+  leadName?: string | undefined;
+  channel?: string | undefined;
+  lastMessageAt?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 export function useConversationSummary({

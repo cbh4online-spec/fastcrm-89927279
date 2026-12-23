@@ -40,13 +40,13 @@ interface SendProductByWhatsAppDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   productId: string;
-  productName?: string;
-  productPrice?: number | null;
-  productImageUrl?: string | null;
-  productLink?: string | null;
-  prefillContactId?: string | null;
-  prefillConversationId?: string | null;
-  prefillPhone?: string | null;
+  productName?: string | undefined;
+  productPrice?: number | null | undefined;
+  productImageUrl?: string | null | undefined;
+  productLink?: string | null | undefined;
+  prefillContactId?: string | null | undefined;
+  prefillConversationId?: string | null | undefined;
+  prefillPhone?: string | null | undefined;
 }
 
 interface ContactOption {
@@ -333,7 +333,7 @@ export function SendProductByWhatsAppDialog({
   const handleSend = async () => {
     const parsed = messageSchema.safeParse(message);
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0].message);
+      toast.error(parsed.error.issues[0]!.message);
       return;
     }
     if (!normalizedPhone) {
@@ -393,7 +393,7 @@ export function SendProductByWhatsAppDialog({
 
   const handleOpenAssisted = () => {
     const parsed = messageSchema.safeParse(assistedText);
-    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
+    if (!parsed.success) { toast.error(parsed.error.issues[0]!.message); return; }
     if (!normalizedPhone) { toast.error("Telefone inválido. Use formato português ou internacional (+351...)."); return; }
     // web.whatsapp.com/send recebe o texto tal como está; o redirecionamento do wa.me
     // corrompia emojis (aparecia «�» antes do nome, do preço e de «Comprar agora»).
@@ -439,7 +439,7 @@ export function SendProductByWhatsAppDialog({
         {/* Resumo do produto */}
         <div className="flex gap-3 p-3 rounded-lg border bg-muted/30">
           {productImageUrl && (
-            <img src={productImageUrl} alt={productName} className="h-16 w-16 rounded object-cover shrink-0" />
+            <img src={productImageUrl} alt={productName} className="h-16 w-16 rounded-xs object-cover shrink-0" />
           )}
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold truncate">{productName ?? "Produto"}</div>
@@ -638,7 +638,7 @@ export function SendProductByWhatsAppDialog({
                     onChange={(e) => setRecSearch(e.target.value)}
                     className="h-7 text-xs"
                   />
-                  <ScrollArea className="h-[120px] border rounded bg-background">
+                  <ScrollArea className="h-[120px] border rounded-xs bg-background">
                     {!recCandidates || recCandidates.length === 0 ? (
                       <div className="text-[11px] text-muted-foreground p-3 text-center">
                         Sem produtos encontrados.
@@ -728,13 +728,13 @@ export function SendProductByWhatsAppDialog({
 
               <TabsContent value="preview" className="flex-1 mt-2 min-h-0">
                 <div className="h-full min-h-[200px] rounded-md p-4 bg-[#e5ddd5] dark:bg-zinc-800 overflow-auto space-y-2">
-                  <div className="ml-auto max-w-[85%] bg-[#dcf8c6] dark:bg-emerald-900/40 rounded-lg p-2.5 shadow-sm">
+                  <div className="ml-auto max-w-[85%] bg-[#dcf8c6] dark:bg-emerald-900/40 rounded-lg p-2.5 shadow-xs">
                     {hasApiProvider && includeImage && productImageUrl ? (
-                      <img src={productImageUrl} alt="" className="rounded mb-2 max-h-24 w-28 object-cover" />
+                      <img src={productImageUrl} alt="" className="rounded-xs mb-2 max-h-24 w-28 object-cover" />
                     ) : messageProductLink && !willSendCtaButton ? (
-                      <div className="mb-2 rounded border border-border bg-background/80 overflow-hidden">
+                      <div className="mb-2 rounded-xs border border-border bg-background/80 overflow-hidden">
                         <div className="flex gap-2 p-2">
-                          {productImageUrl && <img src={productImageUrl} alt="" className="h-12 w-12 rounded object-cover shrink-0" />}
+                          {productImageUrl && <img src={productImageUrl} alt="" className="h-12 w-12 rounded-xs object-cover shrink-0" />}
                           <div className="min-w-0 text-left">
                             <p className="text-[11px] font-medium text-foreground line-clamp-2">{productName ?? "Produto"}</p>
                             <p className="text-[10px] text-muted-foreground truncate">{messageProductLink}</p>
@@ -749,7 +749,7 @@ export function SendProductByWhatsAppDialog({
                   </div>
 
                   {willSendCtaButton && (
-                    <div className="ml-auto max-w-[85%] bg-[#dcf8c6] dark:bg-emerald-900/40 rounded-lg p-2.5 shadow-sm">
+                    <div className="ml-auto max-w-[85%] bg-[#dcf8c6] dark:bg-emerald-900/40 rounded-lg p-2.5 shadow-xs">
                       <p className="text-xs text-zinc-900 dark:text-zinc-100 break-words">
                         {ctaPrompt || DEFAULT_CTA_PROMPT}
                       </p>

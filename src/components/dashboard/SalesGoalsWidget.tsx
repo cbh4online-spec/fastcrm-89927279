@@ -23,7 +23,7 @@ import { pt } from "date-fns/locale";
 import { toast } from "sonner";
 
 interface SalesGoalsWidgetProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function SalesGoalsWidget({ isLoading = false }: SalesGoalsWidgetProps) {

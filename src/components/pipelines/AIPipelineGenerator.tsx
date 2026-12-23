@@ -14,8 +14,8 @@ import { useGeneratePipeline, GeneratedPipeline } from "@/hooks/useGeneratePipel
 import { PipelinePreviewCard } from "./PipelinePreviewCard";
 
 interface AIPipelineGeneratorProps {
-  onPipelineCreated?: () => void;
-  trigger?: React.ReactNode;
+  onPipelineCreated?: (() => void) | undefined;
+  trigger?: React.ReactNode | undefined;
 }
 
 const EXAMPLES = [

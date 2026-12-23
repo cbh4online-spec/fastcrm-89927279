@@ -30,10 +30,10 @@ export interface AccountBriefAccount {
 }
 
 interface AccountFilters {
-  search?: string;
-  status?: string;
-  favorite?: boolean;
-  minScore?: number;
+  search?: string | undefined;
+  status?: string | undefined;
+  favorite?: boolean | undefined;
+  minScore?: number | undefined;
 }
 
 export function useAccountBriefAccounts(filters?: AccountFilters) {
@@ -68,7 +68,7 @@ export function useAccountBriefAccounts(filters?: AccountFilters) {
   });
 
   const createAccount = useMutation({
-    mutationFn: async ({ name, domain, notes }: { name: string; domain?: string; notes?: string }) => {
+    mutationFn: async ({ name, domain, notes }: { name: string; domain?: string | undefined; notes?: string | undefined }) => {
       if (!workspaceId || !user) throw new Error("Workspace não encontrado");
       const normalized = domain ? domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase() : "";
       const { data, error } = await supabase
@@ -96,7 +96,7 @@ export function useAccountBriefAccounts(filters?: AccountFilters) {
     mutationFn: async ({ id, ...updates }: Partial<AccountBriefAccount> & { id: string }) => {
       const { commercial_status, ...rest } = updates;
       const payload: Record<string, unknown> = { ...rest, updated_at: new Date().toISOString() };
-      if (commercial_status) payload.commercial_status = commercial_status;
+      if (commercial_status) payload["commercial_status"] = commercial_status;
       const { error } = await supabase
         .from("account_brief_accounts")
         .update(payload as any)

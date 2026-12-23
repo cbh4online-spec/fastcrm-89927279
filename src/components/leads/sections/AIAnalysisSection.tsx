@@ -43,11 +43,11 @@ export function AIAnalysisSection({ lead }: AIAnalysisSectionProps) {
   if (!hasData) return null;
 
   const score = lead.lead_score || 0;
-  const typeConfig = TYPE_CONFIG[lead.inferred_type || 'unknown'] || TYPE_CONFIG.unknown;
-  const TypeIcon = typeConfig.icon;
+  const typeConfig = TYPE_CONFIG[lead.inferred_type || 'unknown'] || TYPE_CONFIG["unknown"];
+  const TypeIcon = typeConfig!.icon;
 
   // Parse lead_score_factors se for uma string
-  let factors: { positive?: string[]; negative?: string[] } = {};
+  let factors: { positive?: string[] | undefined; negative?: string[] | undefined } = {};
   if (lead.lead_score_factors) {
     if (typeof lead.lead_score_factors === 'string') {
       try {
@@ -56,7 +56,7 @@ export function AIAnalysisSection({ lead }: AIAnalysisSectionProps) {
         factors = {};
       }
     } else {
-      factors = lead.lead_score_factors as { positive?: string[]; negative?: string[] };
+      factors = lead.lead_score_factors as { positive?: string[] | undefined; negative?: string[] | undefined };
     }
   }
 
@@ -135,10 +135,10 @@ export function AIAnalysisSection({ lead }: AIAnalysisSectionProps) {
           {lead.inferred_type && (
             <div className="p-3 rounded-lg bg-muted/50 border">
               <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
-                <TypeIcon className={cn("w-4 h-4", typeConfig.color)} />
+                <TypeIcon className={cn("w-4 h-4", typeConfig!.color)} />
                 Tipo
               </div>
-              <p className="font-medium text-sm">{typeConfig.label}</p>
+              <p className="font-medium text-sm">{typeConfig!.label}</p>
             </div>
           )}
           

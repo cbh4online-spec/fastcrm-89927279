@@ -5,29 +5,29 @@ import { Button } from "@/components/ui/button";
 interface PageHeaderTab {
   id: string;
   label: string;
-  icon?: ReactNode;
-  count?: number;
+  icon?: ReactNode | undefined;
+  count?: number | undefined;
 }
 
 interface PageHeaderAction {
   label: string;
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   onClick: () => void;
-  variant?: "default" | "outline" | "ghost";
-  disabled?: boolean;
-  className?: string;
+  variant?: "default" | "outline" | "ghost" | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }
 
 interface PageHeaderProps {
   title: string;
-  description?: string;
-  count?: number;
-  tabs?: PageHeaderTab[];
-  activeTab?: string;
-  onTabChange?: (tabId: string) => void;
-  actions?: PageHeaderAction[];
-  children?: ReactNode;
-  className?: string;
+  description?: string | undefined;
+  count?: number | undefined;
+  tabs?: PageHeaderTab[] | undefined;
+  activeTab?: string | undefined;
+  onTabChange?: ((tabId: string) => void) | undefined;
+  actions?: PageHeaderAction[] | undefined;
+  children?: ReactNode | undefined;
+  className?: string | undefined;
 }
 
 export function PageHeader({
@@ -86,7 +86,7 @@ export function PageHeader({
 
       {/* Tabs Navigation - Nexus Style Pills */}
       {tabs && tabs.length > 0 && (
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 backdrop-blur-sm border border-border/50 overflow-x-auto max-w-full flex-nowrap scrollbar-none [-webkit-overflow-scrolling:touch]">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-muted/50 backdrop-blur-xs border border-border/50 overflow-x-auto max-w-full flex-nowrap scrollbar-none [-webkit-overflow-scrolling:touch]">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -94,7 +94,7 @@ export function PageHeader({
               className={cn(
                 "flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 whitespace-nowrap shrink-0",
                 activeTab === tab.id
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-background text-foreground shadow-xs"
                   : "text-muted-foreground hover:text-foreground hover:bg-background/50"
               )}
             >

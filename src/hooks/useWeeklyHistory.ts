@@ -31,7 +31,7 @@ function getLast4WeekBounds(): WeekBounds[] {
     weeks.push({
       start: monday.toISOString(),
       end: sunday.toISOString(),
-      startDate: monday.toISOString().split("T")[0],
+      startDate: monday.toISOString().split("T")[0]!,
       label: `${monday.getDate()}/${monday.getMonth() + 1}`,
     });
   }
@@ -128,11 +128,11 @@ export function useWeeklyHistory() {
         results.push({
           weekLabel: week.label,
           metrics: {
-            revenue: { target: tMap.revenue || 0, actual: revenue },
-            leads: { target: tMap.leads || 0, actual: leadsRes.count || 0 },
-            meetings: { target: tMap.meetings || 0, actual: totalMeetings },
-            proposals: { target: tMap.proposals || 0, actual: proposalsRes.count || 0 },
-            deals: { target: tMap.deals || 0, actual: oppsRes.count || 0 },
+            revenue: { target: tMap["revenue"] || 0, actual: revenue },
+            leads: { target: tMap["leads"] || 0, actual: leadsRes.count || 0 },
+            meetings: { target: tMap["meetings"] || 0, actual: totalMeetings },
+            proposals: { target: tMap["proposals"] || 0, actual: proposalsRes.count || 0 },
+            deals: { target: tMap["deals"] || 0, actual: oppsRes.count || 0 },
           },
         });
       }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useProposals } from "@/hooks/useProposals";
 import { CreateProposalDialog } from "@/components/proposals/CreateProposalDialog";
 import { Button } from "@/components/ui/button";

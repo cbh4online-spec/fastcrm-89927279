@@ -22,7 +22,7 @@ export type ConversionGoal =
 export interface TrustBadge {
   icon: string; // Lucide icon name
   title: string;
-  description?: string;
+  description?: string | undefined;
 }
 
 export interface OfferFaqItem {
@@ -55,40 +55,40 @@ export type OfferSectionKey =
 
 export interface OfferIngredient {
   name: string;
-  role?: string;
+  role?: string | undefined;
 }
 
 export interface OfferStepItem {
   title: string;
-  description?: string;
+  description?: string | undefined;
 }
 
 export interface OfferInstructor {
-  name?: string;
-  bio?: string;
-  photoUrl?: string;
+  name?: string | undefined;
+  bio?: string | undefined;
+  photoUrl?: string | undefined;
 }
 
 export interface OfferSession {
-  date?: string;
-  time?: string;
-  location?: string;
-  seats?: string;
+  date?: string | undefined;
+  time?: string | undefined;
+  location?: string | undefined;
+  seats?: string | undefined;
 }
 
 export interface OfferSectorConfig {
-  ingredients?: OfferIngredient[];
-  howToUse?: OfferStepItem[];
-  program?: OfferStepItem[];
-  instructor?: OfferInstructor;
-  sessions?: OfferSession[];
-  equipment?: OfferStepItem[];
-  installation?: OfferStepItem[];
-  installationNote?: string;
+  ingredients?: OfferIngredient[] | undefined;
+  howToUse?: OfferStepItem[] | undefined;
+  program?: OfferStepItem[] | undefined;
+  instructor?: OfferInstructor | undefined;
+  sessions?: OfferSession[] | undefined;
+  equipment?: OfferStepItem[] | undefined;
+  installation?: OfferStepItem[] | undefined;
+  installationNote?: string | undefined;
   /** Free-form choice lists consumed by the decision panel. */
-  modalities?: string[];
-  spaces?: string[];
-  needs?: string[];
+  modalities?: string[] | undefined;
+  spaces?: string[] | undefined;
+  needs?: string[] | undefined;
   [key: string]: unknown;
 }
 
@@ -97,19 +97,19 @@ export interface OfferPageConfig {
   enabled: boolean;
   preset: OfferPreset;
   conversionGoal: ConversionGoal;
-  headline?: string;
-  subheadline?: string;
-  shortDescription?: string;
-  ctaLabel?: string;
-  secondaryCtaLabel?: string;
-  promoLabel?: string;
-  savingsText?: string;
-  deliveryText?: string;
+  headline?: string | undefined;
+  subheadline?: string | undefined;
+  shortDescription?: string | undefined;
+  ctaLabel?: string | undefined;
+  secondaryCtaLabel?: string | undefined;
+  promoLabel?: string | undefined;
+  savingsText?: string | undefined;
+  deliveryText?: string | undefined;
   trustBadges: TrustBadge[];
   sections: Partial<Record<OfferSectionKey, boolean>>;
   /** Render order of the content sections; missing keys fall back to the default order. */
-  sectionOrder?: OfferSectionKey[];
-  sectorConfig?: OfferSectorConfig;
+  sectionOrder?: OfferSectionKey[] | undefined;
+  sectorConfig?: OfferSectorConfig | undefined;
   faqItems: OfferFaqItem[];
 }
 

@@ -138,6 +138,52 @@ Deno.serve(async (req) => {
     });
   }
 
+  // Criar também a lead no CRM do workspace Metodopare (best-effort).
+  // Workspace definido por MARKETING_LEADS_WORKSPACE_ID ou, por omissão, pelo slug «metodopare».
+  try {
+    const workspaceIdEnv = Deno.env.get("MARKETING_LEADS_WORKSPACE_ID");
+    const workspaceSlug = Deno.env.get("MARKETING_LEADS_WORKSPACE_SLUG") ?? "metodopare";
+    const wsQuery = supabase.from("workspaces").select("id");
+    const { data: ws } = workspaceIdEnv
+      ? await wsQuery.eq("id", workspaceIdEnv).maybeSingle()
+      : await wsQuery.eq("slug", workspaceSlug).maybeSingle();
+    if (!ws) {
+      console.error("[submit-marketing-lead] workspace de destino não encontrado", workspaceIdEnv ?? workspaceSlug);
+    } else {
+      const { data: owner } = await supabase
+        .from("workspace_members")
+        .select("user_id")
+        .eq("workspace_id", ws.id)
+        .eq("role", "owner")
+        .limit(1)
+        .maybeSingle();
+      const notes = [
+        message,
+        company_size ? `Dimensão: ${company_size}` : null,
+        `Pedido: ${lead_type} · página: ${source_page}`,
+        `Formulário do site (marketing_leads ${lead.id})`,
+      ].filter(Boolean).join("\n");
+      const { error: crmError } = await supabase.from("leads").insert({
+        workspace_id: ws.id,
+        name: full_name,
+        email,
+        phone,
+        company_name,
+        industry: sector,
+        notes,
+        source: "Site FastCRM",
+        origin_form: `site:${source_page}`,
+        origin_platform: "website",
+        origin_campaign: clamp(utm.utm_campaign, 120),
+        status: "new",
+        created_by: owner?.user_id ?? null,
+      });
+      if (crmError) console.error("[submit-marketing-lead] lead CRM insert error", crmError);
+    }
+  } catch (e) {
+    console.error("[submit-marketing-lead] lead CRM failed (non-fatal)", e);
+  }
+
   // Tentar enviar emails (best-effort: não falha o lead se emails falharem)
   try {
     // Email de confirmação ao prospect
@@ -155,7 +201,7 @@ Deno.serve(async (req) => {
     });
 
     // Notificação interna (vai para email da equipa)
-    const internalEmail = Deno.env.get("MARKETING_LEADS_NOTIFY_EMAIL") ?? "vendas@vendesimples.com";
+    const internalEmail = Deno.env.get("MARKETING_LEADS_NOTIFY_EMAIL") ?? "online@metodopare.ai";
     await supabase.functions.invoke("send-transactional-email", {
       body: {
         templateName: "marketing-lead-internal",

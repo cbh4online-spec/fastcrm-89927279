@@ -35,7 +35,7 @@ function getDeviceType(): string {
   return "desktop";
 }
 
-function getUTMParams(): { utm_source?: string; utm_medium?: string; utm_campaign?: string } {
+function getUTMParams(): { utm_source?: string | undefined; utm_medium?: string | undefined; utm_campaign?: string | undefined } {
   const params = new URLSearchParams(window.location.search);
   return {
     utm_source: params.get("utm_source") || undefined,
@@ -59,7 +59,7 @@ function getScrollDepthPercent(): number {
 interface UseStoreVisitorTrackingOptions {
   workspaceId: string | undefined;
   currentPage: string;
-  productId?: string;
+  productId?: string | undefined;
 }
 
 export function useStoreVisitorTracking({ workspaceId, currentPage, productId }: UseStoreVisitorTrackingOptions) {
@@ -70,8 +70,8 @@ export function useStoreVisitorTracking({ workspaceId, currentPage, productId }:
   const pagesHistory = useRef<string[]>([]);
   const maxScrollDepth = useRef(0);
   const classifyTriggered = useRef(false);
-  const heartbeatRef = useRef<ReturnType<typeof setInterval>>();
-  const scrollThrottleRef = useRef<ReturnType<typeof setTimeout>>();
+  const heartbeatRef = useRef<ReturnType<typeof setInterval>>(undefined);
+  const scrollThrottleRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { trackEvent, getScore } = useVisitorScoreTracker(workspaceId);
 
   const upsertSession = useCallback(async (extraFields: Record<string, any> = {}) => {
@@ -152,13 +152,13 @@ export function useStoreVisitorTracking({ workspaceId, currentPage, productId }:
 
     const initFields: Record<string, any> = {};
     if (isFirstPage) {
-      initFields.first_page = currentPage;
-      initFields.referrer = document.referrer || null;
-      initFields.device_type = getDeviceType();
-      initFields.started_at = new Date().toISOString();
-      if (utmParams.utm_source) initFields.utm_source = utmParams.utm_source;
-      if (utmParams.utm_medium) initFields.utm_medium = utmParams.utm_medium;
-      if (utmParams.utm_campaign) initFields.utm_campaign = utmParams.utm_campaign;
+      initFields["first_page"] = currentPage;
+      initFields["referrer"] = document.referrer || null;
+      initFields["device_type"] = getDeviceType();
+      initFields["started_at"] = new Date().toISOString();
+      if (utmParams.utm_source) initFields["utm_source"] = utmParams.utm_source;
+      if (utmParams.utm_medium) initFields["utm_medium"] = utmParams.utm_medium;
+      if (utmParams.utm_campaign) initFields["utm_campaign"] = utmParams.utm_campaign;
     }
 
     upsertSession(initFields);
@@ -186,7 +186,7 @@ export function useStoreVisitorTracking({ workspaceId, currentPage, productId }:
 
       if (scrollThrottleRef.current) return;
       scrollThrottleRef.current = setTimeout(() => {
-        scrollThrottleRef.current = undefined;
+        scrollThrottleRef.current = undefined!;
       }, SCROLL_THROTTLE_MS);
     };
 
@@ -205,24 +205,31 @@ export function useStoreVisitorTracking({ workspaceId, currentPage, productId }:
       const timeOnSite = Math.floor((Date.now() - startTime.current) / 1000);
       const productsArray = Array.from(productsViewed.current);
 
-      const payload = JSON.stringify({
-        workspace_id: workspaceId,
-        session_id: sessionId.current,
-        pages_viewed: pagesCount.current,
-        products_viewed: productsArray,
-        time_on_site_seconds: timeOnSite,
-        last_activity_at: new Date().toISOString(),
-        scroll_depth_max: maxScrollDepth.current,
-        exit_page: currentPage,
-        pages_history: pagesHistory.current,
-      });
-
-      // Use sendBeacon for reliable exit tracking
-      const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/store_visitor_sessions?on_conflict=workspace_id,session_id`;
-      navigator.sendBeacon(
-        url,
-        new Blob([payload], { type: "application/json" })
-      );
+      const consent = getConsentState();
+      // A saída grava-se pela mesma função das restantes atualizações: os visitantes
+      // não podem escrever diretamente na tabela das sessões.
+      const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      void fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/track_store_visitor_session`, {
+        method: "POST",
+        keepalive: true,
+        headers: { "Content-Type": "application/json", apikey: key, Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          p_workspace_id: workspaceId,
+          p_session_id: sessionId.current,
+          p_payload: {
+            pages_viewed: pagesCount.current,
+            products_viewed: productsArray,
+            time_on_site_seconds: timeOnSite,
+            last_activity_at: new Date().toISOString(),
+            scroll_depth_max: maxScrollDepth.current,
+            exit_page: currentPage,
+            pages_history: pagesHistory.current,
+            consent_analytics: consent.analytics,
+            consent_marketing: consent.marketing,
+            gdpr_visitor_id: getGdprVisitorId(),
+          },
+        }),
+      }).catch(() => {});
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);

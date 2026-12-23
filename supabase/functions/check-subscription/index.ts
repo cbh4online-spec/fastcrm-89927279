@@ -1,10 +1,13 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { z } from "npm:zod@3";
+import { subscriptionFetch, SUBSCRIPTION_IO_TIMEOUT_MS } from "./deadline.ts";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const requestSchema = z.object({
+  workspace_id: z.string().uuid().optional(),
+  workspaceId: z.string().uuid().optional(),
+}).refine(value => !!(value.workspace_id || value.workspaceId), { message: "Workspace ID is required" });
 
 const logStep = (step: string, details?: unknown) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
@@ -125,16 +128,23 @@ Deno.serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  const boundedFetch = subscriptionFetch();
   const supabaseClient = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    { auth: { persistSession: false } }
+    { auth: { persistSession: false }, global: { fetch: boundedFetch } }
   );
 
   try {
     logStep("Function started");
 
-    const body = await req.json();
+    const parsed = requestSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: "Invalid request", fields: parsed.error.flatten() }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const body = parsed.data;
     const workspaceId = body.workspace_id || body.workspaceId;
     if (!workspaceId) {
       throw new Error("Workspace ID is required");
@@ -183,7 +193,10 @@ Deno.serve(async (req) => {
     if (subscriptionError) throw subscriptionError;
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", { 
-      apiVersion: "2025-08-27.basil" 
+      apiVersion: "2025-08-27.basil",
+      timeout: SUBSCRIPTION_IO_TIMEOUT_MS,
+      maxNetworkRetries: 0,
+      httpClient: Stripe.createFetchHttpClient(boundedFetch),
     });
 
     if (subscription?.stripe_subscription_id) {
@@ -260,7 +273,7 @@ Deno.serve(async (req) => {
             ownerEmail = authUser?.user?.email || null;
           }
           if (ownerEmail) {
-            logStep("Owner email found", { email: ownerEmail });
+            logStep("Owner email found");
 
             const customers = await stripe.customers.list({ email: ownerEmail, limit: 1 });
             if (customers.data.length > 0) {
@@ -353,6 +366,7 @@ Deno.serve(async (req) => {
     logStep("Returning subscription status", { plan, isActive });
 
     return new Response(JSON.stringify({
+      fallback: true,
       subscribed: isActive && plan !== "starter",
       plan: plan,
       limits: PLAN_LIMITS[plan] || PLAN_LIMITS.starter,
@@ -367,6 +381,7 @@ Deno.serve(async (req) => {
     logStep("ERROR", { message: errorMessage });
     return new Response(JSON.stringify({ 
       error: errorMessage,
+      internal_error: true,
       subscribed: false,
       plan: "starter",
       limits: PLAN_LIMITS.starter,

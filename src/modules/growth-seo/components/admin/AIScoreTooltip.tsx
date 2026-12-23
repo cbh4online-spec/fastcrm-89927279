@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 
 interface AIScoreTooltipProps {
   score: number;
-  breakdown?: QualityScoreBreakdown | null;
-  children?: React.ReactNode;
+  breakdown?: QualityScoreBreakdown | null | undefined;
+  children?: React.ReactNode | undefined;
 }
 
 function getStatusIcon(status: QualityFactor['status']) {

@@ -87,7 +87,7 @@ export function ProductOverviewTab({
           </h4>
           <ul className="grid gap-3 sm:grid-cols-2">
             {cleanBenefits.map((benefit, i) => {
-              const Icon = BENEFIT_ICONS[i % BENEFIT_ICONS.length];
+              const Icon = BENEFIT_ICONS[i % BENEFIT_ICONS.length]!;
               return (
                 <li
                   key={i}

@@ -109,10 +109,15 @@ export async function fetchAsDataUri(url: string): Promise<{ dataUri: string; mi
     const buf = new Uint8Array(await res.arrayBuffer());
     if (buf.byteLength > WASCRIPT_MAX_MEDIA_BYTES) return { error: "O anexo excede 15 MB." };
     const mime = res.headers.get("content-type")?.split(";")[0] || "application/octet-stream";
-    let bin = ""; const chunk = 0x8000;
-    for (let i = 0; i < buf.length; i += chunk) bin += String.fromCharCode(...buf.subarray(i, i + chunk));
-    return { dataUri: `data:${mime};base64,${btoa(bin)}`, mime };
+    return { dataUri: bytesToDataUri(buf, mime), mime };
   } catch { return { error: "Não foi possível obter o anexo." }; }
+}
+
+/** Data URI em base64 a partir dos bytes do ficheiro (sem passar por um endereço). */
+export function bytesToDataUri(buf: Uint8Array, mime: string): string {
+  let bin = ""; const chunk = 0x8000;
+  for (let i = 0; i < buf.length; i += chunk) bin += String.fromCharCode(...buf.subarray(i, i + chunk));
+  return `data:${mime};base64,${btoa(bin)}`;
 }
 
 export interface WascriptInbound {

@@ -7,7 +7,7 @@ export interface RecentlyViewedItem {
   id: string;
   name: string;
   price: number;
-  image?: string;
+  image?: string | undefined;
   viewedAt: number;
 }
 

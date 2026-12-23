@@ -5,12 +5,12 @@ import { Switch } from "@/components/ui/switch";
 import type { CatalogSettings } from "@/hooks/useProductCatalogs";
 
 interface StyleTokens {
-  primaryColor?: string;
-  secondaryColor?: string;
-  accentColor?: string;
-  backgroundColor?: string;
-  headingFont?: string;
-  bodyFont?: string;
+  primaryColor?: string | undefined;
+  secondaryColor?: string | undefined;
+  accentColor?: string | undefined;
+  backgroundColor?: string | undefined;
+  headingFont?: string | undefined;
+  bodyFont?: string | undefined;
 }
 
 interface Props {
@@ -33,28 +33,28 @@ export function CatalogStyleEditor({ styleTokens, settings, onStyleChange, onSet
         <div>
           <Label className="text-xs">Cor Primária</Label>
           <div className="flex gap-2 items-center">
-            <input type="color" value={styleTokens.primaryColor || "#1a1a2e"} onChange={(e) => updateToken("primaryColor", e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+            <input type="color" value={styleTokens.primaryColor || "#1a1a2e"} onChange={(e) => updateToken("primaryColor", e.target.value)} className="w-8 h-8 rounded-xs cursor-pointer" />
             <Input value={styleTokens.primaryColor || "#1a1a2e"} onChange={(e) => updateToken("primaryColor", e.target.value)} className="text-xs h-8" />
           </div>
         </div>
         <div>
           <Label className="text-xs">Cor Secundária</Label>
           <div className="flex gap-2 items-center">
-            <input type="color" value={styleTokens.secondaryColor || "#16213e"} onChange={(e) => updateToken("secondaryColor", e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+            <input type="color" value={styleTokens.secondaryColor || "#16213e"} onChange={(e) => updateToken("secondaryColor", e.target.value)} className="w-8 h-8 rounded-xs cursor-pointer" />
             <Input value={styleTokens.secondaryColor || "#16213e"} onChange={(e) => updateToken("secondaryColor", e.target.value)} className="text-xs h-8" />
           </div>
         </div>
         <div>
           <Label className="text-xs">Cor Destaque</Label>
           <div className="flex gap-2 items-center">
-            <input type="color" value={styleTokens.accentColor || "#e94560"} onChange={(e) => updateToken("accentColor", e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+            <input type="color" value={styleTokens.accentColor || "#e94560"} onChange={(e) => updateToken("accentColor", e.target.value)} className="w-8 h-8 rounded-xs cursor-pointer" />
             <Input value={styleTokens.accentColor || "#e94560"} onChange={(e) => updateToken("accentColor", e.target.value)} className="text-xs h-8" />
           </div>
         </div>
         <div>
           <Label className="text-xs">Fundo</Label>
           <div className="flex gap-2 items-center">
-            <input type="color" value={styleTokens.backgroundColor || "#ffffff"} onChange={(e) => updateToken("backgroundColor", e.target.value)} className="w-8 h-8 rounded cursor-pointer" />
+            <input type="color" value={styleTokens.backgroundColor || "#ffffff"} onChange={(e) => updateToken("backgroundColor", e.target.value)} className="w-8 h-8 rounded-xs cursor-pointer" />
             <Input value={styleTokens.backgroundColor || "#ffffff"} onChange={(e) => updateToken("backgroundColor", e.target.value)} className="text-xs h-8" />
           </div>
         </div>

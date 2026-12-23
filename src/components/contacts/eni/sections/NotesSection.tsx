@@ -16,7 +16,7 @@ export function NotesSection({
   const { t } = useTranslation('crm');
 
   return (
-    <Card className="border-border/50 bg-gradient-to-br from-card to-card/80 shadow-sm hover:shadow-md transition-shadow">
+    <Card className="border-border/50 bg-gradient-to-br from-card to-card/80 shadow-xs hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center gap-2">
           <div className="p-1.5 rounded-md bg-slate-500/10">

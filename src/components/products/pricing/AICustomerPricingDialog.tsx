@@ -40,11 +40,11 @@ import { toast } from "sonner";
 interface AICustomerPricingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  customerId?: string;
-  customerName?: string;
-  customerType?: "contact" | "company";
-  products?: { id: string; name: string; basePrice: number; cost?: number; category?: string }[];
-  onCreatePriceTable?: (result: any) => void;
+  customerId?: string | undefined;
+  customerName?: string | undefined;
+  customerType?: "contact" | "company" | undefined;
+  products?: { id: string; name: string; basePrice: number; cost?: number | undefined; category?: string | undefined }[] | undefined;
+  onCreatePriceTable?: ((result: any) => void) | undefined;
 }
 
 const segmentLabels: Record<string, string> = {
@@ -272,7 +272,7 @@ export function AICustomerPricingDialog({
                 <div className="text-sm font-medium">Produtos a analisar ({products.length})</div>
                 <div className="max-h-40 overflow-y-auto space-y-1">
                   {products.slice(0, 5).map((p) => (
-                    <div key={p.id} className="text-sm flex justify-between p-2 bg-muted/50 rounded">
+                    <div key={p.id} className="text-sm flex justify-between p-2 bg-muted/50 rounded-xs">
                       <span className="truncate">{p.name}</span>
                       <span className="text-muted-foreground">{formatCurrency(p.basePrice)}</span>
                     </div>

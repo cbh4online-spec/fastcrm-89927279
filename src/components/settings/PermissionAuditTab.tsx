@@ -31,7 +31,7 @@ interface ActorProfile {
 }
 
 interface Props {
-  workspaceId?: string;
+  workspaceId?: string | undefined;
 }
 
 const ACTION_META: Record<AuditEntry["action"], { label: string; icon: any; cls: string }> = {
@@ -139,7 +139,7 @@ export function PermissionAuditTab({ workspaceId }: Props) {
                         </Badge>
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground flex-wrap">
-                        <code className="bg-muted px-1.5 py-0.5 rounded">{path}</code>
+                        <code className="bg-muted px-1.5 py-0.5 rounded-xs">{path}</code>
                         {e.action === "UPDATE" && (
                           <>
                             <VisibilityChip value={e.old_visible} />

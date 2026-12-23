@@ -35,8 +35,8 @@ function emptyForm(offerType: string) {
 interface OfferFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultOfferType?: string;
-  onCreated?: (offer: any) => void;
+  defaultOfferType?: string | undefined;
+  onCreated?: ((offer: any) => void) | undefined;
 }
 
 export function OfferFormDialog({ open, onOpenChange, defaultOfferType = "upsell", onCreated }: OfferFormDialogProps) {

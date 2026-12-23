@@ -26,17 +26,17 @@ export interface ConditionsData {
   validityDays: number;
   notes: string;
   currency: string;
-  priceDisplay?: "detailed" | "total_only";
-  isAIGenerated?: boolean;
+  priceDisplay?: "detailed" | "total_only" | undefined;
+  isAIGenerated?: boolean | undefined;
 }
 
 interface ProposalConditionsSectionProps {
   data: ConditionsData;
   onChange: (data: ConditionsData) => void;
-  createdAt?: string | Date;
-  disabled?: boolean;
-  onGenerateWithAI?: () => void;
-  isGenerating?: boolean;
+  createdAt?: string | Date | undefined;
+  disabled?: boolean | undefined;
+  onGenerateWithAI?: (() => void) | undefined;
+  isGenerating?: boolean | undefined;
 }
 
 export function ProposalConditionsSection({

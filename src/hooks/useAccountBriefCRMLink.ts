@@ -56,7 +56,7 @@ export function useAccountBriefCRMLink(accountId?: string, leadSearchTerm?: stri
   });
 
   const linkCompany = useMutation({
-    mutationFn: async ({ companyId, createNew }: { companyId?: string; createNew?: boolean }) => {
+    mutationFn: async ({ companyId, createNew }: { companyId?: string | undefined; createNew?: boolean | undefined }) => {
       if (!workspaceId || !accountId) throw new Error("Dados insuficientes");
       const { data, error } = await supabase.functions.invoke("account-brief-link-company", {
         body: { accountId, workspaceId, companyId, createNew },

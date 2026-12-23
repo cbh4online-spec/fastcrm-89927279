@@ -44,8 +44,8 @@ export interface OrderNote {
   created_at: string;
   updated_at: string;
   // Relations
-  client_user?: ClientUser;
-  items?: OrderNoteItem[];
+  client_user?: ClientUser | undefined;
+  items?: OrderNoteItem[] | undefined;
 }
 
 export interface OrderNoteItem {
@@ -68,34 +68,34 @@ export interface OrderNoteItem {
 }
 
 export interface AddressData {
-  street?: string;
-  city?: string;
-  postal_code?: string;
-  country?: string;
-  additional_info?: string;
+  street?: string | undefined;
+  city?: string | undefined;
+  postal_code?: string | undefined;
+  country?: string | undefined;
+  additional_info?: string | undefined;
 }
 
 export interface CreateOrderNoteData {
   workspace_id: string;
   client_user_id: string;
-  client_notes?: string;
-  billing_address?: AddressData;
-  shipping_address?: AddressData;
-  installment_requested?: boolean;
-  installment_count?: number;
-  installment_notes?: string;
+  client_notes?: string | undefined;
+  billing_address?: AddressData | undefined;
+  shipping_address?: AddressData | undefined;
+  installment_requested?: boolean | undefined;
+  installment_count?: number | undefined;
+  installment_notes?: string | undefined;
 }
 
 export interface UpdateOrderNoteData {
-  status?: OrderNoteStatus;
-  client_notes?: string;
-  admin_notes?: string;
-  billing_address?: AddressData;
-  shipping_address?: AddressData;
-  installment_requested?: boolean;
-  installment_count?: number;
-  installment_notes?: string;
-  rejection_reason?: string;
+  status?: OrderNoteStatus | undefined;
+  client_notes?: string | undefined;
+  admin_notes?: string | undefined;
+  billing_address?: AddressData | undefined;
+  shipping_address?: AddressData | undefined;
+  installment_requested?: boolean | undefined;
+  installment_count?: number | undefined;
+  installment_notes?: string | undefined;
+  rejection_reason?: string | undefined;
 }
 
 export interface CreateOrderNoteItemData {
@@ -103,18 +103,18 @@ export interface CreateOrderNoteItemData {
   workspace_id: string;
   product_id: string;
   product_name: string;
-  product_sku?: string;
-  product_image_url?: string;
+  product_sku?: string | undefined;
+  product_image_url?: string | undefined;
   quantity: number;
   unit_price_net: number;
-  vat_rate?: number;
-  position?: number;
-  notes?: string;
+  vat_rate?: number | undefined;
+  position?: number | undefined;
+  notes?: string | undefined;
 }
 
 export interface UpdateOrderNoteItemData {
-  quantity?: number;
-  notes?: string;
+  quantity?: number | undefined;
+  notes?: string | undefined;
 }
 
 // Cart types for client portal

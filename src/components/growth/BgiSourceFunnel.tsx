@@ -45,7 +45,7 @@ export function BgiSourceFunnel({ period, anchor }: { period: BgiPeriod; anchor:
               <TableHead>Origem</TableHead>
               {COLS.map((c) => (
                 <TableHead key={c.key} className="text-right" aria-sort={sort === c.key ? "descending" : "none"}>
-                  <button type="button" className="font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded" onClick={() => setSort(c.key)}>{c.label}</button>
+                  <button type="button" className="font-medium hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded-xs" onClick={() => setSort(c.key)}>{c.label}</button>
                 </TableHead>
               ))}
             </TableRow></TableHeader>

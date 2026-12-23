@@ -11,7 +11,7 @@ import { pt } from 'date-fns/locale';
 
 interface GoogleCalendarConnectProps {
   calendarId: string;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function GoogleCalendarConnect({ calendarId, className }: GoogleCalendarConnectProps) {

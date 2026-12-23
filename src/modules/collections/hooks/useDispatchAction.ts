@@ -5,15 +5,15 @@ import { toast } from "sonner";
 export interface DispatchActionInput {
   caseId: string;
   channel: "email" | "whatsapp";
-  subject?: string;
+  subject?: string | undefined;
   body: string;
 }
 
 export interface DispatchResult {
   ok: boolean;
-  action_id?: string;
-  delivery?: { status: "sent" | "failed" | "manual"; reason?: string; error?: string };
-  error?: string;
+  action_id?: string | undefined;
+  delivery?: { status: "sent" | "failed" | "manual"; reason?: string | undefined; error?: string | undefined } | undefined;
+  error?: string | undefined;
 }
 
 const MANUAL_REASONS: Record<string, string> = {

@@ -13,7 +13,7 @@ import { PROSPECTING_IDENTITY_QUERY_KEY } from "@/hooks/useProspectingIdentityBa
 
 const BATCH = 100;
 
-export function GrowmanImportDialog({ open, onOpenChange, onImported }: { open: boolean; onOpenChange: (o: boolean) => void; onImported?: () => void }) {
+export function GrowmanImportDialog({ open, onOpenChange, onImported }: { open: boolean; onOpenChange: (o: boolean) => void; onImported?: (() => void) | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
   const queryClient = useQueryClient();

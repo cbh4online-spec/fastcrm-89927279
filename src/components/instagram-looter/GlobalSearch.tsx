@@ -131,7 +131,7 @@ export function GlobalSearch() {
         {/* Search History */}
         {!hasSearched && globalSearches.length > 0 && (
           <SearchHistory 
-            searches={globalSearches} 
+            searches={globalSearches as never} 
             onSelectSearch={(q) => handleSearch(q)} 
           />
         )}

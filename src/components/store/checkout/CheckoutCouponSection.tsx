@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export function CheckoutCouponSection({
           <Ticket className="h-4 w-4 text-green-600" />
           <span className="text-sm font-medium text-green-700 dark:text-green-400">{appliedCoupon.code}</span>
           <Badge variant="secondary" className="text-xs">
-            -{appliedCoupon.discount_type === "percentage" ? `${appliedCoupon.discount_value}%` : `€${appliedCoupon.discount_value.toFixed(2)}`}
+            -{appliedCoupon.discount_type === "percentage" ? `${appliedCoupon.discount_value}%` : `${formatStorePrice(appliedCoupon.discount_value)}`}
           </Badge>
         </div>
         <Button variant="ghost" size="icon" className="h-6 w-6" onClick={onRemove}>

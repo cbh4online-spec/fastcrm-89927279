@@ -10,7 +10,7 @@ export function CreditLedgerPanel() {
   const { ledger, ledgerLoading, balance } = useCreditWallet();
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur">
+    <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between text-base">
           <span className="flex items-center gap-2">

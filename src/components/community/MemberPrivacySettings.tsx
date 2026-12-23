@@ -14,15 +14,15 @@ interface MemberPrivacySettingsProps {
   onOpenChange: (open: boolean) => void;
   member: {
     id: string;
-    is_profile_public?: boolean;
-    display_alias?: string | null;
-    show_email?: boolean;
-    show_avatar?: boolean;
+    is_profile_public?: boolean | undefined;
+    display_alias?: string | null | undefined;
+    show_email?: boolean | undefined;
+    show_avatar?: boolean | undefined;
   } | null;
   communitySettings?: {
-    allow_anonymous_profiles?: boolean;
-    force_anonymous?: boolean;
-  } | null;
+    allow_anonymous_profiles?: boolean | undefined;
+    force_anonymous?: boolean | undefined;
+  } | null | undefined;
 }
 
 export function MemberPrivacySettings({ open, onOpenChange, member, communitySettings }: MemberPrivacySettingsProps) {

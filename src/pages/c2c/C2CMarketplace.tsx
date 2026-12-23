@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
 import { getTrendingScore } from "@/hooks/useMarketplaceAnalytics";
@@ -21,9 +21,9 @@ import {
 import { cn } from "@/lib/utils";
 
 function CategoryCarousel({ categories, onSelect, selected }: {
-  categories: { id: string; name: string; icon: string | null; image_url?: string | null; slug: string }[];
+  categories: { id: string; name: string; icon: string | null; image_url?: string | null | undefined; slug: string }[];
   onSelect: (id: string | undefined) => void;
-  selected?: string;
+  selected?: string | undefined;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const scroll = (dir: "left" | "right") => {
@@ -39,7 +39,7 @@ function CategoryCarousel({ categories, onSelect, selected }: {
       className={cn(
         "flex flex-col items-center gap-2 px-3 py-3 rounded-xl border transition-all hover:shadow-md min-w-0",
         selected === cat.id
-          ? "bg-primary/10 border-primary shadow-sm"
+          ? "bg-primary/10 border-primary shadow-xs"
           : "bg-card border-border hover:border-primary/30"
       )}
     >
@@ -82,8 +82,8 @@ function SectionCarousel({ title, icon, listings, favoriteIds, onToggleFavorite,
   favoriteIds: string[];
   onToggleFavorite: any;
   onNavigate: (id: string) => void;
-  seeMoreHref?: () => void;
-  seeMoreLabel?: string;
+  seeMoreHref?: (() => void) | undefined;
+  seeMoreLabel?: string | undefined;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const scroll = (dir: "left" | "right") => {
@@ -182,7 +182,7 @@ export default function C2CMarketplace() {
       </div>
 
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b shadow-sm">
+      <header className="sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b shadow-xs">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="icon" onClick={() => navigate("/dashboard")} className="shrink-0">
@@ -202,7 +202,7 @@ export default function C2CMarketplace() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="w-full h-10 pl-10 pr-4 rounded-full border bg-muted/30 text-sm text-left text-muted-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors relative"
+                className="w-full h-10 pl-10 pr-4 rounded-full border bg-muted/30 text-sm text-left text-muted-foreground hover:bg-muted/50 focus:outline-hidden focus:ring-2 focus:ring-primary/30 transition-colors relative"
               >
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 {filters.search || t('searchPlaceholder')}
@@ -318,7 +318,7 @@ export default function C2CMarketplace() {
               />
             )}
 
-            {mostViewedListings.length > 0 && mostViewedListings[0].views_count > 0 && (
+            {mostViewedListings.length > 0 && mostViewedListings[0]!.views_count > 0 && (
               <SectionCarousel
                 title={t('mostViewed', 'Mais Vistos')}
                 icon={<Eye className="h-5 w-5 text-primary" />}

@@ -37,7 +37,7 @@ interface CriticalAlert {
   type: string;
   severity: string;
   title: string;
-  workspace_name?: string;
+  workspace_name?: string | undefined;
   created_at: string;
 }
 

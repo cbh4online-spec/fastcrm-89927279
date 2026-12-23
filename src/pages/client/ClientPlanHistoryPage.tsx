@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useSubscriptionPlans, RUN_STATUS_CONFIG } from "@/hooks/client-portal/useSubscriptionPlans";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,7 +44,7 @@ export default function ClientPlanHistoryPage() {
         ) : (
           <div className="space-y-3">
             {runs.map((run) => {
-              const conf = RUN_STATUS_CONFIG[run.status] || RUN_STATUS_CONFIG.draft;
+              const conf = RUN_STATUS_CONFIG[run.status] || RUN_STATUS_CONFIG["draft"];
               return (
                 <Card key={run.id}>
                   <CardContent className="flex items-center justify-between py-4">
@@ -55,7 +55,7 @@ export default function ClientPlanHistoryPage() {
                     </div>
                     <div className="flex items-center gap-3">
                       {run.amount && <span className="font-medium">{run.amount.toFixed(2)}€</span>}
-                      <Badge variant="outline" className={conf.color}>{conf.label}</Badge>
+                      <Badge variant="outline" className={conf!.color}>{conf!.label}</Badge>
                     </div>
                   </CardContent>
                 </Card>

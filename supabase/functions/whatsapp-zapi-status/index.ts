@@ -4,6 +4,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 import { corsHeaders } from '../_shared/cors.ts';
 import { zapiCall, safeJson } from '../_shared/zapi.ts';
+import { normalizeZapiInstancePhone, resolveZapiInstancePhone } from '../_shared/zapiInstancePhone.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -84,7 +85,7 @@ Deno.serve(async (req) => {
 
     let newStatus = conn.status;
     let qrCode = conn.qr_code;
-    let phoneNumber = conn.phone_number;
+    let phoneNumber = normalizeZapiInstancePhone(conn.phone_number, conn.instance_id);
 
     if (connected) {
       newStatus = 'connected';
@@ -93,10 +94,10 @@ Deno.serve(async (req) => {
       try {
         const profRes = await zapiCall(
           { instanceId: conn.instance_id, instanceToken: conn.instance_token, clientToken: conn.client_token },
-          '/me'
+          '/device'
         );
         const profJson = await safeJson(profRes);
-        phoneNumber = profJson?.phone ?? profJson?.id ?? phoneNumber;
+        phoneNumber = resolveZapiInstancePhone(profJson, phoneNumber, conn.instance_id);
       } catch {}
     } else if (conn.status === 'waiting_for_scan' || conn.status === 'qr_pending') {
       // Refresh QR

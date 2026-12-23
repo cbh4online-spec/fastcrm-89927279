@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label";
 import { Users, UserPlus, Shield, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 
 const ROLE_LABELS: Record<ClientRole, string> = {
   client_admin: "Administrador",

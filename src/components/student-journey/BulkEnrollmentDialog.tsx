@@ -87,7 +87,7 @@ interface SJProfile {
 export function BulkEnrollmentDialog({
   trigger,
 }: {
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
@@ -184,7 +184,7 @@ export function BulkEnrollmentDialog({
       }
 
       // Get headers from first row of parsed data
-      const headers = Object.keys(json[0]);
+      const headers = Object.keys(json[0] as never);
       console.log("Detected headers:", headers);
       
       // Find "Nome" column with robust matching
@@ -323,7 +323,7 @@ export function BulkEnrollmentDialog({
         setImportProgress(Math.round(((i + 1) / totalRows) * 100));
 
         // 1. Find or CREATE contact by name (case-insensitive)
-        let contact = contactsMap.get(row.name.toLowerCase().trim());
+        let contact = contactsMap.get(row!.name.toLowerCase().trim());
         
         if (!contact) {
           // Create new contact
@@ -332,7 +332,7 @@ export function BulkEnrollmentDialog({
             .insert({
               workspace_id: currentWorkspace.id,
               created_by: user.id,
-              name: row.name,
+              name: row!.name,
             })
             .select("id, name")
             .single();
@@ -343,7 +343,7 @@ export function BulkEnrollmentDialog({
           }
 
           contact = newContact;
-          contactsMap.set(row.name.toLowerCase().trim(), newContact);
+          contactsMap.set(row!.name.toLowerCase().trim(), newContact);
           processingResult.contactsCreated++;
         }
 
@@ -358,7 +358,7 @@ export function BulkEnrollmentDialog({
             .from("sj_profiles")
             .insert({
               workspace_id: currentWorkspace.id,
-              full_name: row.name,
+              full_name: row!.name,
               contact_id: contact.id,
               lifecycle_stage: "active",
             })
@@ -377,7 +377,7 @@ export function BulkEnrollmentDialog({
           processingResult.profilesExisting++;
           
           // Actualizar lifecycle_stage para "active" se tem cursos
-          if (row.courses.length > 0) {
+          if (row!.courses.length > 0) {
             await supabase
               .from("sj_profiles")
               .update({ lifecycle_stage: "active" })
@@ -386,7 +386,7 @@ export function BulkEnrollmentDialog({
         }
 
         // 3. Create enrollments for each course marked with "x"
-        for (const course of row.courses) {
+        for (const course of row!.courses) {
           // Check if enrollment already exists
           const { data: existingEnrollment } = await supabase
             .from("sj_enrollments")

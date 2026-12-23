@@ -1,9 +1,18 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useMemo, useState, useEffect } from "react";
+import { isValidPtPostalCode } from "@/lib/store/storeShipping";
 import { supabase } from "@/integrations/supabase/client";
 import { toMoney, moneySub, moneyAdd, moneyMul, moneyMin, moneyMax, moneyToNumber } from "@/lib/money";
 import { trackEvent } from "@/lib/analytics";
 import { toast } from "sonner";
 import type { CartItem } from "@/contexts/StoreCartContext";
+
+/** Morada de entrega escrita no checkout (código postal e país vêm dos portes). */
+export interface CheckoutShippingAddress {
+  line1: string;
+  line2: string;
+  city: string;
+}
 
 /** Opção de envio calculada pela função store-shipping-quote. */
 export interface StoreShippingOption {
@@ -13,6 +22,22 @@ export interface StoreShippingOption {
   estimate: string | null;
   zoneName: string | null;
   freeShippingApplied: boolean;
+  /** transport (até à morada) ou pickup (recolha). Respostas antigas não o trazem. */
+  serviceType?: "transport" | "pickup" | undefined;
+  /** Recolha: local/indicações configurados pela loja. */
+  details?: string | null | undefined;
+}
+
+/** Montagem opcional de um produto (store-shipping-quote). unitPrice null = «Montagem sob orçamento». */
+export interface StoreAssemblyOffer {
+  productId: string;
+  name: string;
+  quantity: number;
+  methodId: string;
+  methodName: string;
+  details: string | null;
+  unitPrice: number | null;
+  onRequest: boolean;
 }
 
 interface UseCheckoutPricingOptions {
@@ -29,8 +54,8 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
     code: string;
     discount_type: string;
     discount_value: number;
-    max_discount_amount?: number | null;
-    category_ids?: string[] | null;
+    max_discount_amount?: number | null | undefined;
+    category_ids?: string[] | null | undefined;
   } | null>(null);
   const [couponLoading, setCouponLoading] = useState(false);
 
@@ -42,7 +67,23 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
   const [totalWeight, setTotalWeight] = useState<number | null>(null);
   const [shippingMessages, setShippingMessages] = useState<string[]>([]);
   const [servedCountries, setServedCountries] = useState<string[]>([]);
+  // Código postal de entrega: só conta para os portes quando o país tem zonas por código postal
+  // (ex.: Madeira e Açores). Só é enviado ao servidor quando está completo.
+  const [shippingPostalCode, setShippingPostalCode] = useState("");
+  const [postalCodeCountries, setPostalCodeCountries] = useState<string[]>([]);
+  // Morada de entrega pedida aqui: o Stripe recebe-a e não volta a pedi-la.
+  const [shippingAddress, setShippingAddress] = useState<CheckoutShippingAddress>({ line1: "", line2: "", city: "" });
+  const updateShippingAddress = (field: keyof CheckoutShippingAddress, value: string) =>
+    setShippingAddress((prev) => ({ ...prev, [field]: value }));
+  // PT: código completo (NNNN-NNN). Outros países: qualquer código com 3+ carateres (há códigos
+  // alfanuméricos, ex.: «SW1A 1AA»); o servidor decide a zona.
+  const quotePostalCode = (shippingCountry === "PT" ? isValidPtPostalCode(shippingPostalCode) : shippingPostalCode.trim().length >= 3)
+    ? shippingPostalCode.trim()
+    : "";
   const [requiresShipping, setRequiresShipping] = useState(true);
+  const [assemblyOffers, setAssemblyOffers] = useState<StoreAssemblyOffer[]>([]);
+  // Produtos com montagem escolhida pelo cliente (só ofertas com preço definido)
+  const [selectedAssemblyIds, setSelectedAssemblyIds] = useState<string[]>([]);
 
   const [appliedGiftCard, setAppliedGiftCard] = useState<{
     id: string;
@@ -57,6 +98,8 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
       const { data, error } = await supabase
         .from("store_coupons")
         .select("id, code, discount_type, discount_value, min_order_amount, max_uses, used_count, valid_until, is_active, single_use_per_customer, category_ids, max_discount_amount")
+        // Só cupões desta loja (o servidor também valida por workspace em validateCoupon)
+        .eq("workspace_id", wsId)
         .eq("code", couponCode.toUpperCase().trim())
         .eq("is_active", true)
         .limit(1)
@@ -66,7 +109,7 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
       if (data.max_uses && (data.used_count ?? 0) >= data.max_uses) { toast.error("Cupão esgotado"); return; }
       if (data.valid_until && new Date(data.valid_until) < new Date()) { toast.error("Cupão expirado"); return; }
       if (data.min_order_amount && subtotal < data.min_order_amount) {
-        toast.error(`Encomenda mínima de €${Number(data.min_order_amount).toFixed(2)}`);
+        toast.error(`Encomenda mínima de ${formatStorePrice(Number(data.min_order_amount))}`);
         return;
       }
 
@@ -121,7 +164,9 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
 
   // Portes: peso da ficha de cada produto × quantidade + regras de envio da loja.
   // A cotação vem do servidor; a create-store-checkout volta a calcular.
-  const cartKey = items.map((i) => `${i.productId}:${i.quantity}`).join("|");
+  const cartKey = items
+    .map((i) => `${i.productId}:${i.quantity}:${(i.options || []).map((o) => `${o.group ?? o.kind}=${o.value}`).join(",")}`)
+    .join("|");
   const subtotalAfterDiscount = Math.max(0, subtotal - discountAmount);
   useEffect(() => {
     if (items.length === 0 || !wsId) return;
@@ -133,8 +178,16 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
         const { data, error } = await supabase.functions.invoke("store-shipping-quote", {
           body: {
             workspaceId: wsId,
-            items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+            // As escolhas só servem para saber a disponibilidade da linha (métodos por disponibilidade)
+            items: items.map((i) => ({
+              productId: i.productId,
+              quantity: i.quantity,
+              ...(i.options && i.options.length > 0
+                ? { options: i.options.map((o) => ({ kind: o.kind, value: o.value, ...(o.group ? { group: o.group } : {}) })) }
+                : {}),
+            })),
             country: shippingCountry || null,
+            postalCode: quotePostalCode || null,
             subtotalAfterDiscount,
           },
         });
@@ -149,8 +202,15 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
         setTotalWeight(typeof data.totalWeightKg === "number" ? data.totalWeightKg : null);
         setShippingMessages(Array.isArray(data.messages) ? data.messages : []);
         setRequiresShipping(data.requiresShipping !== false);
+        const assembly: StoreAssemblyOffer[] = Array.isArray(data.assembly) ? data.assembly : [];
+        setAssemblyOffers(assembly);
+        // Nunca manter uma escolha que deixou de ter preço (ou de existir) depois de mudar o carrinho
+        setSelectedAssemblyIds((current) =>
+          current.filter((id) => assembly.some((a) => a.productId === id && typeof a.unitPrice === "number" && a.unitPrice > 0)),
+        );
         const served: string[] = Array.isArray(data.servedCountries) ? data.servedCountries : [];
         setServedCountries(served);
+        setPostalCodeCountries(Array.isArray(data.postalCodeCountries) ? data.postalCodeCountries : []);
         // Destino por omissão só quando é inequívoco: Portugal servido, ou um único país.
         if (!shippingCountry && served.length > 0) {
           const fallback = served.includes("PT") ? "PT" : served.length === 1 ? served[0] : "";
@@ -170,23 +230,32 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartKey, wsId, shippingCountry, subtotalAfterDiscount]);
+  }, [cartKey, wsId, shippingCountry, quotePostalCode, subtotalAfterDiscount]);
 
   const selectedShippingOption = shippingOptions.find((o) => o.id === selectedShippingId);
   const effectiveShippingCost = selectedShippingOption?.price ?? 0;
 
+  const selectedAssembly = assemblyOffers.filter(
+    (a) => selectedAssemblyIds.includes(a.productId) && typeof a.unitPrice === "number" && a.unitPrice > 0,
+  );
+  // Só para mostrar: a create-store-checkout recalcula a montagem a partir da ficha/categoria.
+  const assemblyAmount = moneyToNumber(
+    selectedAssembly.reduce((sum, a) => moneyAdd(sum, moneyMul(a.unitPrice as number, a.quantity)), toMoney(0)),
+  );
+  const toggleAssembly = (productId: string, checked: boolean) => {
+    const offer = assemblyOffers.find((a) => a.productId === productId);
+    if (checked && !(offer && typeof offer.unitPrice === "number" && offer.unitPrice > 0)) return;
+    setSelectedAssemblyIds((current) =>
+      checked ? [...new Set([...current, productId])] : current.filter((id) => id !== productId),
+    );
+  };
+
+  const totalBeforeGiftCard = moneyAdd(moneyAdd(moneySub(subtotal, discountAmount), effectiveShippingCost), assemblyAmount);
   const giftCardAmount = appliedGiftCard
-    ? moneyToNumber(
-        moneyMin(
-          appliedGiftCard.current_balance,
-          moneyAdd(moneySub(subtotal, discountAmount), effectiveShippingCost)
-        )
-      )
+    ? moneyToNumber(moneyMin(appliedGiftCard.current_balance, totalBeforeGiftCard))
     : 0;
 
-  const finalTotal = moneyToNumber(
-    moneyMax(0, moneySub(moneyAdd(moneySub(subtotal, discountAmount), effectiveShippingCost), giftCardAmount))
-  );
+  const finalTotal = moneyToNumber(moneyMax(0, moneySub(totalBeforeGiftCard, giftCardAmount)));
 
   return {
     // Coupon
@@ -208,9 +277,20 @@ export function useCheckoutPricing({ items, subtotal, wsId, wsSlug, customerEmai
     shippingCountry,
     setShippingCountry,
     servedCountries,
+    shippingPostalCode,
+    setShippingPostalCode,
+    quotePostalCode,
+    postalCodeRequired: postalCodeCountries.includes(shippingCountry),
+    shippingAddress,
+    updateShippingAddress,
     requiresShipping,
     selectedShippingOption,
     effectiveShippingCost,
+    // Montagem
+    assemblyOffers,
+    selectedAssemblyIds: selectedAssembly.map((a) => a.productId),
+    toggleAssembly,
+    assemblyAmount,
     // Gift Card
     appliedGiftCard,
     setAppliedGiftCard,

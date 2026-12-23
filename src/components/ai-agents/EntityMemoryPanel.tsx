@@ -14,8 +14,8 @@ import { getMemoryTypeLabel } from "@/types/agentMemory";
 interface EntityMemoryPanelProps {
   entityId: string;
   entityType: string;
-  entityName?: string;
-  compact?: boolean;
+  entityName?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function EntityMemoryPanel({ 

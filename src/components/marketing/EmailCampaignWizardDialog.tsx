@@ -19,7 +19,7 @@ const ACTION_KEY = 'ai_email_campaign_wizard';
 interface EmailCampaignWizardDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onOpenEditor?: (html: string) => void;
+  onOpenEditor?: ((html: string) => void) | undefined;
 }
 
 export function EmailCampaignWizardDialog({ open, onOpenChange, onOpenEditor }: EmailCampaignWizardDialogProps) {
@@ -164,7 +164,7 @@ export function EmailCampaignWizardDialog({ open, onOpenChange, onOpenEditor }: 
   const extractCampaignJSON = (content: string) => {
     const match = content.match(/---CAMPANHA_GERADA---\s*([\s\S]*?)\s*---FIM_CAMPANHA---/);
     if (!match) return null;
-    try { return JSON.parse(match[1]); } catch { return null; }
+    try { return JSON.parse(match[1]!); } catch { return null; }
   };
 
   const copyCampaign = (content: string) => {

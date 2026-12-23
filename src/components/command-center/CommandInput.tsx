@@ -9,7 +9,7 @@ import { AnimatePresence } from "framer-motion";
 interface Props {
   onSubmit: (query: string) => void;
   onSlashCommand: (cmd: SlashCommand, args: string) => void;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function CommandInput({ onSubmit, onSlashCommand, isLoading }: Props) {
@@ -45,7 +45,7 @@ export function CommandInput({ onSubmit, onSlashCommand, isLoading }: Props) {
       if (e.key === "Tab" || e.key === "Enter") {
         e.preventDefault();
         const cmd = filteredCmds[menuIndex];
-        setInput(cmd.command + " ");
+        setInput(cmd!.command + " ");
         return;
       }
     }
@@ -87,7 +87,7 @@ export function CommandInput({ onSubmit, onSlashCommand, isLoading }: Props) {
       </AnimatePresence>
 
       <div className={cn(
-        "flex items-center gap-2 rounded-2xl border bg-card/80 backdrop-blur-sm px-4 py-3 transition-all",
+        "flex items-center gap-2 rounded-2xl border bg-card/80 backdrop-blur-xs px-4 py-3 transition-all",
         "border-border/50 focus-within:border-primary/50 focus-within:shadow-[0_0_20px_-5px_hsl(var(--primary)/0.3)]"
       )}>
         <Slash className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -98,7 +98,7 @@ export function CommandInput({ onSubmit, onSlashCommand, isLoading }: Props) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKey}
           placeholder="Pergunte algo ou digite / para comandos..."
-          className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-none"
+          className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground/60 outline-hidden"
           disabled={isLoading}
           autoFocus
         />

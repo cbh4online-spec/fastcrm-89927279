@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { formatStoreOptions } from "@/lib/store/productOptions";
+import { madeToOrderDetail } from "@/lib/store/storeAvailability";
 import { Helmet } from "react-helmet-async";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useStoreOrders, useUpdateStoreOrderStatus } from "@/hooks/useStoreOrders";
@@ -13,7 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ShoppingBag, MoreHorizontal, Eye, Package, Clock, CheckCircle2, XCircle, Truck, UserCircle } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import {
@@ -33,6 +35,9 @@ import {
 
 const statusConfig: Record<string, { label: string; tone: DocumentStatusTone; icon: React.ReactNode }> = {
   pending: { label: "Pendente", tone: "pending", icon: <Clock className="h-3 w-3" /> },
+  awaiting_payment: { label: "A aguardar pagamento", tone: "pending", icon: <Clock className="h-3 w-3" /> },
+  expired: { label: "Expirada", tone: "neutral", icon: <XCircle className="h-3 w-3" /> },
+  failed: { label: "Falhada", tone: "cancelled", icon: <XCircle className="h-3 w-3" /> },
   paid: { label: "Pago", tone: "paid", icon: <CheckCircle2 className="h-3 w-3" /> },
   processing: { label: "Em Preparação", tone: "sent", icon: <Package className="h-3 w-3" /> },
   shipped: { label: "Enviado", tone: "sent", icon: <Truck className="h-3 w-3" /> },
@@ -89,12 +94,14 @@ export default function StoreOrdersPage() {
             orders.map((order) => {
               const cfg = statusConfig[order.status] || { label: order.status, tone: "neutral" as DocumentStatusTone, icon: null };
               const itemsCount = Array.isArray(order.items) ? order.items.length : 0;
+              const hasMadeToOrder =
+                Array.isArray(order.items) && order.items.some((i: any) => i?.fulfilment === "made_to_order");
               return (
                 <DocumentRow
                   key={order.id}
                   statusBadge={<DocumentStatusBadge label={cfg.label} tone={cfg.tone} />}
                   number={order.order_number || order.id.slice(0, 8)}
-                  subtitle={`${itemsCount} item${itemsCount === 1 ? "" : "s"}`}
+                  subtitle={`${itemsCount} item${itemsCount === 1 ? "" : "s"}${hasMadeToOrder ? " · Por encomenda" : ""}`}
                   clientName={order.customer_name}
                   clientSubtitle={order.customer_email}
                   issueDate={format(new Date(order.created_at), "dd/MM/yyyy", { locale: pt })}
@@ -224,6 +231,14 @@ function OrderDetailDialog({ order, onClose }: { order: StoreOrder | null; onClo
                   <span>
                     {item.name} × {item.quantity}
                     {item.sku && <span className="text-muted-foreground ml-1">({item.sku})</span>}
+                    {Array.isArray((item as any).options) && (item as any).options.length > 0 && (
+                      <span className="block text-xs text-muted-foreground">{formatStoreOptions((item as any).options)}</span>
+                    )}
+                    {(item as any).fulfilment === "made_to_order" && (
+                      <Badge variant="outline" className="mt-1 block w-fit text-[11px] border-primary/30 text-primary">
+                        {madeToOrderDetail((item as any).lead_time)}
+                      </Badge>
+                    )}
                   </span>
                   <span className="font-medium">€{(item.unit_price * item.quantity).toFixed(2)}</span>
                 </div>
