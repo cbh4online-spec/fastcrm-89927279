@@ -83,7 +83,7 @@ export default defineTool({
     let ok = false;
     let auditWs: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())))
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!)))
         return errorResult("Sem acesso a este workspace.");
       auditWs = workspace_id;
 

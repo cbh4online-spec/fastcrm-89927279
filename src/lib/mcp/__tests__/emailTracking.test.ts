@@ -11,6 +11,12 @@ import {
   type EventRow,
 } from "../emailTracking";
 
+function first<T>(items: T[]): T {
+  const item = items[0];
+  if (item === undefined) throw new Error("lista vazia");
+  return item;
+}
+
 const rec = (id: string, over: Partial<RecipientRow> = {}): RecipientRow => ({
   id,
   lead_id: null,
@@ -35,20 +41,22 @@ const ev = (
 
 describe("tracking de campanhas de email", () => {
   it("conta aberturas e cliques e guarda primeira/última abertura e URLs", () => {
-    const [t] = buildTracking(
-      [
-        rec("a", {
-          status: "clicked",
-          opened_at: "2026-12-04T09:00:00Z",
-          clicked_at: "2026-12-04T09:01:00Z",
-        }),
-      ],
-      [
-        ev("a", "opened", "2026-12-03T12:00:00Z"),
-        ev("a", "opened", "2026-12-04T09:00:00Z"),
-        ev("a", "clicked", "2026-12-04T09:01:00Z", "https://mymia.world/a"),
-        ev("a", "clicked", "2026-12-04T09:02:00Z", "https://mymia.world/a"),
-      ],
+    const t = first(
+      buildTracking(
+        [
+          rec("a", {
+            status: "clicked",
+            opened_at: "2026-12-04T09:00:00Z",
+            clicked_at: "2026-12-04T09:01:00Z",
+          }),
+        ],
+        [
+          ev("a", "opened", "2026-12-03T12:00:00Z"),
+          ev("a", "opened", "2026-12-04T09:00:00Z"),
+          ev("a", "clicked", "2026-12-04T09:01:00Z", "https://mymia.world/a"),
+          ev("a", "clicked", "2026-12-04T09:02:00Z", "https://mymia.world/a"),
+        ],
+      ),
     );
     expect(t.open_count).toBe(2);
     expect(t.first_opened_at).toBe("2026-12-03T12:00:00Z");
@@ -57,17 +65,21 @@ describe("tracking de campanhas de email", () => {
     expect(t.clicked_urls).toEqual(["https://mymia.world/a"]);
   });
   it("usa o estado do destinatário quando o histórico não tem eventos", () => {
-    const [t] = buildTracking(
-      [rec("b", { status: "opened", opened_at: "2026-12-05T08:00:00Z" })],
-      [],
+    const t = first(
+      buildTracking(
+        [rec("b", { status: "opened", opened_at: "2026-12-05T08:00:00Z" })],
+        [],
+      ),
     );
     expect(t.open_count).toBe(1);
     expect(matchesFilter(t, "abriu")).toBe(true);
   });
   it("um clique conta como abertura", () => {
-    const [t] = buildTracking(
-      [rec("c", { status: "clicked", clicked_at: "2026-12-05T08:00:00Z" })],
-      [],
+    const t = first(
+      buildTracking(
+        [rec("c", { status: "clicked", clicked_at: "2026-12-05T08:00:00Z" })],
+        [],
+      ),
     );
     expect(matchesFilter(t, "abriu")).toBe(true);
   });
@@ -85,7 +97,7 @@ describe("tracking de campanhas de email", () => {
       ],
       [],
     );
-    rows[1].replied_at = "2026-12-04T10:00:00Z";
+    rows[1]!.replied_at = "2026-12-04T10:00:00Z";
     expect(
       rows
         .filter((r) => matchesFilter(r, "abriu_sem_resposta"))
