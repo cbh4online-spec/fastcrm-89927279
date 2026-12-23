@@ -62,29 +62,30 @@ export function summarize(area: string, rows: Row[], total: number | null) {
   for (const row of rows) {
     const key = JSON.stringify(
       area === "leads"
-        ? [row.source]
+        ? [row["source"]]
         : area === "tarefas"
-          ? [row.priority]
+          ? [row["priority"]]
           : area === "negocios"
-            ? [row.status, row.currency]
-            : [row.document_type, row.status, row.currency],
+            ? [row["status"], row["currency"]]
+            : [row["document_type"], row["status"], row["currency"]],
     );
     const bucket = groups.get(key) ?? [];
     bucket.push(row);
     groups.set(key, bucket);
   }
   const grupos = Array.from(groups.values(), (items) => {
-    const first = items[0];
+    const first = items[0]!;
     const quantidade = items.length;
     if (area === "leads")
       return {
-        origem: first.source,
+        origem: first["source"],
         quantidade,
         sem_primeiro_contacto_registado: items.filter(
-          (r) => !r.first_contacted_at,
+          (r) => !r["first_contacted_at"],
         ).length,
       };
-    if (area === "tarefas") return { prioridade: first.priority, quantidade };
+    if (area === "tarefas")
+      return { prioridade: first["priority"], quantidade };
     const field = area === "negocios" ? "value" : "total";
     const amounts = items
       .map((r) => r[field])
@@ -92,13 +93,13 @@ export function summarize(area: string, rows: Row[], total: number | null) {
       .map(Number)
       .filter(Number.isFinite);
     return {
-      tipo: first.document_type,
-      estado: first.status,
-      moeda: first.currency,
+      tipo: first["document_type"],
+      estado: first["status"],
+      moeda: first["currency"],
       quantidade,
       sem_valor: quantidade - amounts.length,
       soma_dos_valores_conhecidos:
-        first.currency && amounts.length
+        first["currency"] && amounts.length
           ? amounts.reduce((sum, n) => sum + Math.round(n * 100), 0) / 100
           : null,
     };

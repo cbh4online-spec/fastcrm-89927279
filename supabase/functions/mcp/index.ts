@@ -2637,7 +2637,7 @@ function summarize(area, rows, total) {
   const groups = /* @__PURE__ */ new Map();
   for (const row of rows) {
     const key = JSON.stringify(
-      area === "leads" ? [row.source] : area === "tarefas" ? [row.priority] : area === "negocios" ? [row.status, row.currency] : [row.document_type, row.status, row.currency]
+      area === "leads" ? [row["source"]] : area === "tarefas" ? [row["priority"]] : area === "negocios" ? [row["status"], row["currency"]] : [row["document_type"], row["status"], row["currency"]]
     );
     const bucket = groups.get(key) ?? [];
     bucket.push(row);
@@ -2648,22 +2648,23 @@ function summarize(area, rows, total) {
     const quantidade = items.length;
     if (area === "leads")
       return {
-        origem: first.source,
+        origem: first["source"],
         quantidade,
         sem_primeiro_contacto_registado: items.filter(
-          (r) => !r.first_contacted_at
+          (r) => !r["first_contacted_at"]
         ).length
       };
-    if (area === "tarefas") return { prioridade: first.priority, quantidade };
+    if (area === "tarefas")
+      return { prioridade: first["priority"], quantidade };
     const field = area === "negocios" ? "value" : "total";
     const amounts = items.map((r) => r[field]).filter((v) => v != null && String(v).trim() !== "").map(Number).filter(Number.isFinite);
     return {
-      tipo: first.document_type,
-      estado: first.status,
-      moeda: first.currency,
+      tipo: first["document_type"],
+      estado: first["status"],
+      moeda: first["currency"],
       quantidade,
       sem_valor: quantidade - amounts.length,
-      soma_dos_valores_conhecidos: first.currency && amounts.length ? amounts.reduce((sum, n) => sum + Math.round(n * 100), 0) / 100 : null
+      soma_dos_valores_conhecidos: first["currency"] && amounts.length ? amounts.reduce((sum, n) => sum + Math.round(n * 100), 0) / 100 : null
     };
   });
   return {
