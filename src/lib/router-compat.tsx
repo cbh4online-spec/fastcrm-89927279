@@ -33,7 +33,9 @@ function parseTo(to: string): {
 } {
   const [beforeHash = "", hashStr] = (to ?? "").split("#");
   const [pathname, searchStr] = beforeHash.split("?");
-  const search = searchStr ? searchParamsToObject(new URLSearchParams(searchStr)) : undefined;
+  const search = searchStr
+    ? searchParamsToObject(new URLSearchParams(searchStr))
+    : undefined;
   return {
     // react-router keeps the current path for search-only ("?a=1") and
     // hash-only ("#section") targets; TanStack's "." means current route.
@@ -45,7 +47,10 @@ function parseTo(to: string): {
 
 // ---------- useNavigate ----------
 
-export type NavigateOptions = { replace?: boolean | undefined; state?: unknown };
+export type NavigateOptions = {
+  replace?: boolean | undefined;
+  state?: unknown;
+};
 
 export type NavigateFunction = {
   (to: string | number, options?: NavigateOptions): void;
@@ -55,20 +60,25 @@ export type NavigateFunction = {
 export function useNavigate(): NavigateFunction {
   const tsNav = tsNavigate();
   const router = useRouter();
-  return useCallback((to: string | number, options?: NavigateOptions) => {
-    if (typeof to === "number") {
-      router.history.go(to);
-      return;
-    }
-    const { pathname, search, hash } = parseTo(to);
-    tsNav({
-      to: pathname,
-      ...(search ? { search: search as never } : {}),
-      ...(hash ? { hash } : {}),
-      ...(options?.state !== undefined ? { state: options.state as never } : {}),
-      ...(options?.replace !== undefined ? { replace: options.replace } : {}),
-    });
-  }, [tsNav, router]) as NavigateFunction;
+  return useCallback(
+    (to: string | number, options?: NavigateOptions) => {
+      if (typeof to === "number") {
+        router.history.go(to);
+        return;
+      }
+      const { pathname, search, hash } = parseTo(to);
+      tsNav({
+        to: pathname,
+        ...(search ? { search: search as never } : {}),
+        ...(hash ? { hash } : {}),
+        ...(options?.state !== undefined
+          ? { state: options.state as never }
+          : {}),
+        ...(options?.replace !== undefined ? { replace: options.replace } : {}),
+      });
+    },
+    [tsNav, router],
+  ) as NavigateFunction;
 }
 
 // ---------- useLocation ----------
@@ -89,21 +99,40 @@ export function useLocation() {
 
 // ---------- useParams ----------
 
-export function useParams<T extends Record<string, string | undefined> = Record<string, string | undefined>>(): T {
+export function useParams<
+  T extends Record<string, string | undefined> = Record<
+    string,
+    string | undefined
+  >,
+>(): T {
   return tsParams({ strict: false } as never) as T;
 }
 
-
 // ---------- useSearchParams ----------
 
-export function useSearchParams(): [URLSearchParams, (init: URLSearchParams | Record<string, string> | ((prev: URLSearchParams) => URLSearchParams), opts?: { replace?: boolean | undefined }) => void] {
+export function useSearchParams(): [
+  URLSearchParams,
+  (
+    init:
+      | URLSearchParams
+      | Record<string, string>
+      | ((prev: URLSearchParams) => URLSearchParams),
+    opts?: { replace?: boolean | undefined },
+  ) => void,
+] {
   const loc = tsLocation();
   const nav = tsNavigate();
   const router = useRouter();
-  const params = useMemo(() => new URLSearchParams(loc.searchStr ?? ""), [loc.searchStr]);
+  const params = useMemo(
+    () => new URLSearchParams(loc.searchStr ?? ""),
+    [loc.searchStr],
+  );
   const setParams = useCallback(
     (
-      init: URLSearchParams | Record<string, string> | ((prev: URLSearchParams) => URLSearchParams),
+      init:
+        | URLSearchParams
+        | Record<string, string>
+        | ((prev: URLSearchParams) => URLSearchParams),
       opts?: { replace?: boolean | undefined },
     ) => {
       // Functional updaters read the router's live location, not the render
@@ -160,7 +189,10 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
     ref as never,
   ) as ComponentProps<"a"> & { "data-status"?: string | undefined };
   return (
-    <a {...anchorProps} {...(ariaCurrent !== undefined ? { "aria-current": ariaCurrent } : {})}>
+    <a
+      {...anchorProps}
+      {...(ariaCurrent !== undefined ? { "aria-current": ariaCurrent } : {})}
+    >
       {children as ReactNode}
     </a>
   );
@@ -168,7 +200,15 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
 
 // ---------- Navigate ----------
 
-export function Navigate({ to, replace, state }: { to: string; replace?: boolean; state?: unknown }) {
+export function Navigate({
+  to,
+  replace,
+  state,
+}: {
+  to: string;
+  replace?: boolean;
+  state?: unknown;
+}) {
   // react-router's <Navigate> navigates once per target. TanStack's own <Navigate> navigates
   // again whenever it re-renders with a new props object, and every navigation re-renders the
   // components that read the location, so a guard that renders <Navigate> looped forever.
@@ -193,46 +233,72 @@ export const Outlet = TSOutlet;
 
 type NavLinkRenderProps = { isActive: boolean; isPending: boolean };
 
-export type NavLinkProps = Omit<LinkProps, "className" | "style" | "children"> & {
+export type NavLinkProps = Omit<
+  LinkProps,
+  "className" | "style" | "children"
+> & {
   end?: boolean | undefined;
   caseSensitive?: boolean | undefined;
-  className?: string | ((props: NavLinkRenderProps) => string | undefined) | undefined;
-  style?: CSSProperties | ((props: NavLinkRenderProps) => CSSProperties | undefined) | undefined;
+  className?:
+    string | ((props: NavLinkRenderProps) => string | undefined) | undefined;
+  style?:
+    | CSSProperties
+    | ((props: NavLinkRenderProps) => CSSProperties | undefined)
+    | undefined;
   children?: ReactNode | ((props: NavLinkRenderProps) => ReactNode) | undefined;
 };
 
-export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(function NavLink(
-  { to, end = false, caseSensitive = false, className, style, children, "aria-current": ariaCurrent = "page", ...rest },
-  ref,
-) {
-  const router = useRouter();
-  const loc = tsLocation();
-  let current = loc.pathname;
-  let target = router.buildLocation({ to: parseTo(to).pathname as never }).pathname;
-  if (!caseSensitive) {
-    current = current.toLowerCase();
-    target = target.toLowerCase();
-  }
-  const endSlash = target !== "/" && target.endsWith("/") ? target.length - 1 : target.length;
-  const isActive =
-    current === target || (!end && current.startsWith(target) && current.charAt(endSlash) === "/");
-  // isPending is always false: react-router sets it only under a data router.
-  const renderProps: NavLinkRenderProps = { isActive, isPending: false };
-  const resolvedClassName =
-    typeof className === "function"
-      ? className(renderProps)
-      : [className, isActive ? "active" : null].filter(Boolean).join(" ") || undefined;
-  const resolvedStyle = typeof style === "function" ? style(renderProps) : style;
-  return (
-    <Link
-      ref={ref}
-      to={to}
-      {...(resolvedClassName ? { className: resolvedClassName } : {})}
-      {...(resolvedStyle ? { style: resolvedStyle } : {})}
-      {...(isActive ? { "aria-current": ariaCurrent } : {})}
-      {...(rest as Record<string, unknown>)}
-    >
-      {typeof children === "function" ? children(renderProps) : children}
-    </Link>
-  );
-});
+export const NavLink = forwardRef<HTMLAnchorElement, NavLinkProps>(
+  function NavLink(
+    {
+      to,
+      end = false,
+      caseSensitive = false,
+      className,
+      style,
+      children,
+      "aria-current": ariaCurrent = "page",
+      ...rest
+    },
+    ref,
+  ) {
+    const router = useRouter();
+    const loc = tsLocation();
+    let current = loc.pathname;
+    let target = router.buildLocation({
+      to: parseTo(to).pathname as never,
+    }).pathname;
+    if (!caseSensitive) {
+      current = current.toLowerCase();
+      target = target.toLowerCase();
+    }
+    const endSlash =
+      target !== "/" && target.endsWith("/")
+        ? target.length - 1
+        : target.length;
+    const isActive =
+      current === target ||
+      (!end && current.startsWith(target) && current.charAt(endSlash) === "/");
+    // isPending is always false: react-router sets it only under a data router.
+    const renderProps: NavLinkRenderProps = { isActive, isPending: false };
+    const resolvedClassName =
+      typeof className === "function"
+        ? className(renderProps)
+        : [className, isActive ? "active" : null].filter(Boolean).join(" ") ||
+          undefined;
+    const resolvedStyle =
+      typeof style === "function" ? style(renderProps) : style;
+    return (
+      <Link
+        ref={ref}
+        to={to}
+        {...(resolvedClassName ? { className: resolvedClassName } : {})}
+        {...(resolvedStyle ? { style: resolvedStyle } : {})}
+        {...(isActive ? { "aria-current": ariaCurrent } : {})}
+        {...(rest as Record<string, unknown>)}
+      >
+        {typeof children === "function" ? children(renderProps) : children}
+      </Link>
+    );
+  },
+);
