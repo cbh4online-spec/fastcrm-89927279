@@ -90,7 +90,7 @@ export function StoreCatalogSection({
   nextPageHref,
 }: StoreCatalogSectionProps) {
   // Contagem real do catálogo (servidor); filtros só de cliente usam a lista carregada
-  const displayTotal = totalCount ?? products.length;
+  const displayTotal = isLoading ? null : (totalCount ?? products.length);
   const [viewMode, setViewMode] = useState<CatalogViewMode>("grid");
   const [density, setDensity] = useState<CatalogDensity>("comfortable");
   const [filtersOpen, setFiltersOpen] = useState(false);

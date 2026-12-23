@@ -2320,10 +2320,18 @@ var list_calendar_events_default = defineTool28({
   inputSchema: {
     workspace_id: z30.string().uuid().describe("ID do workspace (ver list_workspaces)."),
     from: z30.string().trim().max(40).describe("In\xEDcio do intervalo (ISO 8601 com fuso)."),
-    to: z30.string().trim().max(40).describe("Fim do intervalo (ISO 8601 com fuso), at\xE9 31 dias depois do in\xEDcio."),
-    only_mine: z30.boolean().default(true).describe("true = s\xF3 os eventos atribu\xEDdos ao utilizador.")
+    to: z30.string().trim().max(40).describe(
+      "Fim do intervalo (ISO 8601 com fuso), at\xE9 31 dias depois do in\xEDcio."
+    ),
+    only_mine: z30.boolean().default(true).describe(
+      "true = s\xF3 os eventos do utilizador e os eventos sem respons\xE1vel (c\xF3pias do Google Calendar)."
+    )
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  annotations: {
+    readOnlyHint: true,
+    idempotentHint: true,
+    openWorldHint: false
+  },
   handler: async ({ workspace_id, from, to, only_mine }, ctx) => {
     if (!ctx.isAuthenticated()) return unauthenticated();
     const startedAt = Date.now();
@@ -2331,14 +2339,22 @@ var list_calendar_events_default = defineTool28({
     let ok = false;
     let auditWorkspace = null;
     try {
-      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId())) return errorResult("Sem acesso a este workspace.");
+      if (!await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))
+        return errorResult("Sem acesso a este workspace.");
       auditWorkspace = workspace_id;
       const start = new Date(from).getTime();
       const end = new Date(to).getTime();
-      if (Number.isNaN(start) || Number.isNaN(end) || end <= start) return errorResult("Intervalo inv\xE1lido: indique from e to em ISO 8601, com to depois de from.");
-      if (end - start > 31 * 24 * 60 * 6e4) return errorResult("O intervalo n\xE3o pode passar de 31 dias.");
-      let q = supabase.from("calendar_events").select("id, title, start_time, end_time, status, appointment_type, lead_id, contact_id, assigned_to").eq("workspace_id", workspace_id).lt("start_time", new Date(end).toISOString()).gt("end_time", new Date(start).toISOString()).not("status", "in", `(${FREE_EVENT_STATUSES.join(",")})`).order("start_time", { ascending: true }).limit(200);
-      if (only_mine) q = q.eq("assigned_to", ctx.getUserId());
+      if (Number.isNaN(start) || Number.isNaN(end) || end <= start)
+        return errorResult(
+          "Intervalo inv\xE1lido: indique from e to em ISO 8601, com to depois de from."
+        );
+      if (end - start > 31 * 24 * 60 * 6e4)
+        return errorResult("O intervalo n\xE3o pode passar de 31 dias.");
+      let q = supabase.from("calendar_events").select(
+        "id, title, start_time, end_time, status, appointment_type, lead_id, contact_id, assigned_to"
+      ).eq("workspace_id", workspace_id).lt("start_time", new Date(end).toISOString()).gt("end_time", new Date(start).toISOString()).not("status", "in", `(${FREE_EVENT_STATUSES.join(",")})`).order("start_time", { ascending: true }).limit(200);
+      if (only_mine)
+        q = q.or(`assigned_to.eq.${ctx.getUserId()},assigned_to.is.null`);
       const { data, error } = await q;
       if (error) return errorResult("N\xE3o foi poss\xEDvel ler a agenda.");
       ok = true;
@@ -2346,7 +2362,14 @@ var list_calendar_events_default = defineTool28({
     } catch {
       return errorResult("N\xE3o foi poss\xEDvel ler a agenda.");
     } finally {
-      await auditCall(supabase, ctx, "list_calendar_events", auditWorkspace, startedAt, ok);
+      await auditCall(
+        supabase,
+        ctx,
+        "list_calendar_events",
+        auditWorkspace,
+        startedAt,
+        ok
+      );
     }
   }
 });
@@ -2371,7 +2394,12 @@ var create_appointment_default = defineTool29({
     confirmation_message: z31.string().trim().min(1).max(1e3).optional().describe("Texto final da confirma\xE7\xE3o WhatsApp, a p\xF4r em fila."),
     allow_overlap: z31.boolean().default(false).describe("true = marcar mesmo com outro evento a essa hora.")
   },
-  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false
+  },
   handler: async (input, ctx) => {
     if (!ctx.isAuthenticated()) return unauthenticated();
     const startedAt = Date.now();
@@ -2380,59 +2408,98 @@ var create_appointment_default = defineTool29({
     let ok = false;
     let auditWorkspace = null;
     try {
-      if (!await isWorkspaceMember(supabase, input.workspace_id, userId)) return errorResult("Sem acesso a este workspace.");
+      if (!await isWorkspaceMember(supabase, input.workspace_id, userId))
+        return errorResult("Sem acesso a este workspace.");
       auditWorkspace = input.workspace_id;
-      if (!!input.lead_id === !!input.contact_id) return errorResult("Indique lead_id ou contact_id (s\xF3 um).");
+      if (!!input.lead_id === !!input.contact_id)
+        return errorResult("Indique lead_id ou contact_id (s\xF3 um).");
       const invalid = validateAppointmentStart(input.start);
       if (invalid) return errorResult(invalid);
       const gateway = createSupabaseWhatsAppGateway(supabase, userId);
       const entity = input.lead_id ? await gateway.getLead(input.workspace_id, input.lead_id) : await gateway.getContact(input.workspace_id, input.contact_id);
-      if (!entity) return errorResult("Lead ou contacto n\xE3o encontrado neste workspace.");
+      if (!entity)
+        return errorResult("Lead ou contacto n\xE3o encontrado neste workspace.");
       const startIso = new Date(input.start).toISOString();
       const endIso = appointmentEnd(startIso, input.duration_minutes);
-      const busy = await supabase.from("calendar_events").select("id, title, start_time, end_time, status").eq("workspace_id", input.workspace_id).eq("assigned_to", userId).lt("start_time", endIso).gt("end_time", startIso).limit(20);
-      if (busy.error) return errorResult("N\xE3o foi poss\xEDvel confirmar se a hora est\xE1 livre. Nada foi marcado.");
-      const conflicts = overlappingEvents(busy.data ?? [], startIso, endIso);
-      const sameRecord = conflicts.length > 0 && (await supabase.from("calendar_events").select("id").in("id", conflicts.map((c) => c.id)).eq(input.lead_id ? "lead_id" : "contact_id", entity.id).limit(1)).data?.length;
-      if (sameRecord) return errorResult("J\xE1 existe um agendamento para este registo a essa hora. Nada foi marcado.");
+      const busy = await supabase.from("calendar_events").select("id, title, start_time, end_time, status").eq("workspace_id", input.workspace_id).or(`assigned_to.eq.${userId},assigned_to.is.null`).lt("start_time", endIso).gt("end_time", startIso).limit(20);
+      if (busy.error)
+        return errorResult(
+          "N\xE3o foi poss\xEDvel confirmar se a hora est\xE1 livre. Nada foi marcado."
+        );
+      const conflicts = overlappingEvents(
+        busy.data ?? [],
+        startIso,
+        endIso
+      );
+      const sameRecord = conflicts.length > 0 && (await supabase.from("calendar_events").select("id").in(
+        "id",
+        conflicts.map((c) => c.id)
+      ).eq(input.lead_id ? "lead_id" : "contact_id", entity.id).limit(1)).data?.length;
+      if (sameRecord)
+        return errorResult(
+          "J\xE1 existe um agendamento para este registo a essa hora. Nada foi marcado."
+        );
       if (conflicts.length > 0 && !input.allow_overlap) {
         return jsonResult({
           created: false,
           reason: "A hora n\xE3o est\xE1 livre na agenda do utilizador.",
-          conflicts: conflicts.map((c) => ({ title: c.title, start_time: c.start_time, end_time: c.end_time }))
+          conflicts: conflicts.map((c) => ({
+            title: c.title,
+            start_time: c.start_time,
+            end_time: c.end_time
+          }))
         });
       }
-      const { data, error } = await supabase.functions.invoke("communication-create-appointment", {
-        body: {
-          workspace_id: input.workspace_id,
-          lead_id: input.lead_id ?? null,
-          contact_id: input.contact_id ?? null,
-          appointment_type: input.appointment_type,
-          title: input.title,
-          scheduled_start: startIso,
-          duration_minutes: input.duration_minutes,
-          timezone: "Europe/Lisbon",
-          location: input.meeting_link ?? null,
-          meeting_link: input.meeting_link ?? null,
-          internal_notes: "Marcado atrav\xE9s do conector.",
-          reminders: entity.phone ? input.reminders : [],
-          send_confirmation: !!input.confirmation_message,
-          confirmation_message: input.confirmation_message ?? null,
-          to_phone: entity.phone ?? null
+      const { data, error } = await supabase.functions.invoke(
+        "communication-create-appointment",
+        {
+          body: {
+            workspace_id: input.workspace_id,
+            lead_id: input.lead_id ?? null,
+            contact_id: input.contact_id ?? null,
+            appointment_type: input.appointment_type,
+            title: input.title,
+            scheduled_start: startIso,
+            duration_minutes: input.duration_minutes,
+            timezone: "Europe/Lisbon",
+            location: input.meeting_link ?? null,
+            meeting_link: input.meeting_link ?? null,
+            internal_notes: "Marcado atrav\xE9s do conector.",
+            reminders: entity.phone ? input.reminders : [],
+            send_confirmation: !!input.confirmation_message,
+            confirmation_message: input.confirmation_message ?? null,
+            to_phone: entity.phone ?? null
+          }
         }
-      });
-      if (error || data?.error || !data?.appointment?.id) return errorResult("N\xE3o foi poss\xEDvel criar o agendamento.");
-      let confirmation = { queued: false, reason: "Sem mensagem de confirma\xE7\xE3o." };
+      );
+      if (error || data?.error || !data?.appointment?.id)
+        return errorResult("N\xE3o foi poss\xEDvel criar o agendamento.");
+      let confirmation = {
+        queued: false,
+        reason: "Sem mensagem de confirma\xE7\xE3o."
+      };
       if (input.confirmation_message) {
         try {
-          const queued = await queueWhatsAppMessage(gateway, createSupabaseQueueStore(supabase, userId), {
-            workspace_id: input.workspace_id,
-            ...input.lead_id ? { lead_id: input.lead_id } : { contact_id: input.contact_id },
-            message: input.confirmation_message
-          });
-          confirmation = { queued: queued.status === "queued", status: queued.status, scheduled_at: queued.scheduled_at, queued_message_id: queued.queued_message_id };
+          const queued = await queueWhatsAppMessage(
+            gateway,
+            createSupabaseQueueStore(supabase, userId),
+            {
+              workspace_id: input.workspace_id,
+              ...input.lead_id ? { lead_id: input.lead_id } : { contact_id: input.contact_id },
+              message: input.confirmation_message
+            }
+          );
+          confirmation = {
+            queued: queued.status === "queued",
+            status: queued.status,
+            scheduled_at: queued.scheduled_at,
+            queued_message_id: queued.queued_message_id
+          };
         } catch (e) {
-          confirmation = { queued: false, reason: e instanceof Error ? e.message : "N\xE3o foi poss\xEDvel p\xF4r a confirma\xE7\xE3o em fila." };
+          confirmation = {
+            queued: false,
+            reason: e instanceof Error ? e.message : "N\xE3o foi poss\xEDvel p\xF4r a confirma\xE7\xE3o em fila."
+          };
         }
       }
       ok = true;
@@ -2449,7 +2516,14 @@ var create_appointment_default = defineTool29({
     } catch {
       return errorResult("N\xE3o foi poss\xEDvel criar o agendamento.");
     } finally {
-      await auditCall(supabase, ctx, "create_appointment", auditWorkspace, startedAt, ok);
+      await auditCall(
+        supabase,
+        ctx,
+        "create_appointment",
+        auditWorkspace,
+        startedAt,
+        ok
+      );
     }
   }
 });
