@@ -18,6 +18,7 @@ import { parseFaviconUrl } from "./storeFavicon.ts";
 import { formatStoreTitle } from "./storeDisplayTitle.ts";
 import type { CategoryContent, CategoryInline } from "./storeCategoryContent.ts";
 import { categoryTrail, STORE_CATEGORY_SEGMENT, storeCategoryPath, storeCategorySlugs, type CategoryPathNode } from "./storeCategoryPath.ts";
+import { storeListPageCount, storeListPageName, storeListPageUrl } from "./storeListPage.ts";
 import {
   storeCategoryPageDescription,
   storeCategoryPageTitle,
@@ -218,6 +219,8 @@ export function buildCategoryPageMeta(
   categoryId: string,
   products: Array<{ id: string; name: string | null; store_slug: string | null }>,
   content: CategoryContent | null = null,
+  /** Página da lista: `products` são só os desta página, `total` os da categoria toda. */
+  list: { page: number; total: number } = { page: 1, total: products.length },
 ): StorePageMeta | null {
   const base = storePublicBase(store);
   const home = buildStorePageMeta(store, { kind: "store" });
@@ -228,7 +231,9 @@ export function buildCategoryPageMeta(
   const storeName = line(store.store_name);
   const subcategories = nav.children(categoryId);
   const trail = categoryTrail(categories, categoryId).map(nav.link);
-  const title = storeCategoryPageTitle(category.name, storeName);
+  const { page } = list;
+  const pageLink = (n: number): PageMetaLink => ({ name: `Página ${n}`, url: storeListPageUrl(nav.url(categoryId), n) });
+  const title = storeCategoryPageTitle(storeListPageName(line(category.name), page), storeName);
   const productLinks = products.map((p) => ({
     name: formatStoreTitle(line(p.name)),
     url: `${base.storeUrl}/product/${encodeURIComponent(line(p.store_slug) || p.id)}`,
@@ -237,14 +242,21 @@ export function buildCategoryPageMeta(
     ...home,
     title,
     ogTitle: title,
-    heading: line(category.name),
+    heading: storeListPageName(line(category.name), page),
     description: storeCategoryPageDescription(category, subcategories.map((c) => c.name), storeName),
-    canonical: nav.url(categoryId),
+    canonical: storeListPageUrl(nav.url(categoryId), page),
     // Categoria sem nenhum produto à venda: não vale a pena no Google enquanto estiver vazia.
     robots: products.length ? null : "noindex,follow",
     jsonLd: [breadcrumb([{ name: storeName, url: base.storeUrl }, ...trail])],
-    links: [...trail.slice(0, -1), ...subcategories.map(nav.link), ...productLinks],
-    ...(content ? { content } : {}),
+    links: [
+      ...trail.slice(0, -1),
+      ...subcategories.map(nav.link),
+      ...productLinks,
+      ...(page > 1 ? [pageLink(page - 1)] : []),
+      ...(page < storeListPageCount(list.total) ? [pageLink(page + 1)] : []),
+    ],
+    // O texto da categoria fica só na primeira página, para não se repetir.
+    ...(content && page === 1 ? { content } : {}),
   };
 }
 

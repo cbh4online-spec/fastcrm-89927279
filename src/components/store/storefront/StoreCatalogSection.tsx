@@ -17,6 +17,7 @@ import { StoreCatalogBreadcrumbs } from "./StoreCatalogBreadcrumbs";
 import { StoreCatalogEmptyState } from "./StoreCatalogEmptyState";
 import { StoreProductListRow } from "./StoreProductListRow";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/lib/router-compat";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,9 @@ interface StoreCatalogSectionProps {
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
   fetchNextPage: () => void;
+  /** Endereços das páginas vizinhas da lista, para abrir noutro separador e para os motores de busca. */
+  previousPageHref?: string | undefined;
+  nextPageHref?: string | undefined;
 }
 
 export function StoreCatalogSection({
@@ -82,6 +86,8 @@ export function StoreCatalogSection({
   hasNextPage,
   isFetchingNextPage,
   fetchNextPage,
+  previousPageHref,
+  nextPageHref,
 }: StoreCatalogSectionProps) {
   // Contagem real do catálogo (servidor); filtros só de cliente usam a lista carregada
   const displayTotal = totalCount ?? products.length;
@@ -230,6 +236,14 @@ export function StoreCatalogSection({
                   </h2>
                 )}
 
+                {previousPageHref && (
+                  <div className="flex justify-center pb-6">
+                    <Button variant="outline" className="rounded-full" asChild>
+                      <Link to={previousPageHref}>Ver produtos anteriores</Link>
+                    </Button>
+                  </div>
+                )}
+
                 <div
                   className={cn(
                     viewMode === "list" ? "flex flex-col gap-3" : gridClass,
@@ -272,13 +286,33 @@ export function StoreCatalogSection({
 
                 {hasNextPage && !isFetchingNextPage && (
                   <div className="flex justify-center py-6">
-                    <Button
-                      variant="outline"
-                      className="rounded-full"
-                      onClick={() => fetchNextPage()}
-                    >
-                      Carregar mais
-                    </Button>
+                    {nextPageHref ? (
+                      <Button
+                        variant="outline"
+                        className="rounded-full"
+                        asChild
+                      >
+                        <Link
+                          to={nextPageHref}
+                          onClick={(e) => {
+                            // Clique normal: continua a lista na mesma página.
+                            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                            e.preventDefault();
+                            fetchNextPage();
+                          }}
+                        >
+                          Carregar mais
+                        </Link>
+                      </Button>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        className="rounded-full"
+                        onClick={() => fetchNextPage()}
+                      >
+                        Carregar mais
+                      </Button>
+                    )}
                   </div>
                 )}
               </>

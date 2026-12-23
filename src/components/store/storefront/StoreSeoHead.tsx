@@ -7,6 +7,7 @@ import {
   storeCategoryPageTitle,
   storeHomePageTitle,
 } from "@/lib/store/storeSeoTitle";
+import { storeListPageName, storeListPageUrl } from "@/lib/store/storeListPage";
 import type { StoreSettings } from "@/hooks/useStoreSettings";
 
 interface StoreSeoHeadProps {
@@ -21,6 +22,8 @@ interface StoreSeoHeadProps {
         name: string;
         description?: string | null | undefined;
         path: string;
+        /** Página da lista (/categoria/x?page=2); 1 = sem parâmetro. */
+        page?: number | undefined;
         subcategories: string[];
       }
     | undefined;
@@ -47,11 +50,17 @@ export function StoreSeoHead({
   useStripPlatformSeo();
   const storeUrl = visibleStoreUrl(`${getPublicBaseUrl()}/store/${wsSlug}`);
   const canonical = category
-    ? visibleStoreUrl(`${getPublicBaseUrl()}${category.path}`)
+    ? storeListPageUrl(
+        visibleStoreUrl(`${getPublicBaseUrl()}${category.path}`),
+        category.page ?? 1,
+      )
     : storeUrl;
   // As mesmas regras do HTML antes do JavaScript (storePageMeta).
   const title = category
-    ? storeCategoryPageTitle(category.name, storeName)
+    ? storeCategoryPageTitle(
+        storeListPageName(category.name, category.page ?? 1),
+        storeName,
+      )
     : storeHomePageTitle(homeTitle, storeName);
   const description = category
     ? storeCategoryPageDescription(category, category.subcategories, storeName)

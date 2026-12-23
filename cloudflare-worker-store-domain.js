@@ -142,9 +142,11 @@ async function storeFile(request, url, file, slug) {
 async function pageMeta(url, slug) {
   try {
     const category = url.searchParams.get("category") || "";
+    const page = url.searchParams.get("page") || "";
     const target =
       `${FUNCTIONS_URL}/store-page-meta?host=${encodeURIComponent(url.hostname)}&path=${encodeURIComponent(url.pathname)}` +
       (UUID_RE.test(category) ? `&category=${category}` : "") +
+      (/^[1-9]\d{0,2}$/.test(page) ? `&page=${page}` : "") +
       (slug ? "&short=1" : "");
     const res = await fetch(target, {
       cf: {

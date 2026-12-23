@@ -1,5 +1,6 @@
 // Metadados (<head>) de uma página da loja que tem o domínio pedido, para o HTML antes do JavaScript.
-// Uso: GET /functions/v1/store-page-meta?host=<domínio>&path=<caminho>[&category=<id>]
+// Uso: GET /functions/v1/store-page-meta?host=<domínio>&path=<caminho>[&category=<id>][&page=<n>]
+// «page» = página da lista de uma categoria (?page=2 no endereço da loja).
 // Com &short=1 os endereços saem curtos (/categoria/x), para domínios em que o Worker os serve assim; «path» é sempre o caminho interno.
 // Devolve JSON { siteName, head, body }: etiquetas prontas a pôr no <head> e texto para quem não corre JavaScript.
 // Público e só de leitura: devolve apenas o que a loja já mostra a qualquer visitante.
@@ -13,6 +14,8 @@ import { parseCategoryContent } from "../_shared/storeCategoryContent.ts";
 import { descendantCategoryIds, storeCategoryPath, storeCategorySlugs } from "../_shared/storeCategoryPath.ts";
 import { customDomainCandidates, isPlatformHost } from "../_shared/storeHost.ts";
 import { listedStoreProducts, storePublicBase, type PublicFilesProduct } from "../_shared/storePublicFiles.ts";
+import { sortRecommended, type RankableProduct } from "../_shared/recommendedRank.ts";
+import { parseStoreListPage, STORE_LIST_PAGE_SIZE, storeListPageCount } from "../_shared/storeListPage.ts";
 import { shortenStoreUrls } from "../_shared/storeShortPath.ts";
 import {
   buildCategoryPageMeta,
@@ -42,6 +45,7 @@ const QuerySchema = z.object({
   path: z.string().min(1).max(500).regex(/^\/[^\s]*$/),
   category: z.string().regex(UUID_RE).optional(),
   short: z.literal("1").optional(),
+  page: z.string().max(10).optional(),
 });
 
 const json = (body: unknown, status: number, cache = "no-store") =>
@@ -53,10 +57,7 @@ const json = (body: unknown, status: number, cache = "no-store") =>
 const PRODUCT_COLUMNS =
   "id, name, store_slug, store_category_id, short_description, seo_title, seo_description, base_price, currency, price_on_request, images, primary_image_index, sku, mpn, brand, gtin, barcode, schema_type, canonical_url, metadata, stock_status, track_stock, stock_quantity, stock_reserved";
 
-/** Produtos ligados no resumo de uma categoria (a página mostra os restantes). */
-const CATEGORY_PRODUCTS = 48;
-
-/** Categorias por workspace, guardadas 5 minutos: mudam pouco e são pedidas em todas as páginas. */
+/** Categorias por workspace (e fichas por categoria), guardadas 5 minutos: mudam pouco e são pedidas em todas as páginas. */
 const CATEGORY_TTL_MS = 5 * 60 * 1000;
 const categoryCache = new Map<string, { at: number; rows: PageMetaCategory[] }>();
 
@@ -93,35 +94,65 @@ async function loadCategoryContent(admin: any, workspaceId: string, categoryId: 
   return data ? parseCategoryContent(data.page_content, data.page_faq) : null;
 }
 
-/** Categoria com as fichas e o texto próprios. */
+/** Uma página da categoria com as fichas e o texto próprios; null quando a página não existe. */
 // deno-lint-ignore no-explicit-any
-async function categoryMeta(admin: any, store: PageMetaStore, categories: PageMetaCategory[], id: string) {
+async function categoryMeta(admin: any, store: PageMetaStore, categories: PageMetaCategory[], id: string, page: number) {
   const [products, content] = await Promise.all([
     loadCategoryProducts(store, categories, id),
-    loadCategoryContent(admin, store.workspace_id, id),
+    page === 1 ? loadCategoryContent(admin, store.workspace_id, id) : null,
   ]);
-  return buildCategoryPageMeta(store, categories, id, products, content);
+  if (page > storeListPageCount(products.length)) return null;
+  const from = (page - 1) * STORE_LIST_PAGE_SIZE;
+  return buildCategoryPageMeta(store, categories, id, products.slice(from, from + STORE_LIST_PAGE_SIZE), content, {
+    page,
+    total: products.length,
+  });
 }
 
-/** Primeiras fichas à venda da categoria e das de baixo, com as regras do sitemap. */
-async function loadCategoryProducts(store: PageMetaStore, categories: PageMetaCategory[], categoryId: string) {
+type CategoryProduct = { id: string; name: string | null; store_slug: string | null };
+const productsCache = new Map<string, { at: number; rows: CategoryProduct[] }>();
+
+/** Todas as fichas à venda da categoria e das de baixo, com as regras do sitemap e a ordem da loja. */
+async function loadCategoryProducts(
+  store: PageMetaStore,
+  categories: PageMetaCategory[],
+  categoryId: string,
+): Promise<CategoryProduct[]> {
+  const hit = productsCache.get(categoryId);
+  if (hit && Date.now() - hit.at < CATEGORY_TTL_MS) return hit.rows;
   const pub = createClient(SUPABASE_URL, ANON_KEY, { auth: { persistSession: false } });
-  const { data, error } = await pub
-    .from("public_store_products")
-    .select(
-      "id, workspace_id, name, store_slug, short_description, images, stock_status, track_stock, stock_quantity, stock_reserved, store_availability:metadata->store_availability",
-    )
-    .eq("workspace_id", store.workspace_id)
-    .eq("store_published", true)
-    .eq("status", "active")
-    .eq("ai_commerce_gate_blocked", false)
-    .in("store_category_id", descendantCategoryIds(categories, categoryId))
-    .order("store_sort_order", { ascending: true })
-    .order("name", { ascending: true })
-    .order("id", { ascending: true })
-    .limit(CATEGORY_PRODUCTS * 5);
-  if (error) throw error;
-  return listedStoreProducts(store, (data ?? []) as unknown as PublicFilesProduct[]).slice(0, CATEGORY_PRODUCTS);
+  const ids = descendantCategoryIds(categories, categoryId);
+  const read = (from: number, withCount = false) =>
+    pub
+      .from("public_store_products")
+      .select(
+        "id, workspace_id, name, store_slug, short_description, images, stock_status, track_stock, stock_quantity, stock_reserved, store_sort_order, store_featured, store_availability:metadata->store_availability",
+        withCount ? { count: "exact" } : undefined,
+      )
+      .eq("workspace_id", store.workspace_id)
+      .eq("store_published", true)
+      .eq("status", "active")
+      .eq("ai_commerce_gate_blocked", false)
+      .in("store_category_id", ids)
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+  const first = await read(0, true);
+  if (first.error) throw first.error;
+  const starts: number[] = [];
+  for (let from = 1000; from < (first.count ?? 0); from += 1000) starts.push(from);
+  const rest = await Promise.all(starts.map((from) => read(from)));
+  const all = [first, ...rest].flatMap((res) => {
+    if (res.error) throw res.error;
+    return (res.data ?? []) as unknown as (PublicFilesProduct & RankableProduct)[];
+  });
+  const listed = listedStoreProducts(store, all) as (PublicFilesProduct & RankableProduct)[];
+  const rows = sortRecommended(listed).map((p) => ({
+    id: p.id,
+    name: p.name ?? null,
+    store_slug: p.store_slug ?? null,
+  }));
+  productsCache.set(categoryId, { at: Date.now(), rows });
+  return rows;
 }
 
 Deno.serve(async (req) => {
@@ -134,6 +165,7 @@ Deno.serve(async (req) => {
     path: params.get("path") ?? "",
     category: params.get("category") || undefined,
     short: params.get("short") || undefined,
+    page: params.get("page") || undefined,
   });
   if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
   const { host, path, category, short } = parsed.data;
@@ -211,15 +243,16 @@ Deno.serve(async (req) => {
       const slug = route.slug.toLowerCase();
       const id = findCategoryIdBySlug(store, categories, slug);
       meta = id
-        ? await categoryMeta(admin, store, categories, id)
-        : buildMissingCategoryMeta(store, route.slug);
+        ? await categoryMeta(admin, store, categories, id, parseStoreListPage(parsed.data.page))
+        : null;
+      meta ??= buildMissingCategoryMeta(store, route.slug);
       if (id) redirect = storePageRedirect(store, path, route, slug);
     } else {
       const categories = route.kind === "store" ? await loadCategories(admin, store.workspace_id) : [];
       // Endereço antigo (?category=<id>): a página é a da categoria, no endereço novo.
       const slug = category ? storeCategorySlugs(categories, store.workspace_id).get(category) : undefined;
       if (category && slug) {
-        meta = await categoryMeta(admin, store, categories, category);
+        meta = await categoryMeta(admin, store, categories, category, 1);
         redirect = storeCategoryPath(store.store_slug ?? "", slug);
       } else {
         meta = buildStorePageMeta(store, route, categories);

@@ -399,6 +399,8 @@ export interface InfiniteStoreProductsOptions extends UseStoreProductsOptions {
   brands?: string[] | undefined;
   /** Filtros por característica (Cor, Resolução…), aplicados ao índice completo. */
   attributes?: AttributeFilters | undefined;
+  /** Posição do primeiro produto a carregar (página da lista no endereço). Múltiplo de 12. */
+  startAt?: number | undefined;
 }
 
 const FULL_SELECT =
@@ -420,7 +422,9 @@ export function useInfiniteStoreProducts({
   sortBy,
   brands,
   attributes,
+  startAt = 0,
 }: InfiniteStoreProductsOptions) {
+  const firstPage = Math.floor(startAt / PAGE_SIZE);
   const withAttributes = hasAttributeFilters(attributes);
   return useInfiniteQuery({
     queryKey: [
@@ -435,8 +439,9 @@ export function useInfiniteStoreProducts({
       sortBy,
       brands?.join("|") || "",
       attributeFiltersKey(attributes),
+      firstPage,
     ],
-    queryFn: async ({ pageParam = 0 }) => {
+    queryFn: async ({ pageParam }) => {
       const normalizedSearch = normalizeStorefrontSearchTerm(search);
       const variantMatches = await findVariantReferences(
         workspaceId,
@@ -533,9 +538,9 @@ export function useInfiniteStoreProducts({
         hasMore: from + PAGE_SIZE < ordered.length,
       };
     },
-    initialPageParam: 0,
+    initialPageParam: firstPage,
     getNextPageParam: (lastPage, allPages) =>
-      lastPage.hasMore ? allPages.length : undefined,
+      lastPage.hasMore ? firstPage + allPages.length : undefined,
     enabled: !!workspaceId,
   });
 }
