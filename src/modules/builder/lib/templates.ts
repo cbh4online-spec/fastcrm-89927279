@@ -6,7 +6,7 @@ export interface BuilderTemplate {
   description: string;
   type: BuilderAssetType;
   style: "tailwind" | "css-inline";
-  preview?: string;
+  preview?: string | undefined;
   html: string;
 }
 
@@ -159,7 +159,7 @@ export const BUILDER_TEMPLATES: BuilderTemplate[] = [
     html: tw(
       "Funil",
       `<section class="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-  <div class="max-w-xl w-full bg-white rounded-2xl border shadow-sm p-10">
+  <div class="max-w-xl w-full bg-white rounded-2xl border shadow-xs p-10">
     <div class="flex justify-between text-xs text-slate-500 mb-2"><span>Passo 1 de 3</span><span>33%</span></div>
     <div class="h-1.5 bg-slate-100 rounded-full mb-8"><div class="h-full w-1/3 bg-slate-900 rounded-full"></div></div>
     <h1 class="text-2xl font-bold">Qual é o teu maior desafio?</h1>

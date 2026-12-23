@@ -253,7 +253,7 @@ function PageEditor({ page, workspaceId, onUpdate, onDelete }: PageEditorProps) 
           {page.items.map((it) => (
             <div key={it.id} className="flex items-center gap-3 p-2 border rounded-lg">
               {it.product?.images?.[0] && (
-                <img src={it.product.images[0]} alt="" className="w-12 h-12 object-cover rounded" />
+                <img src={it.product.images[0]} alt="" className="w-12 h-12 object-cover rounded-xs" />
               )}
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{it.product?.name}</p>
@@ -274,10 +274,10 @@ function PageEditor({ page, workspaceId, onUpdate, onDelete }: PageEditorProps) 
                 <button
                   key={p.id}
                   onClick={() => addItem.mutate({ page_id: page.id, product_id: p.id, display_order: page.items.length })}
-                  className="w-full text-left flex items-center gap-2 p-2 rounded hover:bg-muted text-sm"
+                  className="w-full text-left flex items-center gap-2 p-2 rounded-xs hover:bg-muted text-sm"
                 >
                   {p.images?.[0] && (
-                    <img src={p.images[0]} alt="" className="w-8 h-8 object-cover rounded" />
+                    <img src={p.images[0]} alt="" className="w-8 h-8 object-cover rounded-xs" />
                   )}
                   <span className="flex-1 truncate">{p.name}</span>
                   <span className="text-xs text-muted-foreground">{p.sku}</span>

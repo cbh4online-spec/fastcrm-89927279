@@ -17,7 +17,7 @@ export interface AutomationRecipe {
   description: string;
   category: "inbox" | "sales" | "proposals" | "follow-up";
   trigger: AutomationTrigger;
-  trigger_config?: Record<string, unknown>;
+  trigger_config?: Record<string, unknown> | undefined;
   conditions: AutomationRecipeCondition[];
   actions: AutomationRecipeAction[];
   icon: string;

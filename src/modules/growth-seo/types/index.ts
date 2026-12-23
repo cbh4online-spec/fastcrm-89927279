@@ -34,12 +34,12 @@ export interface SEOEntity {
 }
 
 export interface SEOContent {
-  sections?: ContentSection[];
-  faqs?: FAQ[];
-  examples?: Example[];
-  cta?: CTA;
-  relatedEntities?: string[];
-  toolConfig?: ToolWidgetConfig;
+  sections?: ContentSection[] | undefined;
+  faqs?: FAQ[] | undefined;
+  examples?: Example[] | undefined;
+  cta?: CTA | undefined;
+  relatedEntities?: string[] | undefined;
+  toolConfig?: ToolWidgetConfig | undefined;
 }
 
 export interface ContentSection {
@@ -47,7 +47,7 @@ export interface ContentSection {
   heading: string;
   content: string;
   type: 'text' | 'list' | 'steps' | 'comparison' | 'code';
-  items?: string[];
+  items?: string[] | undefined;
 }
 
 export interface FAQ {
@@ -57,23 +57,23 @@ export interface FAQ {
 
 export interface Example {
   title: string;
-  input?: string;
-  output?: string;
-  description?: string;
+  input?: string | undefined;
+  output?: string | undefined;
+  description?: string | undefined;
 }
 
 export interface CTA {
   type: 'signup' | 'try_tool' | 'export' | 'install' | 'contact' | 'upgrade';
   text: string;
   url: string;
-  variant?: 'primary' | 'secondary' | 'outline';
+  variant?: 'primary' | 'secondary' | 'outline' | undefined;
 }
 
 export interface ToolWidgetConfig {
   toolId: string;
-  placeholder?: string;
-  maxInputLength?: number;
-  showPreview?: boolean;
+  placeholder?: string | undefined;
+  maxInputLength?: number | undefined;
+  showPreview?: boolean | undefined;
 }
 
 export interface SEOComparison {
@@ -92,23 +92,23 @@ export interface SEOComparison {
   views_count: number;
   created_at: string;
   updated_at: string;
-  entity_a?: SEOEntity;
-  entity_b?: SEOEntity;
+  entity_a?: SEOEntity | undefined;
+  entity_b?: SEOEntity | undefined;
 }
 
 export interface ComparisonContent {
-  introduction?: string;
-  criteria?: ComparisonCriteria[];
-  conclusion?: string;
-  faqs?: FAQ[];
+  introduction?: string | undefined;
+  criteria?: ComparisonCriteria[] | undefined;
+  conclusion?: string | undefined;
+  faqs?: FAQ[] | undefined;
 }
 
 export interface ComparisonCriteria {
   name: string;
   entity_a_value: string;
   entity_b_value: string;
-  winner?: 'a' | 'b' | 'tie';
-  weight?: number;
+  winner?: 'a' | 'b' | 'tie' | undefined;
+  weight?: number | undefined;
 }
 
 export interface GDPRConsent {
@@ -174,7 +174,7 @@ export interface SEOFAQ {
 // Tracking Types
 export interface TrackingEvent {
   event: string;
-  params?: Record<string, unknown>;
+  params?: Record<string, unknown> | undefined;
 }
 
 export type ConsentCategory = 'necessary' | 'analytics' | 'marketing';
@@ -189,44 +189,44 @@ export interface ConsentState {
 // GA4 Event Types
 export interface GA4PageViewParams {
   page_type: EntityType | 'compare' | 'home' | 'pricing';
-  entity_slug?: string;
-  intent?: Intent;
-  language?: string;
-  country?: string;
+  entity_slug?: string | undefined;
+  intent?: Intent | undefined;
+  language?: string | undefined;
+  country?: string | undefined;
 }
 
 export interface GA4CTAClickParams {
   cta_type: 'signup' | 'try_tool' | 'export' | 'install' | 'contact' | 'upgrade';
   placement: 'hero' | 'sidebar' | 'inline' | 'footer' | 'nav';
-  page_type?: string;
-  entity_slug?: string;
+  page_type?: string | undefined;
+  entity_slug?: string | undefined;
 }
 
 export interface GA4SearchParams {
   search_term: string;
   search_context: string;
-  filters_used?: string[];
-  results_count?: number;
+  filters_used?: string[] | undefined;
+  results_count?: number | undefined;
 }
 
 export interface GA4ScrollParams {
   depth: 25 | 50 | 75 | 100;
-  page_type?: string;
-  entity_slug?: string;
+  page_type?: string | undefined;
+  entity_slug?: string | undefined;
 }
 
 export interface GA4ToolParams {
   tool_name: string;
-  input_type?: string;
-  result_type?: string;
-  credits_used?: number;
+  input_type?: string | undefined;
+  result_type?: string | undefined;
+  credits_used?: number | undefined;
 }
 
 export interface GA4PurchaseParams {
   plan: string;
   value: number;
   currency: string;
-  transaction_id?: string;
+  transaction_id?: string | undefined;
 }
 
 // Breadcrumb

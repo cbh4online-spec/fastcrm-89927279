@@ -8,13 +8,13 @@ import { supabase } from '@/integrations/supabase/client';
 import type { TriggerJobRun, TriggerJobType, TriggerJobStatus, EntityType } from '@/types/trigger';
 
 interface UseTriggerJobsOptions {
-  status?: TriggerJobStatus[];
-  jobType?: TriggerJobType;
-  entityType?: EntityType;
-  entityId?: string;
-  limit?: number;
-  autoRefresh?: boolean;
-  refreshInterval?: number;
+  status?: TriggerJobStatus[] | undefined;
+  jobType?: TriggerJobType | undefined;
+  entityType?: EntityType | undefined;
+  entityId?: string | undefined;
+  limit?: number | undefined;
+  autoRefresh?: boolean | undefined;
+  refreshInterval?: number | undefined;
 }
 
 export function useTriggerJobs(options: UseTriggerJobsOptions = {}) {

@@ -8,7 +8,7 @@ export interface ForecastRow {
   forecast_qty: number;
   confidence: number | null;
   drivers: any;
-  product?: { id: string; name: string; sku: string | null; category: string | null };
+  product?: { id: string; name: string; sku: string | null; category: string | null } | undefined;
 }
 
 export function useDemandForecast(workspaceId: string | undefined) {

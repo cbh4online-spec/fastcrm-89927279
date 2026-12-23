@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { X, Sparkles, ArrowRight } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useTranslation } from "react-i18next";
 
 interface WelcomeOverlayProps {
@@ -41,7 +41,7 @@ const SEGMENT_KEYS: Record<string, { titleKey: string; tipKey: string; actionKey
 export function WelcomeOverlay({ segment, bundleActivated, onDismiss }: WelcomeOverlayProps) {
   const { t } = useTranslation('dashboard');
   const navigate = useNavigate();
-  const segmentConfig = SEGMENT_KEYS[segment || "generic"] || SEGMENT_KEYS.generic;
+  const segmentConfig = SEGMENT_KEYS[segment || "generic"] || SEGMENT_KEYS["generic"];
 
   return (
     <AnimatePresence>
@@ -57,8 +57,8 @@ export function WelcomeOverlay({ segment, bundleActivated, onDismiss }: WelcomeO
               <Sparkles className="w-5 h-5 text-primary" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground">{t(segmentConfig.titleKey)}</h3>
-              <p className="text-sm text-muted-foreground">{t(segmentConfig.tipKey)}</p>
+              <h3 className="font-semibold text-foreground">{t(segmentConfig!.titleKey)}</h3>
+              <p className="text-sm text-muted-foreground">{t(segmentConfig!.tipKey)}</p>
             </div>
           </div>
           <button onClick={onDismiss} className="text-muted-foreground hover:text-foreground">
@@ -71,11 +71,11 @@ export function WelcomeOverlay({ segment, bundleActivated, onDismiss }: WelcomeO
             size="sm"
             onClick={() => {
               onDismiss();
-              navigate(segmentConfig.actionRoute);
+              navigate(segmentConfig!.actionRoute);
             }}
             className="gap-1.5"
           >
-            {t(segmentConfig.actionKey)}
+            {t(segmentConfig!.actionKey)}
             <ArrowRight className="w-3.5 h-3.5" />
           </Button>
 

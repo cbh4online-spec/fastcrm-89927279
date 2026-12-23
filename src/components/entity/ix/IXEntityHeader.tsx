@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ArrowLeft, MoreHorizontal, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,24 +16,24 @@ import { EditableEntityTitle } from "@/components/entity/EditableEntityTitle";
 export interface IXHeaderAction {
   id: string;
   label: string;
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   onClick: () => void;
-  destructive?: boolean;
-  disabled?: boolean;
+  destructive?: boolean | undefined;
+  disabled?: boolean | undefined;
 }
 
 interface IXEntityHeaderProps {
-  backTo?: string;
-  avatar?: ReactNode;
+  backTo?: string | undefined;
+  avatar?: ReactNode | undefined;
   title: string;
   /** Quando definido, o título passa a ser editável em linha. */
-  onTitleSave?: (name: string) => Promise<void> | void;
-  status?: { label: string; tone?: "neutral" | "info" | "warning" | "success" | "danger" };
-  metaItems?: { label: string; value?: ReactNode }[];
-  updatedAgo?: string;
-  primaryAction?: { label: string; icon?: ReactNode; onClick: () => void; loading?: boolean };
-  secondaryActions?: IXHeaderAction[];
-  rightExtras?: ReactNode;
+  onTitleSave?: ((name: string) => Promise<void> | void) | undefined;
+  status?: { label: string; tone?: "neutral" | "info" | "warning" | "success" | "danger" | undefined } | undefined;
+  metaItems?: { label: string; value?: ReactNode | undefined }[] | undefined;
+  updatedAgo?: string | undefined;
+  primaryAction?: { label: string; icon?: ReactNode | undefined; onClick: () => void; loading?: boolean | undefined } | undefined;
+  secondaryActions?: IXHeaderAction[] | undefined;
+  rightExtras?: ReactNode | undefined;
 }
 
 const TONE: Record<string, string> = {

@@ -1,6 +1,6 @@
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { useTranslation } from "react-i18next";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "@/lib/router-compat";
 import { useSecurityProposal } from "@/hooks/security/useSecurityProposals";
 import { useSecurityConversions } from "@/hooks/security/useSecurityConversions";
 import { useSecurityProposals } from "@/hooks/security/useSecurityProposals";

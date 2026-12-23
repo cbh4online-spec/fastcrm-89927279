@@ -11,7 +11,7 @@ interface StuckDealsAlertProps {
   opportunities: Opportunity[];
   stages: PipelineStage[];
   /** Default SLA if stage config doesn't define one */
-  defaultSlaDays?: number;
+  defaultSlaDays?: number | undefined;
 }
 
 export function StuckDealsAlert({ opportunities, stages, defaultSlaDays = 14 }: StuckDealsAlertProps) {

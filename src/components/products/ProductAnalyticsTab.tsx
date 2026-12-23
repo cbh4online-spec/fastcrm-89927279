@@ -343,10 +343,10 @@ function TrendsSection({ data }: { data: ProductAnalyticsSummary["price_trends"]
   if (!data.length) return <EmptyState text="Sem dados de tendência" />;
 
   const product = data[0]; // Show first product trend
-  const chartData = product.trend.map((t) => ({
+  const chartData = product!.trend.map((t) => ({
     month: t.month,
     preço: t.avg_price,
-    custo: product.cost,
+    custo: product!.cost,
     volume: t.volume,
   }));
 
@@ -361,7 +361,7 @@ function TrendsSection({ data }: { data: ProductAnalyticsSummary["price_trends"]
       </div>
 
       <Card className="p-4">
-        <h4 className="text-sm font-medium mb-3">Tendência de Preço — {product.name}</h4>
+        <h4 className="text-sm font-medium mb-3">Tendência de Preço — {product!.name}</h4>
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" className="stroke-border" />

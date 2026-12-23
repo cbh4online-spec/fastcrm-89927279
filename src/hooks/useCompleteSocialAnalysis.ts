@@ -7,7 +7,7 @@ import { toast } from "sonner";
 export interface SuggestedContact {
   name: string;
   role: string;
-  linkedinUrl?: string;
+  linkedinUrl?: string | undefined;
 }
 
 export interface DataSuggestion {
@@ -26,7 +26,7 @@ export interface SalesOpportunity {
 }
 
 export interface LinkedInAnalysis {
-  url?: string;
+  url?: string | undefined;
   description: string | null;
   industry: string | null;
   size: string | null;
@@ -50,7 +50,7 @@ export interface LinkedInAnalysis {
 }
 
 export interface FacebookAnalysis {
-  url?: string;
+  url?: string | undefined;
   followersCount: number | null;
   likesCount: number | null;
   rating: number | null;
@@ -62,7 +62,7 @@ export interface FacebookAnalysis {
 }
 
 export interface InstagramAnalysis {
-  url?: string;
+  url?: string | undefined;
   followersCount: number | null;
   followingCount: number | null;
   postsCount: number | null;
@@ -374,15 +374,15 @@ export function useAnalyzeCompleteSocial() {
     mutationFn: async (input: {
       companyId: string;
       companyName: string;
-      linkedinUrl?: string | null;
-      facebookUrl?: string | null;
-      instagramUrl?: string | null;
+      linkedinUrl?: string | null | undefined;
+      facebookUrl?: string | null | undefined;
+      instagramUrl?: string | null | undefined;
       currentCompanyData?: {
-        industry?: string;
-        website?: string;
-        size?: string;
-        employee_count?: number;
-      };
+        industry?: string | undefined;
+        website?: string | undefined;
+        size?: string | undefined;
+        employee_count?: number | undefined;
+      } | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error('No workspace selected');
 
@@ -425,19 +425,19 @@ export function useManualSocialAnalysis() {
     mutationFn: async (input: {
       companyId: string;
       companyName: string;
-      linkedinUrl?: string | null;
-      facebookUrl?: string | null;
-      instagramUrl?: string | null;
-      linkedinText?: string;
-      employeesText?: string;
-      facebookText?: string;
-      instagramText?: string;
+      linkedinUrl?: string | null | undefined;
+      facebookUrl?: string | null | undefined;
+      instagramUrl?: string | null | undefined;
+      linkedinText?: string | undefined;
+      employeesText?: string | undefined;
+      facebookText?: string | undefined;
+      instagramText?: string | undefined;
       currentCompanyData?: {
-        industry?: string;
-        website?: string;
-        size?: string;
-        employee_count?: number;
-      };
+        industry?: string | undefined;
+        website?: string | undefined;
+        size?: string | undefined;
+        employee_count?: number | undefined;
+      } | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error('No workspace selected');
 
@@ -484,19 +484,19 @@ export function useHybridSocialAnalysis() {
     mutationFn: async (input: {
       companyId: string;
       companyName: string;
-      linkedinUrl?: string | null;
-      facebookUrl?: string | null;
-      instagramUrl?: string | null;
-      linkedinText?: string;
-      employeesText?: string;
-      facebookText?: string;
-      instagramText?: string;
+      linkedinUrl?: string | null | undefined;
+      facebookUrl?: string | null | undefined;
+      instagramUrl?: string | null | undefined;
+      linkedinText?: string | undefined;
+      employeesText?: string | undefined;
+      facebookText?: string | undefined;
+      instagramText?: string | undefined;
       currentCompanyData?: {
-        industry?: string;
-        website?: string;
-        size?: string;
-        employee_count?: number;
-      };
+        industry?: string | undefined;
+        website?: string | undefined;
+        size?: string | undefined;
+        employee_count?: number | undefined;
+      } | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error('No workspace selected');
 
@@ -519,7 +519,7 @@ export function useHybridSocialAnalysis() {
       if (error) throw new Error(error.message);
       if (!data.success) throw new Error(data.error || 'Analysis failed');
 
-      return data.data as CompleteSocialAnalysis & { dataSource?: string };
+      return data.data as CompleteSocialAnalysis & { dataSource?: string | undefined };
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['complete-social-data', variables.companyId] });
@@ -554,7 +554,7 @@ export function useApplyDataSuggestions() {
 
       const { error } = await supabase
         .from('companies')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', input.companyId);
 
       if (error) throw error;

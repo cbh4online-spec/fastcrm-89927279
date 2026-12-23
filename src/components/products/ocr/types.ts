@@ -4,50 +4,50 @@ export type ConfidenceLevel = "high" | "medium" | "low" | "pending_validation";
 export type ValidationStatus = "pending" | "approved" | "rejected";
 
 export interface OCRStructuredData {
-  ocr_raw_text?: string;
+  ocr_raw_text?: string | undefined;
   general?: {
-    name?: string | null;
-    commercial_name?: string | null;
-    brand?: string | null;
-    product_line?: string | null;
-    product_type?: string | null;
-    category?: string | null;
-    subcategory?: string | null;
-  };
+    name?: string | null | undefined;
+    commercial_name?: string | null | undefined;
+    brand?: string | null | undefined;
+    product_line?: string | null | undefined;
+    product_type?: string | null | undefined;
+    category?: string | null | undefined;
+    subcategory?: string | null | undefined;
+  } | undefined;
   identification?: {
-    ean?: string | null;
-    sku?: string | null;
-    volume?: string | null;
-    unit?: string | null;
-    origin_country?: string | null;
-    distributor?: string | null;
-  };
+    ean?: string | null | undefined;
+    sku?: string | null | undefined;
+    volume?: string | null | undefined;
+    unit?: string | null | undefined;
+    origin_country?: string | null | undefined;
+    distributor?: string | null | undefined;
+  } | undefined;
   description?: {
-    short?: string | null;
-    long?: string | null;
-    benefits?: string[];
-  };
+    short?: string | null | undefined;
+    long?: string | null | undefined;
+    benefits?: string[] | undefined;
+  } | undefined;
   usage?: {
-    instructions?: string | null;
-    precautions?: string | null;
-  };
+    instructions?: string | null | undefined;
+    precautions?: string | null | undefined;
+  } | undefined;
   composition?: {
-    ingredients?: string | null;
-    claims?: string[];
-  };
+    ingredients?: string | null | undefined;
+    claims?: string[] | undefined;
+  } | undefined;
   commercial?: {
-    positioning?: string | null;
-    ideal_customer?: string | null;
-    sensory_notes?: string | null;
-    olfactory_notes?: string | null;
-  };
+    positioning?: string | null | undefined;
+    ideal_customer?: string | null | undefined;
+    sensory_notes?: string | null | undefined;
+    olfactory_notes?: string | null | undefined;
+  } | undefined;
   kit_info?: {
-    is_kit?: boolean;
-    kit_components_mentioned?: string[];
-  };
-  field_confidence?: Record<string, ConfidenceLevel>;
-  overall_confidence?: number;
-  notes?: string;
+    is_kit?: boolean | undefined;
+    kit_components_mentioned?: string[] | undefined;
+  } | undefined;
+  field_confidence?: Record<string, ConfidenceLevel> | undefined;
+  overall_confidence?: number | undefined;
+  notes?: string | undefined;
 }
 
 export interface ProductSheetData {

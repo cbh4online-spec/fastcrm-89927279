@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -5,7 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Minus, Plus, Trash2, ShoppingBag, Package } from "lucide-react";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { useStoreVat } from "@/contexts/StoreVatContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { StoreCartUpsell } from "@/components/store/StoreCartUpsell";
 import { StoreCartComplements } from "@/components/store/StoreCartComplements";
 import { StoreCartStockGuard } from "@/components/store/StoreCartStockGuard";
@@ -14,8 +15,9 @@ import { lineIdOf } from "@/stores/useStoreCartStore";
 import { formatStoreOptions } from "@/lib/store/productOptions";
 import { lineDeliveryDetail, useStoreCartOffers } from "@/hooks/useStoreCartOffers";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
-import { formatMoney } from "@/lib/money";
 import { toast } from "sonner";
+import { StorePaymentMarks } from "@/components/store/StorePaymentMarks";
+import { usePublicStoreSettings } from "@/hooks/useStoreSettings";
 
 interface StoreCartDrawerProps {
   workspaceSlug: string;
@@ -45,7 +47,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
     if (hasBlockingIssue) {
       toast.error(
         optionIssues.length > 0
-          ? optionIssues[0].message
+          ? optionIssues[0]!.message
           : "Há artigos indisponíveis no carrinho. Escolha uma alternativa para continuar.",
       );
       return;
@@ -53,6 +55,9 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
     setIsOpen(false);
     navigate(`/store/${workspaceSlug}/checkout`);
   };
+
+  const { data: storeSettings } = usePublicStoreSettings(workspaceId || "");
+  const paymentMethods = storeSettings?.payment_methods;
 
   const vatAmount = isB2B ? subtotal * (vatRate / 100) : 0;
   const totalWithVat = isB2B ? subtotal + vatAmount : subtotal;
@@ -89,7 +94,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                     transition={{ duration: 0.25 }}
                     className="flex gap-3"
                   >
-                    <div className="h-20 w-20 rounded-xl overflow-hidden bg-muted flex-shrink-0">
+                    <div className="h-20 w-20 rounded-xl overflow-hidden bg-muted shrink-0">
                       {item.image ? (
                         <img
                           src={item.image}
@@ -112,7 +117,7 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                         return detail ? <p className="text-xs font-medium text-primary mt-0.5">{detail}</p> : null;
                       })()}
                       <p className="text-sm font-semibold text-primary mt-1">
-                        €{formatMoney(item.price * item.quantity)}
+                        {formatStorePrice(item.price * item.quantity)}
                       </p>
                       <div className="flex items-center gap-2 mt-2">
                         <div className="flex items-center border rounded-lg overflow-hidden">
@@ -176,23 +181,23 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
                 <span className="text-muted-foreground">
                   Subtotal {isB2B ? "(s/ IVA)" : ""}
                 </span>
-                <span className="text-lg font-bold">€{formatMoney(subtotal)}</span>
+                <span className="text-lg font-bold">{formatStorePrice(subtotal)}</span>
               </div>
               {isB2B && (
                 <>
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-muted-foreground">IVA ({vatRate}%)</span>
-                    <span>€{formatMoney(vatAmount)}</span>
+                    <span>{formatStorePrice(vatAmount)}</span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground font-medium">Total c/ IVA</span>
-                    <span className="text-xl font-bold">€{formatMoney(totalWithVat)}</span>
+                    <span className="text-xl font-bold">{formatStorePrice(totalWithVat)}</span>
                   </div>
                 </>
               )}
               {!isB2B && (
                 <p className="text-xs text-muted-foreground">
-                  Impostos e portes calculados no checkout
+                  Preços com IVA incluído. Portes calculados no checkout
                 </p>
               )}
               <Button
@@ -204,6 +209,10 @@ export function StoreCartDrawer({ workspaceSlug }: StoreCartDrawerProps) {
               >
                 {stockPending ? "A confirmar stock…" : "Finalizar Compra"}
               </Button>
+              <StorePaymentMarks
+                paymentMethods={paymentMethods}
+                className="justify-center"
+              />
             </div>
           </>
         )}

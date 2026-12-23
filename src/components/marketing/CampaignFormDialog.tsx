@@ -28,7 +28,7 @@ import type { MarketingCampaign } from '@/types/marketing';
 interface CampaignFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  campaign?: MarketingCampaign | null;
+  campaign?: MarketingCampaign | null | undefined;
   onClose: () => void;
 }
 

@@ -9,7 +9,7 @@ function lisbonYmd(d: Date): [number, number, number] {
 function toDayNumber(value: string | Date): number {
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
     const [y, m, d] = value.split("-").map(Number);
-    return Date.UTC(y, m - 1, d) / 86_400_000;
+    return Date.UTC(y!, m! - 1, d) / 86_400_000;
   }
   const [y, m, d] = lisbonYmd(typeof value === "string" ? new Date(value) : value);
   return Date.UTC(y, m - 1, d) / 86_400_000;

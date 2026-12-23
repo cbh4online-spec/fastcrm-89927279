@@ -5,20 +5,20 @@ import { haptics } from "@/hooks/useHaptics";
 export interface SwipeAction {
   id: string;
   label: string;
-  icon?: ReactNode;
-  color?: "default" | "primary" | "warning" | "destructive";
+  icon?: ReactNode | undefined;
+  color?: "default" | "primary" | "warning" | "destructive" | undefined;
   onAction: () => void;
 }
 
 interface SwipeableListItemProps {
   children: ReactNode;
   /** Actions revealed when the user swipes left (right-to-left). */
-  rightActions?: SwipeAction[];
+  rightActions?: SwipeAction[] | undefined;
   /** Actions revealed when the user swipes right (left-to-right). */
-  leftActions?: SwipeAction[];
-  className?: string;
+  leftActions?: SwipeAction[] | undefined;
+  className?: string | undefined;
   /** Disable on tablet+/desktop. */
-  mobileOnly?: boolean;
+  mobileOnly?: boolean | undefined;
 }
 
 const COLOR_CLASS: Record<NonNullable<SwipeAction["color"]>, string> = {
@@ -50,13 +50,13 @@ export function SwipeableListItem({
   const maxLeft = leftActions.length * ACTION_WIDTH;
 
   const onTouchStart = useCallback((e: TouchEvent) => {
-    startX.current = e.touches[0].clientX - offset;
+    startX.current = e.touches[0]!.clientX - offset;
     setAnimating(false);
   }, [offset]);
 
   const onTouchMove = useCallback((e: TouchEvent) => {
     if (startX.current == null) return;
-    let dx = e.touches[0].clientX - startX.current;
+    let dx = e.touches[0]!.clientX - startX.current;
     // Clamp
     if (dx < -maxRight) dx = -maxRight - (Math.abs(dx) - maxRight) * 0.2;
     if (dx > maxLeft) dx = maxLeft + (dx - maxLeft) * 0.2;

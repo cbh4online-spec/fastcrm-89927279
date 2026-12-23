@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
+import { Link } from "@/lib/router-compat";
 import { usePriceComparison, useExternalPrices } from "@/hooks/usePriceComparison";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, BarChart3 } from "lucide-react";
@@ -12,7 +13,7 @@ interface PriceComparisonWidgetProps {
   category: string | undefined;
   workspaceId: string;
   workspaceSlug: string;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 export function PriceComparisonWidget({
@@ -69,7 +70,7 @@ export function PriceComparisonWidget({
                   to={`/store/${workspaceSlug}/product/${(p as any).store_slug || p.id}`}
                   className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted shrink-0">
                     {p.images?.[primaryIdx] ? (
                       <img src={p.images[primaryIdx]} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -80,7 +81,7 @@ export function PriceComparisonWidget({
                     <p className="text-xs truncate">{p.name}</p>
                   </div>
                   <span className={`text-sm font-bold ${isCheaper ? "text-green-600" : "text-foreground"}`}>
-                    €{p.base_price.toFixed(2)} <StoreVatLabel />
+                    {formatStorePrice(p.base_price)} <StoreVatLabel />
                   </span>
                   {isCheaper && (
                     <Badge variant="secondary" className="text-[10px] px-1 py-0">
@@ -110,14 +111,14 @@ export function PriceComparisonWidget({
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium truncate">{ep.storeLabel}</p>
                 </div>
-                <span className="text-sm font-bold text-foreground">€{ep.price.toFixed(2)}</span>
+                <span className="text-sm font-bold text-foreground">{formatStorePrice(ep.price)}</span>
                 <ExternalLink className="h-3 w-3 text-muted-foreground" />
               </a>
             ))}
           </div>
           {savings !== null && savings > 0 && (
             <p className="text-xs text-green-600 font-medium">
-              Poupa €{savings.toFixed(2)}
+              Poupa {formatStorePrice(savings)}
               {savingsPct ? ` (${savingsPct}%)` : ""} face à loja mais barata listada
             </p>
           )}

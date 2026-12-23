@@ -519,7 +519,7 @@ export function ProductSpecsTab({ product }: ProductSpecsTabProps) {
                   )}
                   <span className="text-sm font-medium">{groupName}</span>
                   <Badge variant="secondary" className="text-[10px]">
-                    {grouped[groupName].length}
+                    {grouped[groupName]!.length}
                   </Badge>
                 </div>
                 <Button
@@ -537,12 +537,12 @@ export function ProductSpecsTab({ product }: ProductSpecsTabProps) {
             </CollapsibleTrigger>
             <CollapsibleContent>
               <div className="divide-y">
-                {grouped[groupName].map(({ spec, globalIndex }) => (
+                {grouped[groupName]!.map(({ spec, globalIndex }) => (
                   <div
                     key={globalIndex}
                     className="flex items-center gap-2 px-4 py-2"
                   >
-                    <GripVertical className="h-4 w-4 text-muted-foreground/30 flex-shrink-0" />
+                    <GripVertical className="h-4 w-4 text-muted-foreground/30 shrink-0" />
                     <Input
                       placeholder="Nome"
                       value={spec.spec_key}
@@ -584,7 +584,7 @@ export function ProductSpecsTab({ product }: ProductSpecsTabProps) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-destructive hover:text-destructive flex-shrink-0"
+                      className="h-7 w-7 text-destructive hover:text-destructive shrink-0"
                       onClick={() => removeSpec(globalIndex)}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

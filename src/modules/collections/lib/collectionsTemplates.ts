@@ -28,18 +28,18 @@ export function eur(value: number | null | undefined): string {
 
 /** Constrói o dicionário de variáveis a partir de um caso de cobrança. */
 export function buildCaseTemplateVars(caseRow: {
-  debtor_name?: string | null;
-  debtor_tax_id?: string | null;
-  total_due?: number | null;
-  total_paid?: number | null;
-  days_overdue?: number | null;
-  invoices_count?: number | null;
+  debtor_name?: string | null | undefined;
+  debtor_tax_id?: string | null | undefined;
+  total_due?: number | null | undefined;
+  total_paid?: number | null | undefined;
+  days_overdue?: number | null | undefined;
+  invoices_count?: number | null | undefined;
   invoices?: Array<{
-    snapshot_total?: number | null;
-    snapshot_amount_paid?: number | null;
-    snapshot_due_date?: string | null;
-    invoice?: { invoice_number?: string | null } | null;
-  }>;
+    snapshot_total?: number | null | undefined;
+    snapshot_amount_paid?: number | null | undefined;
+    snapshot_due_date?: string | null | undefined;
+    invoice?: { invoice_number?: string | null | undefined } | null | undefined;
+  }> | undefined;
 }): Record<string, string> {
   const lista = (caseRow.invoices ?? [])
     .map((i) => {

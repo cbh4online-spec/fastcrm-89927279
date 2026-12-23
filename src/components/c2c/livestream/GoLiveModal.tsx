@@ -15,17 +15,17 @@ import { Radio, Calendar, Loader2 } from "lucide-react";
 import { useCreateLivestream, useGoLive } from "@/hooks/c2c/useLivestreams";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** When used outside dashboard, pass workspaceId directly */
-  workspaceId?: string;
+  workspaceId?: string | undefined;
   /** When used outside dashboard, pass workspaceSlug for public URL redirect */
-  workspaceSlug?: string;
+  workspaceSlug?: string | undefined;
   /** If true, only shows "Go Live Now" without schedule option */
-  simplified?: boolean;
+  simplified?: boolean | undefined;
 }
 
 export function GoLiveModal({ open, onOpenChange, workspaceId, workspaceSlug, simplified }: Props) {

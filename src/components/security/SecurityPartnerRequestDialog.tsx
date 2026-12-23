@@ -11,7 +11,7 @@ import { useSecurityPartnerRequests } from "@/hooks/security/useSecurityPartnerR
 import { useState } from "react";
 import { Plus, UserPlus, Sparkles } from "lucide-react";
 import { SecurityPartnerDialog } from "./SecurityPartnerDialog";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface Props {
   open: boolean;
@@ -74,7 +74,7 @@ export function SecurityPartnerRequestDialog({ open, onOpenChange }: Props) {
                       <SelectValue placeholder={t("selectPartner")} />
                     </SelectTrigger>
                     <SelectContent>
-                      {partners.map((p) => (
+                      {partners.map((p: any) => (
                         <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
                       ))}
                     </SelectContent>

@@ -17,8 +17,8 @@ import { format, addDays } from "date-fns";
 interface CreateTaskDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  profileId?: string;
-  enrollmentId?: string;
+  profileId?: string | undefined;
+  enrollmentId?: string | undefined;
 }
 
 export function CreateTaskDialog({

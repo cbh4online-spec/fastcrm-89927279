@@ -173,7 +173,7 @@ function SuggestionCard({
         <div className="space-y-3">
           {/* Trigger */}
           <div className="flex items-start gap-3">
-            <div className="p-1.5 rounded bg-muted flex-shrink-0 mt-0.5">
+            <div className="p-1.5 rounded-xs bg-muted shrink-0 mt-0.5">
               <Zap className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
             <div className="flex-1 min-w-0">
@@ -192,7 +192,7 @@ function SuggestionCard({
           {/* Conditions */}
           {suggestion.conditions.length > 0 && (
             <div className="flex items-start gap-3">
-              <div className="p-1.5 rounded bg-muted flex-shrink-0 mt-0.5">
+              <div className="p-1.5 rounded-xs bg-muted shrink-0 mt-0.5">
                 <Filter className="h-3.5 w-3.5 text-muted-foreground" />
               </div>
               <div className="flex-1 min-w-0">
@@ -202,14 +202,14 @@ function SuggestionCard({
                 <div className="space-y-1.5">
                   {suggestion.conditions.map((c, i) => (
                     <div key={i} className="flex items-center gap-1.5 text-sm flex-wrap">
-                      <code className="px-1.5 py-0.5 rounded bg-muted text-xs font-mono">
+                      <code className="px-1.5 py-0.5 rounded-xs bg-muted text-xs font-mono">
                         {c.field_name}
                       </code>
                       <span className="text-muted-foreground text-xs">
                         {operatorLabels[c.operator] || c.operator}
                       </span>
                       {c.value && (
-                        <code className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-xs font-mono">
+                        <code className="px-1.5 py-0.5 rounded-xs bg-primary/10 text-primary text-xs font-mono">
                           {c.value}
                         </code>
                       )}
@@ -227,7 +227,7 @@ function SuggestionCard({
 
           {/* Actions */}
           <div className="flex items-start gap-3">
-            <div className="p-1.5 rounded bg-muted flex-shrink-0 mt-0.5">
+            <div className="p-1.5 rounded-xs bg-muted shrink-0 mt-0.5">
               <PlayCircle className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
             <div className="flex-1 min-w-0">
@@ -345,7 +345,7 @@ export function AutomationSuggestionsPanel() {
       const messagingActions = ["send_template_message", "send_message"];
       for (const action of suggestion.actions) {
         if (messagingActions.includes(action.action_type)) {
-          const templateId = action.config?.template_id;
+          const templateId = action.config?.["template_id"];
           if (!templateId) {
             toast.error("Esta sugestão requer seleção de um template. Edite primeiro para adicionar um template.");
             setAcceptingId(null);
@@ -492,7 +492,7 @@ export function AutomationSuggestionsPanel() {
               </div>
 
               <div className="flex items-start gap-2 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-sm">
-                <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                <AlertTriangle className="h-4 w-4 text-amber-600 mt-0.5 shrink-0" />
                 <div className="text-muted-foreground">
                   <strong className="text-foreground">Nota de segurança:</strong> As regras criadas 
                   a partir de sugestões começam <strong>desativadas</strong>. Reveja e ative manualmente 

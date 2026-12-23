@@ -9,7 +9,7 @@ import {
   Clock, CheckCircle2, XCircle, Shield,
   Rocket, Star, Info, Zap, Instagram,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useCreditWallet } from "@/hooks/useCreditWallet";
 import { useSubscription } from "@/contexts/SubscriptionContext";
 import { ProspectingAnalytics } from "@/components/prospecting/ProspectingAnalytics";
@@ -83,7 +83,7 @@ function SearchHistorySection() {
         .order("id", { ascending: false })
         .limit(30);
       if (error) throw error;
-      return (data ?? []).map((row) => {
+      return (data ?? []).map((row: any) => {
         const rawCount = row.result_count ?? row.web_total;
         const count = rawCount === null ? null : Number(rawCount);
         return {
@@ -124,10 +124,10 @@ function SearchHistorySection() {
 
   return (
     <div className="space-y-2">
-      {allSearches.map(s => (
+      {allSearches.map((s: any) => (
         <div
           key={s.id}
-          className="group flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 hover:border-primary/40 hover:shadow-sm transition-all"
+          className="group flex items-center gap-4 rounded-xl border border-border bg-card px-4 py-3 hover:border-primary/40 hover:shadow-xs transition-all"
         >
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
             {s.search_type === 'google_local'
@@ -187,8 +187,8 @@ export default function ProspectingHub() {
   const { installedModules, isLoading: modulesLoading } = useWorkspaceModules();
   const [activeTab, setActiveTab] = useState("tools");
 
-  const planLimits = PROSPECTING_LIMITS[plan] || PROSPECTING_LIMITS.starter;
-  const isLocked = !subscribed || planLimits.searches === 0;
+  const planLimits = PROSPECTING_LIMITS[plan] || PROSPECTING_LIMITS["starter"];
+  const isLocked = !subscribed || planLimits!.searches === 0;
   const prospectingRules = pricingRules.filter(r => r.module === "prospecting");
   const currentDate = new Date();
   const monthStart = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth(), 1));
@@ -271,17 +271,17 @@ export default function ProspectingHub() {
 
         {activeTab === "tools" && (
           <div className="space-y-4">
-            {!isLocked && planLimits.searches > 0 && (
+            {!isLocked && planLimits!.searches > 0 && (
               <IXCard contentClassName="py-4">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-foreground">Pesquisas externas este mês</span>
-                  <span className="text-xs text-muted-foreground">{planLimits.label}</span>
+                  <span className="text-xs text-muted-foreground">{planLimits!.label}</span>
                 </div>
                 {usage.isLoading ? <Skeleton className="h-1.5" /> : usage.isError ? (
                   <p className="text-xs text-destructive">Não foi possível consultar a utilização.</p>
-                ) : <Progress value={Math.min(100, ((usage.data ?? 0) / planLimits.searches) * 100)} className="h-1.5" />}
+                ) : <Progress value={Math.min(100, ((usage.data ?? 0) / planLimits!.searches) * 100)} className="h-1.5" />}
                 <p className="text-xs text-muted-foreground mt-2">
-                  {usage.isError ? "Tente novamente mais tarde." : usage.isLoading ? "A carregar utilização..." : `${usage.data ?? 0} de ${planLimits.searches} pesquisas concluídas. Google Local, Web Search e Profissionais partilham este limite; cada operação pode também consumir créditos.`}
+                  {usage.isError ? "Tente novamente mais tarde." : usage.isLoading ? "A carregar utilização..." : `${usage.data ?? 0} de ${planLimits!.searches} pesquisas concluídas. Google Local, Web Search e Profissionais partilham este limite; cada operação pode também consumir créditos.`}
                 </p>
               </IXCard>
             )}
@@ -304,7 +304,7 @@ export default function ProspectingHub() {
                       if (isLocked || modulesLoading) return;
                       navigate(moduleActive ? mod.path : "/dashboard/marketplace");
                     }}
-                    className="group flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-left transition-all hover:border-primary/40 hover:shadow-sm"
+                    className="group flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 text-left transition-all hover:border-primary/40 hover:shadow-xs"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
@@ -437,9 +437,9 @@ export default function ProspectingHub() {
 
                       <div>
                         <p className="text-3xl font-bold text-foreground tabular-nums">
-                          {limits.searches}
+                          {limits!.searches}
                         </p>
-                        <p className="text-xs text-muted-foreground">{limits.label}</p>
+                        <p className="text-xs text-muted-foreground">{limits!.label}</p>
                       </div>
 
                       <ul className="space-y-2 border-t border-border pt-4">

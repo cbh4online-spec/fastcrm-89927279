@@ -58,7 +58,7 @@ export function WhatsAppOfficialAddonCard() {
   const create = useMutation({
     mutationFn: async () => {
       const parsed = RequestSchema.safeParse({ phone_number: phone, business_name: business || undefined });
-      if (!parsed.success) throw new Error(parsed.error.issues[0].message);
+      if (!parsed.success) throw new Error(parsed.error.issues[0]!.message);
       const { error } = await supabase.from("whatsapp_official_number_requests").insert({
         workspace_id: wsId!, requested_by: user!.id,
         phone_number: parsed.data.phone_number.replace(/\s/g, ""),

@@ -16,27 +16,27 @@ import {
 export const SUGGESTION_TTL_HOURS = 24;
 
 export interface CompetitorRefLite {
-  source_name?: string | null;
+  source_name?: string | null | undefined;
   price: number;
-  expires_at?: string | null;
+  expires_at?: string | null | undefined;
 }
 
 export interface SuggestionProduct {
   id: string;
   base_price: number;
-  direct_cost?: number | null;
-  operational_cost?: number | null;
-  tax_included?: boolean | null;
-  tax_rate_estimate_pct?: number | null;
-  price_on_request?: boolean | null;
-  auto_price_excluded?: boolean | null;
+  direct_cost?: number | null | undefined;
+  operational_cost?: number | null | undefined;
+  tax_included?: boolean | null | undefined;
+  tax_rate_estimate_pct?: number | null | undefined;
+  price_on_request?: boolean | null | undefined;
+  auto_price_excluded?: boolean | null | undefined;
 }
 
 export interface SuggestionParams {
-  undercutPct?: number | null;
-  minMarginPct?: number | null;
-  maxDropPct?: number | null;
-  now?: Date;
+  undercutPct?: number | null | undefined;
+  minMarginPct?: number | null | undefined;
+  maxDropPct?: number | null | undefined;
+  now?: Date | undefined;
 }
 
 export interface PriceSuggestionDraft {
@@ -75,7 +75,7 @@ export function liveCompetitorRefs<T extends CompetitorRefLite>(refs: T[], now: 
 export function lowestCompetitorRef<T extends CompetitorRefLite>(refs: T[]): T | null {
   const live = refs || [];
   if (live.length === 0) return null;
-  return live.reduce((min, r) => (r.price < min.price ? r : min), live[0]);
+  return live.reduce((min, r) => (r.price < min!.price ? r : min), live[0])!;
 }
 
 export function buildPriceSuggestion(
@@ -139,7 +139,7 @@ export function buildPriceSuggestion(
 
 /** Uma sugestão só é mostrada se estiver dentro da validade e ainda descer o preço atual. */
 export function isSuggestionShowable(
-  suggestion: { status?: string | null; expires_at?: string | null; original_price: number; suggested_price: number },
+  suggestion: { status?: string | null | undefined; expires_at?: string | null | undefined; original_price: number; suggested_price: number },
   currentPrice: number | null | undefined,
   now: Date = new Date(),
 ): boolean {

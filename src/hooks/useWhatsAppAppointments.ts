@@ -61,14 +61,14 @@ const APPOINTMENT_FIELDS =
   "id, workspace_id, calendar_id, conversation_id, contact_id, lead_id, opportunity_id, assigned_to, appointment_type, title, description, start_time, end_time, duration_minutes, timezone, location, meeting_url, status, confirmation_sent_at, reminder_settings, internal_notes, outcome, completed_at, source, metadata, created_by, created_at, updated_at";
 
 export interface AppointmentFilters {
-  status?: AppointmentStatus[] | null;
-  assigned_to?: string | null;
-  type?: AppointmentType | null;
-  conversation_id?: string | null;
-  contact_id?: string | null;
-  from?: string | null;
-  to?: string | null;
-  limit?: number;
+  status?: AppointmentStatus[] | null | undefined;
+  assigned_to?: string | null | undefined;
+  type?: AppointmentType | null | undefined;
+  conversation_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  from?: string | null | undefined;
+  to?: string | null | undefined;
+  limit?: number | undefined;
 }
 
 /** Lista agendamentos do workspace (apenas os com appointment_type definido). */
@@ -110,25 +110,25 @@ export function useAppointmentsForConversation(conversationId: string | null | u
 
 export interface CreateAppointmentInput {
   /** Calendário onde o agendamento fica; sem ele o servidor usa o calendário ativo mais antigo. */
-  calendar_id?: string | null;
-  conversation_id?: string | null;
-  contact_id?: string | null;
-  lead_id?: string | null;
-  opportunity_id?: string | null;
-  assigned_to?: string | null;
+  calendar_id?: string | null | undefined;
+  conversation_id?: string | null | undefined;
+  contact_id?: string | null | undefined;
+  lead_id?: string | null | undefined;
+  opportunity_id?: string | null | undefined;
+  assigned_to?: string | null | undefined;
   appointment_type: AppointmentType;
   title: string;
-  description?: string | null;
+  description?: string | null | undefined;
   scheduled_start: string; // ISO
-  duration_minutes?: number;
-  timezone?: string;
-  location?: string | null;
-  meeting_link?: string | null;
-  internal_notes?: string | null;
-  reminders?: ReminderOffset[];
-  send_confirmation?: boolean;
-  confirmation_message?: string | null;
-  to_phone?: string | null;
+  duration_minutes?: number | undefined;
+  timezone?: string | undefined;
+  location?: string | null | undefined;
+  meeting_link?: string | null | undefined;
+  internal_notes?: string | null | undefined;
+  reminders?: ReminderOffset[] | undefined;
+  send_confirmation?: boolean | undefined;
+  confirmation_message?: string | null | undefined;
+  to_phone?: string | null | undefined;
 }
 
 export function useCreateAppointment() {
@@ -170,13 +170,13 @@ export function useUpdateAppointmentStatus() {
     mutationFn: async (input: {
       id: string;
       status: AppointmentStatus;
-      outcome?: string | null;
-      internal_notes?: string | null;
+      outcome?: string | null | undefined;
+      internal_notes?: string | null | undefined;
     }) => {
       const patch: Record<string, unknown> = { status: input.status };
-      if (input.status === "completed") patch.completed_at = new Date().toISOString();
-      if (input.outcome !== undefined) patch.outcome = input.outcome;
-      if (input.internal_notes !== undefined) patch.internal_notes = input.internal_notes;
+      if (input.status === "completed") patch["completed_at"] = new Date().toISOString();
+      if (input.outcome !== undefined) patch["outcome"] = input.outcome;
+      if (input.internal_notes !== undefined) patch["internal_notes"] = input.internal_notes;
 
       const { data, error } = await supabase
         .from("calendar_events" as never)

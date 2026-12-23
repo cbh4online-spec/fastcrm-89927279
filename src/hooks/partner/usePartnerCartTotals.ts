@@ -28,14 +28,14 @@ export interface PartnerCartTotals {
   free_shipping_remaining: number;
   coupon: {
     valid: boolean;
-    reason?: string;
-    coupon_id?: string;
-    code?: string;
-    discount_type?: 'percentage' | 'fixed' | 'free_shipping';
-    discount_value?: number;
-    discount_amount?: number;
-    description?: string | null;
-    min_subtotal?: number;
+    reason?: string | undefined;
+    coupon_id?: string | undefined;
+    code?: string | undefined;
+    discount_type?: 'percentage' | 'fixed' | 'free_shipping' | undefined;
+    discount_value?: number | undefined;
+    discount_amount?: number | undefined;
+    description?: string | null | undefined;
+    min_subtotal?: number | undefined;
   } | null;
 }
 
@@ -84,7 +84,7 @@ export function usePartnerCartTotals(
           p_workspace_id: workspaceId,
           p_partner_account_id: partnerAccountId,
           p_items: payload as any,
-          p_coupon_code: couponCode || null,
+          p_coupon_code: (couponCode || null)!,
         });
         if (error) {
           console.error('[partner-cart-totals]', error);

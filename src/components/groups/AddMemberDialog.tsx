@@ -68,7 +68,7 @@ export function AddMemberDialog({ open, onClose, groupId, existingMemberIds }: A
   });
 
   const addMember = useMutation({
-    mutationFn: async (member: { user_id?: string; contact_id?: string; telegram_user_id?: number; telegram_username?: string }) => {
+    mutationFn: async (member: { user_id?: string | undefined; contact_id?: string | undefined; telegram_user_id?: number | undefined; telegram_username?: string | undefined }) => {
       const { error } = await sb.from("group_members").insert({
         group_id: groupId,
         workspace_id: currentWorkspace!.id,

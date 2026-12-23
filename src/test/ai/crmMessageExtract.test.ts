@@ -5,7 +5,7 @@ import {
   CRM_EXTRACT_VERSION,
   validateExtractOutput,
   type ModelOutput,
-} from "../../../supabase/functions/crm-message-extract/prompt";
+} from "@/lib/inbox/crmExtract/prompt";
 import {
   buildExtractInput,
   buildSuggestions,
@@ -21,7 +21,7 @@ import {
   type ExistingRecord,
   type MessageRow,
   type StoredSuggestion,
-} from "../../../supabase/functions/crm-message-extract/logic";
+} from "@/lib/inbox/crmExtract/logic";
 import { blockedReason, confidenceLabel, sourceLabel } from "@/lib/inbox/crmExtraction";
 
 // Extração CRM a partir de mensagens de WhatsApp: porta única, contexto mínimo, confiança,

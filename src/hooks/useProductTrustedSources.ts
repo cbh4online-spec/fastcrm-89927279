@@ -32,7 +32,7 @@ export interface ProductEnrichmentSettings {
 const sourcesKey = (ws?: string) => ["product-trusted-sources", ws];
 const settingsKey = (ws?: string) => ["product-enrichment-settings", ws];
 
-function describeError(error: { code?: string; message?: string }): string {
+function describeError(error: { code?: string | undefined; message?: string | undefined }): string {
   if (error.code === "23505") return "Essa fonte já existe para esta marca.";
   if (error.code === "42501") return "Só gestores e administradores podem alterar as fontes de confiança.";
   return error.message ?? "Erro desconhecido";

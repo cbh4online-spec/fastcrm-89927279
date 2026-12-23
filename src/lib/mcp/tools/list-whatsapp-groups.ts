@@ -21,7 +21,7 @@ export default defineTool({
     let ok = false;
     let auditWs: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWs = workspace_id;
       const { data: map } = await supabase
         .from("whatsapp_community_groups")
@@ -57,10 +57,10 @@ export default defineTool({
           base().order("sent_at", { ascending: false }).limit(1),
         ]);
         groups.push({
-          group_id: String(meta.group_id ?? c.external_thread_id),
-          name: typeof meta.group_name === "string" ? meta.group_name : null,
-          community_id: byKey.get(keyOf(meta.group_id ?? c.external_thread_id))?.community_id ?? null,
-          is_announcement_group: byKey.get(keyOf(meta.group_id ?? c.external_thread_id))?.is_announcement ?? false,
+          group_id: String(meta["group_id"] ?? c.external_thread_id),
+          name: typeof meta["group_name"] === "string" ? meta["group_name"] : null,
+          community_id: byKey.get(keyOf(meta["group_id"] ?? c.external_thread_id))?.community_id ?? null,
+          is_announcement_group: byKey.get(keyOf(meta["group_id"] ?? c.external_thread_id))?.is_announcement ?? false,
           message_count: first.count ?? 0,
           first_message_at: first.data?.[0]?.sent_at ?? null,
           last_message_at: last.data?.[0]?.sent_at ?? c.last_message_at ?? null,

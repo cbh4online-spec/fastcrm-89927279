@@ -64,7 +64,7 @@ export function KernelApprovalQueue() {
               {actions.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {actions.map((a: any, i: number) => (
-                    <span key={i} className="px-2 py-0.5 rounded bg-muted/30 text-[10px] font-mono text-muted-foreground">
+                    <span key={i} className="px-2 py-0.5 rounded-xs bg-muted/30 text-[10px] font-mono text-muted-foreground">
                       {a.action_key}
                     </span>
                   ))}

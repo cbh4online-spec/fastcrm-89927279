@@ -7,8 +7,8 @@ import { toast } from 'sonner';
 interface AppliedChange {
   type: 'field_created' | 'stage_created' | 'automation_created';
   name: string;
-  id?: string;
-  fieldType?: string;
+  id?: string | undefined;
+  fieldType?: string | undefined;
 }
 
 interface ApplyLogEntry {
@@ -19,7 +19,7 @@ interface ApplyLogEntry {
   changes_applied: AppliedChange[];
   status: string;
   created_at: string;
-  blueprint_name?: string;
+  blueprint_name?: string | undefined;
 }
 
 export interface UndoResult {
@@ -69,14 +69,14 @@ export function useBlueprintUndo() {
         const { data: blueprint } = await supabase
           .from('crm_blueprints')
           .select('name')
-          .eq('id', log.blueprint_id)
+          .eq('id', log!.blueprint_id)
           .single();
 
         setLastApply({
           ...log,
-          changes_applied: (log.changes_applied as unknown as AppliedChange[]) || [],
+          changes_applied: (log!.changes_applied as unknown as AppliedChange[]) || [],
           blueprint_name: blueprint?.name,
-        });
+        } as never);
       } else {
         setLastApply(null);
       }

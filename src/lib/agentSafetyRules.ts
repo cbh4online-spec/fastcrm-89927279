@@ -92,8 +92,8 @@ export const AGENT_GUARDRAILS: AgentGuardrails = {
 export interface ActionValidation {
   allowed: boolean;
   requiresConfirmation: boolean;
-  reason?: string;
-  ruleViolated?: string;
+  reason?: string | undefined;
+  ruleViolated?: string | undefined;
 }
 
 /**
@@ -164,7 +164,7 @@ export function recordAgentExecution(
 export function checkAgentRateLimit(
   entityId: string,
   workspaceId: string
-): { allowed: boolean; reason?: string; waitMs?: number } {
+): { allowed: boolean; reason?: string | undefined; waitMs?: number | undefined } {
   const now = Date.now();
   const oneHourAgo = now - 60 * 60 * 1000;
   
@@ -247,7 +247,7 @@ export interface PartialAnalysisResult {
   analysisPerformed: string[];
   missingData: string[];
   suggestedActions: string[];
-  partialConclusion?: string;
+  partialConclusion?: string | undefined;
 }
 
 /**
@@ -351,7 +351,7 @@ export function getRuleViolationDescription(ruleViolated: string): string {
 export function validateMemoryContent(content: string): {
   valid: boolean;
   sanitized: string;
-  warning?: string;
+  warning?: string | undefined;
 } {
   // Truncate if too long
   if (content.length > AGENT_GUARDRAILS.maxMemoryContentLength) {
@@ -420,7 +420,7 @@ export const VALID_MEMORY_CATEGORIES: MemoryCategory[] = [
 export function validateMemoryType(memoryType: string): {
   valid: boolean;
   normalizedType: MemoryType;
-  warning?: string;
+  warning?: string | undefined;
 } {
   const normalized = memoryType.toLowerCase().trim() as MemoryType;
   
@@ -445,7 +445,7 @@ export function validateMemoryType(memoryType: string): {
 export function validateMemoryCategory(category: string): {
   valid: boolean;
   normalizedCategory: MemoryCategory;
-  warning?: string;
+  warning?: string | undefined;
 } {
   const normalized = category.toLowerCase().trim() as MemoryCategory;
   
@@ -495,8 +495,8 @@ export function getRecommendedExpirationDays(memoryType: MemoryType): number {
 export function validateMemoryEntry(entry: {
   content: string;
   memoryType: string;
-  memoryCategory?: string;
-  relevanceScore?: number;
+  memoryCategory?: string | undefined;
+  relevanceScore?: number | undefined;
 }): {
   valid: boolean;
   sanitizedEntry: {

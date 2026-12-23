@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Progress } from "@/components/ui/progress";
 import { TrendingUp, Users, DollarSign, BarChart3, Crown, Medal, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface ContactWithSales {
   id: string;
@@ -282,14 +282,14 @@ export function CompanyContactsHistory({ companyId }: CompanyContactsHistoryProp
                   onClick={() => navigate(`/dashboard/contacts/${contact.id}`)}
                 >
                   {/* Rank */}
-                  <div className="w-6 flex-shrink-0 flex items-center justify-center">
+                  <div className="w-6 shrink-0 flex items-center justify-center">
                     {index < 3 ? RANK_ICONS[index] : (
                       <span className="text-xs text-muted-foreground font-medium">{index + 1}</span>
                     )}
                   </div>
                   
                   {/* Avatar */}
-                  <Avatar className="h-8 w-8 flex-shrink-0">
+                  <Avatar className="h-8 w-8 shrink-0">
                     <AvatarFallback className={cn(
                       "text-xs font-medium",
                       index === 0 ? "bg-amber-500/20 text-amber-600" :
@@ -307,7 +307,7 @@ export function CompanyContactsHistory({ companyId }: CompanyContactsHistoryProp
                       <span className="text-sm font-medium truncate group-hover:text-primary transition-colors">
                         {contact.name}
                       </span>
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         {contact.abc_category && (
                           <Badge 
                             variant="outline" 

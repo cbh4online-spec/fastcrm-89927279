@@ -3,6 +3,14 @@
  * Complementam os filtros suportados pela consulta ao servidor.
  */
 import type { StoreFilters } from "@/components/store/StoreFilterSidebar";
+import {
+  attributeLabel,
+  formatAttributeRange,
+  parseRangeFilterValue,
+  type AttributeFacet,
+} from "@/lib/store/attributeFacets";
+import { brandKey } from "@/lib/store/brandFacets";
+import { findMenuCategory, type MenuCategory } from "@/lib/store/categoryTree";
 
 export type CatalogSort = NonNullable<StoreFilters["sortBy"]>;
 export type ServerSort = "price_asc" | "price_desc" | "name" | "newest";
@@ -43,12 +51,17 @@ export function getBrandFacets(products: any[]): { value: string; count: number 
     .sort((a, b) => a.value.localeCompare(b.value, "pt"));
 }
 
-function hasActivePromo(product: any): boolean {
+export function hasActivePromo(product: any): boolean {
   const compareAt = product?.compare_at_price;
-  if (typeof compareAt !== "number" || compareAt <= (product?.base_price ?? 0)) return false;
+  if (typeof compareAt !== "number" || compareAt <= (product?.base_price ?? 0))
+    return false;
   const now = Date.now();
-  const start = product?.promo_start_at ? new Date(product.promo_start_at).getTime() : null;
-  const end = product?.promo_end_at ? new Date(product.promo_end_at).getTime() : null;
+  const start = product?.promo_start_at
+    ? new Date(product.promo_start_at).getTime()
+    : null;
+  const end = product?.promo_end_at
+    ? new Date(product.promo_end_at).getTime()
+    : null;
   if (start && now < start) return false;
   if (end && now > end) return false;
   return true;
@@ -62,8 +75,8 @@ export function getDiscountPercent(product: any): number {
 }
 
 interface ClientContext {
-  reviewStats?: Map<string, { sum: number; count: number }>;
-  salesCounts?: Map<string, number>;
+  reviewStats?: Map<string, { sum: number; count: number }> | undefined;
+  salesCounts?: Map<string, number> | undefined;
 }
 
 function ratingOf(id: string, ctx: ClientContext) {
@@ -83,10 +96,11 @@ export function applyClientFilters(products: any[], filters: StoreFilters, ctx: 
     list = list.filter((p) => p.product_condition === filters.condition);
   }
   if (filters.brands?.length) {
-    const wanted = new Set(filters.brands);
+    // Compara pela chave da marca: «AJAX» e «Ajax Systems» contam como «Ajax Systems».
+    const wanted = new Set(filters.brands.map(brandKey));
     list = list.filter((p) => {
       const brand = getProductBrand(p);
-      return brand ? wanted.has(brand) : false;
+      return brand ? wanted.has(brandKey(brand)) : false;
     });
   }
   if (filters.onlyPromo) {
@@ -124,12 +138,13 @@ export interface FilterChip {
 /** Chips de filtros ativos, com a respetiva ação de remoção. */
 export function buildFilterChips(
   filters: StoreFilters,
-  categories: { id: string; name: string }[],
+  categories: MenuCategory[],
+  attributeFacets: AttributeFacet[] = [],
 ): FilterChip[] {
   const chips: FilterChip[] = [];
 
   if (filters.categoryId) {
-    const name = categories.find((c) => c.id === filters.categoryId)?.name || "Categoria";
+    const name = findMenuCategory(categories, filters.categoryId)?.category.name || "Categoria";
     chips.push({ key: "category", label: name, clear: () => ({ ...filters, categoryId: undefined }) });
   }
   if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
@@ -156,6 +171,26 @@ export function buildFilterChips(
   }
   if (filters.condition) {
     chips.push({ key: "condition", label: "Condição", clear: () => ({ ...filters, condition: undefined }) });
+  }
+  for (const [id, values] of Object.entries(filters.attributes || {})) {
+    const facet = attributeFacets.find((f) => f.id === id);
+    for (const key of values) {
+      const range = parseRangeFilterValue(key);
+      const valueLabel = range
+        ? formatAttributeRange(id, range)
+        : facet?.values.find((v) => v.key === key)?.label || key;
+      chips.push({
+        key: `attr:${id}:${key}`,
+        label: `${facet?.label || attributeLabel(id)}: ${valueLabel}`,
+        clear: () => {
+          const rest = values.filter((v) => v !== key);
+          const next = { ...(filters.attributes || {}) };
+          if (rest.length) next[id] = rest;
+          else delete next[id];
+          return { ...filters, attributes: Object.keys(next).length ? next : undefined };
+        },
+      });
+    }
   }
   for (const brand of filters.brands || []) {
     chips.push({

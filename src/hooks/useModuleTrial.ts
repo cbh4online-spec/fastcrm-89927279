@@ -28,13 +28,13 @@ export interface TrialAlert {
 export interface ConsumeResult {
   success: boolean;
   can_use: boolean;
-  uses_consumed?: number;
-  uses_limit?: number;
-  uses_remaining?: number;
-  is_paid?: boolean;
-  alert?: TrialAlert;
-  error?: string;
-  show_upgrade_modal?: boolean;
+  uses_consumed?: number | undefined;
+  uses_limit?: number | undefined;
+  uses_remaining?: number | undefined;
+  is_paid?: boolean | undefined;
+  alert?: TrialAlert | undefined;
+  error?: string | undefined;
+  show_upgrade_modal?: boolean | undefined;
 }
 
 export function useModuleTrial(moduleId: string) {
@@ -84,7 +84,7 @@ export function useModuleTrial(moduleId: string) {
         p_workspace_id: currentWorkspace.id,
         p_module_id: moduleId,
         p_user_id: user?.id,
-      });
+      } as never);
 
       if (error) {
         console.error("Error starting trial:", error);
@@ -92,7 +92,7 @@ export function useModuleTrial(moduleId: string) {
         return false;
       }
 
-      const result = data as { success: boolean; already_active?: boolean; trial_uses_limit?: number; error?: string };
+      const result = data as { success: boolean; already_active?: boolean | undefined; trial_uses_limit?: number | undefined; error?: string | undefined };
       if (!result.success && result.error === "trial_used") {
         toast.info("O teste deste módulo já foi usado. Conclua o pagamento para o continuar a usar.");
         setShowUpgradeModal(true);
@@ -136,7 +136,7 @@ export function useModuleTrial(moduleId: string) {
         p_action_key: actionKey,
         p_user_id: user?.id,
         p_metadata: metadata as Record<string, string>,
-      });
+      } as never);
 
       if (error) {
         console.error("Error consuming usage:", error);

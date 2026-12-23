@@ -66,7 +66,7 @@ export function FlowBuilderSidebar({ onAddStep }: FlowBuilderSidebarProps) {
         onDragEnd={handleDragEnd}
         className={cn(
           "group relative flex items-center gap-3 p-3 rounded-lg border cursor-grab transition-all",
-          "hover:border-primary hover:shadow-sm",
+          "hover:border-primary hover:shadow-xs",
           config.bgColor,
           draggedType === type && "opacity-50 scale-95"
         )}

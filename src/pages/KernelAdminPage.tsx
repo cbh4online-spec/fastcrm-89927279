@@ -159,7 +159,7 @@ function EventStreamPanel() {
                   <Row label="Correlation ID" value={selected.correlation_id ?? '—'} />
                   <div>
                     <div className="text-xs text-muted-foreground mb-1">Payload</div>
-                    <pre className="bg-muted p-3 rounded text-xs overflow-auto max-h-96">{JSON.stringify(selected.payload, null, 2)}</pre>
+                    <pre className="bg-muted p-3 rounded-xs text-xs overflow-auto max-h-96">{JSON.stringify(selected.payload, null, 2)}</pre>
                   </div>
                 </div>
               </>

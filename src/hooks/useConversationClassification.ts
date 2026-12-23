@@ -31,8 +31,8 @@ export function useClassifyConversation() {
       channel,
     }: {
       messages: Message[];
-      leadName?: string;
-      channel?: string;
+      leadName?: string | undefined;
+      channel?: string | undefined;
     }): Promise<ConversationClassification> => {
       const correlationId = generateRequestId();
       console.log(`[CLASSIFY] correlation_id=${correlationId} starting classification`);
@@ -77,23 +77,23 @@ export function useSaveClassification() {
     }: {
       conversationId: string;
       classification: Partial<ConversationClassification>;
-      isAI?: boolean;
+      isAI?: boolean | undefined;
     }) => {
       const updates: Record<string, unknown> = {};
 
       if (isAI) {
-        if (classification.priority) updates.ai_priority = classification.priority;
-        if (classification.intent) updates.ai_intent = classification.intent;
-        if (classification.sentiment) updates.ai_sentiment = classification.sentiment;
-        updates.ai_classification_at = new Date().toISOString();
+        if (classification.priority) updates["ai_priority"] = classification.priority;
+        if (classification.intent) updates["ai_intent"] = classification.intent;
+        if (classification.sentiment) updates["ai_sentiment"] = classification.sentiment;
+        updates["ai_classification_at"] = new Date().toISOString();
       } else {
-        if (classification.priority) updates.user_priority = classification.priority;
-        if (classification.intent) updates.user_intent = classification.intent;
+        if (classification.priority) updates["user_priority"] = classification.priority;
+        if (classification.intent) updates["user_intent"] = classification.intent;
       }
 
       const { data, error } = await workspaceClient
         .from("conversations")
-        .update(updates)
+        .update(updates as never)
         .eq("id", conversationId)
         .select()
         .single();
@@ -139,8 +139,8 @@ export function useConfirmClassification() {
       updateLead = true,
     }: {
       conversationId: string;
-      leadId?: string | null;
-      updateLead?: boolean;
+      leadId?: string | null | undefined;
+      updateLead?: boolean | undefined;
     }) => {
       // First get the conversation to get its classification
       const { data: conversation, error: fetchError } = await workspaceClient
@@ -158,7 +158,7 @@ export function useConfirmClassification() {
           classification_confirmed: true,
           classification_confirmed_at: new Date().toISOString(),
           classification_confirmed_by: user?.id,
-        })
+        } as never)
         .eq("id", conversationId)
         .select()
         .single();

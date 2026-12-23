@@ -37,7 +37,7 @@ export function VisionDailyWizard({ visionId }: Props) {
   const createBriefing = useCreateBriefing();
   const sendDuoNotification = useSendDuoNotification();
   const { data: sprints = [] } = useVisionSprints(visionId);
-  const activeSprint = sprints.find(s => s.status === "active");
+  const activeSprint = sprints.find((s: any) => s.status === "active");
 
   useEffect(() => {
     if (running && timer > 0) {
@@ -127,29 +127,29 @@ export function VisionDailyWizard({ visionId }: Props) {
           <div className="flex items-center gap-2">
             <Badge className="bg-violet-500/10 text-violet-400 border-violet-500/30 text-xs">Passo {currentStep + 1}/{STEPS.length}</Badge>
           </div>
-          <CardTitle className="text-lg">{step.title}</CardTitle>
-          <p className="text-sm text-muted-foreground">{step.description}</p>
+          <CardTitle className="text-lg">{step!.title}</CardTitle>
+          <p className="text-sm text-muted-foreground">{step!.description}</p>
         </CardHeader>
         <CardContent className="space-y-4">
-          {step.key === "energy" && (
+          {step!.key === "energy" && (
             <div className="space-y-4">
               <div className="text-center"><span className="text-4xl font-bold text-foreground">{energy}</span><span className="text-lg text-muted-foreground">/10</span></div>
-              <Slider value={[energy]} onValueChange={([v]) => setEnergy(v)} min={1} max={10} step={1} />
+              <Slider value={[energy]} onValueChange={([v]) => setEnergy(v!)} min={1} max={10} step={1} />
               <div className="flex justify-between text-xs text-muted-foreground"><span>Exausto</span><span>Energético</span></div>
             </div>
           )}
-          {(step.key === "focus" || step.key === "intentions" || step.key === "blockers") && (
+          {(step!.key === "focus" || step!.key === "intentions" || step!.key === "blockers") && (
             <div className="space-y-2">
-              {(step.key === "focus" ? focusItems : step.key === "intentions" ? intentions : blockers).map((item, i) => (
+              {(step!.key === "focus" ? focusItems : step!.key === "intentions" ? intentions : blockers).map((item, i) => (
                 <div key={i} className="flex gap-2">
-                  <Input value={item} onChange={(e) => updateItem(step.key === "focus" ? setFocusItems : step.key === "intentions" ? setIntentions : setBlockers, i, e.target.value)} placeholder={`${step.key === "focus" ? "Tarefa" : step.key === "intentions" ? "Intenção" : "Bloqueio"} ${i + 1}...`} className="bg-background" />
-                  <Button variant="ghost" size="icon" onClick={() => removeItem(step.key === "focus" ? setFocusItems : step.key === "intentions" ? setIntentions : setBlockers, i)}><X className="h-4 w-4" /></Button>
+                  <Input value={item} onChange={(e) => updateItem(step!.key === "focus" ? setFocusItems : step!.key === "intentions" ? setIntentions : setBlockers, i, e.target.value)} placeholder={`${step!.key === "focus" ? "Tarefa" : step!.key === "intentions" ? "Intenção" : "Bloqueio"} ${i + 1}...`} className="bg-background" />
+                  <Button variant="ghost" size="icon" onClick={() => removeItem(step!.key === "focus" ? setFocusItems : step!.key === "intentions" ? setIntentions : setBlockers, i)}><X className="h-4 w-4" /></Button>
                 </div>
               ))}
-              <Button variant="ghost" size="sm" onClick={() => addItem(step.key === "focus" ? setFocusItems : step.key === "intentions" ? setIntentions : setBlockers)} className="gap-1 text-xs"><Plus className="h-3 w-3" />Adicionar</Button>
+              <Button variant="ghost" size="sm" onClick={() => addItem(step!.key === "focus" ? setFocusItems : step!.key === "intentions" ? setIntentions : setBlockers)} className="gap-1 text-xs"><Plus className="h-3 w-3" />Adicionar</Button>
             </div>
           )}
-          {step.key === "reflection" && (
+          {step!.key === "reflection" && (
             <Textarea value={reflection} onChange={(e) => setReflection(e.target.value)} placeholder="Escreve a tua reflexão do dia..." className="min-h-[150px] bg-background" />
           )}
         </CardContent>

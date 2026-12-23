@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from '@/lib/router-compat';
 import { useEffect, useRef } from 'react';
 import { SEOPublicLayout } from '../components/layout/SEOPublicLayout';
 import { SEOHead } from '../components/seo/SEOHead';
@@ -137,7 +137,7 @@ export default function ComparePage() {
                 const Icon = reason.icon;
                 return (
                   <div key={index} className="flex gap-3">
-                    <div className="flex-shrink-0">
+                    <div className="shrink-0">
                       <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
                         <Icon className="h-5 w-5 text-primary" />
                       </div>

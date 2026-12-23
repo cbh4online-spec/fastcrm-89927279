@@ -40,11 +40,11 @@ export const RECOMMENDATION_STATUS_CONFIG: Record<RecommendationStatus, { label:
 // ============================================
 
 export interface CoursePrerequisite {
-  course_id?: string;
-  course_name?: string; // For display
-  min_level?: CourseLevel;
-  required_tags?: string[];
-  min_courses_completed?: number;
+  course_id?: string | undefined;
+  course_name?: string | undefined; // For display
+  min_level?: CourseLevel | undefined;
+  required_tags?: string[] | undefined;
+  min_courses_completed?: number | undefined;
 }
 
 export interface ExtendedSJCourse extends SJCourse {
@@ -108,8 +108,8 @@ export interface SJCourseRecommendation {
   created_at: string;
   updated_at: string;
   // Joined
-  profile?: SJProfile;
-  course?: ExtendedSJCourse;
+  profile?: SJProfile | undefined;
+  course?: ExtendedSJCourse | undefined;
 }
 
 // ============================================
@@ -118,8 +118,8 @@ export interface SJCourseRecommendation {
 
 export interface GateCheckResult {
   passed: boolean;
-  reason?: string;
-  gate_type?: "completed" | "prerequisites" | "level" | "inactive";
+  reason?: string | undefined;
+  gate_type?: "completed" | "prerequisites" | "level" | "inactive" | undefined;
 }
 
 // ============================================
@@ -130,7 +130,7 @@ export interface MatchingInput {
   profile: ExtendedSJProfile;
   completedEnrollments: SJEnrollment[];
   courses: ExtendedSJCourse[];
-  allProfiles?: ExtendedSJProfile[]; // For similarity matching
+  allProfiles?: ExtendedSJProfile[] | undefined; // For similarity matching
 }
 
 export interface CourseMatch {
@@ -165,7 +165,7 @@ export interface RecommendationOpportunity {
   course: ExtendedSJCourse;
   urgency: "high" | "medium" | "low";
   suggested_action: string;
-  suggested_message?: string;
+  suggested_message?: string | undefined;
 }
 
 // ============================================

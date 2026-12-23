@@ -22,8 +22,8 @@ interface InlineFieldSuggestionProps {
   suggestion: FieldSuggestion | undefined;
   onAccept: (value: unknown) => Promise<void>;
   onReject: () => void;
-  isAccepting?: boolean;
-  className?: string;
+  isAccepting?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function InlineFieldSuggestion({ 
@@ -75,7 +75,7 @@ export function InlineFieldSuggestion({
       <PopoverTrigger asChild>
         <button
           className={cn(
-            "inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium",
+            "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs text-xs font-medium",
             "bg-primary/10 text-primary border border-primary/20",
             "hover:bg-primary/20 transition-colors cursor-pointer",
             className
@@ -205,15 +205,15 @@ export function useSuggestionForField(
 interface DetailRowWithSuggestionProps {
   label: string;
   fieldName: string;
-  value?: string | React.ReactNode;
-  isEditing?: boolean;
-  editComponent?: React.ReactNode;
-  icon?: React.ReactNode;
-  isLink?: boolean;
-  suggestion?: FieldSuggestion;
-  onAcceptSuggestion?: (value: unknown) => Promise<void>;
-  onRejectSuggestion?: () => void;
-  isAcceptingSuggestion?: boolean;
+  value?: string | React.ReactNode | undefined;
+  isEditing?: boolean | undefined;
+  editComponent?: React.ReactNode | undefined;
+  icon?: React.ReactNode | undefined;
+  isLink?: boolean | undefined;
+  suggestion?: FieldSuggestion | undefined;
+  onAcceptSuggestion?: ((value: unknown) => Promise<void>) | undefined;
+  onRejectSuggestion?: (() => void) | undefined;
+  isAcceptingSuggestion?: boolean | undefined;
 }
 
 export function DetailRowWithSuggestion({ 
@@ -234,7 +234,7 @@ export function DetailRowWithSuggestion({
 
   return (
     <div className="flex items-start py-3 border-b border-border/50 last:border-0">
-      <div className="w-32 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+      <div className="w-32 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
         {icon}
         {label}
       </div>

@@ -59,7 +59,7 @@ export function ProductSettingsTabContent() {
     switch (activeSettingsTab) {
       case "types": return productTypes.data || [];
       case "billing": return billingTypes.data || [];
-      case "categories": return (categories || []).map(c => ({ code: c.name, name: c.name, ...c }));
+      case "categories": return (categories || []).map(c => ({ code: c.name, ...c }));
       case "payment-conditions": return paymentConditions.data || [];
       case "payment-methods": return paymentMethods.data || [];
       case "consumption": return consumptionModels.data || [];

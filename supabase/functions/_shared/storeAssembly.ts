@@ -28,22 +28,22 @@ const asObject = (v: unknown): Record<string, unknown> | null =>
 
 /** Preço de montagem da ficha do produto (products.metadata.store_assembly.price, c/ IVA). */
 export function productAssemblyPrice(metadata: unknown): number | null {
-  const sa = asObject(asObject(metadata)?.store_assembly);
-  return sa ? parseAssemblyPrice(sa.price) : null;
+  const sa = asObject(asObject(metadata)?.["store_assembly"]);
+  return sa ? parseAssemblyPrice(sa["price"]) : null;
 }
 
 /** Grava (ou limpa, com null) o preço de montagem no metadata sem tocar nas outras chaves. */
 export function withStoreAssemblyPrice(metadata: unknown, price: number | null): Record<string, unknown> {
   const base = { ...(asObject(metadata) ?? {}) };
   const valid = parseAssemblyPrice(price);
-  if (valid === null) delete base.store_assembly;
-  else base.store_assembly = { price: valid };
+  if (valid === null) delete base["store_assembly"];
+  else base["store_assembly"] = { price: valid };
   return base;
 }
 
 /** Preços por categoria do método de montagem: { by_category: { <categoria>: preço } }. */
 export function parseAssemblyPricing(raw: unknown): { byCategory: Record<string, number> } {
-  const by = asObject(asObject(raw)?.by_category) ?? {};
+  const by = asObject(asObject(raw)?.["by_category"]) ?? {};
   const byCategory: Record<string, number> = {};
   for (const [id, v] of Object.entries(by)) {
     const p = parseAssemblyPrice(v);
@@ -66,9 +66,9 @@ export interface AssemblyLine {
   name: string;
   quantity: number;
   metadata?: unknown;
-  availabilityMode?: string | null;
-  productType?: string | null;
-  categoryId?: string | null;
+  availabilityMode?: string | null | undefined;
+  productType?: string | null | undefined;
+  categoryId?: string | null | undefined;
 }
 
 export interface AssemblyOffer {
@@ -132,7 +132,7 @@ export function resolveAssemblyPrice(
 export function quoteStoreAssembly(params: {
   methods: ShippingMethodConfig[];
   lines: AssemblyLine[];
-  categoryParents?: Map<string, string | null>;
+  categoryParents?: Map<string, string | null> | undefined;
 }): AssemblyOffer[] {
   const parents = params.categoryParents ?? new Map();
   const assembly = params.methods

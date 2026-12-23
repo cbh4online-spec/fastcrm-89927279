@@ -156,10 +156,10 @@ export function GoalComparisonCard({ goalData }: GoalComparisonCardProps) {
             
             <div className="bg-muted/50 rounded-lg p-3">
               <div className="text-2xl font-bold text-foreground">
-                {formatValue(realValue, goal.unit)}
+                {formatValue(realValue, goal.unit!)}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
-                de {formatValue(targetValue, goal.unit)}
+                de {formatValue(targetValue, goal.unit!)}
               </div>
               <Progress 
                 value={realProgress} 
@@ -184,11 +184,11 @@ export function GoalComparisonCard({ goalData }: GoalComparisonCardProps) {
                   <>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Média 7d:</span>
-                      <span className="font-medium">{formatValue(averageValue7d, goal.unit)}</span>
+                      <span className="font-medium">{formatValue(averageValue7d, goal.unit!)}</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Média 30d:</span>
-                      <span className="font-medium">{formatValue(averageValue30d, goal.unit)}</span>
+                      <span className="font-medium">{formatValue(averageValue30d, goal.unit!)}</span>
                     </div>
                     <div className="flex justify-between text-xs pt-1 border-t border-border/50">
                       <span className="text-muted-foreground">Tendência:</span>
@@ -202,11 +202,11 @@ export function GoalComparisonCard({ goalData }: GoalComparisonCardProps) {
                   <>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Projeção:</span>
-                      <span className="font-medium">{formatValue(projectedValue, goal.unit)}</span>
+                      <span className="font-medium">{formatValue(projectedValue, goal.unit!)}</span>
                     </div>
                     <div className="flex justify-between text-xs">
                       <span className="text-muted-foreground">Média 4 sem:</span>
-                      <span className="font-medium">{formatValue(averageWeekly4w, goal.unit)}</span>
+                      <span className="font-medium">{formatValue(averageWeekly4w, goal.unit!)}</span>
                     </div>
                     <div className="flex justify-between text-xs pt-1 border-t border-border/50">
                       <span className="text-muted-foreground">Progresso Proj.:</span>

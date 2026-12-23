@@ -16,7 +16,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const FIRECRAWL_BASE = "https://api.firecrawl.dev/v1";
+const FIRECRAWL_BASE = "https://api.firecrawl.dev/v2";
 const MAX_PAGES_HARD = 100;
 const MAX_ASSET_BYTES = 10 * 1024 * 1024; // 10 MB
 const ASSET_TIMEOUT = 12_000;

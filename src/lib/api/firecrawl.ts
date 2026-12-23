@@ -3,39 +3,39 @@ import { safeRandomId } from '@/lib/browser/safeBrowser';
 
 type FirecrawlResponse<T = any> = {
   success: boolean;
-  error?: string;
-  data?: T;
+  error?: string | undefined;
+  data?: T | undefined;
 };
 
 type ScrapeOptions = {
   formats?: (
     | 'markdown' | 'html' | 'rawHtml' | 'links' | 'screenshot' | 'branding' | 'summary'
-    | { type: 'json'; schema?: object; prompt?: string }
-  )[];
-  onlyMainContent?: boolean;
-  waitFor?: number;
-  location?: { country?: string; languages?: string[] };
+    | { type: 'json'; schema?: object | undefined; prompt?: string | undefined }
+  )[] | undefined;
+  onlyMainContent?: boolean | undefined;
+  waitFor?: number | undefined;
+  location?: { country?: string | undefined; languages?: string[] | undefined } | undefined;
 };
 
 type SearchOptions = {
-  limit?: number;
-  lang?: string;
-  country?: string;
-  tbs?: string;
-  scrapeOptions?: { formats?: ('markdown' | 'html')[] };
+  limit?: number | undefined;
+  lang?: string | undefined;
+  country?: string | undefined;
+  tbs?: string | undefined;
+  scrapeOptions?: { formats?: ('markdown' | 'html')[] | undefined } | undefined;
 };
 
 type MapOptions = {
-  search?: string;
-  limit?: number;
-  includeSubdomains?: boolean;
+  search?: string | undefined;
+  limit?: number | undefined;
+  includeSubdomains?: boolean | undefined;
 };
 
 type CrawlOptions = {
-  limit?: number;
-  maxDepth?: number;
-  includePaths?: string[];
-  excludePaths?: string[];
+  limit?: number | undefined;
+  maxDepth?: number | undefined;
+  includePaths?: string[] | undefined;
+  excludePaths?: string[] | undefined;
 };
 
 export const firecrawlApi = {

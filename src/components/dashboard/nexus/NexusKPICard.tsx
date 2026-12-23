@@ -10,12 +10,12 @@ import {
 interface NexusKPICardProps {
   title: string;
   value: string | number;
-  subtitle?: string;
-  trend?: number;
+  subtitle?: string | undefined;
+  trend?: number | undefined;
   icon: LucideIcon;
-  chartData?: { value: number }[];
-  accentColor?: "primary" | "emerald" | "violet" | "amber" | "rose";
-  onClick?: () => void;
+  chartData?: { value: number }[] | undefined;
+  accentColor?: "primary" | "emerald" | "violet" | "amber" | "rose" | undefined;
+  onClick?: (() => void) | undefined;
 }
 
 const colorMap = {
@@ -69,7 +69,7 @@ export function NexusKPICard({
     <Card
       className={cn(
         "group relative overflow-hidden transition-all duration-300",
-        "bg-card/80 backdrop-blur-sm border-border/50",
+        "bg-card/80 backdrop-blur-xs border-border/50",
         "hover:shadow-lg hover:shadow-black/5 hover:border-border",
         "ring-1 ring-transparent",
         colors.ring,

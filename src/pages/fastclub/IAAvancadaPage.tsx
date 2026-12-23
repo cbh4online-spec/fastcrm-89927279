@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { FastCRMDeepLink } from "@/components/fastclub/FastCRMDeepLink";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -19,10 +19,10 @@ const stagger = {
 };
 
 interface TemplateMetadata {
-  tipo?: string;
-  complexidade?: string;
-  cta_url?: string;
-  cta_label?: string;
+  tipo?: string | undefined;
+  complexidade?: string | undefined;
+  cta_url?: string | undefined;
+  cta_label?: string | undefined;
 }
 
 const TYPES = ["Todos", "Automações", "Prompts IA", "Fluxos", "Integração"];

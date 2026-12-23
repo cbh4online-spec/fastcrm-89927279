@@ -4,14 +4,14 @@ import { Badge } from "@/components/ui/badge";
 export interface IXTabDef {
   id: string;
   label: string;
-  count?: number;
+  count?: number | undefined;
 }
 
 interface IXEntityTabsProps {
   tabs: IXTabDef[];
   activeId: string;
   onChange: (id: string) => void;
-  className?: string;
+  className?: string | undefined;
 }
 
 export function IXEntityTabs({ tabs, activeId, onChange, className }: IXEntityTabsProps) {

@@ -3,8 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface LocationMapEmbedProps {
   location: string;
-  height?: number;
-  showHeader?: boolean;
+  height?: number | undefined;
+  showHeader?: boolean | undefined;
 }
 
 export function LocationMapEmbed({ location, height = 250, showHeader = true }: LocationMapEmbedProps) {

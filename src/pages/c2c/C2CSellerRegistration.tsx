@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { usePublicMarketplaceTheme } from "@/hooks/c2c/usePublicMarketplaceTheme";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "@/lib/router-compat";
 import { useAuth } from "@/contexts/AuthContext";
 import { useMySellerProfile, useRegisterSeller } from "@/hooks/useC2CSellers";
 import { useQuery } from "@tanstack/react-query";
@@ -101,8 +101,8 @@ export default function C2CSellerRegistration() {
 
   usePublicMarketplaceTheme();
 
-  const { data: sellerProfile, isLoading: profileLoading } = useMySellerProfile(workspaceId);
-  const registerSeller = useRegisterSeller(workspaceId);
+  const { data: sellerProfile, isLoading: profileLoading } = useMySellerProfile(workspaceId!);
+  const registerSeller = useRegisterSeller(workspaceId!);
 
   const [step, setStep] = useState(0);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -334,7 +334,7 @@ export default function C2CSellerRegistration() {
                       className={cn(
                         "relative flex flex-col items-center gap-2 p-5 rounded-2xl border-2 transition-all duration-200 text-center",
                         selected
-                          ? "border-[#09B1BA] bg-[#09B1BA]/5 shadow-sm"
+                          ? "border-[#09B1BA] bg-[#09B1BA]/5 shadow-xs"
                           : "border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50"
                       )}
                     >

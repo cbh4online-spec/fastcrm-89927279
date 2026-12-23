@@ -158,7 +158,7 @@ export default function HRSchedulesPage() {
                 <div className="flex flex-wrap gap-3">
                   {shifts.map(s => (
                     <div key={s.id} className="flex items-center gap-2 p-2 rounded-lg border">
-                      <div className="h-4 w-4 rounded" style={{ backgroundColor: s.color }} />
+                      <div className="h-4 w-4 rounded-xs" style={{ backgroundColor: s.color }} />
                       <span className="text-sm font-medium">{s.name}</span>
                       <span className="text-xs text-muted-foreground">{s.start_time}–{s.end_time}</span>
                       <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={() => deleteShift.mutate(s.id)}>

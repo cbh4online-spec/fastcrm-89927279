@@ -29,9 +29,9 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 export interface BulkImageTarget {
   id: string;
   name: string;
-  sku?: string | null;
-  brand?: string | null;
-  category?: string | null;
+  sku?: string | null | undefined;
+  brand?: string | null | undefined;
+  category?: string | null | undefined;
   hasImage: boolean;
 }
 
@@ -40,14 +40,14 @@ interface ItemState {
   id: string;
   name: string;
   status: ItemStatus;
-  detail?: string;
+  detail?: string | undefined;
 }
 
 interface Candidate {
   url: string;
-  source_url?: string;
-  source_title?: string;
-  origin?: string;
+  source_url?: string | undefined;
+  source_title?: string | undefined;
+  origin?: string | undefined;
 }
 
 const MAX_IMAGES_PER_PRODUCT = 3;

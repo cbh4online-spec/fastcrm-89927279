@@ -11,7 +11,7 @@ import { MousePointerClick, List, Eye, Download } from 'lucide-react';
 interface Props {
   campaignId: string;
   workspaceId: string;
-  htmlContent?: string;
+  htmlContent?: string | undefined;
 }
 
 interface LinkStat {
@@ -71,7 +71,7 @@ export function ClickHeatmapPanel({ campaignId, workspaceId, htmlContent }: Prop
   const sortedLinks = Object.values(linkStats).sort((a, b) => b.count - a.count);
   const totalClicks = clicks?.length || 0;
   const totalUniqueClickers = new Set(clicks?.map(c => c.recipient_email).filter(Boolean)).size;
-  const maxClicks = sortedLinks.length > 0 ? sortedLinks[0].count : 1;
+  const maxClicks = sortedLinks.length > 0 ? sortedLinks[0]!.count : 1;
 
   const getClickColor = (count: number) => {
     if (count > 10) return 'bg-emerald-100 text-emerald-700 border-emerald-200';

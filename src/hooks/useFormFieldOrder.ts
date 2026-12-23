@@ -10,8 +10,8 @@ export interface FieldConfig {
   id: string;
   name: string;
   type: "native" | "custom";
-  fieldType?: string;
-  required?: boolean;
+  fieldType?: string | undefined;
+  required?: boolean | undefined;
   visible: boolean;
   position: number;
 }
@@ -167,7 +167,7 @@ export function useFormFieldOrder(entityType: FormEntityType) {
   const reorderFields = (fromIndex: number, toIndex: number) => {
     const updatedFields = [...fields];
     const [movedField] = updatedFields.splice(fromIndex, 1);
-    updatedFields.splice(toIndex, 0, movedField);
+    updatedFields.splice(toIndex, 0, movedField!);
     
     // Update positions
     const reorderedFields = updatedFields.map((f, i) => ({ ...f, position: i }));

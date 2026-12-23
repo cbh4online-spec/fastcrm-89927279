@@ -16,7 +16,7 @@ import {
 interface UseAIInsightsOptions {
   entityId: string;
   entityType: 'lead' | 'contact' | 'company';
-  autoFetch?: boolean;
+  autoFetch?: boolean | undefined;
 }
 
 export function useAIInsights({ entityId, entityType, autoFetch = true }: UseAIInsightsOptions) {
@@ -132,7 +132,7 @@ export function useAIInsights({ entityId, entityType, autoFetch = true }: UseAII
       const relevantPayments = payments.filter((p: any) => opportunityIds.includes(p.opportunity_id));
       
       return {
-        openTasks: tasks.filter((t: any) => t.status !== 'done').length,
+        openTasks: tasks.filter((t: any) => t.status === 'pending').length,
         completedTasks: tasks.filter((t: any) => t.status === 'done').length,
         opportunities: opportunities.map((o: any) => ({
           value: o.value || 0,

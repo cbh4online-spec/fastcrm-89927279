@@ -45,17 +45,17 @@ interface CreateEntryDialogProps {
   knowledgeBaseId: string;
   onCreateEntry: (data: {
     title: string;
-    question?: string;
+    question?: string | undefined;
     content: string;
     entryType: EntryType;
-    category?: string;
-    context?: KnowledgeContext;
-    visibility?: ContentVisibility;
-    internalNotes?: string;
+    category?: string | undefined;
+    context?: KnowledgeContext | undefined;
+    visibility?: ContentVisibility | undefined;
+    internalNotes?: string | undefined;
     status: 'draft' | 'validated';
   }) => Promise<void>;
-  onAIAssist?: (prompt: string, type: 'generate' | 'rewrite' | 'faq' | 'summarize') => Promise<string>;
-  isLoading?: boolean;
+  onAIAssist?: ((prompt: string, type: 'generate' | 'rewrite' | 'faq' | 'summarize') => Promise<string>) | undefined;
+  isLoading?: boolean | undefined;
 }
 
 export function CreateEntryDialog({

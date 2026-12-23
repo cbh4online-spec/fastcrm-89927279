@@ -17,7 +17,7 @@ interface ProductRecommendationCardProps {
     imageUrl: string | null;
     similarity: number;
   };
-  onViewDetails?: (productId: string) => void;
+  onViewDetails?: ((productId: string) => void) | undefined;
 }
 
 export function ProductRecommendationCard({
@@ -45,7 +45,7 @@ export function ProductRecommendationCard({
       <CardContent className="p-0">
         <div className="flex">
           {/* Product Image */}
-          <div className="w-24 h-24 bg-muted flex-shrink-0">
+          <div className="w-24 h-24 bg-muted shrink-0">
             {product.imageUrl ? (
               <img
                 src={product.imageUrl}
@@ -71,7 +71,7 @@ export function ProductRecommendationCard({
               <Badge
                 variant="outline"
                 className={cn(
-                  "flex-shrink-0 gap-1",
+                  "shrink-0 gap-1",
                   relevance >= 70 ? "bg-green-50 text-green-700 border-green-200" :
                   relevance >= 50 ? "bg-amber-50 text-amber-700 border-amber-200" :
                   "bg-muted"

@@ -18,7 +18,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Bot, Plus, Search, Users, Zap, Loader2 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AIEmployeesPage() {

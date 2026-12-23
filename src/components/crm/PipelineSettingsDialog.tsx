@@ -143,7 +143,7 @@ export function PipelineSettingsDialog({ open, onOpenChange }: PipelineSettingsD
                         type="color"
                         value={editedColor}
                         onChange={(e) => setEditedColor(e.target.value)}
-                        className="w-6 h-6 rounded cursor-pointer border-0"
+                        className="w-6 h-6 rounded-xs cursor-pointer border-0"
                       />
                       <Input
                         value={editedName}
@@ -172,7 +172,7 @@ export function PipelineSettingsDialog({ open, onOpenChange }: PipelineSettingsD
                   ) : (
                     <>
                       <div
-                        className="w-4 h-4 rounded-full flex-shrink-0"
+                        className="w-4 h-4 rounded-full shrink-0"
                         style={{ backgroundColor: stage.color }}
                       />
                       <span
@@ -207,7 +207,7 @@ export function PipelineSettingsDialog({ open, onOpenChange }: PipelineSettingsD
                 type="color"
                 value={newStageColor}
                 onChange={(e) => setNewStageColor(e.target.value)}
-                className="w-10 h-10 rounded cursor-pointer border-0"
+                className="w-10 h-10 rounded-xs cursor-pointer border-0"
               />
               <Input
                 placeholder="Stage name"

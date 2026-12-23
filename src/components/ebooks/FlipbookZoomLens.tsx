@@ -5,7 +5,7 @@ import html2canvas from "html2canvas";
 interface FlipbookZoomLensProps {
   containerRef: React.RefObject<HTMLElement>;
   active: boolean;
-  zoomFactor?: number;
+  zoomFactor?: number | undefined;
 }
 
 export function FlipbookZoomLens({ containerRef, active, zoomFactor = 2.5 }: FlipbookZoomLensProps) {
@@ -13,7 +13,7 @@ export function FlipbookZoomLens({ containerRef, active, zoomFactor = 2.5 }: Fli
   const [relPos, setRelPos] = useState({ x: 0, y: 0 });
   const [visible, setVisible] = useState(false);
   const [snapshot, setSnapshot] = useState<string | null>(null);
-  const captureTimer = useRef<ReturnType<typeof setTimeout>>();
+  const captureTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const LENS_SIZE = 220;
 

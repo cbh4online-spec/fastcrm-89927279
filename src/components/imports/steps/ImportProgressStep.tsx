@@ -31,7 +31,7 @@ interface ImportProgressStepProps {
   totalRows: number;
   currentRow: number;
   status: 'processing' | 'resolving_conflicts' | 'complete' | 'error';
-  result?: ImportResult;
+  result?: ImportResult | undefined;
   conflict?: {
     rowNumber: number;
     field: string;
@@ -39,10 +39,10 @@ interface ImportProgressStepProps {
     existingValue: string;
     newValue: string;
     entityName: string;
-  };
+  } | undefined;
   onResolveConflict: (resolution: 'keep_existing' | 'use_new' | 'skip') => void;
   onComplete: () => void;
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
 }
 
 export function ImportProgressStep({

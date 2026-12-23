@@ -3,8 +3,8 @@ import { useStoreAds, useTrackAdClick } from "@/hooks/useStoreAds";
 
 interface AdBannerProps {
   workspaceId: string;
-  placement?: string;
-  className?: string;
+  placement?: string | undefined;
+  className?: string | undefined;
 }
 
 export function AdBanner({ workspaceId, placement, className }: AdBannerProps) {
@@ -30,7 +30,7 @@ export function AdBanner({ workspaceId, placement, className }: AdBannerProps) {
         alt={ad.alt_text || ad.title}
         className="w-full h-auto object-cover group-hover:scale-[1.02] transition-transform duration-300"
       />
-      <span className="absolute top-2 right-2 bg-background/70 text-[9px] text-muted-foreground px-1.5 py-0.5 rounded">
+      <span className="absolute top-2 right-2 bg-background/70 text-[9px] text-muted-foreground px-1.5 py-0.5 rounded-xs">
         Publicidade
       </span>
     </a>

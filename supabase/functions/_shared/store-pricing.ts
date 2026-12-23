@@ -21,6 +21,7 @@ import {
   parseStoreAvailabilityDefault,
   type StoreAvailabilityDefault,
 } from "./storeAvailability.ts";
+import { loadStoreVariants, selectedVariant, variantStockProblem, withVariantOptions } from "./storeVariants.ts";
 import type { AssemblyChargeLine } from "./storeAssembly.ts";
 
 /* ------------------------------------------------------------------ */
@@ -81,6 +82,8 @@ export interface NormalizedItem {
   /** Soma dos acréscimos das escolhas, por unidade (só quando ≠ 0). */
   options_price_delta?: number;
   sku: string | null;
+  /** Variante escolhida (product_variants): o sku é o dela e a baixa de stock também. */
+  variant_id?: string;
   category_id: string | null;
   /** Taxa de IVA do produto (%), incluída no preço; usada no rascunho de fatura. */
   tax_rate?: number;
@@ -189,6 +192,8 @@ export async function resolveStoreProducts(
 
   // Predefinição da loja do MESMO workspace dos produtos (nunca de outra loja)
   const storeDefault = await loadStoreAvailabilityDefault(supabase, workspaceId);
+  // Variantes ativas da ficha: entram nas escolhas obrigatórias, com o preço e o stock de cada uma
+  const variantsByProduct = await loadStoreVariants(supabase, workspaceId, productIds);
 
   // Quantidades inteiras e limitadas; linhas repetidas somadas (não contornar o stock).
   const totals = new Map<string, number>();
@@ -203,7 +208,8 @@ export async function resolveStoreProducts(
   const lines = items.map((item) => {
     const p = products.find((pr: ResolvedProduct) => pr.id === item.productId);
     if (!p) throw new Error(`Produto ${item.productId} não encontrado ou indisponível`);
-    const groups = parseStoreOptions(p.metadata);
+    const variants = variantsByProduct.get(p.id);
+    const groups = parseStoreOptions(withVariantOptions(p as any, variants, storeDefault).metadata);
     const hasInput = Array.isArray(item.options) && item.options.length > 0;
     let options: SelectedStoreOption[] | undefined;
     let priceDelta = 0;
@@ -216,7 +222,7 @@ export async function resolveStoreProducts(
       priceDelta = validation.priceDelta;
       facts = withOptionAvailability(p, validation.availability);
     }
-    return { item, p, options, priceDelta, facts };
+    return { item, p, options, priceDelta, facts, variant: selectedVariant(variants, options) };
   });
 
   // 2. Disponibilidade por linha (Em stock / Entrega rápida / Por encomenda / Indisponível) — mesma
@@ -225,12 +231,12 @@ export async function resolveStoreProducts(
   const checks = lines.map(({ item, facts }) => evaluateStorePurchase(facts, Number(item.quantity), storeDefault));
   const stockTotals = new Map<string, number>();
   lines.forEach(({ item }, i) => {
-    const c = checks[i];
+    const c = checks[i]!;
     if (c.ok === true && c.madeToOrder) return;
     stockTotals.set(item.productId, (stockTotals.get(item.productId) ?? 0) + Number(item.quantity));
   });
   const lineAvailability = lines.map(({ item, p, facts }, i) => {
-    const single = checks[i];
+    const single = checks[i]!;
     const check =
       single.ok === true && single.madeToOrder
         ? single
@@ -243,8 +249,18 @@ export async function resolveStoreProducts(
     return { mode: check.mode, leadTime: check.leadTime };
   });
 
+  // Stock da variante: soma das linhas que a escolhem (exceto «Por encomenda», que não mexe no stock)
+  const variantTotals = new Map<string, number>();
+  lines.forEach(({ item, p, variant }, i) => {
+    if (!variant || lineAvailability[i]!.mode === "made_to_order") return;
+    const total = (variantTotals.get(variant.id) ?? 0) + Number(item.quantity);
+    variantTotals.set(variant.id, total);
+    const problem = variantStockProblem(p.name, variant, total);
+    if (problem) throw new Error(problem);
+  });
+
   // 3. Preço da linha recalculado aqui: preço do produto + acréscimos da ficha (nunca o do browser).
-  const normalized: NormalizedItem[] = lines.map(({ item, p, options, priceDelta }, i) => {
+  const normalized: NormalizedItem[] = lines.map(({ item, p, options, priceDelta, variant }, i) => {
     const base = storeGrossPrice(p as any);
     const unit = roundMoney(base + priceDelta);
     if (!(unit > 0)) throw new Error(`O preço de "${p.name}" com as escolhas feitas não é válido.`);
@@ -254,7 +270,8 @@ export async function resolveStoreProducts(
       quantity: item.quantity,
       unit_price: unit,
       ...(priceDelta !== 0 ? { base_unit_price: base, options_price_delta: priceDelta } : {}),
-      sku: p.sku,
+      sku: variant?.sku || p.sku,
+      ...(variant ? { variant_id: variant.id } : {}),
       category_id: p.category_id ?? null,
       tax_rate: Number((p as any).tax_rate_estimate_pct ?? 23) || 0,
       ...(options ? { options } : {}),

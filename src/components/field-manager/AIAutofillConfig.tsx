@@ -22,7 +22,7 @@ import type { FormattingConfig } from "@/types/fieldManager";
 interface AIAutofillConfigProps {
   config: FormattingConfig;
   onChange: (config: FormattingConfig) => void;
-  existingFields?: { name: string; label: string }[];
+  existingFields?: { name: string; label: string }[] | undefined;
 }
 
 const AUTOFILL_TYPES = [
@@ -125,7 +125,7 @@ export function AIAutofillConfig({ config, onChange, existingFields = [] }: AIAu
                       existingFields.map((f) => (
                         <button
                           key={f.name}
-                          className="w-full text-left px-2 py-1.5 text-sm rounded hover:bg-muted/80 transition-colors"
+                          className="w-full text-left px-2 py-1.5 text-sm rounded-xs hover:bg-muted/80 transition-colors"
                           onClick={() => insertVariable(f.name)}
                         >
                           <span className="font-mono text-xs text-primary">{`{${f.name}}`}</span>

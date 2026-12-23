@@ -18,7 +18,7 @@ interface BlockEntityDialogProps {
   ids: string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onDone?: () => void;
+  onDone?: (() => void) | undefined;
 }
 
 export function BlockEntityDialog({ entity, ids, open, onOpenChange, onDone }: BlockEntityDialogProps) {

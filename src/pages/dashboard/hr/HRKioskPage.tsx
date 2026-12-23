@@ -8,16 +8,16 @@ import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, XCircle, Camera, ArrowLeft, QrCode, ScanFace } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FaceCaptureCore } from "@/components/hr/FaceCaptureDialog";
 
 type QRResult = {
   success: boolean;
-  employee_name?: string;
-  action?: string;
-  recorded_at?: string;
-  error?: string;
+  employee_name?: string | undefined;
+  action?: string | undefined;
+  recorded_at?: string | undefined;
+  error?: string | undefined;
 };
 
 export default function HRKioskPage() {

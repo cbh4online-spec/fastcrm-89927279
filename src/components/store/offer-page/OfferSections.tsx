@@ -23,7 +23,7 @@ function AccordionBlock({
 }: {
   title: string;
   children: React.ReactNode;
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
 }) {
   const [open, setOpen] = useState(!!defaultOpen);
   return (
@@ -59,7 +59,7 @@ function IngredientsBlock({ sector }: { sector: OfferSectorConfig }) {
   );
 }
 
-function StepsBlock({ items, ordered }: { items?: { title: string; description?: string }[]; ordered?: boolean }) {
+function StepsBlock({ items, ordered }: { items?: { title: string; description?: string | undefined }[] | undefined; ordered?: boolean | undefined }) {
   const list = (items || []).filter((i) => i?.title?.trim());
   if (!list.length) return null;
   const Tag = ordered ? "ol" : "ul";

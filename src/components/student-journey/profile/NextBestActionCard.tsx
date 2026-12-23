@@ -11,9 +11,9 @@ import { JOURNEY_STATE_CONFIG } from "@/types/sjJourney";
 
 interface NextBestActionCardProps {
   journeyProfile: JourneyProfile | undefined;
-  onScheduleFollowUp?: () => void;
-  onCreateEnrollment?: () => void;
-  onOpenCopilot?: () => void;
+  onScheduleFollowUp?: (() => void) | undefined;
+  onCreateEnrollment?: (() => void) | undefined;
+  onOpenCopilot?: (() => void) | undefined;
 }
 
 export function NextBestActionCard({ 

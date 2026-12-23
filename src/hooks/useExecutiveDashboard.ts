@@ -182,7 +182,7 @@ export function useGenerateExecutiveSummary() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async ({ period, model = "last_touch" }: { period: ExecPeriod; model?: AttributionModel }) => {
+    mutationFn: async ({ period, model = "last_touch" }: { period: ExecPeriod; model?: AttributionModel | undefined }) => {
       const { data, error } = await supabase.functions.invoke("executive-generate-summary", {
         body: {
           workspace_id: currentWorkspace?.id,
@@ -240,11 +240,11 @@ export function useCreateActionItem() {
   return useMutation({
     mutationFn: async (payload: {
       title: string;
-      description?: string;
-      recommendation_id?: string;
-      priority?: string;
-      action_type?: string;
-      due_at?: string;
+      description?: string | undefined;
+      recommendation_id?: string | undefined;
+      priority?: string | undefined;
+      action_type?: string | undefined;
+      due_at?: string | undefined;
     }) => {
       const { error } = await sb.from("executive_action_items").insert({
         workspace_id: currentWorkspace?.id,

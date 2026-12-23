@@ -16,8 +16,8 @@ export type MetaLeadPage = {
   check_contacts: boolean;
   create_opportunity: boolean;
   /** A Meta aceitou a subscrição de mensagens desta Página (Messenger e, se houver conta ligada, Instagram). */
-  messaging_enabled?: boolean;
-  instagram_username?: string | null;
+  messaging_enabled?: boolean | undefined;
+  instagram_username?: string | null | undefined;
 };
 
 export type MetaLeadForm = {
@@ -52,20 +52,20 @@ export type MetaLeadAdsStatus = {
   pages: MetaLeadPage[];
   forms: MetaLeadForm[];
   /** Vigilância: estado do acesso de cada Página (verificado a cada 30 minutos). */
-  health?: MetaLeadPageHealth[];
+  health?: MetaLeadPageHealth[] | undefined;
   /** Dados públicos para abrir o ecrã de autorização da Meta («Ligar com o Facebook»). */
-  oauth: { appId: string; scopes: string[]; graphVersion: string; configId?: string | null } | null;
+  oauth: { appId: string; scopes: string[]; graphVersion: string; configId?: string | null | undefined } | null;
 };
 
 export type MetaLeadAdsAction =
-  | { action: "connect"; token?: string; ticket?: string; pageIds?: string[] }
+  | { action: "connect"; token?: string | undefined; ticket?: string | undefined; pageIds?: string[] | undefined }
   | { action: "oauth_connect"; code: string; redirectUri: string }
   | { action: "sync_forms"; pageId: string }
   | {
-    action: "update_page"; pageId: string; acceptAllForms?: boolean; defaultTags?: string[];
-    createTask?: boolean; taskDueHours?: number; checkContacts?: boolean; createOpportunity?: boolean;
+    action: "update_page"; pageId: string; acceptAllForms?: boolean | undefined; defaultTags?: string[] | undefined;
+    createTask?: boolean | undefined; taskDueHours?: number | undefined; checkContacts?: boolean | undefined; createOpportunity?: boolean | undefined;
   }
-  | { action: "update_form"; formId: string; enabled?: boolean; tags?: string[] }
+  | { action: "update_form"; formId: string; enabled?: boolean | undefined; tags?: string[] | undefined }
   | { action: "import_leads"; formId: string }
   | { action: "disconnect"; pageId: string };
 
@@ -75,7 +75,7 @@ async function callManage<T>(body: Record<string, unknown>): Promise<T> {
   if (error) {
     let message = "Não foi possível concluir o pedido.";
     try {
-      const details = await (error as { context?: Response }).context?.json();
+      const details = await (error as { context?: Response | undefined }).context?.json();
       if (typeof details?.message === "string") message = details.message;
     } catch {
       // mantém a mensagem genérica
@@ -119,7 +119,7 @@ export function useMetaLeadsReconcile() {
     mutationFn: async () => {
       const { data, error } = await supabase.functions.invoke("meta-leads-reconcile", { body: { workspaceId: currentWorkspace?.id } });
       if (error) throw new Error("Não foi possível verificar a ligação à Meta. Tente de novo dentro de momentos.");
-      return data as { ok: boolean; pages?: { pageId: string; ok: boolean; counts: { recovered: number } }[]; ensi?: { ok: boolean; counts: { recovered: number } } };
+      return data as { ok: boolean; pages?: { pageId: string; ok: boolean; counts: { recovered: number } }[] | undefined; ensi?: { ok: boolean; counts: { recovered: number } } | undefined };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["meta-lead-ads", currentWorkspace?.id] });

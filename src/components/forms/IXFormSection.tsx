@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 
 interface IXFormSectionProps {
   title: string;
-  description?: string;
+  description?: string | undefined;
   children: ReactNode;
-  className?: string;
-  contentClassName?: string;
+  className?: string | undefined;
+  contentClassName?: string | undefined;
 }
 
 export function IXFormSection({ title, description, children, className, contentClassName }: IXFormSectionProps) {
@@ -20,7 +20,7 @@ export function IXFormSection({ title, description, children, className, content
       </header>
       <div
         className={cn(
-          "rounded-2xl border border-border bg-card p-6 shadow-sm",
+          "rounded-2xl border border-border bg-card p-6 shadow-xs",
           contentClassName,
         )}
       >

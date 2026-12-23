@@ -199,7 +199,7 @@ export default function ReportsRetention() {
                   <ResponsiveContainer width="100%" height={250}>
                     <PieChart>
                       <Pie
-                        data={churnData?.causes}
+                        data={(churnData?.causes)!}
                         dataKey="percentage"
                         nameKey="cause"
                         cx="50%"
@@ -240,7 +240,7 @@ export default function ReportsRetention() {
                         </div>
                       </div>
                       <div className="flex items-start gap-2 mt-2">
-                        <ArrowRight className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
                         <p className="text-xs text-muted-foreground">{cause.suggestion}</p>
                       </div>
                     </div>

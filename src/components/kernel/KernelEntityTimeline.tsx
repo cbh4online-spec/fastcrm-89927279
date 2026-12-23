@@ -8,7 +8,7 @@ import { Activity } from 'lucide-react';
 interface Props {
   entity_type: string;
   entity_id: string;
-  workspace_id?: string;
+  workspace_id?: string | undefined;
 }
 
 export function KernelEntityTimeline({ entity_type, entity_id }: Props) {

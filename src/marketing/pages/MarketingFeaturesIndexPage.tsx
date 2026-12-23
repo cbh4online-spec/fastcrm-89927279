@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   ArrowRight, CheckCircle2, ShieldCheck, Smartphone, Globe2, Workflow,
   Receipt, FileSpreadsheet, MessageSquare, CreditCard, Mail, Calendar, Bot, Database,
@@ -35,7 +35,7 @@ const INTEGRATIONS = [
 ];
 
 export default function MarketingFeaturesIndexPage() {
-  const [active, setActive] = useState(PILLARS[0].slug);
+  const [active, setActive] = useState(PILLARS[0]!.slug);
   const pillar = PILLARS.find((p) => p.slug === active) ?? PILLARS[0];
 
   return (
@@ -100,7 +100,7 @@ export default function MarketingFeaturesIndexPage() {
                 aria-selected={isActive}
                 onClick={() => setActive(p.slug)}
                 className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+                  "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand",
                   isActive ? "border-brand bg-brand text-primary-foreground" : "border-navy-100 bg-background text-navy hover:border-brand/40",
                 )}
               >
@@ -113,18 +113,18 @@ export default function MarketingFeaturesIndexPage() {
         <div role="tabpanel" className="mx-auto max-w-6xl">
           <div className="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <h3 className="font-display text-2xl font-semibold text-navy md:text-3xl">{pillar.tagline}</h3>
-              <p className="mt-2 text-navy-500">{pillar.description}</p>
+              <h3 className="font-display text-2xl font-semibold text-navy md:text-3xl">{pillar!.tagline}</h3>
+              <p className="mt-2 text-navy-500">{pillar!.description}</p>
             </div>
-            <Link to={`/funcionalidades/${pillar.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:gap-3 transition-all">
+            <Link to={`/funcionalidades/${pillar!.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:gap-3 transition-all">
               Página completa <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {pillar.modules.map((m, i) => {
+            {pillar!.modules.map((m, i) => {
               const Icon = m.icon;
               return (
-                <Reveal key={`${pillar.slug}-${m.title}`} delay={i * 0.04}>
+                <Reveal key={`${pillar!.slug}-${m.title}`} delay={i * 0.04}>
                   <div className="h-full rounded-2xl border border-navy-100 bg-background p-6 transition hover:-translate-y-1 hover:border-brand/30">
                     <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
                       <Icon className="h-5 w-5" />

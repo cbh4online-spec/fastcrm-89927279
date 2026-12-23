@@ -17,11 +17,11 @@ export interface ProductSaleLine {
   invoice_id: string;
   quantity: number | null;
   unit_price: number | null;
-  discount_percent?: number | null;
-  net_total?: number | null;
+  discount_percent?: number | null | undefined;
+  net_total?: number | null | undefined;
   invoice: {
     status: string | null;
-    document_type?: string | null;
+    document_type?: string | null | undefined;
     issue_date: string | null;
   } | null;
 }

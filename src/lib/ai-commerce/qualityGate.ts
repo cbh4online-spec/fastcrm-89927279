@@ -47,7 +47,7 @@ export interface GateBlocker {
   message: string;
   /** Onde corrigir: ficha do produto, separador AI Commerce ou feeds. */
   target: "product" | "ai" | "feed";
-  field?: string;
+  field?: string | undefined;
 }
 
 export type GateStatus = "pass" | "blocked";

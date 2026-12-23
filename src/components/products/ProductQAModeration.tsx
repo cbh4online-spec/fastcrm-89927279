@@ -38,7 +38,7 @@ const PAGE_SIZE = 20;
 
 interface Props {
   /** Quando definido, mostra apenas as perguntas deste produto. */
-  productId?: string;
+  productId?: string | undefined;
 }
 
 export function ProductQAModeration({ productId }: Props) {

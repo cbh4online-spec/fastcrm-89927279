@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, Link, useSearchParams } from "react-router-dom";
+import { useNavigate, Link, useSearchParams } from "@/lib/router-compat";
 import { usePartnerAuth } from "@/hooks/partner/usePartnerAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export default function PartnerLoginPage() {
     if (!workspaceSlug) { setWorkspaceResolved(true); return; }
     const resolve = async () => {
       const { data } = await supabase.from("public_workspaces").select("id").eq("slug", workspaceSlug.toLowerCase()).maybeSingle();
-      if (data) { setWorkspaceId(data.id); localStorage.setItem("partner_workspace_id", data.id); }
+      if (data) { setWorkspaceId(data.id!); localStorage.setItem("partner_workspace_id", data.id!); }
       setWorkspaceResolved(true);
     };
     resolve();

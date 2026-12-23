@@ -17,7 +17,7 @@ interface C2CPublicOfferDialogProps {
   currency: string;
   workspaceId: string;
   sellerId: string;
-  trigger?: React.ReactNode;
+  trigger?: React.ReactNode | undefined;
 }
 
 export function C2CPublicOfferDialog({

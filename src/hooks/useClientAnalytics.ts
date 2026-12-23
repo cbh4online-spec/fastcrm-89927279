@@ -100,7 +100,7 @@ export function useClientAnalytics() {
             lastOrderDate: stats.lastDate,
           };
         })
-        .sort((a, b) => b.totalValue - a.totalValue);
+        .sort((a, b) => b.totalValue - a.totalValue) as never;
 
       // Inactive clients (active clients with no order in 30+ days)
       const thirtyDaysAgo = new Date();

@@ -37,30 +37,30 @@ interface ProposalAIAssistantPanelProps {
       name: string;
       quantity: number;
       unit_price: number;
-      description?: string;
-      category?: string;
+      description?: string | undefined;
+      category?: string | undefined;
     }>;
   };
   opportunityData?: {
     title: string;
     value: number;
     stage: string;
-    lead?: { name: string; company?: string };
-  };
+    lead?: { name: string; company?: string | undefined } | undefined;
+  } | undefined;
   clientData?: {
     name: string;
     type: "contact" | "company";
-    industry?: string;
-  };
-  onGenerateScope?: () => void;
-  onGenerateTimeline?: () => void;
-  onSuggestConditions?: () => void;
-  onSuggestReferences?: () => void;
-  isGeneratingScope?: boolean;
-  isGeneratingTimeline?: boolean;
-  isSuggestingConditions?: boolean;
-  isSuggestingReferences?: boolean;
-  className?: string;
+    industry?: string | undefined;
+  } | undefined;
+  onGenerateScope?: (() => void) | undefined;
+  onGenerateTimeline?: (() => void) | undefined;
+  onSuggestConditions?: (() => void) | undefined;
+  onSuggestReferences?: (() => void) | undefined;
+  isGeneratingScope?: boolean | undefined;
+  isGeneratingTimeline?: boolean | undefined;
+  isSuggestingConditions?: boolean | undefined;
+  isSuggestingReferences?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function ProposalAIAssistantPanel({
@@ -241,7 +241,7 @@ export function ProposalAIAssistantPanel({
                   <div>
                     <p className="text-xs font-medium">Próxima Acção</p>
                     <p className="text-xs text-muted-foreground">
-                      {analysis.recommendations[0].action}
+                      {analysis.recommendations[0]!.action}
                     </p>
                   </div>
                 </div>

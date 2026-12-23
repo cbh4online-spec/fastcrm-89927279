@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface AttioViewSelectorProps {
-  currentViewId?: string | null;
+  currentViewId?: string | null | undefined;
   onViewChange: (view: SavedView | null) => void;
 }
 

@@ -33,7 +33,7 @@ import { CommunicationTemplate } from "@/types/communicationTemplate";
 interface SendEmailFromTemplateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  template?: CommunicationTemplate | null;
+  template?: CommunicationTemplate | null | undefined;
 }
 
 export function SendEmailFromTemplateDialog({
@@ -76,7 +76,7 @@ export function SendEmailFromTemplateDialog({
     if (useManual && manualEmail) {
       setSelectedRecipient({
         id: "new",
-        name: manualName || manualEmail.split("@")[0],
+        name: (manualName || manualEmail.split("@")[0])!,
         email: manualEmail,
         type: 'contact',
       });
@@ -112,7 +112,7 @@ export function SendEmailFromTemplateDialog({
         }}
         recipient={{
           email: recipientData.email,
-          name: recipientData.name,
+          name: recipientData.name!,
           entityType: recipientData.type,
           entityId: recipientData.id,
         }}
@@ -233,7 +233,7 @@ export function SendEmailFromTemplateDialog({
                     setSelectedRecipient(null);
                   }
                 }}
-                className="rounded border-input"
+                className="rounded-xs border-input"
               />
               <Label htmlFor="use-manual" className="text-sm font-normal cursor-pointer flex items-center gap-1.5">
                 <UserPlus className="w-4 h-4" />

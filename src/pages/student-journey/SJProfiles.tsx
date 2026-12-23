@@ -68,7 +68,7 @@ import { EditProfileDialog } from "@/components/student-journey/EditProfileDialo
 import { CreateEnrollmentDialog } from "@/components/student-journey/CreateEnrollmentDialog";
 import { GenerateMessageDialog } from "@/components/student-journey/GenerateMessageDialog";
 import { AddInterestDialog } from "@/components/student-journey/AddInterestDialog";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "@/lib/router-compat";
 import { isJourneySegmentKey, matchesJourneySegment, JOURNEY_SEGMENT_LABELS } from "@/lib/studentJourney/segments";
 import type { SJProfile } from "@/types/studentJourney";
 

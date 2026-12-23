@@ -13,7 +13,7 @@ interface SmokeRun {
   suite: string;
   status: string;
   summary: string | null;
-  steps: Array<{ name: string; status: string; detail?: unknown; duration_ms?: number }>;
+  steps: Array<{ name: string; status: string; detail?: unknown; duration_ms?: number | undefined }>;
   duration_ms: number | null;
   created_at: string;
 }
@@ -75,7 +75,8 @@ export function Sprint1Tab() {
     if (error) toast.error("Falhou: " + error.message);
     else toast.success(`VoiceHub: ${data?.status ?? "ok"}`);
     load();
-  }
+    return undefined;
+}
 
   async function runPortals(suites?: string[]) {
     if (!currentWorkspace?.id) return toast.error("Sem workspace ativo");
@@ -87,7 +88,8 @@ export function Sprint1Tab() {
     if (error) toast.error("Falhou: " + error.message);
     else toast.success("Portais: smoke test concluído");
     load();
-  }
+    return undefined;
+}
 
   const lastBySuite = new Map<string, SmokeRun>();
   for (const r of runs) if (!lastBySuite.has(r.suite)) lastBySuite.set(r.suite, r);
@@ -115,14 +117,14 @@ export function Sprint1Tab() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {(["voicehub", "customer_portal", "proposal_portal", "onboarding_portal"] as const).map((suite) => {
           const meta = SUITE_META[suite];
-          const Icon = meta.icon;
+          const Icon = meta!.icon;
           const last = lastBySuite.get(suite);
           const isRunning = running === suite || (suite !== "voicehub" && running === "portals");
           return (
             <Card key={suite}>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm flex items-center gap-2"><Icon className="h-4 w-4" />{meta.label}</CardTitle>
+                  <CardTitle className="text-sm flex items-center gap-2"><Icon className="h-4 w-4" />{meta!.label}</CardTitle>
                   {last && statusBadge(last.status)}
                 </div>
                 <CardDescription className="text-xs">

@@ -6,7 +6,7 @@
  * create-checkout). Se algo falhar, a pessoa pode tentar de novo ou seguir para o painel.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "@/lib/router-compat";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";

@@ -82,7 +82,7 @@ export function useR360Refresh() {
   });
 }
 
-export function useR360Alerts(opts?: { type?: R360EntityType; id?: string }) {
+export function useR360Alerts(opts?: { type?: R360EntityType | undefined; id?: string | undefined }) {
   const enabled = useR360Enabled();
   const { currentWorkspace } = useWorkspace();
   return useQuery<R360Alert[]>({
@@ -279,9 +279,9 @@ export interface R360EcosystemItem {
   level: 1 | 2 | 3;
   since: number;
   kind: "contact" | "company";
-  state?: R360State;
-  trend?: "a subir" | "a descer" | "estável" | null;
-  indicators?: Array<{ label: string; score: number | null }>;
+  state?: R360State | undefined;
+  trend?: "a subir" | "a descer" | "estável" | null | undefined;
+  indicators?: Array<{ label: string; score: number | null }> | undefined;
 }
 
 /** O que outras organizações partilham sobre esta pessoa/empresa, já limitado no servidor ao nível acordado. */

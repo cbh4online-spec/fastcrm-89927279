@@ -30,7 +30,7 @@ export function lisbonDateTimeToIso(ymd: string, hm: string): string | null {
 /** Minutos desde a meia-noite, em Lisboa. */
 export function lisbonMinutesOfDay(at: Date): number {
   const [h, m] = formatInTimeZone(at, SCHEDULE_TZ, "HH:mm").split(":").map(Number);
-  return h * 60 + m;
+  return h! * 60 + m!;
 }
 
 /** Dentro do horário em que se pode enviar (8h00 às 22h00 de Lisboa, inclusive). */
@@ -47,7 +47,7 @@ export function lisbonYmd(at: Date): string {
 /** Dia seguinte no calendário, sem somar 24 horas (que falha nas mudanças de hora). */
 function nextYmd(ymd: string): string {
   const [y, m, d] = ymd.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+  return new Date(Date.UTC(y!, m! - 1, d! + 1)).toISOString().slice(0, 10);
 }
 
 /** Sugestão ao abrir «Agendar»: amanhã às 9h00 de Lisboa. */
@@ -94,4 +94,54 @@ export function describeScheduleSlot(scheduledAtIso: string, now: Date = new Dat
   if (day === today) return `hoje às ${hour}`;
   if (day === tomorrow) return `amanhã às ${hour}`;
   return `${formatInTimeZone(at, SCHEDULE_TZ, "dd/MM")} às ${hour}`;
+}
+
+/** `metadata.source` das mensagens agendadas na caixa de escrita da conversa (Inbox). */
+export const INBOX_SCHEDULE_SOURCE = "inbox";
+
+export type ScheduledRowRoute = "group" | "inbox" | "entity" | "invalid";
+
+/**
+ * Por onde sai uma mensagem agendada:
+ * - `group`: linha da fila com `target_type = "group"` → envio direto ao grupo (`group_id`), sem verificação de oposição;
+ * - `inbox`: agendada na conversa (também grupos e conversas sem ficha) → mesmo envio da caixa de escrita;
+ * - `entity`: agendada a partir de uma ficha (lead/contacto/empresa) → envio do diálogo «Enviar WhatsApp»;
+ * - `invalid`: sem conversa nem ficha → não é enviada.
+ */
+export function scheduledRowRoute(
+  metadata: Record<string, unknown> | null | undefined,
+  conversationId: string | null | undefined,
+  target?: { target_type?: string | null | undefined; group_id?: string | null | undefined } | null,
+): ScheduledRowRoute {
+  const meta = metadata ?? {};
+  if (target?.target_type === "group") return target.group_id && /.-group$/.test(target.group_id) ? "group" : "invalid";
+  if (meta["source"] === INBOX_SCHEDULE_SOURCE) return conversationId ? "inbox" : "invalid";
+  const type = meta["entity_type"];
+  const hasEntity = (type === "lead" || type === "contact" || type === "company") && typeof meta["entity_id"] === "string" && !!meta["entity_id"];
+  return hasEntity ? "entity" : "invalid";
+}
+
+export type QueuePaceDecision = "send" | "daily_limit" | "gap";
+
+/**
+ * Ritmo da fila automática no momento do envio: o máximo diário (dia de Lisboa) e o intervalo
+ * mínimo entre mensagens. As mensagens de grupo contam para o mesmo máximo.
+ */
+export function queuePaceDecision(input: {
+  sentToday: number;
+  lastSentAtIso: string | null;
+  dailyLimit: number;
+  gapSeconds: number;
+  now?: Date | undefined;
+}): QueuePaceDecision {
+  if (input.sentToday >= Math.max(1, input.dailyLimit)) return "daily_limit";
+  const last = input.lastSentAtIso ? new Date(input.lastSentAtIso).getTime() : NaN;
+  const now = (input.now ?? new Date()).getTime();
+  if (!Number.isNaN(last) && now - last < Math.max(60, input.gapSeconds) * 1000) return "gap";
+  return "send";
+}
+
+/** Início do dia de hoje em Lisboa, como instante ISO. */
+export function lisbonDayStartIso(now: Date = new Date()): string {
+  return lisbonDateTimeToIso(lisbonYmd(now), "00:00") ?? new Date(now.getTime() - 24 * 60 * 60_000).toISOString();
 }

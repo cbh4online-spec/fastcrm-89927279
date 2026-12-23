@@ -256,7 +256,7 @@ function SubscriptionRow({ sub, plans }: { sub: any; plans: any[] }) {
       <td className="py-2 px-2">{sub.workspace?.name ?? sub.workspace_id.slice(0, 8)}</td>
       <td className="py-2 px-2">
         <select
-          className="border rounded p-1 bg-background"
+          className="border rounded-xs p-1 bg-background"
           value={planId}
           onChange={(e) => setPlanId(e.target.value)}
         >
@@ -322,7 +322,7 @@ function RequestsTab() {
               </div>
               {r.notes && <p className="text-xs text-muted-foreground mt-1">{r.notes}</p>}
               {r.contact_info && Object.keys(r.contact_info).length > 0 && (
-                <pre className="text-[10px] text-muted-foreground mt-1 bg-muted/30 rounded p-1">{JSON.stringify(r.contact_info, null, 2)}</pre>
+                <pre className="text-[10px] text-muted-foreground mt-1 bg-muted/30 rounded-xs p-1">{JSON.stringify(r.contact_info, null, 2)}</pre>
               )}
             </div>
             {r.status === "pending" && (

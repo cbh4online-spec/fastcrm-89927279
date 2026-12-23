@@ -215,7 +215,7 @@ export function InviteToCommunityDialog({ open, onOpenChange }: InviteToCommunit
             {manualList.length > 0 && (
               <div className="space-y-1.5 border rounded-lg p-2">
                 {manualList.map((m, i) => (
-                  <div key={i} className="flex items-center justify-between text-sm px-2 py-1.5 rounded bg-muted/30">
+                  <div key={i} className="flex items-center justify-between text-sm px-2 py-1.5 rounded-xs bg-muted/30">
                     <div>
                       <span className="font-medium">{m.name}</span>
                       <span className="text-muted-foreground ml-2">{m.email}</span>

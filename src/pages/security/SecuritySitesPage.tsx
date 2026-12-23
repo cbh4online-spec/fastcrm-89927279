@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Building2, Plus, MapPin, Search } from "lucide-react";
 import { useState } from "react";
 import { SecuritySiteDialog } from "@/components/security/SecuritySiteDialog";

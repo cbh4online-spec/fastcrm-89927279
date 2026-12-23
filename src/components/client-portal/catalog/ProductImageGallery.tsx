@@ -64,7 +64,7 @@ export function ProductImageGallery({
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background shadow-sm"
+                className="absolute left-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background shadow-xs"
                 onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -72,7 +72,7 @@ export function ProductImageGallery({
               <Button
                 variant="ghost"
                 size="icon"
-                className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background shadow-sm"
+                className="absolute right-2 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background shadow-xs"
                 onClick={(e) => { e.stopPropagation(); goToNext(); }}
               >
                 <ChevronRight className="h-4 w-4" />
@@ -82,7 +82,7 @@ export function ProductImageGallery({
 
           {/* Image Counter */}
           {imageList.length > 1 && (
-            <div className="absolute bottom-2 right-2 bg-background/80 px-2 py-1 rounded text-xs font-medium">
+            <div className="absolute bottom-2 right-2 bg-background/80 px-2 py-1 rounded-xs text-xs font-medium">
               {currentIndex + 1} / {imageList.length}
             </div>
           )}
@@ -96,7 +96,7 @@ export function ProductImageGallery({
                 key={index}
                 onClick={() => setCurrentIndex(index)}
                 className={cn(
-                  "flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors",
+                  "shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors",
                   currentIndex === index
                     ? "border-primary"
                     : "border-transparent hover:border-muted-foreground/30"

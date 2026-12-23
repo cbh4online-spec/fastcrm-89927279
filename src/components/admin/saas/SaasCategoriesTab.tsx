@@ -73,7 +73,7 @@ export function SaasCategoriesTab() {
         <div className="border rounded-lg">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="flex items-center gap-4 p-4 border-b last:border-b-0">
-              <Skeleton className="h-12 w-12 rounded" />
+              <Skeleton className="h-12 w-12 rounded-xs" />
               <Skeleton className="h-4 w-48" />
               <Skeleton className="h-4 w-32 ml-auto" />
             </div>

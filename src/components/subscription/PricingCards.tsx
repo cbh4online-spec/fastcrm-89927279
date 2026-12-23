@@ -7,8 +7,8 @@ import { useCRMAnalytics } from "@/hooks/useCRMAnalytics";
 import { cn } from "@/lib/utils";
 
 interface PricingCardsProps {
-  onSelectPlan?: (plan: SubscriptionPlan) => void;
-  showRecommendation?: boolean;
+  onSelectPlan?: ((plan: SubscriptionPlan) => void) | undefined;
+  showRecommendation?: boolean | undefined;
 }
 
 const PLAN_IDEAL_FOR: Record<SubscriptionPlan, string> = {
@@ -30,7 +30,7 @@ export function PricingCards({ onSelectPlan, showRecommendation = true }: Pricin
     }
   };
 
-  const plans: { key: SubscriptionPlan; icon: React.ReactNode; popular?: boolean }[] = [
+  const plans: { key: SubscriptionPlan; icon: React.ReactNode; popular?: boolean | undefined }[] = [
     { key: "starter", icon: <Zap className="w-6 h-6" /> },
     { key: "growth", icon: <Sparkles className="w-6 h-6" />, popular: true },
     { key: "scale", icon: <Crown className="w-6 h-6" /> },
@@ -93,7 +93,7 @@ export function PricingCards({ onSelectPlan, showRecommendation = true }: Pricin
               <ul className="space-y-3">
                 {info.features.map((feature, i) => (
                   <li key={i} className="flex items-start gap-2.5">
-                    <div className="w-5 h-5 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="w-3 h-3 text-emerald-600" />
                     </div>
                     <span className="text-sm">{feature}</span>
@@ -155,7 +155,7 @@ function getPlanLevel(plan: SubscriptionPlan): number {
 }
 
 interface CurrentPlanCardProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 export function CurrentPlanCard({ className }: CurrentPlanCardProps) {

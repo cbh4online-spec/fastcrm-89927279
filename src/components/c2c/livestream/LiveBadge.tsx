@@ -2,8 +2,8 @@ import { cn } from "@/lib/utils";
 import { Radio } from "lucide-react";
 
 interface LiveBadgeProps {
-  size?: "sm" | "md" | "lg";
-  className?: string;
+  size?: "sm" | "md" | "lg" | undefined;
+  className?: string | undefined;
 }
 
 const sizeConfig = {

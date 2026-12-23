@@ -1,6 +1,6 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { ArrowLeft, Check, Search, Sparkles, X } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { OwnerOnlyRoute } from '@/components/auth/OwnerOnlyRoute';
@@ -234,7 +234,7 @@ export default function PitchComparePage() {
 
       {/* Bundle bar (sticky resumo) */}
       {selected.size > 0 && (
-        <Card className="p-4 bg-primary/5 border-primary/20 sticky top-2 z-20 backdrop-blur-sm">
+        <Card className="p-4 bg-primary/5 border-primary/20 sticky top-2 z-20 backdrop-blur-xs">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
             <div className="flex items-center gap-3 flex-wrap">
               <Sparkles className="h-4 w-4 text-primary" />

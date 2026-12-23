@@ -7,8 +7,8 @@ import type { KeywordResult } from '../../types/keywords';
 
 interface KeywordResultCardProps {
   keyword: KeywordResult;
-  isBlurred?: boolean;
-  onCopy?: (keyword: string) => void;
+  isBlurred?: boolean | undefined;
+  onCopy?: ((keyword: string) => void) | undefined;
 }
 
 const volumeConfig = {
@@ -59,11 +59,11 @@ export function KeywordResultCard({ keyword, isBlurred = false, onCopy }: Keywor
       )}
       onClick={handleCopy}
     >
-      <div className={cn(isBlurred && "blur-sm pointer-events-none")}>
+      <div className={cn(isBlurred && "blur-xs pointer-events-none")}>
         <div className="flex items-start justify-between gap-2 mb-3">
           <p className="font-medium text-foreground flex-1">{keyword.keyword}</p>
           <button 
-            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-muted rounded"
+            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-muted rounded-xs"
             onClick={(e) => { e.stopPropagation(); handleCopy(); }}
           >
             {copied ? (

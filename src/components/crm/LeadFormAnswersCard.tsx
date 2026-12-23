@@ -6,7 +6,7 @@ import { parseLeadNotes } from "@/lib/leads/metaFormNotes";
 
 interface Props {
   notes: string | null | undefined;
-  createdAt?: string | null;
+  createdAt?: string | null | undefined;
 }
 
 function receivedAgo(iso?: string | null): string | null {

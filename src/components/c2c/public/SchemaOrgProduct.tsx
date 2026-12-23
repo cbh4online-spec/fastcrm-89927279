@@ -2,15 +2,15 @@ import { Helmet } from "react-helmet-async";
 
 interface Props {
   name: string;
-  description?: string;
+  description?: string | undefined;
   price: number;
   currency: string;
-  image?: string;
+  image?: string | undefined;
   url: string;
-  condition?: string;
-  sellerName?: string;
-  rating?: number;
-  reviewCount?: number;
+  condition?: string | undefined;
+  sellerName?: string | undefined;
+  rating?: number | undefined;
+  reviewCount?: number | undefined;
 }
 
 const conditionMap: Record<string, string> = {
@@ -32,7 +32,7 @@ export function SchemaOrgProduct({ name, description, price, currency, image, ur
       price: price.toFixed(2),
       priceCurrency: currency.toUpperCase(),
       availability: "https://schema.org/InStock",
-      itemCondition: conditionMap[condition || "used"] || conditionMap.used,
+      itemCondition: conditionMap[condition || "used"] || conditionMap["used"],
     },
   };
 

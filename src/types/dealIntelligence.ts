@@ -56,20 +56,20 @@ export interface DealIntelligencePayload {
   data_completeness: APIDataCompleteness;
   confidence: number;
   debug: APIDebug;
-  benchmarks?: APIBenchmarks;
-  historical_insights?: APIHistoricalInsight[];
-  automation_suggestions?: APIAutomationSuggestion[];
-  label_changed?: boolean;
-  previous_label?: string | null;
+  benchmarks?: APIBenchmarks | undefined;
+  historical_insights?: APIHistoricalInsight[] | undefined;
+  automation_suggestions?: APIAutomationSuggestion[] | undefined;
+  label_changed?: boolean | undefined;
+  previous_label?: string | null | undefined;
 }
 
 export interface CompactDealIntelligence {
   health_score: number;
   health_label: APIHealthLabel;
   top_reason: string | null;
-  confidence?: number;
-  stage_days?: number | null;
-  last_activity_days?: number | null;
+  confidence?: number | undefined;
+  stage_days?: number | null | undefined;
+  last_activity_days?: number | null | undefined;
 }
 
 export interface BulkDealIntelligenceResponse {

@@ -12,11 +12,11 @@ interface Props {
   variant: Variant;
   products: CartRecommendationProduct[];
   /** Apenas relevante para variant="kit": desconto agregado a sugerir. */
-  kitDiscountPct?: number;
+  kitDiscountPct?: number | undefined;
   /** Apenas relevante para variant="kit": nome do kit (sobrepõe título genérico). */
-  kitName?: string;
+  kitName?: string | undefined;
   /** Apenas relevante para variant="kit": descrição opcional. */
-  kitDescription?: string;
+  kitDescription?: string | undefined;
 }
 
 const META: Record<Variant, { title: string; icon: typeof Flame; tone: string }> = {
@@ -110,7 +110,7 @@ export function CartProductRail({ variant, products, kitDiscountPct = 5, kitName
                 key={p.id}
                 className="border rounded-lg p-2.5 hover:border-primary/50 transition-colors group flex flex-col bg-background"
               >
-                <div className="relative aspect-square w-full bg-muted rounded mb-2 overflow-hidden">
+                <div className="relative aspect-square w-full bg-muted rounded-xs mb-2 overflow-hidden">
                   {img ? (
                     <img
                       src={img}

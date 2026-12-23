@@ -8,7 +8,7 @@ interface CreateExperimentInput {
   baseCampaignId: string;
   experimentType: ExperimentType;
   evaluationMetric: EvaluationMetric;
-  minSampleSize?: number;
+  minSampleSize?: number | undefined;
   variants: { label: string; trafficSplit: number }[];
 }
 
@@ -168,10 +168,10 @@ export function useCampaignExperiments(campaignId?: string) {
     if (variants.length === 0) return null;
     const metric = experiment.evaluationMetric;
     return variants.reduce((best, curr) => {
-      const bestVal = best[metric === 'revenue_attributed' ? 'revenueAttributed' : metric === 'open_rate' ? 'openRate' : metric === 'click_rate' ? 'clickRate' : 'conversionRate'];
+      const bestVal = best![metric === 'revenue_attributed' ? 'revenueAttributed' : metric === 'open_rate' ? 'openRate' : metric === 'click_rate' ? 'clickRate' : 'conversionRate'];
       const currVal = curr[metric === 'revenue_attributed' ? 'revenueAttributed' : metric === 'open_rate' ? 'openRate' : metric === 'click_rate' ? 'clickRate' : 'conversionRate'];
       return currVal > bestVal ? curr : best;
-    }, variants[0]);
+    }, variants[0])!;
   };
 
   return {

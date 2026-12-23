@@ -14,7 +14,7 @@ interface Props {
   workspaceId: string;
 }
 
-const INTENT_CONFIG: Record<string, { label: string; icon: React.ComponentType<{ className?: string }>; color: string }> = {
+const INTENT_CONFIG: Record<string, { label: string; icon: React.ComponentType<{ className?: string | undefined }>; color: string }> = {
   browsing: { label: "A explorar", icon: Search, color: "bg-blue-500/15 text-blue-400 border-blue-500/30" },
   comparing: { label: "A comparar", icon: Scale, color: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
   ready_to_buy: { label: "Pronto para comprar", icon: ShoppingCart, color: "bg-green-500/15 text-green-400 border-green-500/30" },

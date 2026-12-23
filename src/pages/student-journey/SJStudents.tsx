@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 import { CreateProfileDialog } from "@/components/student-journey/CreateProfileDialog";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 type SortField = 'name' | 'email' | 'stage' | 'risk' | 'created';
 type SortDirection = 'asc' | 'desc';

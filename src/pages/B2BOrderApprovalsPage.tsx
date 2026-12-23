@@ -364,18 +364,18 @@ function ApprovalHistoryPanel() {
     <Card>
       <CardContent className="p-0 divide-y">
         {history.map((entry) => {
-          const meta = decisionMeta[entry.decision] ?? decisionMeta.auto;
-          const Icon = meta.icon;
+          const meta = decisionMeta[entry.decision] ?? decisionMeta["auto"];
+          const Icon = meta!.icon;
           return (
             <div key={entry.id} className="p-4 flex items-start gap-3">
-              <div className={`shrink-0 rounded-md border p-1.5 ${meta.className}`}>
+              <div className={`shrink-0 rounded-md border p-1.5 ${meta!.className}`}>
                 <Icon className="h-4 w-4" />
               </div>
               <div className="flex-1 min-w-0 space-y-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium text-sm">{entry.order_number}</span>
                   <Badge variant="outline" className="text-[10px] h-5">
-                    {meta.label}
+                    {meta!.label}
                   </Badge>
                   <span className="text-xs text-muted-foreground">
                     {entry.previous_status} → {entry.new_status}

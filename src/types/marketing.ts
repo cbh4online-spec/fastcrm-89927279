@@ -7,13 +7,13 @@ export interface MarketingSettings {
   monthlyEmailLimit: number;
   activeContactsLimit: number;
   activeCampaignsLimit: number;
-  defaultFromName?: string;
-  defaultReplyTo?: string;
-  unsubscribePageUrl?: string;
-  customFooter?: string;
-  senderDomain?: string | null;
-  senderPrefix?: string;
-  customDomains?: string[];
+  defaultFromName?: string | undefined;
+  defaultReplyTo?: string | undefined;
+  unsubscribePageUrl?: string | undefined;
+  customFooter?: string | undefined;
+  senderDomain?: string | null | undefined;
+  senderPrefix?: string | undefined;
+  customDomains?: string[] | undefined;
   createdAt: string;
   updatedAt: string;
 }
@@ -22,7 +22,7 @@ export interface MarketingSegment {
   id: string;
   workspaceId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   filterRules: SegmentFilterRules;
   contactCount: number;
   isDynamic: boolean;
@@ -39,18 +39,18 @@ export interface SegmentFilterRules {
 export interface SegmentCondition {
   field: string;
   operator: 'equals' | 'not_equals' | 'contains' | 'not_contains' | 'is_empty' | 'is_not_empty' | 'in_list';
-  value?: string | string[];
+  value?: string | string[] | undefined;
 }
 
 export interface MarketingTemplate {
   id: string;
   workspaceId: string;
   name: string;
-  description?: string;
-  subject?: string;
+  description?: string | undefined;
+  subject?: string | undefined;
   bodyHtml: string;
-  bodyText?: string;
-  thumbnailUrl?: string;
+  bodyText?: string | undefined;
+  thumbnailUrl?: string | undefined;
   category: string;
   isSystem: boolean;
   isActive: boolean;
@@ -67,18 +67,18 @@ export interface MarketingCampaign {
   workspaceId: string;
   name: string;
   subject: string;
-  previewText?: string;
+  previewText?: string | undefined;
   fromName: string;
-  replyTo?: string;
+  replyTo?: string | undefined;
   bodyHtml: string;
-  bodyText?: string;
-  designJson?: Record<string, unknown> | null;
-  templateId?: string;
-  segmentId?: string;
+  bodyText?: string | undefined;
+  designJson?: Record<string, unknown> | null | undefined;
+  templateId?: string | undefined;
+  segmentId?: string | undefined;
   status: CampaignStatus;
-  scheduledAt?: string;
-  startedAt?: string;
-  completedAt?: string;
+  scheduledAt?: string | undefined;
+  startedAt?: string | undefined;
+  completedAt?: string | undefined;
   totalRecipients: number;
   sentCount: number;
   deliveredCount: number;
@@ -91,33 +91,33 @@ export interface MarketingCampaign {
   createdAt: string;
   updatedAt: string;
   // AI Insights
-  aiInsights?: CampaignInsights;
-  aiInsightsGeneratedAt?: string;
-  sendHour?: number;
-  linkCount?: number;
+  aiInsights?: CampaignInsights | undefined;
+  aiInsightsGeneratedAt?: string | undefined;
+  sendHour?: number | undefined;
+  linkCount?: number | undefined;
   // Deliverability
-  sendMode?: string;
-  batchSize?: number;
-  batchIntervalMinutes?: number;
-  sendPaused?: boolean;
-  validationRunAt?: string | null;
-  validatedCount?: number;
-  invalidCount?: number;
-  suppressedCount?: number;
-  queueTotal?: number;
-  queueSent?: number;
-  queueFailed?: number;
+  sendMode?: string | undefined;
+  batchSize?: number | undefined;
+  batchIntervalMinutes?: number | undefined;
+  sendPaused?: boolean | undefined;
+  validationRunAt?: string | null | undefined;
+  validatedCount?: number | undefined;
+  invalidCount?: number | undefined;
+  suppressedCount?: number | undefined;
+  queueTotal?: number | undefined;
+  queueSent?: number | undefined;
+  queueFailed?: number | undefined;
   // Editorial workflow
-  reviewedAt?: string | null;
-  reviewedBy?: string | null;
-  approvedAt?: string | null;
-  approvedBy?: string | null;
-  rejectionReason?: string | null;
-  testSentAt?: string | null;
-  testSentBy?: string | null;
+  reviewedAt?: string | null | undefined;
+  reviewedBy?: string | null | undefined;
+  approvedAt?: string | null | undefined;
+  approvedBy?: string | null | undefined;
+  rejectionReason?: string | null | undefined;
+  testSentAt?: string | null | undefined;
+  testSentBy?: string | null | undefined;
   // Computed
-  segment?: MarketingSegment;
-  template?: MarketingTemplate;
+  segment?: MarketingSegment | undefined;
+  template?: MarketingTemplate | undefined;
 }
 
 export interface CampaignInsights {
@@ -133,21 +133,21 @@ export interface MarketingRecipient {
   id: string;
   workspaceId: string;
   campaignId: string;
-  contactId?: string;
-  leadId?: string;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
   email: string;
-  name?: string;
+  name?: string | undefined;
   status: RecipientStatus;
-  resendId?: string;
-  sentAt?: string;
-  deliveredAt?: string;
-  openedAt?: string;
-  clickedAt?: string;
-  bouncedAt?: string;
-  bounceType?: string;
-  bounceReason?: string;
-  errorMessage?: string;
-  metadata?: Record<string, unknown>;
+  resendId?: string | undefined;
+  sentAt?: string | undefined;
+  deliveredAt?: string | undefined;
+  openedAt?: string | undefined;
+  clickedAt?: string | undefined;
+  bouncedAt?: string | undefined;
+  bounceType?: string | undefined;
+  bounceReason?: string | undefined;
+  errorMessage?: string | undefined;
+  metadata?: Record<string, unknown> | undefined;
   createdAt: string;
   updatedAt: string;
 }
@@ -157,16 +157,16 @@ export type EventType = 'sent' | 'delivered' | 'opened' | 'clicked' | 'bounced' 
 export interface MarketingEvent {
   id: string;
   workspaceId: string;
-  campaignId?: string;
-  recipientId?: string;
-  contactId?: string;
-  leadId?: string;
+  campaignId?: string | undefined;
+  recipientId?: string | undefined;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
   eventType: EventType;
-  email?: string;
-  linkUrl?: string;
-  userAgent?: string;
-  ipAddress?: string;
-  metadata?: Record<string, unknown>;
+  email?: string | undefined;
+  linkUrl?: string | undefined;
+  userAgent?: string | undefined;
+  ipAddress?: string | undefined;
+  metadata?: Record<string, unknown> | undefined;
   occurredAt: string;
   createdAt: string;
 }
@@ -178,14 +178,14 @@ export interface CampaignAttribution {
   id: string;
   workspaceId: string;
   campaignId: string;
-  contactId?: string;
-  leadId?: string;
-  opportunityId?: string;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
+  opportunityId?: string | undefined;
   attributionModel: AttributionModel;
   attributionType: AttributionType;
   revenueAttributed: number;
   revenueInfluenced: number;
-  eventType?: string;
+  eventType?: string | undefined;
   attributedAt: string;
   attributionWindowDays: number;
   createdAt: string;
@@ -197,7 +197,7 @@ export interface CampaignCommercialImpact {
   opportunitiesOriginated: number;
   revenueAttributed: number;
   revenueInfluenced: number;
-  roi?: number;
+  roi?: number | undefined;
 }
 
 // Lifecycle scoring constants
@@ -222,10 +222,10 @@ export interface CampaignExperiment {
   baseCampaignId: string;
   experimentType: ExperimentType;
   status: ExperimentStatus;
-  winningVariantId?: string;
+  winningVariantId?: string | undefined;
   evaluationMetric: EvaluationMetric;
   minSampleSize: number;
-  createdBy?: string;
+  createdBy?: string | undefined;
   createdAt: string;
   updatedAt: string;
 }
@@ -233,7 +233,7 @@ export interface CampaignExperiment {
 export interface CampaignVariant {
   id: string;
   experimentId: string;
-  campaignId?: string;
+  campaignId?: string | undefined;
   variantLabel: string;
   trafficSplit: number;
   openRate: number;
@@ -250,13 +250,13 @@ export type RecommendationStatus = 'pending' | 'accepted' | 'dismissed';
 export interface AICampaignRecommendation {
   id: string;
   workspaceId: string;
-  campaignId?: string;
+  campaignId?: string | undefined;
   recommendationType: RecommendationType;
   recommendationData: Record<string, unknown>;
-  reasoning?: string;
+  reasoning?: string | undefined;
   status: RecommendationStatus;
-  acceptedAt?: string;
-  dismissedAt?: string;
+  acceptedAt?: string | undefined;
+  dismissedAt?: string | undefined;
   createdAt: string;
 }
 
@@ -264,15 +264,15 @@ export interface CampaignBenchmark {
   id: string;
   workspaceId: string;
   entityType: string;
-  entityId?: string;
+  entityId?: string | undefined;
   periodDays: number;
   metrics: {
-    avgOpenRate?: number;
-    avgClickRate?: number;
-    avgConversionRate?: number;
-    avgBounceRate?: number;
-    avgRevenue?: number;
-    totalCampaigns?: number;
+    avgOpenRate?: number | undefined;
+    avgClickRate?: number | undefined;
+    avgConversionRate?: number | undefined;
+    avgBounceRate?: number | undefined;
+    avgRevenue?: number | undefined;
+    totalCampaigns?: number | undefined;
   };
   calculatedAt: string;
 }
@@ -299,14 +299,14 @@ export type SubscriptionStatus = 'subscribed' | 'unsubscribed' | 'bounced' | 'co
 export interface MarketingSubscription {
   id: string;
   workspaceId: string;
-  contactId?: string;
-  leadId?: string;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
   email: string;
   status: SubscriptionStatus;
-  consentSource?: string;
-  subscribedAt?: string;
-  unsubscribedAt?: string;
-  unsubscribeReason?: string;
+  consentSource?: string | undefined;
+  subscribedAt?: string | undefined;
+  unsubscribedAt?: string | undefined;
+  unsubscribeReason?: string | undefined;
   createdAt: string;
   updatedAt: string;
 }

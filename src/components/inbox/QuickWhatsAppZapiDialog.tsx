@@ -34,11 +34,16 @@ interface QuickWhatsAppZapiDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Chamado com a conversa da mensagem enviada, para o ecrã a abrir. */
-  onConversationStarted?: (conversationId: string) => void;
+  onConversationStarted?: ((conversationId: string) => void) | undefined;
 }
 
 function normalizePhone(input: string): string {
   return input.replace(/\D/g, "");
+}
+
+/** Grupos de que a instância saiu não podem ser escolhidos (o servidor recusa-os de qualquer forma). */
+export function isZapiGroupSelectable(status: string | null | undefined): boolean {
+  return !["LEFT", "REMOVED", "INACTIVE"].includes(String(status ?? "").toUpperCase());
 }
 
 export function describeZapiError(lastError: string | null, hasInstance: boolean): string {
@@ -147,7 +152,7 @@ export function QuickWhatsAppZapiDialog({ open, onOpenChange, onConversationStar
 
         {isOfficialLine && (
           <p className="text-sm text-muted-foreground">
-            Envio pela linha oficial {String(providerInstance?.metadata?.display_phone_number ?? "")}. Fora das 24 h após a última mensagem do cliente, a Meta só aceita modelos aprovados.
+            Envio pela linha oficial {String(providerInstance?.metadata?.["display_phone_number"] ?? "")}. Fora das 24 h após a última mensagem do cliente, a Meta só aceita modelos aprovados.
           </p>
         )}
 
@@ -234,13 +239,18 @@ export function QuickWhatsAppZapiDialog({ open, onOpenChange, onConversationStar
                   <div className="p-1">
                     {filteredGroups.map((g) => {
                       const active = selectedGroup?.id === g.id;
+                      const unavailable = !isZapiGroupSelectable(g.status);
                       return (
                         <button
                           key={g.id}
+                          type="button"
+                          disabled={unavailable}
+                          title={unavailable ? "A instância WhatsApp já não está neste grupo." : undefined}
                           onClick={() => setSelectedGroup(g)}
                           className={cn(
                             "w-full flex items-center gap-3 px-3 py-2 text-left rounded-md transition-colors",
                             active ? "bg-primary/10" : "hover:bg-muted/50",
+                            unavailable && "opacity-50 cursor-not-allowed hover:bg-transparent",
                           )}
                         >
                           <div className="h-8 w-8 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
@@ -254,7 +264,11 @@ export function QuickWhatsAppZapiDialog({ open, onOpenChange, onConversationStar
                               {g.participants_count} participantes
                             </div>
                           </div>
-                          {g.is_admin && (
+                          {unavailable ? (
+                            <Badge variant="outline" className="text-[10px] shrink-0">
+                              Indisponível
+                            </Badge>
+                          ) : g.is_admin && (
                             <Badge variant="secondary" className="text-[10px] shrink-0">
                               Admin
                             </Badge>

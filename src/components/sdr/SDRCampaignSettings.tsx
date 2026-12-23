@@ -25,7 +25,7 @@ interface SDRCampaignSettingsProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (updates: Partial<SDRCampaign>) => void;
-  saving?: boolean;
+  saving?: boolean | undefined;
 }
 
 export function SDRCampaignSettings({
@@ -104,7 +104,7 @@ export function SDRCampaignSettings({
 
   const updateVariantWeight = (index: number, weight: number) => {
     const updated = [...abVariants];
-    updated[index] = { ...updated[index], weight: Math.max(0, Math.min(100, weight)) };
+    updated[index] = { ...updated[index], weight: Math.max(0, Math.min(100, weight)) } as never;
     setAbVariants(updated);
   };
 

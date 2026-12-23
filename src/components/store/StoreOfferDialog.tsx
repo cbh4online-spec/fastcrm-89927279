@@ -1,3 +1,4 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState } from "react";
 import { HandCoins } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -79,7 +80,7 @@ export function StoreOfferDialog({
         <div className="space-y-4 pt-2">
           <div className="flex items-baseline gap-2 text-sm text-muted-foreground">
             <span>Preço atual:</span>
-            <span className="font-semibold text-foreground text-lg">€{originalPrice.toFixed(2)}</span>
+            <span className="font-semibold text-foreground text-lg">{formatStorePrice(originalPrice)}</span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -102,10 +103,10 @@ export function StoreOfferDialog({
               max={originalPrice}
               value={price}
               onChange={(e) => setPrice(e.target.value)}
-              placeholder={`Mínimo €${minPrice.toFixed(2)}`}
+              placeholder={`Mínimo ${formatStorePrice(minPrice)}`}
             />
             {price && offeredPrice < minPrice && (
-              <p className="text-xs text-destructive">Oferta mínima: €{minPrice.toFixed(2)} (50% do preço)</p>
+              <p className="text-xs text-destructive">Oferta mínima: {formatStorePrice(minPrice)} (50% do preço)</p>
             )}
           </div>
 

@@ -45,26 +45,26 @@ export interface WhatsAppRecurringCampaign {
 }
 
 export interface UpsertRecurringInput {
-  id?: string;
+  id?: string | undefined;
   name: string;
-  description?: string;
+  description?: string | undefined;
   target_type: RecurringTargetType;
-  segment_id?: string | null;
-  target_tags?: string[];
-  template_id?: string | null;
+  segment_id?: string | null | undefined;
+  target_tags?: string[] | undefined;
+  template_id?: string | null | undefined;
   body: string;
-  media_url?: string | null;
-  cta_url?: string | null;
+  media_url?: string | null | undefined;
+  cta_url?: string | null | undefined;
   frequency: RecurringFrequency;
-  weekly_days?: number[];
-  monthly_day?: number | null;
+  weekly_days?: number[] | undefined;
+  monthly_day?: number | null | undefined;
   run_time: string;
-  timezone?: string;
-  starts_at?: string;
-  ends_at?: string | null;
-  max_runs?: number | null;
-  jitter_minutes?: number;
-  status?: RecurringStatus;
+  timezone?: string | undefined;
+  starts_at?: string | undefined;
+  ends_at?: string | null | undefined;
+  max_runs?: number | null | undefined;
+  jitter_minutes?: number | undefined;
+  status?: RecurringStatus | undefined;
 }
 
 export function useWhatsAppRecurring() {
@@ -88,10 +88,10 @@ export function useWhatsAppRecurring() {
 /** Calcula primeira execução com base nas regras (mesma lógica do edge — útil para preview). */
 export function computeFirstNextRun(input: {
   frequency: RecurringFrequency;
-  weekly_days?: number[];
-  monthly_day?: number | null;
+  weekly_days?: number[] | undefined;
+  monthly_day?: number | null | undefined;
   run_time: string;
-  starts_at?: string;
+  starts_at?: string | undefined;
 }): string {
   const [h, m] = input.run_time.split(":").map((n) => parseInt(n, 10));
   const start = input.starts_at ? new Date(input.starts_at) : new Date();

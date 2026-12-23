@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useBugReport, BugReportCategory, BugReportPriority } from "@/hooks/useBugReport";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { collectBugReportContext } from "@/utils/bug-report-context";
 import { Camera, Paperclip, X, ChevronDown, ChevronUp, Loader2, CheckCircle } from "lucide-react";
 
@@ -118,14 +118,14 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
         <div className="flex flex-col h-full relative" data-bug-report-modal>
           {/* Loading overlay */}
           {isSubmitting && (
-            <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-50 flex flex-col items-center justify-center gap-3 rounded-lg">
+            <div className="absolute inset-0 bg-background/80 backdrop-blur-xs z-50 flex flex-col items-center justify-center gap-3 rounded-lg">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
               <p className="text-sm text-muted-foreground">A enviar o teu reporte...</p>
             </div>
           )}
 
           {/* HEADER */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-border flex-shrink-0">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
             <div className="flex items-center gap-2.5">
               <span className="text-lg">🐛</span>
               <h2 className="text-base font-semibold text-foreground">Reportar Problema</h2>
@@ -167,7 +167,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Resume o problema em poucas palavras"
                 maxLength={120}
-                className="w-full px-3 py-2 text-sm border border-border rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full px-3 py-2 text-sm border border-border rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-primary"
               />
               <div className="flex justify-end mt-1">
                 <span className="text-[10px] text-muted-foreground">{title.length}/120</span>
@@ -183,7 +183,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                 placeholder="Descreve o que aconteceu, o que estavas a fazer e o que esperavas que acontecesse..."
                 rows={4}
                 maxLength={2000}
-                className="w-full px-3 py-2 text-sm border border-border rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary resize-y min-h-[96px]"
+                className="w-full px-3 py-2 text-sm border border-border rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-1 focus:ring-primary resize-y min-h-[96px]"
               />
               <div className="flex justify-end mt-1">
                 <span className="text-[10px] text-muted-foreground">{description.length}/2000</span>
@@ -266,7 +266,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
               />
               {attachmentFile ? (
                 <div className="flex items-center gap-3 px-3 py-2.5 border border-border rounded-md bg-secondary/30">
-                  <Paperclip className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                  <Paperclip className="w-4 h-4 text-muted-foreground shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-medium text-foreground truncate">{attachmentFile.name}</p>
                     <p className="text-[10px] text-muted-foreground">{(attachmentFile.size / 1024).toFixed(0)} KB</p>
@@ -311,7 +311,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
                     ["Versão", ctx.appVersion],
                   ].map(([k, v]) => (
                     <div key={k} className="flex gap-3">
-                      <span className="text-[11px] text-muted-foreground w-16 flex-shrink-0">{k}</span>
+                      <span className="text-[11px] text-muted-foreground w-16 shrink-0">{k}</span>
                       <span className="text-[11px] text-foreground/80 font-mono">{v}</span>
                     </div>
                   ))}
@@ -321,7 +321,7 @@ export function BugReportModal({ open, onClose }: BugReportModalProps) {
           </div>
 
           {/* FOOTER */}
-          <div className="flex gap-2.5 px-5 py-3.5 border-t border-border flex-shrink-0">
+          <div className="flex gap-2.5 px-5 py-3.5 border-t border-border shrink-0">
             <button
               onClick={handleClose}
               className="flex-1 py-2 border border-border rounded-md text-sm text-muted-foreground hover:bg-secondary/50 transition-colors"

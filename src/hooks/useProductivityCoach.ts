@@ -113,7 +113,7 @@ export function useProductivityCoach() {
         .select('*')
         .eq('workspace_id', currentWorkspace.id)
         .eq('user_id', user.id)
-        .eq('priority_date', today)
+        .eq('priority_date', today!)
         .order('position');
 
       if (error) throw error;
@@ -216,7 +216,7 @@ export function useProductivityCoach() {
         .delete()
         .eq('workspace_id', currentWorkspace.id)
         .eq('user_id', user.id)
-        .eq('priority_date', today);
+        .eq('priority_date', today!);
 
       // Insert new priorities - validate linked_entity_id is a valid UUID or null
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -234,7 +234,7 @@ export function useProductivityCoach() {
             ai_reasoning: p.reasoning,
             linked_entity_type: p.linked_entity_type || null,
             linked_entity_id: p.linked_entity_id && uuidRegex.test(p.linked_entity_id) ? p.linked_entity_id : null,
-          }))
+          })) as never
         )
         .select();
 
@@ -327,7 +327,7 @@ export function useProductivityCoach() {
 
   // Create goal
   const createGoal = useMutation({
-    mutationFn: async (goal: Partial<Omit<ProductivityGoal, 'id' | 'workspace_id' | 'created_at' | 'updated_at'>> & { period: GoalPeriod; period_start: string; period_end: string; title: string; goal_scope?: GoalScope; assigned_user_id?: string | null }) => {
+    mutationFn: async (goal: Partial<Omit<ProductivityGoal, 'id' | 'workspace_id' | 'created_at' | 'updated_at'>> & { period: GoalPeriod; period_start: string; period_end: string; title: string; goal_scope?: GoalScope | undefined; assigned_user_id?: string | null | undefined }) => {
       if (!currentWorkspace?.id || !user?.id) throw new Error('Missing context');
 
       const scope = goal.goal_scope || 'individual';

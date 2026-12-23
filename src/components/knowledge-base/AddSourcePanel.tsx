@@ -19,9 +19,9 @@ import {
 
 interface AddSourcePanelProps {
   onAddUrl: (url: string) => Promise<void>;
-  onAddManual: (data: { title: string; question?: string; content: string }) => Promise<void>;
-  onAddDocument?: (file: File) => Promise<void>;
-  isProcessing?: boolean;
+  onAddManual: (data: { title: string; question?: string | undefined; content: string }) => Promise<void>;
+  onAddDocument?: ((file: File) => Promise<void>) | undefined;
+  isProcessing?: boolean | undefined;
 }
 
 const ACCEPTED_FILE_TYPES = {

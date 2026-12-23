@@ -75,7 +75,7 @@ export function useCreateVision() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (input: { title: string; objective?: string; target_date?: string; mode?: string }) => {
+    mutationFn: async (input: { title: string; objective?: string | undefined; target_date?: string | undefined; mode?: string | undefined }) => {
       if (!currentWorkspace?.id || !user) throw new Error("Missing context");
       const { data, error } = await supabase
         .from("vision_profiles")
@@ -145,7 +145,7 @@ export function useCreateSprint() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (input: { vision_id: string; title: string; goal?: string; start_date: string; end_date: string }) => {
+    mutationFn: async (input: { vision_id: string; title: string; goal?: string | undefined; start_date: string; end_date: string }) => {
       if (!currentWorkspace?.id) throw new Error("Missing workspace");
       const { data, error } = await supabase
         .from("vision_sprints")
@@ -173,7 +173,7 @@ export function useUpdateSprint() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; status?: string; metrics?: any; closed_at?: string | null; review_notes?: string | null; title?: string; goal?: string }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; status?: string | undefined; metrics?: any; closed_at?: string | null | undefined; review_notes?: string | null | undefined; title?: string | undefined; goal?: string | undefined }) => {
       const { data, error } = await supabase
         .from("vision_sprints")
         .update(updates)
@@ -222,9 +222,9 @@ export function useCreateBriefing() {
       focus_items: string[];
       intentions: string[];
       blockers: string[];
-      reflections?: string;
-      duration_minutes?: number;
-      sprint_id?: string;
+      reflections?: string | undefined;
+      duration_minutes?: number | undefined;
+      sprint_id?: string | undefined;
     }) => {
       if (!currentWorkspace?.id || !user) throw new Error("Missing context");
       const { data, error } = await supabase
@@ -282,7 +282,7 @@ export function useCreateWin() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (input: { vision_id: string; title: string; description?: string; category?: string; impact_level?: string }) => {
+    mutationFn: async (input: { vision_id: string; title: string; description?: string | undefined; category?: string | undefined; impact_level?: string | undefined }) => {
       if (!currentWorkspace?.id || !user) throw new Error("Missing context");
       const { data, error } = await supabase
         .from("vision_wins")
@@ -348,7 +348,7 @@ export function useCreateBoardItem() {
   const { currentWorkspace } = useWorkspace();
 
   return useMutation({
-    mutationFn: async (input: { vision_id: string; type: string; title?: string; content?: string; color?: string; image_url?: string }) => {
+    mutationFn: async (input: { vision_id: string; type: string; title?: string | undefined; content?: string | undefined; color?: string | undefined; image_url?: string | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Missing workspace");
       const { data, error } = await supabase
         .from("vision_board_items")

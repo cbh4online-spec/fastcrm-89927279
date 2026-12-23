@@ -50,10 +50,10 @@ export function useCreateGiftCard(workspaceId: string) {
   return useMutation({
     mutationFn: async (input: {
       initial_balance: number;
-      currency?: string;
-      recipient_name?: string;
-      recipient_email?: string;
-      message?: string;
+      currency?: string | undefined;
+      recipient_name?: string | undefined;
+      recipient_email?: string | undefined;
+      message?: string | undefined;
     }) => {
       const code = generateGiftCardCode();
       const { data, error } = await supabase

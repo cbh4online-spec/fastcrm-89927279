@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "@/lib/router-compat";
 import { ClientLayout } from "@/components/client-portal/ClientLayout";
 import { useClientAuth } from "@/hooks/client-portal/useClientAuth";
 import { useClientOrders } from "@/hooks/client-portal/useClientOrders";
@@ -87,7 +87,7 @@ export default function ClientOrderDetailPage() {
                 {order.items && order.items.length > 0 ? (
                   order.items.map((item) => (
                     <div key={item.id} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0">
-                      <div className="w-16 h-16 bg-muted rounded-lg overflow-hidden flex-shrink-0">
+                      <div className="w-16 h-16 bg-muted rounded-lg overflow-hidden shrink-0">
                         {item.product_image_url ? (
                           <img 
                             src={item.product_image_url} 

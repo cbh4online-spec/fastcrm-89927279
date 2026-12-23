@@ -7,19 +7,19 @@ import {
   Phone, Calendar, ChevronRight, 
   TrendingUp, Clock, Zap 
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import type { JourneyProfile } from "@/types/sjJourney";
 import { JOURNEY_STATE_CONFIG } from "@/types/sjJourney";
 
 interface ActionableListProps {
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   profiles: JourneyProfile[];
   emptyMessage: string;
-  emptyIcon?: React.ReactNode;
-  maxItems?: number;
-  viewAllLink?: string;
-  variant?: 'activation' | 'contact' | 'risk';
+  emptyIcon?: React.ReactNode | undefined;
+  maxItems?: number | undefined;
+  viewAllLink?: string | undefined;
+  variant?: 'activation' | 'contact' | 'risk' | undefined;
 }
 
 export function ActionableList({ 

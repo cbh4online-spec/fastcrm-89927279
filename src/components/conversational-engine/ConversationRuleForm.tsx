@@ -31,7 +31,7 @@ import {
 } from "@/types/conversational-engine";
 
 interface ConversationRuleFormProps {
-  rule?: ConversationRule | null;
+  rule?: ConversationRule | null | undefined;
   defaultType: ConversationRuleType;
   onSave: (data: Partial<ConversationRule>) => void;
   onCancel: () => void;
@@ -519,7 +519,7 @@ Responde APENAS com o JSON, sem texto adicional.`
           <Label>Prioridade: {formData.priority}</Label>
           <Slider
             value={[formData.priority || 50]}
-            onValueChange={([v]) => updateField("priority", v)}
+            onValueChange={([v]) => updateField("priority", v!)}
             min={1}
             max={100}
             step={1}

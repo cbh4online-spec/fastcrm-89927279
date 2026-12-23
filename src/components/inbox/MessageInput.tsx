@@ -11,9 +11,9 @@ const RichTextEditor = lazy(() =>
 
 interface MessageInputProps {
   onSend: (message: string) => Promise<void>;
-  placeholder?: string;
-  disabled?: boolean;
-  className?: string;
+  placeholder?: string | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function MessageInput({
@@ -51,7 +51,7 @@ export function MessageInput({
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 flex-shrink-0 rounded-full hover:bg-background"
+          className="h-8 w-8 shrink-0 rounded-full hover:bg-background"
           disabled={disabled}
         >
           <Plus className="w-4 h-4" />
@@ -69,7 +69,7 @@ export function MessageInput({
         </Suspense>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           <Button
             variant="ghost"
             size="icon"

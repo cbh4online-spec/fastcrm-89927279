@@ -16,7 +16,7 @@ export interface ProductFieldDef {
   key: string;
   label: string;
   section: ProductFieldSection;
-  sensitive?: boolean;
+  sensitive?: boolean | undefined;
 }
 
 export const PRODUCT_FIELD_SECTIONS: { key: ProductFieldSection; label: string }[] = [
@@ -109,7 +109,7 @@ export const PRODUCT_FIELDS: ProductFieldDef[] = [
   { key: "bundle_price_mode", label: "Modo de preço do bundle", section: "bundle" },
 ];
 
-export const PRODUCT_ROLES: { key: string; label: string; locked?: boolean }[] = [
+export const PRODUCT_ROLES: { key: string; label: string; locked?: boolean | undefined }[] = [
   { key: "owner", label: "Owner", locked: true },
   { key: "admin", label: "Admin" },
   { key: "agent", label: "Agente" },

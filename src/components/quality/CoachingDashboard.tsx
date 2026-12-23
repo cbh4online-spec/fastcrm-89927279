@@ -47,7 +47,7 @@ export function CoachingDashboard() {
           {(agents as any[]).map((a) => {
             const ins = insightByAgent[a.user_id];
             return (
-              <div key={a.user_id} className="flex items-center justify-between border rounded p-2">
+              <div key={a.user_id} className="flex items-center justify-between border rounded-xs p-2">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium">{a.display_name ?? a.user_id?.slice(0, 8)}</span>
                   {ins?.avg_quality_score != null && (
@@ -80,7 +80,7 @@ export function CoachingDashboard() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
             {[["Qualidade", selected.avg_quality_score], ["Clareza", selected.avg_clarity_score], ["Empatia", selected.avg_empathy_score], ["Comercial", selected.avg_commercial_score], ["Resolução", selected.avg_resolution_score], ["Follow-up", selected.avg_followup_score]].map(([l, v]) => (
-              <div key={l as string} className="border rounded p-2">
+              <div key={l as string} className="border rounded-xs p-2">
                 <div className="text-[10px] text-muted-foreground">{l}</div>
                 <div className="text-sm font-semibold">{v ?? "—"}</div>
                 <Progress value={(v as number) ?? 0} className="h-1 mt-1" />
@@ -94,7 +94,7 @@ export function CoachingDashboard() {
             <div><div className="text-xs font-semibold mb-1">Áreas de melhoria</div>{selected.recurring_improvement_areas.map((s: any, i: number) => <div key={i} className="text-xs border-l-2 border-amber-500 pl-2 py-1">{s.title}: {s.description}</div>)}</div>
           )}
           {selected.coaching_recommendations?.length > 0 && (
-            <div><div className="text-xs font-semibold mb-1">Recomendações</div>{selected.coaching_recommendations.map((s: any, i: number) => <div key={i} className="text-xs border rounded p-1.5 my-1"><b>{s.title}</b> — {s.action}</div>)}</div>
+            <div><div className="text-xs font-semibold mb-1">Recomendações</div>{selected.coaching_recommendations.map((s: any, i: number) => <div key={i} className="text-xs border rounded-xs p-1.5 my-1"><b>{s.title}</b> — {s.action}</div>)}</div>
           )}
           {selected.suggested_training_topics?.length > 0 && (
             <div className="flex flex-wrap gap-1">{selected.suggested_training_topics.map((t: string) => <Badge key={t} variant="secondary">{t}</Badge>)}</div>

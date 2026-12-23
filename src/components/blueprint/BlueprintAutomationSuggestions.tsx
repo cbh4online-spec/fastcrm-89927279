@@ -16,7 +16,7 @@ import { toast } from "sonner";
 
 interface BlueprintAutomationSuggestionsProps {
   blueprint: CrmBlueprint;
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
 }
 
 interface SuggestedAutomation {

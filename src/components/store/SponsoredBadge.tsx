@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Megaphone } from "lucide-react";
 
 interface SponsoredBadgeProps {
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function SponsoredBadge({ compact }: SponsoredBadgeProps) {

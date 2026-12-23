@@ -3,7 +3,7 @@ import type { TemplateChannel, TemplateTone, TemplateStructure } from '@/types/c
 export interface LibraryTemplateField {
   name: string;
   type: 'Text' | 'List' | 'Number' | 'Date' | 'Select';
-  description?: string;
+  description?: string | undefined;
 }
 
 export type LibraryCategory = 'geral' | 'vendas' | 'sucesso' | 'produto' | 'marketing' | 'recrutamento' | 'financiamento';
@@ -18,7 +18,7 @@ export interface LibraryTemplate {
   structureType: TemplateStructure;
   fields: LibraryTemplateField[];
   body: string;
-  subject?: string;
+  subject?: string | undefined;
 }
 
 export const LIBRARY_CATEGORIES: { id: LibraryCategory; label: string; icon: string; color: string }[] = [

@@ -51,7 +51,7 @@ export function useLeadMerge() {
         }
       });
 
-      await supabase.from("leads").update(updateData).eq("id", primaryLeadId);
+      await supabase.from("leads").update(updateData as never).eq("id", primaryLeadId);
 
       // Migrate references
       for (const dupId of duplicateLeadIds) {

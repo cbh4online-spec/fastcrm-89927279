@@ -3,8 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 interface AICatalogSuggestion {
-  layout?: { groups: { category: string; productIds: string[] }[]; style_tokens?: Record<string, unknown> };
-  descriptions?: { productId: string; description: string }[];
+  layout?: { groups: { category: string; productIds: string[] }[]; style_tokens?: Record<string, unknown> | undefined } | undefined;
+  descriptions?: { productId: string; description: string }[] | undefined;
 }
 
 export function useAICatalog() {

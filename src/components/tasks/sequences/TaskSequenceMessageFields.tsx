@@ -1,11 +1,12 @@
 import { useRef } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { insertSequenceVariable, sequenceStepHasNoMessage, unknownSequenceVariables, type SequenceStepDraft, type SEQUENCE_VARIABLES } from "@/lib/tasks/taskSequenceEditor";
+import { firstMessageHasLink, MAX_SEQUENCE_VARIANTS } from "@/lib/tasks/sequenceVariants";
 import type { SequenceMetaTemplate } from "@/hooks/useTaskSequenceEditorResources";
 
 interface Props { step: SequenceStepDraft; index: number; errors: Record<string, string>; templates: SequenceMetaTemplate[]; templatesError: boolean; onChange: (patch: Partial<SequenceStepDraft>) => void }
@@ -27,6 +28,9 @@ export function TaskSequenceMessageFields({ step, index, errors, templates, temp
     requestAnimationFrame(() => { input?.focus(); input?.setSelectionRange(result.cursor, result.cursor); });
   };
   const variableWarnings = (text: string) => unknownSequenceVariables(text).map((variable) => <p key={variable} className="text-sm text-destructive" role="alert">{`Variável não reconhecida: {{${variable}}}.`}</p>);
+  const variants = step.message_variants ?? [];
+  const showVariants = !isEmail && !step.whatsapp_template_name?.trim();
+  const setVariant = (at: number, text: string) => onChange({ message_variants: variants.map((value, i) => i === at ? text : value) });
   const selected = templates.find((template) => template.meta_name === step.whatsapp_template_name && template.language === step.whatsapp_template_language);
   return <>
     {sequenceStepHasNoMessage(step) && <div role="status" className="flex items-start gap-3 border border-warning/50 bg-warning/15 p-3 rounded-md"><AlertTriangle className="w-5 h-5 shrink-0" /><p className="text-sm">Este passo não tem mensagem: só cria uma tarefa.{automatic && " Complete a mensagem para poder ativar a sequência."}</p></div>}
@@ -36,6 +40,12 @@ export function TaskSequenceMessageFields({ step, index, errors, templates, temp
       <div className="flex gap-2 overflow-x-auto pb-1" aria-label="Variáveis da mensagem">{([["primeiro_nome", "Primeiro nome"], ["nome", "Nome completo"], ["horario_proposto", "Horário proposto"]] as const).map(([variable, label]) => <Button key={variable} type="button" variant="outline" size="sm" className="min-h-11 shrink-0" onPointerDown={(event) => event.preventDefault()} onClick={() => insert(variable)}>{label}</Button>)}</div>
       {isEmail && <div className="space-y-2"><label htmlFor={`${prefix}-subject`} className="text-sm font-medium">Assunto</label><Input id={`${prefix}-subject`} ref={subjectRef} value={step.message_subject ?? ""} className="min-h-11" maxLength={500} onFocus={() => { focused.current = "message_subject"; }} onChange={(event) => onChange({ message_subject: event.target.value })} aria-invalid={Boolean(error("message_subject"))} />{error("message_subject") && <p role="alert" className="text-sm text-destructive">{error("message_subject")}</p>}{variableWarnings(step.message_subject ?? "")}</div>}
       <div className="space-y-2"><label htmlFor={`${prefix}-body`} className="text-sm font-medium">{automatic && !isEmail && step.whatsapp_template_name?.trim() ? "Texto do modelo (referência)" : "Mensagem"}</label><Textarea id={`${prefix}-body`} ref={bodyRef} rows={8} maxLength={10000} value={step.message_body ?? ""} className="resize-y min-h-40" onFocus={() => { focused.current = "message_body"; }} onChange={(event) => onChange({ message_body: event.target.value })} aria-invalid={Boolean(error("message_body"))} />{error("message_body") && <p role="alert" className="text-sm text-destructive">{error("message_body")}</p>}{variableWarnings(step.message_body ?? "")}</div>
+      {firstMessageHasLink(step, index) && <div role="status" className="flex items-start gap-3 border border-warning/50 bg-warning/15 p-3 rounded-md"><AlertTriangle className="w-5 h-5 shrink-0" /><p className="text-sm">A primeira mensagem tem um link. Mensagens iguais com link, enviadas a quem nunca escreveu para o número, são um dos sinais que levam o WhatsApp a restringi-lo. Considere enviar o link só depois de a pessoa responder.</p></div>}
+      {showVariants && <div className="space-y-3" aria-label="Variações da mensagem">
+        <div className="space-y-1"><h4 className="text-sm font-semibold">Variações do texto (opcional)</h4><p className="text-xs text-muted-foreground">Até 5 textos por passo, contando com a mensagem. Cada pessoa recebe sempre o mesmo texto; pessoas diferentes recebem textos diferentes, para os envios não saírem todos iguais.</p></div>
+        {variants.map((text, at) => <div key={at} className="space-y-2"><div className="flex items-center justify-between gap-2"><label htmlFor={`${prefix}-variant-${at}`} className="text-sm font-medium">Variação {at + 1}</label><Button type="button" variant="ghost" size="sm" className="min-h-11 gap-1.5" onClick={() => onChange({ message_variants: variants.filter((_, i) => i !== at) })}><Trash2 className="h-4 w-4" />Remover<span className="sr-only"> variação {at + 1}</span></Button></div><Textarea id={`${prefix}-variant-${at}`} rows={5} maxLength={10000} value={text} className="resize-y min-h-28" onChange={(event) => setVariant(at, event.target.value)} />{variableWarnings(text)}</div>)}
+        {variants.length < MAX_SEQUENCE_VARIANTS ? <Button type="button" variant="outline" className="min-h-11 gap-2" onClick={() => onChange({ message_variants: [...variants, ""] })}><Plus className="h-4 w-4" />Adicionar variação</Button> : <p className="text-xs text-muted-foreground">Este passo já tem os 5 textos.</p>}
+      </div>}
     </section>
   </>;
 }

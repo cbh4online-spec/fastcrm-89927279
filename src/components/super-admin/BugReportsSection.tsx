@@ -111,7 +111,7 @@ export default function BugReportsAdminPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Pesquisar ticket, email ou título..."
-            className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-border rounded-md bg-background focus:outline-hidden focus:ring-1 focus:ring-primary"
           />
         </div>
         <select
@@ -167,7 +167,7 @@ export default function BugReportsAdminPage() {
                 </thead>
                 <tbody>
                   {reports.map((r) => {
-                    const cat = CATEGORY_LABELS[r.category] ?? CATEGORY_LABELS.other;
+                    const cat = CATEGORY_LABELS[r.category] ?? CATEGORY_LABELS["other"];
                     const isCriticalOpen = r.status === "open" && r.priority === "critical";
                     return (
                       <tr
@@ -184,13 +184,13 @@ export default function BugReportsAdminPage() {
                           <p className="text-xs truncate max-w-[180px]" title={r.title}>{r.title}</p>
                         </td>
                         <td className="px-4 py-2.5">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${cat.className}`}>
-                            {cat.icon} {cat.label}
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${cat!.className}`}>
+                            {cat!.icon} {cat!.label}
                           </span>
                         </td>
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-1.5">
-                            <span className={`w-2 h-2 rounded-full ${PRIORITY_DOTS[r.priority] ?? PRIORITY_DOTS.normal}`} />
+                            <span className={`w-2 h-2 rounded-full ${PRIORITY_DOTS[r.priority] ?? PRIORITY_DOTS["normal"]}`} />
                             <span className="text-xs capitalize">{r.priority}</span>
                           </div>
                         </td>
@@ -201,7 +201,7 @@ export default function BugReportsAdminPage() {
                           <select
                             value={r.status}
                             onChange={(e) => handleStatusChange(r.id, e.target.value as BugReportStatus)}
-                            className="text-[11px] px-2 py-1 rounded border border-border bg-background"
+                            className="text-[11px] px-2 py-1 rounded-xs border border-border bg-background"
                           >
                             <option value="open">Aberto</option>
                             <option value="in_review">Em análise</option>
@@ -271,8 +271,8 @@ function ReportDetailDrawer({ report, onClose, onStatusChange, onNotesChange }: 
     }, 1000);
   }, [report.id, onNotesChange]);
 
-  const cat = CATEGORY_LABELS[report.category] ?? CATEGORY_LABELS.other;
-  const status = STATUS_LABELS[report.status] ?? STATUS_LABELS.open;
+  const cat = CATEGORY_LABELS[report.category] ?? CATEGORY_LABELS["other"];
+  const status = STATUS_LABELS[report.status] ?? STATUS_LABELS["open"];
 
   return (
     <div className="w-full lg:w-[400px] border-l border-border bg-card flex flex-col">
@@ -280,7 +280,7 @@ function ReportDetailDrawer({ report, onClose, onStatusChange, onNotesChange }: 
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <div className="flex items-center gap-2">
           <span className="font-mono text-sm font-bold">{report.ticket_number}</span>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full border ${status.className}`}>{status.label}</span>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full border ${status!.className}`}>{status!.label}</span>
         </div>
         <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
           <X className="w-4 h-4" />
@@ -297,8 +297,8 @@ function ReportDetailDrawer({ report, onClose, onStatusChange, onNotesChange }: 
 
           {/* Category + Priority */}
           <div className="flex items-center gap-3">
-            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${cat.className}`}>
-              {cat.icon} {cat.label}
+            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium ${cat!.className}`}>
+              {cat!.icon} {cat!.label}
             </span>
             <div className="flex items-center gap-1.5">
               <span className={`w-2 h-2 rounded-full ${PRIORITY_DOTS[report.priority]}`} />
@@ -347,7 +347,7 @@ function ReportDetailDrawer({ report, onClose, onStatusChange, onNotesChange }: 
                 .filter(([, v]) => v)
                 .map(([k, v]) => (
                   <div key={k as string} className="flex gap-2">
-                    <span className="text-[10px] text-muted-foreground w-14 flex-shrink-0">{k}</span>
+                    <span className="text-[10px] text-muted-foreground w-14 shrink-0">{k}</span>
                     <span className="text-[10px] text-foreground/80 font-mono break-all">{v}</span>
                   </div>
                 ))}
@@ -369,7 +369,7 @@ function ReportDetailDrawer({ report, onClose, onStatusChange, onNotesChange }: 
               onChange={(e) => handleNotesChange(e.target.value)}
               placeholder="Notas internas sobre este reporte..."
               rows={3}
-              className="w-full px-3 py-2 text-xs border border-border rounded-md bg-background focus:outline-none focus:ring-1 focus:ring-primary resize-y"
+              className="w-full px-3 py-2 text-xs border border-border rounded-md bg-background focus:outline-hidden focus:ring-1 focus:ring-primary resize-y"
             />
           </div>
 

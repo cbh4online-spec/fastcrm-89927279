@@ -20,8 +20,8 @@ interface ProductComparisonSheetProps {
 interface ComparisonRow {
   label: string;
   values: (string | number | null)[];
-  highlight?: boolean;
-  format?: "currency" | "percent" | "text";
+  highlight?: boolean | undefined;
+  format?: "currency" | "percent" | "text" | undefined;
 }
 
 export function ProductComparisonSheet({
@@ -87,9 +87,9 @@ export function ProductComparisonSheet({
                     <th key={p.id} className="text-left py-3 px-2 font-semibold min-w-[160px]">
                       <div className="flex items-center gap-2">
                         {p.images?.[0] ? (
-                          <img src={p.images[0]} alt="" className="h-8 w-8 rounded object-cover" />
+                          <img src={p.images[0]} alt="" className="h-8 w-8 rounded-xs object-cover" />
                         ) : (
-                          <div className="h-8 w-8 rounded bg-muted flex items-center justify-center">
+                          <div className="h-8 w-8 rounded-xs bg-muted flex items-center justify-center">
                             <ImageIcon className="h-4 w-4 text-muted-foreground" />
                           </div>
                         )}

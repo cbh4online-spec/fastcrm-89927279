@@ -8,7 +8,7 @@ const PAGE_SIZE = 50;
 
 export function useCollectionCases(
   filters: CollectionCaseListFilters = {},
-  options: { enabled?: boolean } = {},
+  options: { enabled?: boolean | undefined } = {},
 ) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;

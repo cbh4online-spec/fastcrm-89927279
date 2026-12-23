@@ -79,20 +79,20 @@ export interface NavV2CoreItem {
   name: string;
   href: string;
   icon: LucideIcon;
-  end?: boolean;
-  featureFlag?: string;
-  iconColor?: string;
-  badgeKey?: string;
+  end?: boolean | undefined;
+  featureFlag?: string | undefined;
+  iconColor?: string | undefined;
+  badgeKey?: string | undefined;
 }
 
 export interface NavV2GroupChild {
-  nameKey?: string;
+  nameKey?: string | undefined;
   name: string;
   href: string;
   icon: LucideIcon;
-  featureFlag?: string;
-  moduleSlug?: string;
-  iconColor?: string;
+  featureFlag?: string | undefined;
+  moduleSlug?: string | undefined;
+  iconColor?: string | undefined;
 }
 
 export interface NavV2Group {
@@ -101,9 +101,9 @@ export interface NavV2Group {
   name: string;
   icon: LucideIcon;
   children: NavV2GroupChild[];
-  featureFlag?: string;
-  moduleSlug?: string;
-  iconColor?: string;
+  featureFlag?: string | undefined;
+  moduleSlug?: string | undefined;
+  iconColor?: string | undefined;
 }
 
 export type NavV2Entry = NavV2CoreItem | NavV2Group;

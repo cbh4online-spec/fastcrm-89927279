@@ -178,7 +178,7 @@ export default function SmartWorkflowsPage() {
                       {formatDistanceToNow(new Date(a.created_at), { locale: pt, addSuffix: true })}
                     </span>
                   </div>
-                  <pre className="text-xs bg-muted p-2 rounded mt-2 overflow-x-auto">
+                  <pre className="text-xs bg-muted p-2 rounded-xs mt-2 overflow-x-auto">
                     {JSON.stringify(a.proposed_payload, null, 2)}
                   </pre>
                 </div>

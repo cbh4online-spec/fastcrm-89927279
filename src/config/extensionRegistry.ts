@@ -11,9 +11,9 @@ export interface ExtensionObjectTab {
   label: string;
   icon: LucideIcon;
   /** Route to navigate when clicking on the tab (renders inline or lazy component) */
-  route?: string;
+  route?: string | undefined;
   /** Lazy component path for inline rendering */
-  component?: string;
+  component?: string | undefined;
 }
 
 export interface ExtensionIntelligenceCapability {
@@ -37,11 +37,11 @@ export interface ExtensionDefinition {
   name: string;
   category: ExtensionCategory;
   /** Additional object tabs this extension adds */
-  objectTabs?: ExtensionObjectTab[];
+  objectTabs?: ExtensionObjectTab[] | undefined;
   /** Intelligence capabilities this extension provides */
-  intelligenceCapabilities?: ExtensionIntelligenceCapability[];
+  intelligenceCapabilities?: ExtensionIntelligenceCapability[] | undefined;
   /** Automation templates this extension provides */
-  automationTemplates?: ExtensionAutomationTemplate[];
+  automationTemplates?: ExtensionAutomationTemplate[] | undefined;
 }
 
 /**

@@ -47,13 +47,13 @@ export function useRegisterAffiliate() {
   return useMutation({
     mutationFn: async (payload: {
       workspace_id: string;
-      program_id?: string;
+      program_id?: string | undefined;
       email: string;
       full_name: string;
-      phone?: string;
-      company_name?: string;
-      website_url?: string;
-      parent_code?: string;
+      phone?: string | undefined;
+      company_name?: string | undefined;
+      website_url?: string | undefined;
+      parent_code?: string | undefined;
     }) => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error("Autenticação necessária");
@@ -119,8 +119,8 @@ export function useUpdateAffiliateStatus() {
       const updates: Record<string, unknown> = { status };
       if (status === "active") {
         const { data: { user } } = await supabase.auth.getUser();
-        updates.approved_at = new Date().toISOString();
-        updates.approved_by = user?.id;
+        updates["approved_at"] = new Date().toISOString();
+        updates["approved_by"] = user?.id;
       }
       const { error } = await (supabase as any).from("affiliates").update(updates).eq("id", id);
       if (error) throw error;
@@ -209,8 +209,8 @@ export function useUpdateConversionStatus() {
       const updates: Record<string, unknown> = { status };
       if (status === "approved") {
         const { data: { user } } = await supabase.auth.getUser();
-        updates.approved_at = new Date().toISOString();
-        updates.approved_by = user?.id;
+        updates["approved_at"] = new Date().toISOString();
+        updates["approved_by"] = user?.id;
       }
       const { error } = await (supabase as any).from("affiliate_conversions").update(updates).eq("id", id);
       if (error) throw error;
@@ -260,7 +260,7 @@ export function useCreatePayout() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (payout: { affiliate_id: string; amount: number; method: string; reference_note?: string }) => {
+    mutationFn: async (payout: { affiliate_id: string; amount: number; method: string; reference_note?: string | undefined }) => {
       const { data: { user } } = await supabase.auth.getUser();
       const { data, error } = await (supabase as any)
         .from("affiliate_payouts")
@@ -289,8 +289,8 @@ export function useUpdatePayoutStatus() {
       const updates: Record<string, unknown> = { status };
       if (status === "completed") {
         const { data: { user } } = await supabase.auth.getUser();
-        updates.processed_at = new Date().toISOString();
-        updates.processed_by = user?.id;
+        updates["processed_at"] = new Date().toISOString();
+        updates["processed_by"] = user?.id;
       }
       const { error } = await (supabase as any).from("affiliate_payouts").update(updates).eq("id", id);
       if (error) throw error;
@@ -340,8 +340,8 @@ export function useUpsertPayoutMethod() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (method: Record<string, unknown>) => {
-      const { data, error } = method.id
-        ? await (supabase as any).from("affiliate_payout_methods").update(method).eq("id", method.id).select().single()
+      const { data, error } = method["id"]
+        ? await (supabase as any).from("affiliate_payout_methods").update(method).eq("id", method["id"]).select().single()
         : await (supabase as any).from("affiliate_payout_methods").insert(method).select().single();
       if (error) throw error;
       return data;

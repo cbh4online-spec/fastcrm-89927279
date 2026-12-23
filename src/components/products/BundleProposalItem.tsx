@@ -17,11 +17,11 @@ import type { Product, ProductComponent } from "@/types/product";
 interface BundleProposalItemProps {
   product: Product;
   quantity: number;
-  priceOverride?: number;
+  priceOverride?: number | undefined;
   onPriceChange: (price: number) => void;
   onQuantityChange: (qty: number) => void;
-  showComponentsToClient?: boolean;
-  onToggleShowComponents?: (show: boolean) => void;
+  showComponentsToClient?: boolean | undefined;
+  onToggleShowComponents?: ((show: boolean) => void) | undefined;
 }
 
 // Create snapshot of bundle at sale time

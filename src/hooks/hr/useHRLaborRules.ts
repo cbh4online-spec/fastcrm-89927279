@@ -79,7 +79,7 @@ export function useUpsertLaborRules() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { country_code: string; country_name: string; rules: LaborRules; is_active?: boolean }) => {
+    mutationFn: async (input: { country_code: string; country_name: string; rules: LaborRules; is_active?: boolean | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { error } = await supabase
         .from("hr_country_labor_rules")

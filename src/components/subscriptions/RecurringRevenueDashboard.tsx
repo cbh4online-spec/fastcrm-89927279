@@ -29,11 +29,11 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { BillingAssistantDrawer } from "@/components/billing-assistant";
 
 interface RecurringRevenueDashboardProps {
-  className?: string;
+  className?: string | undefined;
 }
 
 export function RecurringRevenueDashboard({ className }: RecurringRevenueDashboardProps) {

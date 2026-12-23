@@ -5,9 +5,9 @@ import { FileText, ChevronRight, RefreshCw, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
-export function StrategicBriefCard({ delay = 0 }: { delay?: number }) {
+export function StrategicBriefCard({ delay = 0 }: { delay?: number | undefined }) {
   const { latestBrief, isLoading, isGenerating, generateBrief, briefCost, canAffordBrief } = useStrategicBriefs();
   const navigate = useNavigate();
 

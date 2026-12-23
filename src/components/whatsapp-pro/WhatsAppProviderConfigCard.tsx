@@ -20,10 +20,10 @@ export function WhatsAppProviderConfigCard() {
   const [showToken, setShowToken] = useState(false);
 
   const inst = instance as (typeof instance & {
-    webhook_token?: string | null;
-    environment?: string;
-    webhook_last_received_at?: string | null;
-    webhook_last_error?: string | null;
+    webhook_token?: string | null | undefined;
+    environment?: string | undefined;
+    webhook_last_received_at?: string | null | undefined;
+    webhook_last_error?: string | null | undefined;
   }) | null | undefined;
 
   const webhookUrl = inst

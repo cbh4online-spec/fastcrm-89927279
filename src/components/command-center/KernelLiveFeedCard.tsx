@@ -17,7 +17,7 @@ function isLegibleName(value: string | null | undefined): boolean {
 
 const THROTTLE_MS = 5000;
 
-export function KernelLiveFeedCard({ delay = 0 }: { delay?: number }) {
+export function KernelLiveFeedCard({ delay = 0 }: { delay?: number | undefined }) {
   const { changeEvents, isLoading: eventsLoading } = useChangeEvents(5);
   const { entities, isLoading: entitiesLoading } = useKernelEntities();
   const { impactResults, isLoading: impactLoading } = useImpactMapData();
@@ -134,7 +134,7 @@ export function KernelLiveFeedCard({ delay = 0 }: { delay?: number }) {
             <GitCommit className="h-3 w-3" /> Eventos Recentes
           </p>
           {recentEvents.map((ev) => (
-            <div key={ev.id} className="flex items-center justify-between py-1 px-2 rounded bg-muted/20">
+            <div key={ev.id} className="flex items-center justify-between py-1 px-2 rounded-xs bg-muted/20">
               <div className="flex-1 min-w-0">
                 <p className="text-[11px] text-foreground truncate">
                   <span className="font-medium">{ev.change_type}</span>
@@ -157,7 +157,7 @@ export function KernelLiveFeedCard({ delay = 0 }: { delay?: number }) {
             <Target className="h-3 w-3" /> Entidades Ativas
           </p>
           {topEntities.map((ent) => (
-            <div key={ent.id} className="flex items-center justify-between py-1 px-2 rounded bg-muted/20">
+            <div key={ent.id} className="flex items-center justify-between py-1 px-2 rounded-xs bg-muted/20">
               <span className="text-[11px] text-foreground truncate">{ent.title}</span>
               <span className="text-[10px] text-muted-foreground">{ent.kind}</span>
             </div>
@@ -171,7 +171,7 @@ export function KernelLiveFeedCard({ delay = 0 }: { delay?: number }) {
             <TrendingUp className="h-3 w-3" /> Impacto
           </p>
           {topImpact.map((imp) => (
-            <div key={imp.block_id} className="flex items-center justify-between py-1 px-2 rounded bg-muted/20">
+            <div key={imp.block_id} className="flex items-center justify-between py-1 px-2 rounded-xs bg-muted/20">
               <span className="text-[11px] text-foreground truncate">{imp.title}</span>
               <span className="text-[10px] font-medium text-primary">{imp.impact_score}</span>
             </div>

@@ -13,7 +13,7 @@ import {
 } from "recharts";
 
 interface LeadsByStatusChartProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const statusConfig: Record<string, { label: string; color: string }> = {
@@ -65,7 +65,7 @@ export function LeadsByStatusChart({ isLoading = false }: LeadsByStatusChartProp
 
   if (loading) {
     return (
-      <Card className="border shadow-sm">
+      <Card className="border shadow-xs">
         <CardHeader className="pb-3 px-5 pt-5">
           <Skeleton className="h-5 w-32" />
         </CardHeader>
@@ -77,7 +77,7 @@ export function LeadsByStatusChart({ isLoading = false }: LeadsByStatusChartProp
   }
 
   return (
-    <Card className="border shadow-sm">
+    <Card className="border shadow-xs">
       <CardHeader className="pb-2 px-5 pt-5">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-semibold">Leads por Estado</CardTitle>

@@ -12,7 +12,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   selectedRecords: { id: string; name: string }[];
-  relatedType?: string;
+  relatedType?: string | undefined;
 }
 
 export function BulkCreateTasksDialog({ open, onOpenChange, selectedRecords, relatedType }: Props) {
@@ -66,7 +66,7 @@ export function BulkCreateTasksDialog({ open, onOpenChange, selectedRecords, rel
               placeholder="Follow-up: {name}"
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Use <code className="bg-muted px-1 rounded">{"{name}"}</code> para inserir o nome do registo
+              Use <code className="bg-muted px-1 rounded-xs">{"{name}"}</code> para inserir o nome do registo
             </p>
           </div>
           <div>
@@ -77,7 +77,7 @@ export function BulkCreateTasksDialog({ open, onOpenChange, selectedRecords, rel
               onChange={(e) => setDueDate(e.target.value)}
             />
           </div>
-          <div className="text-xs text-muted-foreground bg-muted/50 p-2 rounded">
+          <div className="text-xs text-muted-foreground bg-muted/50 p-2 rounded-xs">
             Serão criadas <strong>{selectedRecords.length}</strong> tarefa(s) para os registos selecionados.
           </div>
         </div>

@@ -19,7 +19,7 @@ import type { MarketingCampaign, CampaignInsights } from '@/types/marketing';
 
 interface CampaignInsightsPanelProps {
   campaign: MarketingCampaign;
-  onInsightsUpdated?: () => void;
+  onInsightsUpdated?: (() => void) | undefined;
 }
 
 export function CampaignInsightsPanel({ campaign, onInsightsUpdated }: CampaignInsightsPanelProps) {

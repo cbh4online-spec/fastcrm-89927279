@@ -69,7 +69,7 @@ export function useSaveAdSpend() {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (input: { month: string; label: string; amount: number; notes?: string | null }) => {
+    mutationFn: async (input: { month: string; label: string; amount: number; notes?: string | null | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Nenhum workspace selecionado");
       const { error } = await table("ad_spend_entries").upsert(
         { workspace_id: currentWorkspace.id, month: input.month, label: input.label.trim(), amount: input.amount, notes: input.notes ?? null },

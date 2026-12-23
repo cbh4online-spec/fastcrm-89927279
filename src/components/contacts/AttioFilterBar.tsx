@@ -42,10 +42,10 @@ interface AttioFilterBarProps {
   onSortChange: (value: string) => void;
   searchValue: string;
   onSearchChange: (value: string) => void;
-  onRefresh?: () => void;
-  onExport?: () => void;
-  onDuplicates?: () => void;
-  filterFields?: { value: string; label: string }[];
+  onRefresh?: (() => void) | undefined;
+  onExport?: (() => void) | undefined;
+  onDuplicates?: (() => void) | undefined;
+  filterFields?: { value: string; label: string }[] | undefined;
 }
 
 export function AttioFilterBar({

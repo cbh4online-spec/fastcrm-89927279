@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { z } from "zod";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { extractZipHtml } from "../lib/extractZipHtml";
 import {
@@ -45,7 +45,7 @@ const createSchema = z.object({
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultType?: BuilderAssetType;
+  defaultType?: BuilderAssetType | undefined;
 }
 
 export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "landing" }: Props) {
@@ -163,7 +163,7 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
         body: { url: v },
       });
       if (error) throw error;
-      const payload = data as { html?: string; title?: string | null; error?: string };
+      const payload = data as { html?: string | undefined; title?: string | null | undefined; error?: string | undefined };
       if (payload?.error) throw new Error(payload.error);
       if (!payload?.html) throw new Error("Resposta vazia");
       setHtml(payload.html);
@@ -197,7 +197,7 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
         },
       });
       if (error) throw new Error(error.message);
-      const payload = data as { html?: string; error?: string; message?: string };
+      const payload = data as { html?: string | undefined; error?: string | undefined; message?: string | undefined };
       if (payload?.error) throw new Error(payload.message || payload.error);
       if (!payload?.html) throw new Error("A IA não devolveu HTML");
       setHtml(payload.html);
@@ -294,7 +294,7 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
                   placeholder="Ex: landing page para uma clínica dentária em Lisboa, com hero, 3 benefícios, testemunhos, FAQ e formulário de marcação."
                   disabled={aiBusy}
                 />
-                {errors.ai && <p className="text-xs text-destructive mt-1">{errors.ai}</p>}
+                {errors["ai"] && <p className="text-xs text-destructive mt-1">{errors["ai"]}</p>}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -437,7 +437,7 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
                     )}
                   </Button>
                 </div>
-                {errors.url && <p className="text-xs text-destructive mt-1">{errors.url}</p>}
+                {errors["url"] && <p className="text-xs text-destructive mt-1">{errors["url"]}</p>}
               </div>
               <div className="text-xs text-muted-foreground space-y-1">
                 <p>• Apenas páginas públicas (sem login).</p>
@@ -554,7 +554,7 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
                         setManualUrls("");
                         if (!cloneName) {
                           try {
-                            setCloneName(new URL(valid[0]).hostname);
+                            setCloneName(new URL(valid[0]!).hostname);
                           } catch { /* ignore */ }
                         }
                         toast({
@@ -629,10 +629,10 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
                       onClick={async () => {
                         try {
                           const sourceUrl = (() => {
-                            try { return new URL(cloneExtraPages[0]).origin; } catch { return cloneExtraPages[0]; }
+                            try { return new URL(cloneExtraPages[0]!).origin; } catch { return cloneExtraPages[0]; }
                           })();
                           const res = await siteClone.startClone({
-                            sourceUrl,
+                            sourceUrl: sourceUrl!,
                             pages: cloneExtraPages,
                             name: cloneName.trim() || sourceUrl,
                             keepScripts: cloneKeepScripts,
@@ -678,11 +678,11 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
                           <img
                             src={siteClone.discovery.branding.logo}
                             alt="logo"
-                            className="h-8 w-auto object-contain border rounded bg-background p-1"
+                            className="h-8 w-auto object-contain border rounded-xs bg-background p-1"
                           />
                         )}
                         {siteClone.discovery.branding.colors.slice(0, 6).map((c) => (
-                          <div key={c} className="h-6 w-6 rounded border" style={{ background: c }} title={c} />
+                          <div key={c} className="h-6 w-6 rounded-xs border" style={{ background: c }} title={c} />
                         ))}
                         {siteClone.discovery.branding.fonts.slice(0, 3).map((f) => (
                           <Badge key={f} variant="outline">{f}</Badge>
@@ -857,7 +857,7 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
                     placeholder="Ex: Landing Black Friday 2026"
                     maxLength={160}
                   />
-                  {errors.name && <p className="text-xs text-destructive mt-1">{errors.name}</p>}
+                  {errors["name"] && <p className="text-xs text-destructive mt-1">{errors["name"]}</p>}
                 </div>
 
                 <div>
@@ -900,7 +900,7 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
                     placeholder="<html><body>...</body></html>"
                     className="flex-1 font-mono text-xs min-h-[280px]"
                   />
-                  {errors.html && <p className="text-xs text-destructive mt-1">{errors.html}</p>}
+                  {errors["html"] && <p className="text-xs text-destructive mt-1">{errors["html"]}</p>}
                   <p className="text-xs text-muted-foreground mt-1">
                     Scripts e handlers inline são removidos automaticamente ao guardar.
                   </p>
@@ -942,15 +942,15 @@ export function CreateBuilderAssetDialog({ open, onOpenChange, defaultType = "la
                   const sourceUrl =
                     siteClone.discovery?.sourceUrl ??
                     (() => {
-                      try { return new URL(pages[0]).origin; } catch { return pages[0]; }
+                      try { return new URL(pages[0]!).origin; } catch { return pages[0]; }
                     })();
                   const fallbackName =
                     siteClone.discovery?.host ??
                     (() => {
-                      try { return new URL(pages[0]).hostname; } catch { return "site"; }
+                      try { return new URL(pages[0]!).hostname; } catch { return "site"; }
                     })();
                   const res = await siteClone.startClone({
-                    sourceUrl,
+                    sourceUrl: sourceUrl!,
                     pages,
                     name: cloneName.trim() || fallbackName,
                     keepScripts: cloneKeepScripts,

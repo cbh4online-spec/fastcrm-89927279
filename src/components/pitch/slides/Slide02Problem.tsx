@@ -16,7 +16,7 @@ export function Slide02Problem({ tokens, pageNumber, total }: { tokens: PitchTok
           {items.map((it, i) => {
             const Icon = ICONS[i] || AlertTriangle;
             return (
-              <div key={i} className="border border-[#E2E8F0] rounded-2xl p-10 bg-white shadow-sm">
+              <div key={i} className="border border-[#E2E8F0] rounded-2xl p-10 bg-white shadow-xs">
                 <div className="w-16 h-16 rounded-xl flex items-center justify-center mb-6" style={{ background: '#CFFAFE' }}>
                   <Icon className="w-9 h-9" style={{ color: '#0E7490' }} />
                 </div>

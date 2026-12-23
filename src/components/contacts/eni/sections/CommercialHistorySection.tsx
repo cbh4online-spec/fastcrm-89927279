@@ -96,7 +96,7 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
       // Total = invoice value + manual value (manual can add to invoice data)
       combined[year] = {
         invoice: invoiceVal,
-        manual: manualVal,
+        manual: manualVal!,
         total: invoiceVal + (manualVal || 0),
       };
     });
@@ -187,14 +187,14 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
         <div className="divide-y divide-border/50">
           {/* Calculated Category (read-only display) */}
           <div className="flex items-start py-3 border-b border-border/50 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <Calculator className="w-4 h-4" />
               Categoria ABC
             </div>
             <div className="flex-1 text-sm flex items-center gap-2">
               <Badge 
                 variant="outline" 
-                className={cn("text-xs font-bold", ABC_COLORS[abcCategory])}
+                className={cn("text-xs font-bold", ABC_COLORS[abcCategory!])}
               >
                 {abcCategory}
               </Badge>
@@ -207,12 +207,12 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
           {/* Year Sales - Combined view */}
           {years.map(year => {
             const yearData = combinedSalesByYear[year];
-            const hasInvoices = yearData.invoice > 0;
+            const hasInvoices = yearData!.invoice > 0;
             const fieldName = yearFieldMap[year];
             
             return (
               <div key={year} className="flex items-start py-3 border-b border-border/50 group">
-                <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+                <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
                   <BarChart3 className="w-4 h-4" />
                   Vendas {year}
                 </div>
@@ -221,7 +221,7 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
                   {hasInvoices && (
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-sm font-medium text-emerald-600">
-                        {formatCurrency(yearData.invoice)}
+                        {formatCurrency(yearData!.invoice)}
                       </span>
                       <Badge variant="secondary" className="text-xs gap-1">
                         <FileText className="w-3 h-3" />
@@ -240,15 +240,15 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
                       fieldId={`sales_${year}`}
                       fieldType="currency"
                       value={manualSalesByYear[year]}
-                      onChange={(val) => fieldName && onFieldChange(fieldName, val)}
+                      onChange={(val) => (fieldName && onFieldChange(fieldName, val))!}
                       placeholder={hasInvoices ? "Adicional..." : "0.00"}
                     />
                   </div>
                   
                   {/* Show combined total if both exist */}
-                  {hasInvoices && yearData.manual && yearData.manual > 0 && (
+                  {hasInvoices && yearData!.manual && yearData!.manual > 0 && (
                     <div className="text-xs text-muted-foreground mt-1">
-                      Total: {formatCurrency(yearData.total)}
+                      Total: {formatCurrency(yearData!.total)}
                     </div>
                   )}
                 </div>
@@ -258,7 +258,7 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
           
           {/* Total Revenue - Calculated automatically */}
           <div className="flex items-start py-3 border-b border-border/50 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <DollarSign className="w-4 h-4" />
               Receita Total
             </div>
@@ -275,7 +275,7 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
           
           {/* Average Ticket - Calculated or manual */}
           <div className="flex items-start py-3 border-b border-border/50 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <ShoppingCart className="w-4 h-4" />
               Ticket Médio
             </div>
@@ -293,7 +293,7 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
           
           {/* Last Purchase Date */}
           <div className="flex items-start py-3 border-b border-border/50 group">
-            <div className="w-40 flex-shrink-0 text-sm text-muted-foreground flex items-center gap-2">
+            <div className="w-40 shrink-0 text-sm text-muted-foreground flex items-center gap-2">
               <Calendar className="w-4 h-4" />
               Última Compra
             </div>
@@ -309,9 +309,9 @@ export function CommercialHistorySection({ contact, onFieldChange }: CommercialH
         <div className="mt-4 p-3 rounded-lg bg-muted/50 text-xs text-muted-foreground">
           <p className="font-medium mb-1">Classificação ABC:</p>
           <div className="flex gap-4">
-            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS.A)}>A</Badge> ≥ {formatCurrency(ABC_THRESHOLDS.A)}</span>
-            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS.B)}>B</Badge> ≥ {formatCurrency(ABC_THRESHOLDS.B)}</span>
-            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS.C)}>C</Badge> &lt; {formatCurrency(ABC_THRESHOLDS.B)}</span>
+            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS["A"])}>A</Badge> ≥ {formatCurrency(ABC_THRESHOLDS.A)}</span>
+            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS["B"])}>B</Badge> ≥ {formatCurrency(ABC_THRESHOLDS.B)}</span>
+            <span><Badge variant="outline" className={cn("text-xs mr-1", ABC_COLORS["C"])}>C</Badge> &lt; {formatCurrency(ABC_THRESHOLDS.B)}</span>
           </div>
         </div>
       </CardContent>

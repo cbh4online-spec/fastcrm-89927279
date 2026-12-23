@@ -19,32 +19,32 @@ interface CreateProposalInput {
   purpose: string;
   amount_requested: number;
   term_months: number;
-  property_value?: number;
-  property_location?: string;
-  vehicle_brand?: string;
-  vehicle_model?: string;
-  vehicle_year?: number;
-  vehicle_value?: number;
+  property_value?: number | undefined;
+  property_location?: string | undefined;
+  vehicle_brand?: string | undefined;
+  vehicle_model?: string | undefined;
+  vehicle_year?: number | undefined;
+  vehicle_value?: number | undefined;
 }
 
 interface UpdateProposalInput {
   id: string;
-  status?: ProposalStatus;
-  amount_requested?: number;
-  term_months?: number;
-  notes?: string;
-  assigned_to?: string;
-  approved_amount?: number;
-  approved_rate?: number;
-  approved_term?: number;
-  approved_monthly_payment?: number;
-  selected_bank_id?: string;
+  status?: ProposalStatus | undefined;
+  amount_requested?: number | undefined;
+  term_months?: number | undefined;
+  notes?: string | undefined;
+  assigned_to?: string | undefined;
+  approved_amount?: number | undefined;
+  approved_rate?: number | undefined;
+  approved_term?: number | undefined;
+  approved_monthly_payment?: number | undefined;
+  selected_bank_id?: string | undefined;
 }
 
 export function useCreditProposals(filters?: {
-  status?: ProposalStatus[];
-  credit_type?: CreditType;
-  search?: string;
+  status?: ProposalStatus[] | undefined;
+  credit_type?: CreditType | undefined;
+  search?: string | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
 

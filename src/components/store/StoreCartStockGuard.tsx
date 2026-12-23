@@ -1,16 +1,16 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, Package, Repeat2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useStoreCart } from "@/contexts/StoreCartContext";
 import { StoreVatLabel } from "@/components/store/StoreVatLabel";
-import { formatMoney } from "@/lib/money";
 import type { CartUnavailableItem } from "@/hooks/useStoreCartOffers";
 import { lineIdOf } from "@/stores/useStoreCartStore";
 
 interface StoreCartStockGuardProps {
   unavailable: CartUnavailableItem[];
-  onResolved?: () => void;
+  onResolved?: (() => void) | undefined;
 }
 
 function reasonText(item: CartUnavailableItem): string {
@@ -44,7 +44,7 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
       {unavailable.map((item) => (
         <div key={item.productId} className="space-y-2">
           <div className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-destructive" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">{item.name}</p>
               <p className="text-xs text-muted-foreground">{reasonText(item)}</p>
@@ -58,7 +58,7 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  updateQuantity(linesOf(item.productId)[0], item.availableQuantity);
+                  updateQuantity(linesOf(item.productId)[0]!, item.availableQuantity);
                   toast.success(`Quantidade ajustada para ${item.availableQuantity}`);
                   onResolved?.();
                 }}
@@ -86,7 +86,7 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
               <ul className="space-y-2">
                 {item.alternatives.map((alt) => (
                   <li key={alt.id} className="flex items-center gap-3 rounded-lg border bg-background p-2">
-                    <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-md bg-muted">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-muted">
                       {alt.image ? (
                         <img src={alt.image} alt={alt.name} className="h-full w-full object-cover" loading="lazy" />
                       ) : (
@@ -98,7 +98,7 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
                     <div className="min-w-0 flex-1">
                       <p className="line-clamp-1 text-xs font-medium">{alt.name}</p>
                       <div className="mt-0.5 flex items-center gap-2">
-                        <span className="text-xs font-semibold text-primary">€{formatMoney(alt.price)}</span>
+                        <span className="text-xs font-semibold text-primary">{formatStorePrice(alt.price)}</span>
                         <StoreVatLabel className="text-[10px]" />
                         {alt.intent === "downsell" && (
                           <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
@@ -116,7 +116,7 @@ export function StoreCartStockGuard({ unavailable, onResolved }: StoreCartStockG
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="flex-shrink-0 gap-1"
+                      className="shrink-0 gap-1"
                       aria-label={`Substituir ${item.name} por ${alt.name}`}
                       onClick={() => {
                         const maxQty =

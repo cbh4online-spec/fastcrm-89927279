@@ -27,7 +27,7 @@ import { PROFILE_TYPES, TONE_OPTIONS, DETAIL_LEVELS, LANGUAGE_STYLES, CONTENT_TY
 import type { KnowledgeBase } from "@/types/knowledge-base";
 
 interface AIProfileFormProps {
-  profile?: AIProfile | null;
+  profile?: AIProfile | null | undefined;
   knowledgeBases: KnowledgeBase[];
   onSave: (data: Partial<AIProfile>) => void;
   onCancel: () => void;

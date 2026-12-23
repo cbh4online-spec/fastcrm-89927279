@@ -48,7 +48,7 @@ export function AvailabilityCard({
     if (!acc[slot.day_of_week]) {
       acc[slot.day_of_week] = [];
     }
-    acc[slot.day_of_week].push(slot);
+    acc[slot.day_of_week]!.push(slot);
     return acc;
   }, {} as Record<number, typeof slots>);
 
@@ -150,7 +150,7 @@ export function AvailabilityCard({
                 <div key={day} className="flex items-center gap-2 text-sm">
                   <span className="w-12 font-medium">{DAY_NAMES_SHORT[day]}</span>
                   <div className="flex flex-wrap gap-1">
-                    {slotsByDay[day]
+                    {slotsByDay[day]!
                       .sort((a, b) => a.start_time.localeCompare(b.start_time))
                       .map(slot => (
                         <Badge key={slot.id} variant="outline" className="font-mono text-xs">

@@ -35,7 +35,7 @@ export function CommandResponseCard({ result, intent }: CommandResponseCardProps
       {/* Header */}
       <div className="flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">
-          {intentLabels[intent] || intentLabels.general}
+          {intentLabels[intent] || intentLabels["general"]}
         </span>
         <Badge variant="outline" className={cn(
           "text-[10px]",

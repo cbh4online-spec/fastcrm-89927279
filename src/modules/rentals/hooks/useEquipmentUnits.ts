@@ -5,10 +5,10 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import type { EquipmentStatus, EquipmentUnit, EquipmentHistoryEvent } from "../types";
 
 export function useEquipmentUnits(filters?: {
-  status?: EquipmentStatus;
-  search?: string;
-  clientId?: string;
-  productId?: string;
+  status?: EquipmentStatus | undefined;
+  search?: string | undefined;
+  clientId?: string | undefined;
+  productId?: string | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   const wid = currentWorkspace?.id;

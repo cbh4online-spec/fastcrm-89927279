@@ -33,7 +33,7 @@ export interface PitchSlideMeta {
   title: string;
   component: ComponentType<PitchSlideProps>;
   /** Required slides cannot be disabled (Cover + Closing). */
-  required?: boolean;
+  required?: boolean | undefined;
   /** UI grouping. */
   category: PitchSlideCategory;
 }

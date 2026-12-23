@@ -1,19 +1,20 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { Copy, Landmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
 interface BankDetails {
-  bank_name?: string;
-  iban?: string;
-  bic_swift?: string;
-  account_holder?: string;
-  notes?: string;
+  bank_name?: string | undefined;
+  iban?: string | undefined;
+  bic_swift?: string | undefined;
+  account_holder?: string | undefined;
+  notes?: string | undefined;
 }
 
 interface Props {
   bankDetails: BankDetails;
   orderTotal: string;
-  orderNumber?: string;
+  orderNumber?: string | undefined;
 }
 
 export function CheckoutBankTransferInfo({ bankDetails, orderTotal, orderNumber }: Props) {
@@ -42,7 +43,7 @@ export function CheckoutBankTransferInfo({ bankDetails, orderTotal, orderNumber 
         {bankDetails.bic_swift && (
           <Row label="BIC/SWIFT" value={bankDetails.bic_swift} onCopy={copyToClipboard} mono />
         )}
-        <Row label="Montante" value={`€${orderTotal}`} />
+        <Row label="Montante" value={formatStorePrice(orderTotal)} />
         {orderNumber && (
           <Row label="Referência" value={orderNumber} onCopy={copyToClipboard} mono />
         )}
@@ -59,7 +60,7 @@ export function CheckoutBankTransferInfo({ bankDetails, orderTotal, orderNumber 
   );
 }
 
-function Row({ label, value, onCopy, mono }: { label: string; value: string; onCopy?: (text: string, label: string) => void; mono?: boolean }) {
+function Row({ label, value, onCopy, mono }: { label: string; value: string; onCopy?: ((text: string, label: string) => void) | undefined; mono?: boolean | undefined }) {
   return (
     <div className="flex items-center justify-between">
       <span className="text-muted-foreground">{label}</span>

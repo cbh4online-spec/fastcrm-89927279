@@ -202,7 +202,7 @@ export function CalendarListView({
             {groupedByDate.map(([dateKey, dayEvents]) => (
               <div key={dateKey}>
                 {/* Date header */}
-                <div className="sticky top-0 bg-muted/80 backdrop-blur-sm px-4 py-2 border-b">
+                <div className="sticky top-0 bg-muted/80 backdrop-blur-xs px-4 py-2 border-b">
                   <h3 className="font-semibold text-sm">
                     {format(parseISO(dateKey), "EEEE, d 'de' MMMM", { locale: pt })}
                   </h3>
@@ -218,7 +218,7 @@ export function CalendarListView({
                     >
                       <div className="flex items-start gap-3">
                         {/* Time indicator */}
-                        <div className="w-16 flex-shrink-0 text-sm">
+                        <div className="w-16 shrink-0 text-sm">
                           {event.all_day ? (
                             <span className="text-muted-foreground">Dia inteiro</span>
                           ) : (
@@ -235,7 +235,7 @@ export function CalendarListView({
 
                         {/* Color bar */}
                         <div 
-                          className="w-1 h-12 rounded-full flex-shrink-0"
+                          className="w-1 h-12 rounded-full shrink-0"
                           style={{ backgroundColor: getCalendarColor(event.calendar_id, event) }}
                         />
 

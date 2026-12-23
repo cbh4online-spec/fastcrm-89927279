@@ -8,13 +8,13 @@ export interface GenerateTemplateInput {
   goal: string;
   tone: "formal" | "friendly" | "direct" | "casual";
   context: {
-    contactId?: string;
-    companyId?: string;
-    opportunityId?: string;
-    conversationContext?: string;
+    contactId?: string | undefined;
+    companyId?: string | undefined;
+    opportunityId?: string | undefined;
+    conversationContext?: string | undefined;
   };
-  customInstructions?: string;
-  workspaceId?: string;
+  customInstructions?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 export interface GeneratedEmailTemplate {
@@ -31,10 +31,10 @@ export interface GeneratedWhatsAppTemplate {
 export interface GeneratedProposalTemplate {
   content_blocks: Array<{
     type: string;
-    title?: string;
-    body?: string;
-    features?: string[];
-    text?: string;
+    title?: string | undefined;
+    body?: string | undefined;
+    features?: string[] | undefined;
+    text?: string | undefined;
   }>;
   suggestedName: string;
 }

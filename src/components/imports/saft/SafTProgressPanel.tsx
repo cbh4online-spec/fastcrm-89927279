@@ -28,18 +28,18 @@ export function SafTProgressPanel({ imp }: { imp: SaftImport }) {
   const { data: items = [] } = useSaftImportItems(imp.id, isLive);
 
   const s = imp.stats ?? {};
-  const summary = (s.summary ?? {}) as Record<string, Record<string, number>>;
+  const summary = (s["summary"] ?? {}) as Record<string, Record<string, number>>;
 
   // Total esperado = clientes + produtos + faturas + pagamentos detectados na análise
   const expectedRaw =
-    (s.customers ?? 0) +
-    (s.products ?? 0) +
-    (s.new_invoices ?? s.invoices ?? 0) +
-    (s.payments ?? 0);
+    (s["customers"] ?? 0) +
+    (s["products"] ?? 0) +
+    (s["new_invoices"] ?? s["invoices"] ?? 0) +
+    (s["payments"] ?? 0);
 
   // Pagamentos órfãos: referenciam faturas anuladas ou fora do período exportado.
   // Não são erro — são impossíveis de importar e devem ser excluídos do denominador.
-  const orphanPayments = Number(summary?.payment?.skipped ?? 0);
+  const orphanPayments = Number(summary?.["payment"]?.["skipped"] ?? 0);
   const expected = Math.max(0, expectedRaw - orphanPayments);
 
   // Total realmente processado: soma do summary excluindo "skipped" (já descontado do esperado).
@@ -113,7 +113,7 @@ export function SafTProgressPanel({ imp }: { imp: SaftImport }) {
                 <summary className="text-xs cursor-pointer text-muted-foreground hover:text-foreground">
                   Ver trace de execução ({imp.debug_log.length} passos)
                 </summary>
-                <pre className="mt-2 max-h-64 overflow-auto rounded bg-muted/40 p-2 text-xs font-mono whitespace-pre-wrap">
+                <pre className="mt-2 max-h-64 overflow-auto rounded-xs bg-muted/40 p-2 text-xs font-mono whitespace-pre-wrap">
                   {imp.debug_log.map((e: any, i: number) =>
                     `${String(i + 1).padStart(2, "0")}. [${e.elapsed_ms ?? 0}ms · rss=${e.rss_mb ?? "?"}MB · heap=${e.heap_mb ?? "?"}MB] ${e.step}${
                       Object.keys(e).filter(k => !["step","ts","elapsed_ms","rss_mb","heap_mb"].includes(k)).length

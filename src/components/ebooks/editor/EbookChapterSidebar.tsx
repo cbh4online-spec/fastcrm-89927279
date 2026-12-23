@@ -29,7 +29,7 @@ export function EbookChapterSidebar({
     <div className="w-[200px] shrink-0 border-r border-border/40 bg-muted/30 flex flex-col">
       <div className="p-2.5 border-b border-border/40 flex items-center justify-between">
         <span className="text-xs font-semibold text-foreground">Capítulos</span>
-        <button onClick={onAddChapter} className="p-1 rounded hover:bg-accent transition-colors" title="Adicionar capítulo">
+        <button onClick={onAddChapter} className="p-1 rounded-xs hover:bg-accent transition-colors" title="Adicionar capítulo">
           <Plus className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
       </div>

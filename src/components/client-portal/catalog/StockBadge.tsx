@@ -6,10 +6,10 @@ import { cn } from "@/lib/utils";
 
 interface StockBadgeProps {
   status: StockStatus;
-  notes?: string | null;
-  showLabel?: boolean;
-  size?: "sm" | "md";
-  className?: string;
+  notes?: string | null | undefined;
+  showLabel?: boolean | undefined;
+  size?: "sm" | "md" | undefined;
+  className?: string | undefined;
 }
 
 const iconMap = {

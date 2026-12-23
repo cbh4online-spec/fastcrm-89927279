@@ -39,8 +39,8 @@ import { format } from "date-fns";
 import { pt } from "date-fns/locale";
 
 interface AcquiredProductsSectionProps {
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
 }
 
 export function AcquiredProductsSection({ contactId, companyId }: AcquiredProductsSectionProps) {
@@ -372,12 +372,12 @@ export function AcquiredProductsSection({ contactId, companyId }: AcquiredProduc
 
 interface ProductRowProps {
   product: AcquiredProduct;
-  contactId?: string;
-  companyId?: string;
+  contactId?: string | undefined;
+  companyId?: string | undefined;
   onRegisterConsumption: (id: string) => void;
   onDelete: (id: string) => void;
   isRegisteringConsumption: boolean;
-  isHistorical?: boolean;
+  isHistorical?: boolean | undefined;
 }
 
 function ProductRow({ 

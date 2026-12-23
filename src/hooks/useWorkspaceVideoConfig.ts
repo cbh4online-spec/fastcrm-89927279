@@ -26,12 +26,12 @@ export interface WorkspaceVideoConfig {
 }
 
 export interface SaveVideoConfigInput {
-  zoom_client_id?: string;
-  zoom_client_secret?: string;
+  zoom_client_id?: string | undefined;
+  zoom_client_secret?: string | undefined;
   zoom_enabled: boolean;
-  google_client_id?: string;
-  google_client_secret?: string;
-  google_calendar_email?: string;
+  google_client_id?: string | undefined;
+  google_client_secret?: string | undefined;
+  google_calendar_email?: string | undefined;
   google_meet_enabled: boolean;
 }
 
@@ -76,10 +76,10 @@ export function useWorkspaceVideoConfig() {
 
       // Only update secrets if provided
       if (input.zoom_client_secret) {
-        payload.zoom_client_secret_encrypted = input.zoom_client_secret;
+        payload["zoom_client_secret_encrypted"] = input.zoom_client_secret;
       }
       if (input.google_client_secret) {
-        payload.google_client_secret_encrypted = input.google_client_secret;
+        payload["google_client_secret_encrypted"] = input.google_client_secret;
       }
 
       if (config?.id) {
@@ -93,7 +93,7 @@ export function useWorkspaceVideoConfig() {
         if (error) throw error;
         return data;
       } else {
-        payload.workspace_id = workspaceId;
+        payload["workspace_id"] = workspaceId;
         const { data, error } = await (supabase as any)
           .from("workspace_video_config")
           .insert(payload)
@@ -149,15 +149,15 @@ export function useWorkspaceVideoConfig() {
       };
 
       if (provider === "zoom") {
-        updates.zoom_access_token = null;
-        updates.zoom_refresh_token = null;
-        updates.zoom_token_expires_at = null;
-        updates.zoom_enabled = false;
+        updates["zoom_access_token"] = null;
+        updates["zoom_refresh_token"] = null;
+        updates["zoom_token_expires_at"] = null;
+        updates["zoom_enabled"] = false;
       } else {
-        updates.google_access_token = null;
-        updates.google_refresh_token = null;
-        updates.google_token_expires_at = null;
-        updates.google_meet_enabled = false;
+        updates["google_access_token"] = null;
+        updates["google_refresh_token"] = null;
+        updates["google_token_expires_at"] = null;
+        updates["google_meet_enabled"] = false;
       }
 
       const { error } = await (supabase as any)

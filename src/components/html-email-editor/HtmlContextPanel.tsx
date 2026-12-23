@@ -120,21 +120,21 @@ function StyleEditor({ element, onUpdate }: { element: EditableElement; onUpdate
   const [linkedPadding, setLinkedPadding] = useState(true);
 
   useEffect(() => {
-    const m = (element.styles.margin || '0px').split(' ');
+    const m = (element.styles["margin"] || '0px').split(' ');
     setMarginTop(m[0] || '0px');
     setMarginRight(m[1] || m[0] || '0px');
     setMarginBottom(m[2] || m[0] || '0px');
     setMarginLeft(m[3] || m[1] || m[0] || '0px');
 
-    const p = (element.styles.padding || '0px').split(' ');
+    const p = (element.styles["padding"] || '0px').split(' ');
     setPaddingTop(p[0] || '0px');
     setPaddingRight(p[1] || p[0] || '0px');
     setPaddingBottom(p[2] || p[0] || '0px');
     setPaddingLeft(p[3] || p[1] || p[0] || '0px');
 
-    setDisplay(element.styles.display || 'block');
-    setWidth(element.styles.width || 'auto');
-    setMaxWidth(element.styles.maxWidth || 'none');
+    setDisplay(element.styles["display"] || 'block');
+    setWidth(element.styles["width"] || 'auto');
+    setMaxWidth(element.styles["maxWidth"] || 'none');
   }, [element.id]);
 
   const updateMargin = (side: string, val: string) => {
@@ -198,7 +198,7 @@ function StyleEditor({ element, onUpdate }: { element: EditableElement; onUpdate
           {[['top', marginTop], ['right', marginRight], ['bottom', marginBottom], ['left', marginLeft]].map(([side, val]) => (
             <div key={side} className="space-y-1">
               <span className="text-[10px] text-muted-foreground capitalize">{side}</span>
-              <Input value={val} onChange={(e) => updateMargin(side, e.target.value)} className="h-8 text-xs" />
+              <Input value={val} onChange={(e) => updateMargin(side!, e.target.value)} className="h-8 text-xs" />
             </div>
           ))}
         </div>
@@ -216,7 +216,7 @@ function StyleEditor({ element, onUpdate }: { element: EditableElement; onUpdate
           {[['top', paddingTop], ['right', paddingRight], ['bottom', paddingBottom], ['left', paddingLeft]].map(([side, val]) => (
             <div key={side} className="space-y-1">
               <span className="text-[10px] text-muted-foreground capitalize">{side}</span>
-              <Input value={val} onChange={(e) => updatePadding(side, e.target.value)} className="h-8 text-xs" />
+              <Input value={val} onChange={(e) => updatePadding(side!, e.target.value)} className="h-8 text-xs" />
             </div>
           ))}
         </div>
@@ -333,17 +333,17 @@ function HtmlRawEditor({ element, onUpdate }: { element: EditableElement; onUpda
 // ── CTA Editor ──────────────────────────────
 function CTAEditor({ element, onUpdate }: { element: EditableElement; onUpdate: (u: ElementUpdate) => void }) {
   const [text, setText] = useState(element.content?.replace(/<[^>]*>/g, '') || '');
-  const [href, setHref] = useState(element.attributes.href || '');
-  const [bgColor, setBgColor] = useState(element.styles.backgroundColor || '#3b82f6');
-  const [textColor, setTextColor] = useState(element.styles.color || '#ffffff');
-  const [borderRadius, setBorderRadius] = useState(element.styles.borderRadius || '4px');
+  const [href, setHref] = useState(element.attributes["href"] || '');
+  const [bgColor, setBgColor] = useState(element.styles["backgroundColor"] || '#3b82f6');
+  const [textColor, setTextColor] = useState(element.styles["color"] || '#ffffff');
+  const [borderRadius, setBorderRadius] = useState(element.styles["borderRadius"] || '4px');
 
   useEffect(() => {
     setText(element.content?.replace(/<[^>]*>/g, '') || '');
-    setHref(element.attributes.href || '');
-    setBgColor(element.styles.backgroundColor || '#3b82f6');
-    setTextColor(element.styles.color || '#ffffff');
-    setBorderRadius(element.styles.borderRadius || '4px');
+    setHref(element.attributes["href"] || '');
+    setBgColor(element.styles["backgroundColor"] || '#3b82f6');
+    setTextColor(element.styles["color"] || '#ffffff');
+    setBorderRadius(element.styles["borderRadius"] || '4px');
   }, [element.id]);
 
   return (
@@ -361,14 +361,14 @@ function CTAEditor({ element, onUpdate }: { element: EditableElement; onUpdate: 
         <div className="space-y-2">
           <Label className="text-xs font-medium">Cor de fundo</Label>
           <div className="flex gap-2">
-            <input type="color" value={bgColor} onChange={(e) => { setBgColor(e.target.value); onUpdate({ id: element.id, property: 'backgroundColor', value: e.target.value }); }} className="h-9 w-9 rounded border cursor-pointer" />
+            <input type="color" value={bgColor} onChange={(e) => { setBgColor(e.target.value); onUpdate({ id: element.id, property: 'backgroundColor', value: e.target.value }); }} className="h-9 w-9 rounded-xs border cursor-pointer" />
             <Input value={bgColor} readOnly className="h-9 text-xs font-mono flex-1" />
           </div>
         </div>
         <div className="space-y-2">
           <Label className="text-xs font-medium">Cor do texto</Label>
           <div className="flex gap-2">
-            <input type="color" value={textColor} onChange={(e) => { setTextColor(e.target.value); onUpdate({ id: element.id, property: 'color', value: e.target.value }); }} className="h-9 w-9 rounded border cursor-pointer" />
+            <input type="color" value={textColor} onChange={(e) => { setTextColor(e.target.value); onUpdate({ id: element.id, property: 'color', value: e.target.value }); }} className="h-9 w-9 rounded-xs border cursor-pointer" />
             <Input value={textColor} readOnly className="h-9 text-xs font-mono flex-1" />
           </div>
         </div>
@@ -385,19 +385,19 @@ function CTAEditor({ element, onUpdate }: { element: EditableElement; onUpdate: 
 function TextEditor({ element, onUpdate }: { element: EditableElement; onUpdate: (u: ElementUpdate) => void }) {
   const plainText = element.content?.replace(/<[^>]*>/g, '') || '';
   const [text, setText] = useState(plainText);
-  const [fontSize, setFontSize] = useState(element.styles.fontSize || '16px');
-  const [color, setColor] = useState(element.styles.color || '#000000');
-  const [fontFamily, setFontFamily] = useState(element.styles.fontFamily || 'Arial, Helvetica, sans-serif');
-  const [textAlign, setTextAlign] = useState(element.styles.textAlign || 'left');
-  const [fontWeight, setFontWeight] = useState(element.styles.fontWeight || '400');
+  const [fontSize, setFontSize] = useState(element.styles["fontSize"] || '16px');
+  const [color, setColor] = useState(element.styles["color"] || '#000000');
+  const [fontFamily, setFontFamily] = useState(element.styles["fontFamily"] || 'Arial, Helvetica, sans-serif');
+  const [textAlign, setTextAlign] = useState(element.styles["textAlign"] || 'left');
+  const [fontWeight, setFontWeight] = useState(element.styles["fontWeight"] || '400');
 
   useEffect(() => {
     setText(element.content?.replace(/<[^>]*>/g, '') || '');
-    setFontSize(element.styles.fontSize || '16px');
-    setColor(element.styles.color || '#000000');
-    setFontFamily(element.styles.fontFamily || 'Arial, Helvetica, sans-serif');
-    setTextAlign(element.styles.textAlign || 'left');
-    setFontWeight(element.styles.fontWeight || '400');
+    setFontSize(element.styles["fontSize"] || '16px');
+    setColor(element.styles["color"] || '#000000');
+    setFontFamily(element.styles["fontFamily"] || 'Arial, Helvetica, sans-serif');
+    setTextAlign(element.styles["textAlign"] || 'left');
+    setFontWeight(element.styles["fontWeight"] || '400');
   }, [element.id]);
 
   const handleInsertTag = (tag: string) => {
@@ -446,7 +446,7 @@ function TextEditor({ element, onUpdate }: { element: EditableElement; onUpdate:
         <div className="space-y-2">
           <Label className="text-xs font-medium">Cor</Label>
           <div className="flex gap-2">
-            <input type="color" value={color.startsWith('rgb') ? '#000000' : color} onChange={(e) => { setColor(e.target.value); onUpdate({ id: element.id, property: 'color', value: e.target.value }); }} className="h-9 w-9 rounded border cursor-pointer" />
+            <input type="color" value={color.startsWith('rgb') ? '#000000' : color} onChange={(e) => { setColor(e.target.value); onUpdate({ id: element.id, property: 'color', value: e.target.value }); }} className="h-9 w-9 rounded-xs border cursor-pointer" />
             <Input value={color} readOnly className="h-9 text-xs font-mono flex-1" />
           </div>
         </div>
@@ -467,15 +467,15 @@ function TextEditor({ element, onUpdate }: { element: EditableElement; onUpdate:
 
 // ── Image Editor ────────────────────────────
 function ImageEditor({ element, onUpdate }: { element: EditableElement; onUpdate: (u: ElementUpdate) => void }) {
-  const [src, setSrc] = useState(element.attributes.src || '');
-  const [alt, setAlt] = useState(element.attributes.alt || '');
-  const [width, setWidth] = useState(element.attributes.width || element.styles.width || 'auto');
+  const [src, setSrc] = useState(element.attributes["src"] || '');
+  const [alt, setAlt] = useState(element.attributes["alt"] || '');
+  const [width, setWidth] = useState(element.attributes["width"] || element.styles["width"] || 'auto');
   const [showUpload, setShowUpload] = useState(false);
 
   useEffect(() => {
-    setSrc(element.attributes.src || '');
-    setAlt(element.attributes.alt || '');
-    setWidth(element.attributes.width || element.styles.width || 'auto');
+    setSrc(element.attributes["src"] || '');
+    setAlt(element.attributes["alt"] || '');
+    setWidth(element.attributes["width"] || element.styles["width"] || 'auto');
   }, [element.id]);
 
   const handleImageSelect = (url: string) => {
@@ -526,13 +526,13 @@ function ImageEditor({ element, onUpdate }: { element: EditableElement; onUpdate
 // ── Link Editor ─────────────────────────────
 function LinkEditor({ element, onUpdate }: { element: EditableElement; onUpdate: (u: ElementUpdate) => void }) {
   const [text, setText] = useState(element.content?.replace(/<[^>]*>/g, '') || '');
-  const [href, setHref] = useState(element.attributes.href || '');
-  const [color, setColor] = useState(element.styles.color || '#3b82f6');
+  const [href, setHref] = useState(element.attributes["href"] || '');
+  const [color, setColor] = useState(element.styles["color"] || '#3b82f6');
 
   useEffect(() => {
     setText(element.content?.replace(/<[^>]*>/g, '') || '');
-    setHref(element.attributes.href || '');
-    setColor(element.styles.color || '#3b82f6');
+    setHref(element.attributes["href"] || '');
+    setColor(element.styles["color"] || '#3b82f6');
   }, [element.id]);
 
   return (
@@ -548,7 +548,7 @@ function LinkEditor({ element, onUpdate }: { element: EditableElement; onUpdate:
       <div className="space-y-2">
         <Label className="text-xs font-medium">Cor</Label>
         <div className="flex gap-2">
-          <input type="color" value={color.startsWith('rgb') ? '#3b82f6' : color} onChange={(e) => { setColor(e.target.value); onUpdate({ id: element.id, property: 'color', value: e.target.value }); }} className="h-9 w-9 rounded border cursor-pointer" />
+          <input type="color" value={color.startsWith('rgb') ? '#3b82f6' : color} onChange={(e) => { setColor(e.target.value); onUpdate({ id: element.id, property: 'color', value: e.target.value }); }} className="h-9 w-9 rounded-xs border cursor-pointer" />
           <Input value={color} readOnly className="h-9 text-xs font-mono flex-1" />
         </div>
       </div>
@@ -566,7 +566,7 @@ function DividerEditor({ element, onUpdate }: { element: EditableElement; onUpda
       <div className="space-y-2">
         <Label className="text-xs font-medium">Cor</Label>
         <div className="flex gap-2">
-          <input type="color" value={color} onChange={(e) => { setColor(e.target.value); onUpdate({ id: element.id, property: 'borderColor', value: e.target.value }); }} className="h-9 w-9 rounded border cursor-pointer" />
+          <input type="color" value={color} onChange={(e) => { setColor(e.target.value); onUpdate({ id: element.id, property: 'borderColor', value: e.target.value }); }} className="h-9 w-9 rounded-xs border cursor-pointer" />
           <Input value={color} readOnly className="h-9 text-xs font-mono flex-1" />
         </div>
       </div>
@@ -580,14 +580,14 @@ function DividerEditor({ element, onUpdate }: { element: EditableElement; onUpda
 
 // ── Container Editor ────────────────────────
 function ContainerEditor({ element, onUpdate }: { element: EditableElement; onUpdate: (u: ElementUpdate) => void }) {
-  const [bgColor, setBgColor] = useState(element.styles.backgroundColor || '#ffffff');
-  const [padding, setPadding] = useState(element.styles.padding || '0px');
-  const [borderRadius, setBorderRadius] = useState(element.styles.borderRadius || '0px');
+  const [bgColor, setBgColor] = useState(element.styles["backgroundColor"] || '#ffffff');
+  const [padding, setPadding] = useState(element.styles["padding"] || '0px');
+  const [borderRadius, setBorderRadius] = useState(element.styles["borderRadius"] || '0px');
 
   useEffect(() => {
-    setBgColor(element.styles.backgroundColor || '#ffffff');
-    setPadding(element.styles.padding || '0px');
-    setBorderRadius(element.styles.borderRadius || '0px');
+    setBgColor(element.styles["backgroundColor"] || '#ffffff');
+    setPadding(element.styles["padding"] || '0px');
+    setBorderRadius(element.styles["borderRadius"] || '0px');
   }, [element.id]);
 
   return (
@@ -595,7 +595,7 @@ function ContainerEditor({ element, onUpdate }: { element: EditableElement; onUp
       <div className="space-y-2">
         <Label className="text-xs font-medium">Cor de fundo</Label>
         <div className="flex gap-2">
-          <input type="color" value={bgColor.startsWith('rgb') ? '#ffffff' : bgColor} onChange={(e) => { setBgColor(e.target.value); onUpdate({ id: element.id, property: 'backgroundColor', value: e.target.value }); }} className="h-9 w-9 rounded border cursor-pointer" />
+          <input type="color" value={bgColor.startsWith('rgb') ? '#ffffff' : bgColor} onChange={(e) => { setBgColor(e.target.value); onUpdate({ id: element.id, property: 'backgroundColor', value: e.target.value }); }} className="h-9 w-9 rounded-xs border cursor-pointer" />
           <Input value={bgColor} readOnly className="h-9 text-xs font-mono flex-1" />
         </div>
       </div>

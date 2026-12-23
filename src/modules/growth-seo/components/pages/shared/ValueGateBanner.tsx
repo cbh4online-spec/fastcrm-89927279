@@ -1,19 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { X, Lock, Sparkles, ArrowRight } from 'lucide-react';
 import { useTracking } from '../../../hooks/useTracking';
 
 interface ValueGateBannerProps {
   variant: 'soft' | 'hard';
-  title?: string;
-  description?: string;
-  ctaText?: string;
-  ctaUrl?: string;
-  showAfterScroll?: number; // percentage (0-100)
+  title?: string | undefined;
+  description?: string | undefined;
+  ctaText?: string | undefined;
+  ctaUrl?: string | undefined;
+  showAfterScroll?: number | undefined; // percentage (0-100)
   pageType: string;
-  entitySlug?: string;
-  className?: string;
+  entitySlug?: string | undefined;
+  className?: string | undefined;
 }
 
 export function ValueGateBanner({
@@ -109,9 +109,9 @@ export function ValueGateBanner({
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               {variant === 'soft' ? (
-                <Sparkles className="h-6 w-6 flex-shrink-0" />
+                <Sparkles className="h-6 w-6 shrink-0" />
               ) : (
-                <Lock className="h-6 w-6 flex-shrink-0" />
+                <Lock className="h-6 w-6 shrink-0" />
               )}
               <div>
                 <p className="font-semibold">{content.title}</p>

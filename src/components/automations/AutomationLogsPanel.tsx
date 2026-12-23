@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useState, useMemo } from "react";
 import { format } from "date-fns";
 import { pt } from "date-fns/locale";
@@ -56,10 +57,10 @@ const statusConfig: Record<ExecutionStatus, { label: string; color: string; icon
 interface ActionExecutedDetails {
   action_type: string;
   success: boolean;
-  skipped?: boolean;
-  blocked?: boolean;
-  details?: Record<string, unknown>;
-  error?: string;
+  skipped?: boolean | undefined;
+  blocked?: boolean | undefined;
+  details?: Record<string, unknown> | undefined;
+  error?: string | undefined;
 }
 
 function getActionLabel(actionType: string): string {
@@ -94,14 +95,14 @@ function LogRow({ log }: { log: any }) {
       : null;
 
   const entityInfo = useMemo(() => {
-    if (triggerData?.lead_id) {
-      return { type: "Lead", id: triggerData.lead_id as string, name: triggerData.lead_name as string };
+    if (triggerData?.["lead_id"]) {
+      return { type: "Lead", id: triggerData["lead_id"] as string, name: triggerData["lead_name"] as string };
     }
-    if (triggerData?.opportunity_id) {
-      return { type: "Oportunidade", id: triggerData.opportunity_id as string, name: triggerData.opportunity_title as string };
+    if (triggerData?.["opportunity_id"]) {
+      return { type: "Oportunidade", id: triggerData["opportunity_id"] as string, name: triggerData["opportunity_title"] as string };
     }
-    if (triggerData?.contact_id) {
-      return { type: "Contacto", id: triggerData.contact_id as string, name: triggerData.contact_name as string };
+    if (triggerData?.["contact_id"]) {
+      return { type: "Contacto", id: triggerData["contact_id"] as string, name: triggerData["contact_name"] as string };
     }
     return null;
   }, [triggerData]);
@@ -231,15 +232,15 @@ function LogRow({ log }: { log: any }) {
                         
                         {action.details && Object.keys(action.details).length > 0 && (
                           <div className="text-xs text-muted-foreground mt-1">
-                            {action.details.template_name && (
-                              <span>Template: {action.details.template_name as string}</span>
-                            )}
-                            {action.details.task_title && (
-                              <span>Tarefa: {action.details.task_title as string}</span>
-                            )}
-                            {action.details.new_stage && (
-                              <span>Nova etapa: {action.details.new_stage as string}</span>
-                            )}
+                            {(action.details["template_name"] && (
+                              <span>Template: {action.details["template_name"] as string}</span>
+                            )) as ReactNode}
+                            {(action.details["task_title"] && (
+                              <span>Tarefa: {action.details["task_title"] as string}</span>
+                            )) as ReactNode}
+                            {(action.details["new_stage"] && (
+                              <span>Nova etapa: {action.details["new_stage"] as string}</span>
+                            )) as ReactNode}
                           </div>
                         )}
                         
@@ -303,14 +304,14 @@ export function AutomationLogsPanel() {
       // Entity type filter
       const triggerData = log.trigger_data as Record<string, unknown>;
       if (entityTypeFilter !== "all") {
-        if (entityTypeFilter === "lead" && !triggerData?.lead_id) return false;
-        if (entityTypeFilter === "opportunity" && !triggerData?.opportunity_id) return false;
+        if (entityTypeFilter === "lead" && !triggerData?.["lead_id"]) return false;
+        if (entityTypeFilter === "opportunity" && !triggerData?.["opportunity_id"]) return false;
       }
       
       // Specific entity filter
       if (entityFilter !== "all") {
-        const leadId = triggerData?.lead_id as string;
-        const opportunityId = triggerData?.opportunity_id as string;
+        const leadId = triggerData?.["lead_id"] as string;
+        const opportunityId = triggerData?.["opportunity_id"] as string;
         if (leadId !== entityFilter && opportunityId !== entityFilter) return false;
       }
       

@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Users, Plus, Search, Building2, User, Home } from "lucide-react";
 import { useState } from "react";
 import { SecurityClientDialog } from "@/components/security/SecurityClientDialog";

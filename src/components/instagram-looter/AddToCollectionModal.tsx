@@ -22,8 +22,8 @@ interface AddToCollectionModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   itemType: "profile" | "media";
-  profileId?: string;
-  mediaId?: string;
+  profileId?: string | undefined;
+  mediaId?: string | undefined;
   itemName: string;
 }
 
@@ -63,7 +63,7 @@ export function AddToCollectionModal({
           notes: notes || null,
           tags: tags.length > 0 ? tags : null,
           added_by: user.id,
-        })
+        } as never)
         .select()
         .single();
 
@@ -210,7 +210,7 @@ export function AddToCollectionModal({
                           }`}
                         >
                           <span 
-                            className="w-3 h-3 rounded-full flex-shrink-0"
+                            className="w-3 h-3 rounded-full shrink-0"
                             style={{ backgroundColor: collection.color || "#6366f1" }}
                           />
                           <div className="flex-1 min-w-0">

@@ -125,7 +125,7 @@ export default function TalentSearchPage() {
                 <img
                   src={`https://www.google.com/s2/favicons?domain=${portal.domain}&sz=32`}
                   alt=""
-                  className="h-8 w-8 rounded shrink-0"
+                  className="h-8 w-8 rounded-xs shrink-0"
                   onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                 />
                 <div className="flex-1 min-w-0">
@@ -244,7 +244,7 @@ function ResultCard({
   const ed = result.extracted_data || {};
 
   return (
-    <Card className="hover:shadow-sm transition-shadow">
+    <Card className="hover:shadow-xs transition-shadow">
       <CardContent className="p-5">
         <div className="flex flex-col sm:flex-row gap-4 justify-between">
           <div className="flex-1 min-w-0 space-y-2">
@@ -268,9 +268,9 @@ function ResultCard({
                   {result.location}
                 </span>
               )}
-              {ed.experience_years && <span>{ed.experience_years} anos exp.</span>}
-              {ed.company && <span>{ed.company}</span>}
-              {ed.employment_type && <span>{ed.employment_type}</span>}
+              {ed["experience_years"] && <span>{ed["experience_years"]} anos exp.</span>}
+              {ed["company"] && <span>{ed["company"]}</span>}
+              {ed["employment_type"] && <span>{ed["employment_type"]}</span>}
             </div>
 
             {result.description && (

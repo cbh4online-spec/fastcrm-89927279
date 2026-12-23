@@ -167,7 +167,7 @@ export function GlobalSettingsTab() {
                   min={0}
                   max={1.5}
                   step={0.1}
-                  onValueChange={([v]) => update(key, Number(v.toFixed(1)))}
+                  onValueChange={([v]) => update(key, Number(v!.toFixed(1)))}
                 />
               </div>
             ))}
@@ -226,7 +226,7 @@ export function GlobalSettingsTab() {
               min={50}
               max={100}
               step={5}
-              onValueChange={([v]) => update("budget_alert_threshold", v)}
+              onValueChange={([v]) => update("budget_alert_threshold", v!)}
             />
             <p className="text-xs text-muted-foreground">Recebe um alerta quando o consumo atingir esta percentagem do budget</p>
           </div>

@@ -155,42 +155,42 @@ export interface AIChannelAgent {
     id: string;
     name: string;
     toneOfVoice: string;
-  };
+  } | undefined;
   knowledgeBases?: Array<{
     id: string;
     name: string;
-  }>;
+  }> | undefined;
   flow?: {
     id: string;
     name: string;
-  };
+  } | undefined;
 }
 
 export interface AIAgentSettings {
   // Response behavior
-  responseDelayMs?: number;
-  typingIndicator?: boolean;
+  responseDelayMs?: number | undefined;
+  typingIndicator?: boolean | undefined;
   
   // Limits
-  maxMessagesPerHour?: number;
-  maxMessagesPerConversation?: number;
+  maxMessagesPerHour?: number | undefined;
+  maxMessagesPerConversation?: number | undefined;
   
   // Working hours
-  respectWorkingHours?: boolean;
-  workingHoursStart?: string;
-  workingHoursEnd?: string;
-  workingDays?: number[];
-  timezone?: string;
+  respectWorkingHours?: boolean | undefined;
+  workingHoursStart?: string | undefined;
+  workingHoursEnd?: string | undefined;
+  workingDays?: number[] | undefined;
+  timezone?: string | undefined;
   
   // Handoff (escalamento para humano) — Fase 2
-  autoHandoffEnabled?: boolean;
-  handoffKeywords?: string[];
-  handoffIntents?: string[];
-  handoffIntentThreshold?: number;
-  handoffOnNegativeSentiment?: boolean;
-  handoffAfterBotMessages?: number | null;
-  handoffNotificationMessage?: string | null;
-  handoffAssignToUserId?: string | null;
+  autoHandoffEnabled?: boolean | undefined;
+  handoffKeywords?: string[] | undefined;
+  handoffIntents?: string[] | undefined;
+  handoffIntentThreshold?: number | undefined;
+  handoffOnNegativeSentiment?: boolean | undefined;
+  handoffAfterBotMessages?: number | null | undefined;
+  handoffNotificationMessage?: string | null | undefined;
+  handoffAssignToUserId?: string | null | undefined;
 
   
   // Channel-specific
@@ -203,14 +203,14 @@ export interface AIAgentSettings {
 
 export interface CreateAIAgentData {
   name: string;
-  description?: string;
+  description?: string | undefined;
   channel: AgentChannel;
-  personaId?: string;
-  knowledgeBaseIds?: string[];
-  flowId?: string;
-  isActive?: boolean;
-  priority?: number;
-  settings?: AIAgentSettings;
+  personaId?: string | undefined;
+  knowledgeBaseIds?: string[] | undefined;
+  flowId?: string | undefined;
+  isActive?: boolean | undefined;
+  priority?: number | undefined;
+  settings?: AIAgentSettings | undefined;
 }
 
 export interface UpdateAIAgentData extends Partial<CreateAIAgentData> {

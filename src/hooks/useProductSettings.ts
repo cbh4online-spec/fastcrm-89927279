@@ -126,78 +126,78 @@ export interface BillingFrequencyConfig {
 export interface CreateProductTypeInput {
   code: string;
   label: string;
-  description?: string;
-  icon?: string;
-  color?: string;
-  is_active?: boolean;
-  position?: number;
+  description?: string | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
+  is_active?: boolean | undefined;
+  position?: number | undefined;
 }
 
 export interface CreateBillingTypeInput {
   code: string;
   label: string;
-  description?: string;
-  is_recurring?: boolean;
-  frequency?: string;
-  icon?: string;
-  color?: string;
-  is_active?: boolean;
-  position?: number;
+  description?: string | undefined;
+  is_recurring?: boolean | undefined;
+  frequency?: string | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
+  is_active?: boolean | undefined;
+  position?: number | undefined;
 }
 
 export interface CreatePaymentConditionInput {
   code: string;
   label: string;
-  description?: string;
-  days?: number;
-  discount_pct?: number;
-  icon?: string;
-  color?: string;
-  is_active?: boolean;
-  position?: number;
+  description?: string | undefined;
+  days?: number | undefined;
+  discount_pct?: number | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
+  is_active?: boolean | undefined;
+  position?: number | undefined;
 }
 
 export interface CreatePaymentMethodInput {
   code: string;
   label: string;
-  description?: string;
-  icon?: string;
-  color?: string;
-  is_active?: boolean;
-  position?: number;
+  description?: string | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
+  is_active?: boolean | undefined;
+  position?: number | undefined;
 }
 
 export interface CreateConsumptionModelInput {
   code: string;
   label: string;
-  description?: string;
-  is_trackable?: boolean;
-  unit_name?: string;
-  icon?: string;
-  color?: string;
-  is_active?: boolean;
-  position?: number;
+  description?: string | undefined;
+  is_trackable?: boolean | undefined;
+  unit_name?: string | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
+  is_active?: boolean | undefined;
+  position?: number | undefined;
 }
 
 export interface CreateDeliveryModeInput {
   code: string;
   label: string;
-  description?: string;
-  icon?: string;
-  color?: string;
-  is_active?: boolean;
-  position?: number;
+  description?: string | undefined;
+  icon?: string | undefined;
+  color?: string | undefined;
+  is_active?: boolean | undefined;
+  position?: number | undefined;
 }
 
 export interface CreateBillingFrequencyInput {
   code: string;
   label: string;
-  description?: string;
+  description?: string | undefined;
   interval_days: number;
-  icon?: string;
-  color?: string;
-  is_active?: boolean;
-  position?: number;
+  icon?: string | undefined;
+  color?: string | undefined;
+  is_active?: boolean | undefined;
+  position?: number | undefined;
 }
 
 // ============================================
@@ -352,7 +352,7 @@ function createSettingsHook<TConfig, TInput>(
       mutationFn: async ({ id, ...input }: Partial<TInput> & { id: string }) => {
         const { data, error } = await supabase
           .from(tableName as any)
-          .update(input)
+          .update(input as never)
           .eq('id', id)
           .select()
           .single();

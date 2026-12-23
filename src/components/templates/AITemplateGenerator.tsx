@@ -47,17 +47,17 @@ import { toast } from "sonner";
 interface AITemplateGeneratorProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultType?: TemplateType;
+  defaultType?: TemplateType | undefined;
   context?: {
-    contactId?: string;
-    contactName?: string;
-    companyId?: string;
-    companyName?: string;
-    opportunityId?: string;
-    opportunityTitle?: string;
-    conversationContext?: string;
-  };
-  onTemplateCreated?: (templateId: string) => void;
+    contactId?: string | undefined;
+    contactName?: string | undefined;
+    companyId?: string | undefined;
+    companyName?: string | undefined;
+    opportunityId?: string | undefined;
+    opportunityTitle?: string | undefined;
+    conversationContext?: string | undefined;
+  } | undefined;
+  onTemplateCreated?: ((templateId: string) => void) | undefined;
 }
 
 const goalOptions = [

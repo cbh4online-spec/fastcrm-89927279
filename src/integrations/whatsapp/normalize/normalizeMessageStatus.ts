@@ -14,10 +14,10 @@ const STATUS_MAP: Record<string, WhatsAppMessageStatus> = {
 export function normalizeMessageStatus(raw: unknown): NormalizedMessageStatus | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
-  const id = r.messageId ?? r.id ?? r.externalMessageId;
+  const id = r["messageId"] ?? r["id"] ?? r["externalMessageId"];
   if (!id) return null;
 
-  const rawStatus = String(r.status ?? "").toUpperCase();
+  const rawStatus = String(r["status"] ?? "").toUpperCase();
   const status = STATUS_MAP[rawStatus] ?? "delivered";
 
   return {

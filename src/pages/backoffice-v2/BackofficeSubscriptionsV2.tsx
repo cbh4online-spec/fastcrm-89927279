@@ -35,7 +35,7 @@ const fmtEur = (n: number) =>
   }).format(n);
 
 /** Badge de estado específico para subscrições (mais granular). */
-function SubStatusPill({ status, cancelAtEnd }: { status: string; cancelAtEnd?: boolean | null }) {
+function SubStatusPill({ status, cancelAtEnd }: { status: string; cancelAtEnd?: boolean | null | undefined }) {
   const map: Record<string, string> = {
     active: "bg-success/10 text-success ring-success/20",
     trialing: "bg-cyan/10 text-cyan ring-cyan/30",
@@ -64,7 +64,7 @@ function SubStatusPill({ status, cancelAtEnd }: { status: string; cancelAtEnd?: 
     <span
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset",
-        map[status] ?? map.paused
+        map[status] ?? map["paused"]
       )}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
@@ -84,7 +84,7 @@ function PlanPill({ plan }: { plan: string }) {
     <span
       className={cn(
         "inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset",
-        styles[plan] ?? styles.free
+        styles[plan] ?? styles["free"]
       )}
     >
       {PLAN_LABEL[plan] ?? plan}
@@ -316,7 +316,7 @@ export default function BackofficeSubscriptionsV2() {
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-success" />
           <span>
             <strong className="font-semibold text-navy">Modo read-only.</strong>{" "}
-            MRR estimado a partir de tabela por plano (Free €0 · Basic €{PLAN_PRICE_EUR.basic} · Pro €{PLAN_PRICE_EUR.pro} · Agency €{PLAN_PRICE_EUR.agency}).
+            MRR estimado a partir de tabela por plano (Free €0 · Basic €{PLAN_PRICE_EUR["basic"]} · Pro €{PLAN_PRICE_EUR["pro"]} · Agency €{PLAN_PRICE_EUR["agency"]}).
             Sem ações destrutivas nesta vista.
           </span>
         </div>
@@ -594,7 +594,7 @@ export default function BackofficeSubscriptionsV2() {
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-0 z-40 bg-navy/45 backdrop-blur-sm"
+              className="fixed inset-0 z-40 bg-navy/45 backdrop-blur-xs"
               onClick={() => setSelected(null)}
             />
             <motion.aside
@@ -725,7 +725,7 @@ export default function BackofficeSubscriptionsV2() {
 
 function Field({
   icon: Icon, label, value, mono,
-}: { icon: any; label: string; value: string; mono?: boolean }) {
+}: { icon: any; label: string; value: string; mono?: boolean | undefined }) {
   return (
     <div className="flex items-start gap-2.5 rounded-xl border border-navy-100 bg-brand-ice/40 px-3 py-2.5">
       <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-navy-300" />

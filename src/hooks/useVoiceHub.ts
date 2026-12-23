@@ -86,19 +86,19 @@ export type VoiceCallLog = {
   started_at: string | null;
   ended_at: string | null;
   created_at: string;
-  recording_storage_path?: string | null;
-  transcription_language?: string | null;
-  topics?: string[] | null;
-  objections?: string[] | null;
-  keywords?: string[] | null;
-  next_actions?: Array<{ action: string; priority?: string; due_in_days?: number }> | null;
-  quality_score?: number | null;
-  quality_breakdown?: Record<string, number> | null;
-  compliance_consent_detected?: boolean | null;
-  compliance_forbidden_hits?: string[] | null;
-  compliance_required_missing?: string[] | null;
-  compliance_review_required?: boolean | null;
-  intelligence_completed_at?: string | null;
+  recording_storage_path?: string | null | undefined;
+  transcription_language?: string | null | undefined;
+  topics?: string[] | null | undefined;
+  objections?: string[] | null | undefined;
+  keywords?: string[] | null | undefined;
+  next_actions?: Array<{ action: string; priority?: string | undefined; due_in_days?: number | undefined }> | null | undefined;
+  quality_score?: number | null | undefined;
+  quality_breakdown?: Record<string, number> | null | undefined;
+  compliance_consent_detected?: boolean | null | undefined;
+  compliance_forbidden_hits?: string[] | null | undefined;
+  compliance_required_missing?: string[] | null | undefined;
+  compliance_review_required?: boolean | null | undefined;
+  intelligence_completed_at?: string | null | undefined;
 };
 
 export type VoiceCallSegment = {
@@ -238,7 +238,7 @@ export function useTestVoiceProvider() {
         body: { providerInstanceId },
       });
       if (error) throw error;
-      return data as { ok: boolean; message: string; latencyMs?: number };
+      return data as { ok: boolean; message: string; latencyMs?: number | undefined };
     },
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ["voice-providers", currentWorkspace?.id] });
@@ -310,12 +310,12 @@ export function useDeleteVoiceNumber() {
 // ─────────────── Call Logs ───────────────
 
 export interface CallLogFilters {
-  direction?: string;
-  status?: string;
-  outcome?: string;
-  contactId?: string;
-  q?: string;
-  limit?: number;
+  direction?: string | undefined;
+  status?: string | undefined;
+  outcome?: string | undefined;
+  contactId?: string | undefined;
+  q?: string | undefined;
+  limit?: number | undefined;
 }
 
 export function useVoiceCallLogs(filters: CallLogFilters = {}) {
@@ -348,16 +348,16 @@ export function useLogVoiceCall() {
   return useMutation({
     mutationFn: async (input: {
       direction: "inbound" | "outbound" | "missed";
-      from_number?: string;
-      to_number?: string;
-      contact_id?: string;
-      deal_id?: string;
-      ticket_id?: string;
-      duration_seconds?: number;
-      outcome?: string;
-      notes?: string;
-      subject?: string;
-      provider_instance_id?: string;
+      from_number?: string | undefined;
+      to_number?: string | undefined;
+      contact_id?: string | undefined;
+      deal_id?: string | undefined;
+      ticket_id?: string | undefined;
+      duration_seconds?: number | undefined;
+      outcome?: string | undefined;
+      notes?: string | undefined;
+      subject?: string | undefined;
+      provider_instance_id?: string | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase.functions.invoke("voice-log-call", {
@@ -393,10 +393,10 @@ export function useClickToCall() {
   return useMutation({
     mutationFn: async (input: {
       to_number: string;
-      from_number?: string;
-      contact_id?: string;
-      provider_instance_id?: string;
-      record?: boolean;
+      from_number?: string | undefined;
+      contact_id?: string | undefined;
+      provider_instance_id?: string | undefined;
+      record?: boolean | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase.functions.invoke("voice-click-to-call", {

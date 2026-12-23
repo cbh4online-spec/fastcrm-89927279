@@ -35,20 +35,20 @@ import { getModeDisplayName, getModeColor } from "@/types/agentBehavioralModes";
 interface AgentInsightCardProps {
   output: AgentOutput;
   executionId: string;
-  reasoningTrace?: ReasoningStep[];
-  isLoading?: boolean;
-  onRefresh?: () => void;
-  onActionClick?: (actionType: string) => void;
-  showFeedback?: boolean;
-  className?: string;
+  reasoningTrace?: ReasoningStep[] | undefined;
+  isLoading?: boolean | undefined;
+  onRefresh?: (() => void) | undefined;
+  onActionClick?: ((actionType: string) => void) | undefined;
+  showFeedback?: boolean | undefined;
+  className?: string | undefined;
   // Analytics context
-  entityType?: EntityType;
-  entityId?: string;
-  agentType?: AgentType;
-  surface?: Surface;
-  recommendationId?: string;
+  entityType?: EntityType | undefined;
+  entityId?: string | undefined;
+  agentType?: AgentType | undefined;
+  surface?: Surface | undefined;
+  recommendationId?: string | undefined;
   // Behavioral mode
-  behavioralMode?: BehavioralMode;
+  behavioralMode?: BehavioralMode | undefined;
 }
 
 const confidenceIcons: Record<ConfidenceLevel, React.ElementType> = {

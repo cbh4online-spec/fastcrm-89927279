@@ -6,8 +6,8 @@ import { TrialStatus } from "@/hooks/useModuleTrial";
 
 interface TrialStatusBadgeProps {
   status: TrialStatus | null;
-  variant?: "compact" | "full" | "sidebar";
-  className?: string;
+  variant?: "compact" | "full" | "sidebar" | undefined;
+  className?: string | undefined;
 }
 
 export function TrialStatusBadge({ status, variant = "compact", className }: TrialStatusBadgeProps) {

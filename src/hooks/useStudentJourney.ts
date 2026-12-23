@@ -99,7 +99,7 @@ export function useProfiles() {
           workspace_id: currentWorkspace.id,
           ...data,
           interests: data.interests || [],
-        })
+        } as never)
         .select()
         .single();
 
@@ -267,7 +267,7 @@ export function useCourses() {
           workspace_id: currentWorkspace.id,
           ...data,
           tags: data.tags || [],
-        })
+        } as never)
         .select()
         .single();
 
@@ -379,7 +379,7 @@ export function useCohorts(courseId?: string) {
         .insert({
           workspace_id: currentWorkspace.id,
           ...data,
-        })
+        } as never)
         .select()
         .single();
 
@@ -485,7 +485,7 @@ export function useCohort(cohortId?: string) {
 // ENROLLMENTS HOOKS
 // ============================================
 
-export function useEnrollments(filters?: { profileId?: string; courseId?: string; cohortId?: string }) {
+export function useEnrollments(filters?: { profileId?: string | undefined; courseId?: string | undefined; cohortId?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
 
@@ -552,7 +552,7 @@ export function useEnrollments(filters?: { profileId?: string; courseId?: string
         .insert({
           workspace_id: currentWorkspace.id,
           ...data,
-        })
+        } as never)
         .select()
         .single();
 
@@ -684,7 +684,7 @@ export function useTouchpoints(profileId?: string) {
         .insert({
           workspace_id: currentWorkspace.id,
           ...data,
-        })
+        } as never)
         .select()
         .single();
 
@@ -713,7 +713,7 @@ export function useTouchpoints(profileId?: string) {
 // TASKS HOOKS
 // ============================================
 
-export function useSJTasks(filters?: { profileId?: string; status?: string }) {
+export function useSJTasks(filters?: { profileId?: string | undefined; status?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
 
@@ -750,7 +750,7 @@ export function useSJTasks(filters?: { profileId?: string; status?: string }) {
         .insert({
           workspace_id: currentWorkspace.id,
           ...data,
-        })
+        } as never)
         .select()
         .single();
 
@@ -881,16 +881,16 @@ export function useSJDashboardMetrics() {
 
       (profiles || []).forEach((p) => {
         if (lifecycleBreakdown[p.lifecycle_stage] !== undefined) {
-          lifecycleBreakdown[p.lifecycle_stage]++;
+          lifecycleBreakdown[p.lifecycle_stage]!++;
         }
         if (p.dropout_risk === "high") highRiskCount++;
       });
 
       const totalProfiles = profiles?.length || 0;
-      const activeProfiles = lifecycleBreakdown.active;
-      const completedProfiles = lifecycleBreakdown.completed;
-      const churnedProfiles = lifecycleBreakdown.churned;
-      const churnRate = totalProfiles > 0 ? (churnedProfiles / totalProfiles) * 100 : 0;
+      const activeProfiles = lifecycleBreakdown["active"];
+      const completedProfiles = lifecycleBreakdown["completed"];
+      const churnedProfiles = lifecycleBreakdown["churned"];
+      const churnRate = totalProfiles > 0 ? (churnedProfiles! / totalProfiles) * 100 : 0;
 
       const activeCourses = (courses || []).filter((c) => c.is_active).length;
       const runningCohorts = (cohorts || []).filter((c) => c.status === "running").length;
@@ -902,9 +902,9 @@ export function useSJDashboardMetrics() {
 
       return {
         totalProfiles,
-        activeProfiles,
-        completedProfiles,
-        churnedProfiles,
+        activeProfiles: activeProfiles!,
+        completedProfiles: completedProfiles!,
+        churnedProfiles: churnedProfiles!,
         churnRate,
         activeCourses,
         runningCohorts,

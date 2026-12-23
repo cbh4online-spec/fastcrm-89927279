@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { Phone, RefreshCw, Target } from "lucide-react";
 import { toast } from "sonner";
@@ -11,10 +11,10 @@ import { isCallWorthy } from "@/lib/leads/icpScore";
 interface Props {
   lead: {
     id: string;
-    icp_fit_score?: number | null;
-    icp_summary?: string | null;
+    icp_fit_score?: number | null | undefined;
+    icp_summary?: string | null | undefined;
     icp_reasons?: unknown;
-    icp_score_status?: string | null;
+    icp_score_status?: string | null | undefined;
   };
 }
 
@@ -32,7 +32,8 @@ export function LeadIcpScoreCard({ lead }: Props) {
     if (error) return toast.error("Não foi possível repontuar a lead.");
     toast.success("Lead enviada para nova pontuação. Fica pronta dentro de momentos.");
     setTimeout(() => qc.invalidateQueries({ queryKey: ["lead", lead.id] }), 20000);
-  };
+    return undefined;
+};
 
   return (
     <section className="rounded-lg border bg-card p-4 space-y-3" aria-label="Encaixe com o cliente ideal">

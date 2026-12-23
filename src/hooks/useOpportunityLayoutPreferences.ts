@@ -53,9 +53,9 @@ export function useUpdateOpportunityLayoutPreferences() {
 
   return useMutation({
     mutationFn: async (prefs: {
-      visible_highlights?: string[];
-      highlights_order?: string[] | null;
-      sidebar_order?: string[] | null;
+      visible_highlights?: string[] | undefined;
+      highlights_order?: string[] | null | undefined;
+      sidebar_order?: string[] | null | undefined;
     }) => {
       if (!currentWorkspace?.id || !user?.id) throw new Error('No workspace/user');
 

@@ -168,11 +168,11 @@ export function useSaveOutreachValidation(entityType: OutreachEntityType, entity
       };
       const changes: Record<string, unknown> = { ...input, updated_at: new Date().toISOString() };
       if (input.is_validated === true) {
-        changes.validated_by = user?.id ?? null;
-        changes.validated_at = new Date().toISOString();
+        changes["validated_by"] = user?.id ?? null;
+        changes["validated_at"] = new Date().toISOString();
       } else if (input.is_validated === false) {
-        changes.validated_by = null;
-        changes.validated_at = null;
+        changes["validated_by"] = null;
+        changes["validated_at"] = null;
       }
       const { data: existing, error: lookupError } = await db()
         .from("outreach_validations")
@@ -239,7 +239,7 @@ export function useToggleOutreachSuppression(entityType: OutreachEntityType, ent
     mutationFn: async (input: {
       reason: OutreachSuppression["reason"];
       active: boolean;
-      notes?: string;
+      notes?: string | undefined;
     }) => {
       if (!currentWorkspace?.id || !entityId) throw new Error("Sem contexto de entidade");
       if (!input.active) {
@@ -311,13 +311,13 @@ export function useSaveOutreachDraft(entityType: OutreachEntityType, entityId?: 
 
   return useMutation({
     mutationFn: async (input: {
-      subject?: string | null;
+      subject?: string | null | undefined;
       body: string;
-      context_summary?: string | null;
-      value_proposition?: string | null;
-      status?: OutreachDraft["status"];
-      isNew?: boolean;
-      companyId?: string | null;
+      context_summary?: string | null | undefined;
+      value_proposition?: string | null | undefined;
+      status?: OutreachDraft["status"] | undefined;
+      isNew?: boolean | undefined;
+      companyId?: string | null | undefined;
     }) => {
       if (!currentWorkspace?.id || !entityId) throw new Error("Sem contexto de entidade");
       const now = new Date().toISOString();
@@ -334,8 +334,8 @@ export function useSaveOutreachDraft(entityType: OutreachEntityType, entityId?: 
         updated_at: now,
       };
       if (input.status === "reviewed") {
-        payload.reviewed_by = user?.id ?? null;
-        payload.reviewed_at = now;
+        payload["reviewed_by"] = user?.id ?? null;
+        payload["reviewed_at"] = now;
       }
 
       const { data, error } = await db()
@@ -367,9 +367,9 @@ export function useSaveOutreachDraft(entityType: OutreachEntityType, entityId?: 
 /* ------------------------------------------------------------------- events */
 
 export function useOutreachEvents(params: {
-  entityType?: OutreachEntityType;
-  entityId?: string;
-  limit?: number;
+  entityType?: OutreachEntityType | undefined;
+  entityId?: string | undefined;
+  limit?: number | undefined;
 }) {
   const { currentWorkspace } = useWorkspace();
   return useQuery({
@@ -471,9 +471,9 @@ export interface EligibilityInput {
   channel: OutreachChannel;
   validation: OutreachValidation | null;
   suppressions: OutreachSuppression[];
-  email?: string | null;
-  phone?: string | null;
-  socialUrl?: string | null;
+  email?: string | null | undefined;
+  phone?: string | null | undefined;
+  socialUrl?: string | null | undefined;
   whatsappAvailable: boolean;
   draft: OutreachDraft | null;
   usage: { todayCount: number; companyCount: number; lastContactAt: string | null } | undefined;
@@ -499,7 +499,7 @@ export function evaluateOutreachEligibility(input: EligibilityInput): {
     detail: validation?.is_validated ? undefined : "Marque como validado antes de preparar contacto.",
   });
 
-  const permissionFailures = evaluateContactPermission(validation, channel);
+  const permissionFailures = evaluateContactPermission(validation as never, channel);
   checks.push({
     id: "legal_basis",
     label: "Permissão de contacto comprovada para este canal",
@@ -608,7 +608,7 @@ export function useRegisterAssistedSend(entityType: OutreachEntityType, entityId
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (input: { channel: OutreachChannel; companyId?: string | null; details?: Record<string, unknown> }) => {
+    mutationFn: async (input: { channel: OutreachChannel; companyId?: string | null | undefined; details?: Record<string, unknown> | undefined }) => {
       if (!currentWorkspace?.id || !entityId) throw new Error("Sem contexto de entidade");
       const { error } = await db().from("outreach_events").insert({
         workspace_id: currentWorkspace.id,

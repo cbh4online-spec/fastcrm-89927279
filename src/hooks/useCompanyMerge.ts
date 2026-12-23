@@ -60,7 +60,7 @@ export function useCompanyMerge() {
         console.log(`[COMPANIES] Merge field enrichment: ${fieldsEnriched.join(', ')}`);
       }
 
-      await supabase.from("companies").update(updateData).eq("id", primaryCompanyId);
+      await supabase.from("companies").update(updateData as never).eq("id", primaryCompanyId);
 
       // Migrate references
       const migrations = duplicateCompanyIds.flatMap(dupId => [

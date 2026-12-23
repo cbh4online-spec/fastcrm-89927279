@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Save, Loader2, Settings2, Sparkles } from "lucide-react";
 import { useWhatsAppSlaSettings, useUpdateWhatsAppSlaSettings } from "@/hooks/useWhatsAppInbox";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 
 export function WhatsAppSlaSettingsCard() {
   const { data: settings, isLoading } = useWhatsAppSlaSettings();

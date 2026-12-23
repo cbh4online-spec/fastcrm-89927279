@@ -10,7 +10,7 @@ import { WatidySidebar } from "./WatidySidebar";
 import { InvoiceXpressSidebar } from "./InvoiceXpressSidebar";
 import { TopBar } from "./TopBar";
 import { useAuth } from "@/contexts/AuthContext";
-import { Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { WorkspaceStatusGuard } from "@/components/workspace/WorkspaceStatusGuard";
 import { Loader2 } from "lucide-react";

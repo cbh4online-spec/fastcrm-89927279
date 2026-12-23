@@ -34,7 +34,7 @@ export default function ActionExecutionsPage() {
   const [selectedExecution, setSelectedExecution] = useState<ActionExecution | null>(null);
 
   const filters: Record<string, string> = {};
-  if (statusFilter !== 'all') filters.status = statusFilter;
+  if (statusFilter !== 'all') filters["status"] = statusFilter;
 
   const { data: executions, isLoading } = useActionExecutions(filters);
   const { data: stats } = useActionStats();
@@ -124,15 +124,15 @@ export default function ActionExecutionsPage() {
             ) : (
               <div className="space-y-2">
                 {(executions ?? []).map((exec) => {
-                  const st = statusConfig[exec.status] ?? statusConfig.pending;
+                  const st = statusConfig[exec.status] ?? statusConfig["pending"];
                   return (
-                    <Card key={exec.id} className="group hover:shadow-sm transition-all">
+                    <Card key={exec.id} className="group hover:shadow-xs transition-all">
                       <CardContent className="p-3">
                         <div className="flex items-center gap-3">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
                               <h4 className="font-medium text-sm truncate">{exec.title}</h4>
-                              <Badge className={cn('text-[10px] px-1.5', st.color)}>{st.label}</Badge>
+                              <Badge className={cn('text-[10px] px-1.5', st!.color)}>{st!.label}</Badge>
                               <Badge variant="outline" className="text-[10px]">{exec.action_type}</Badge>
                               <Badge variant="outline" className="text-[10px]">{exec.source_type}</Badge>
                             </div>

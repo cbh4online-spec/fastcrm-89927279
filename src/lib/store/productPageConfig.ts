@@ -12,7 +12,24 @@ import {
   type StoreAvailabilityMode,
   type StoreLeadTimeMode,
 } from "@/lib/store/storeAvailability";
+import { parseQuoteAboveAmount } from "@/lib/store/purchaseRules";
+import {
+  parseAttributeFilterModes,
+  type AttributeFilterModes,
+} from "@/lib/store/attributeFacets";
+import { parseFaviconUrl } from "@/lib/store/storeFavicon";
+import {
+  DEFAULT_COMMUNITY,
+  parseCommunityConfig,
+  type CommunityConfig,
+} from "@/lib/store/community";
+import { parseStoreHomeTitle } from "@/lib/store/storeSeoTitle";
 import { DEFAULT_STORE_THEME, parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
+import {
+  DEFAULT_WHATSAPP_BUTTON,
+  parseWhatsAppButtonConfig,
+  type WhatsAppButtonConfig,
+} from "@/lib/store/whatsappButton";
 
 /** Estado predefinido da loja (aplicado aos produtos sem estado próprio). */
 export interface StoreAvailabilityDefaultConfig {
@@ -90,6 +107,21 @@ export interface ProductPageConfig {
   lead_times: StoreLeadTimesConfig;
   /** Tema claro/escuro da loja (independente do CRM). Por omissão: claro, sem escolha do visitante. */
   store_theme: StoreThemeConfig;
+  /** Preço (com as regras da loja) a partir do qual o botão de compra passa a «Pedir proposta»; null = nunca. */
+  quote_above_amount: number | null;
+  /**
+   * Tipo de filtro por característica no catálogo (caixas, barra de intervalo ou escondida).
+   * Guarda só o que difere do padrão de `STORE_ATTRIBUTES`; vazio = padrão.
+   */
+  attribute_filter_modes: AttributeFilterModes;
+  /** Botão flutuante do WhatsApp na loja pública (desligado por omissão). */
+  whatsapp_button: WhatsAppButtonConfig;
+  /** Comunidade da loja no Telegram (desligada por omissão). */
+  community: CommunityConfig;
+  /** Ícone do separador do browser (favicon); vazio = ícone da plataforma. */
+  favicon_url: string;
+  /** Título da página inicial no Google e no separador; vazio = nome da loja. */
+  seo_home_title: string;
 }
 
 export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
@@ -113,6 +145,12 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   availability_default: null,
   lead_times: {},
   store_theme: DEFAULT_STORE_THEME,
+  quote_above_amount: null,
+  attribute_filter_modes: {},
+  whatsapp_button: DEFAULT_WHATSAPP_BUTTON,
+  community: DEFAULT_COMMUNITY,
+  favicon_url: "",
+  seo_home_title: "",
 };
 
 function clampInt(v: unknown, min: number, max: number, fallback: number): number {
@@ -131,16 +169,16 @@ export function parseExitPopupConfig(raw: unknown, legacyEnabled?: unknown): Exi
   const obj = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_EXIT_POPUP;
   const enabled =
-    typeof obj.enabled === "boolean" ? obj.enabled : typeof legacyEnabled === "boolean" ? legacyEnabled : d.enabled;
+    typeof obj["enabled"] === "boolean" ? obj["enabled"] : typeof legacyEnabled === "boolean" ? legacyEnabled : d.enabled;
   return {
     enabled,
-    trigger: obj.trigger === "delay" ? "delay" : "exit_intent",
-    delay_seconds: clampInt(obj.delay_seconds, EXIT_POPUP_LIMITS.delayMin, EXIT_POPUP_LIMITS.delayMax, d.delay_seconds),
-    pages: obj.pages === "home_and_products" ? "home_and_products" : "home",
-    headline: cleanText(obj.headline, EXIT_POPUP_LIMITS.headlineMax, d.headline) || d.headline,
-    message: cleanText(obj.message, EXIT_POPUP_LIMITS.messageMax, d.message),
-    discount_code: cleanText(obj.discount_code, EXIT_POPUP_LIMITS.codeMax, "").toUpperCase().replace(/\s/g, ""),
-    frequency_days: clampInt(obj.frequency_days, 0, EXIT_POPUP_LIMITS.frequencyMax, d.frequency_days),
+    trigger: obj["trigger"] === "delay" ? "delay" : "exit_intent",
+    delay_seconds: clampInt(obj["delay_seconds"], EXIT_POPUP_LIMITS.delayMin, EXIT_POPUP_LIMITS.delayMax, d.delay_seconds),
+    pages: obj["pages"] === "home_and_products" ? "home_and_products" : "home",
+    headline: cleanText(obj["headline"], EXIT_POPUP_LIMITS.headlineMax, d.headline) || d.headline,
+    message: cleanText(obj["message"], EXIT_POPUP_LIMITS.messageMax, d.message),
+    discount_code: cleanText(obj["discount_code"], EXIT_POPUP_LIMITS.codeMax, "").toUpperCase().replace(/\s/g, ""),
+    frequency_days: clampInt(obj["frequency_days"], 0, EXIT_POPUP_LIMITS.frequencyMax, d.frequency_days),
   };
 }
 
@@ -206,9 +244,17 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
     qa_allow_questions: bool("qa_allow_questions"),
     purchase_modes_enabled: bool("purchase_modes_enabled"),
     seller_contact_enabled: bool("seller_contact_enabled"),
-    exit_popup: parseExitPopupConfig(obj.exit_popup, obj.exit_popup_enabled),
-    availability_default: parseAvailabilityDefaultConfig(obj.availability_default),
-    lead_times: parseLeadTimesConfig(obj.lead_times, obj.availability_default),
-    store_theme: parseStoreThemeConfig(obj.store_theme),
+    exit_popup: parseExitPopupConfig(obj["exit_popup"], obj["exit_popup_enabled"]),
+    availability_default: parseAvailabilityDefaultConfig(obj["availability_default"]),
+    lead_times: parseLeadTimesConfig(obj["lead_times"], obj["availability_default"]),
+    store_theme: parseStoreThemeConfig(obj["store_theme"]),
+    quote_above_amount: parseQuoteAboveAmount(obj["quote_above_amount"]),
+    attribute_filter_modes: parseAttributeFilterModes(
+      obj["attribute_filter_modes"],
+    ),
+    whatsapp_button: parseWhatsAppButtonConfig(obj["whatsapp_button"]),
+    community: parseCommunityConfig(obj["community"]),
+    favicon_url: parseFaviconUrl(obj["favicon_url"]),
+    seo_home_title: parseStoreHomeTitle(obj["seo_home_title"]),
   };
 }

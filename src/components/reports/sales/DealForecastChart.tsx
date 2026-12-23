@@ -6,7 +6,7 @@ import { TrendingUp } from "lucide-react";
 import type { DealForecastStage } from "@/hooks/useSalesPerformance";
 
 interface Props {
-  data?: DealForecastStage[];
+  data?: DealForecastStage[] | undefined;
   isLoading: boolean;
 }
 

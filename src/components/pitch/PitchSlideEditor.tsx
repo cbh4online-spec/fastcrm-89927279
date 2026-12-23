@@ -24,7 +24,7 @@ import { parsePriceBreakdown } from '@/lib/pitch/pricing';
 type PitchConfig = ReturnType<typeof usePitchConfig>;
 
 interface Props {
-  config?: PitchConfig;
+  config?: PitchConfig | undefined;
   /** Currently selected slide index (kept in sync with editor preview). */
   currentIndex: number;
   onSelectSlide: (idx: number) => void;
@@ -35,18 +35,18 @@ export function PitchSlideEditor({ config, currentIndex, onSelectSlide }: Props)
   const c = config ?? fallback;
   const slideMeta = PITCH_SLIDES[currentIndex];
   const schema = useMemo<SlideEditorSchema | undefined>(
-    () => SLIDE_EDITOR_SCHEMAS.find((s) => s.id === slideMeta.id),
-    [slideMeta.id]
+    () => SLIDE_EDITOR_SCHEMAS.find((s) => s.id === slideMeta!.id),
+    [slideMeta!.id]
   );
 
   const effective = useMemo(
-    () => resolveSlideContent(slideMeta.id, c.tokens.slideOverrides),
-    [slideMeta.id, c.tokens.slideOverrides]
+    () => resolveSlideContent(slideMeta!.id, c.tokens.slideOverrides),
+    [slideMeta!.id, c.tokens.slideOverrides]
   );
-  const defaults = DEFAULT_SLIDE_CONTENT[slideMeta.id] || {};
+  const defaults = DEFAULT_SLIDE_CONTENT[slideMeta!.id] || {};
 
   const update = (patch: Partial<SlideContent>) => {
-    c.updateSlideContent(slideMeta.id, patch);
+    c.updateSlideContent(slideMeta!.id, patch);
   };
 
   const updateItem = (idx: number, patch: Partial<SlideItem>) => {
@@ -79,7 +79,7 @@ export function PitchSlideEditor({ config, currentIndex, onSelectSlide }: Props)
     reader.readAsDataURL(file);
   };
 
-  const isInvestmentSummary = slideMeta.id === 'investment-summary';
+  const isInvestmentSummary = slideMeta!.id === 'investment-summary';
 
   if (!schema && !isInvestmentSummary) {
     return <div className="p-5 text-sm text-muted-foreground">Este slide não é editável.</div>;
@@ -107,7 +107,7 @@ export function PitchSlideEditor({ config, currentIndex, onSelectSlide }: Props)
             </SelectContent>
           </Select>
           <p className="text-[11px] text-muted-foreground mt-1">
-            Usa <code className="px-1 bg-muted rounded">{'{company}'}</code>, <code className="px-1 bg-muted rounded">{'{contact}'}</code>, <code className="px-1 bg-muted rounded">{'{presenter}'}</code> nos textos.
+            Usa <code className="px-1 bg-muted rounded-xs">{'{company}'}</code>, <code className="px-1 bg-muted rounded-xs">{'{contact}'}</code>, <code className="px-1 bg-muted rounded-xs">{'{presenter}'}</code> nos textos.
           </p>
         </div>
 
@@ -117,7 +117,7 @@ export function PitchSlideEditor({ config, currentIndex, onSelectSlide }: Props)
           size="sm"
           className="w-full"
           onClick={() => {
-            c.resetSlideContent(slideMeta.id);
+            c.resetSlideContent(slideMeta!.id);
             toast.success('Slide reposto.');
           }}
         >
@@ -125,7 +125,7 @@ export function PitchSlideEditor({ config, currentIndex, onSelectSlide }: Props)
         </Button>
 
         {/* Investment Summary — overrides dedicados */}
-        {slideMeta.id === 'investment-summary' && (
+        {slideMeta!.id === 'investment-summary' && (
           <InvestmentSummaryOverrides
             tier={c.tokens.tier || 'grow'}
             currentPrice={effective.price ?? ''}
@@ -207,7 +207,7 @@ export function PitchSlideEditor({ config, currentIndex, onSelectSlide }: Props)
             <div className="flex items-center gap-2 mt-1">
               {effective.imageUrl ? (
                 <div className="relative">
-                  <img src={effective.imageUrl} alt="slide" className="h-20 w-32 object-cover rounded border" />
+                  <img src={effective.imageUrl} alt="slide" className="h-20 w-32 object-cover rounded-xs border" />
                   <button onClick={() => update({ imageUrl: '' })} className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-0.5">
                     <X className="h-3 w-3" />
                   </button>
@@ -234,7 +234,7 @@ export function PitchSlideEditor({ config, currentIndex, onSelectSlide }: Props)
                 const def = defaults.items?.[i];
 
                 // Slide "ai-credits" usa convenção "<custo>|descrição" — UI dedicada.
-                if (slideMeta.id === 'ai-credits') {
+                if (slideMeta!.id === 'ai-credits') {
                   const parsed = parseAiCreditItem(item.text);
                   const setCost = (raw: string) => {
                     const n = parseInt(raw.replace(/[^\d]/g, ''), 10);
@@ -381,9 +381,9 @@ export function PitchSlideEditor({ config, currentIndex, onSelectSlide }: Props)
 function parseAiCreditItem(raw: string): { cost: number; desc: string } {
   const v = (raw ?? '').trim();
   const m = v.match(/^\s*(\d+)\s*[|:·\-–]\s*(.*)$/);
-  if (m) return { cost: parseInt(m[1], 10) || 0, desc: m[2].trim() };
+  if (m) return { cost: parseInt(m[1]!, 10) || 0, desc: m[2]!.trim() };
   const onlyNum = v.match(/^\s*(\d+)\s*$/);
-  if (onlyNum) return { cost: parseInt(onlyNum[1], 10), desc: '' };
+  if (onlyNum) return { cost: parseInt(onlyNum[1]!, 10), desc: '' };
   return { cost: 0, desc: v };
 }
 

@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import {
   DndContext,
   DragOverlay,
@@ -35,7 +35,7 @@ interface KanbanColumn {
   key: string;
   label: string;
   color: string;
-  icon?: React.ReactNode;
+  icon?: React.ReactNode | undefined;
 }
 
 const STATUS_COLUMNS: KanbanColumn[] = [
@@ -91,7 +91,7 @@ function SortableLeadCard({ lead, onClick }: { lead: SmartLead; onClick: () => v
       ref={setNodeRef}
       style={style}
       onClick={onClick}
-      className="group bg-card rounded-md border p-3 cursor-pointer hover:border-primary/40 hover:shadow-sm transition-all"
+      className="group bg-card rounded-md border p-3 cursor-pointer hover:border-primary/40 hover:shadow-xs transition-all"
     >
       <div className="flex items-start gap-2.5">
         <div {...attributes} {...listeners} className="mt-0.5 cursor-grab">
@@ -178,7 +178,7 @@ export function LeadsKanbanDnD({ leads, isLoading }: LeadsKanbanDnDProps) {
     for (const lead of leads) {
       const group = getLeadGroup(lead, groupBy);
       if (groups[group]) groups[group].push(lead);
-      else if (columns.length > 0) groups[columns[columns.length - 1].key]?.push(lead);
+      else if (columns.length > 0) groups[columns[columns.length - 1]!.key]?.push(lead);
     }
     return groups;
   }, [leads, groupBy, columns]);

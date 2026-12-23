@@ -80,12 +80,12 @@ export function FeatureFlagsSettings() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <Label className="font-medium">{meta.label}</Label>
+                    <Label className="font-medium">{meta!.label}</Label>
                     <Badge variant="outline" className="text-[10px]">
                       {key}
                     </Badge>
                   </div>
-                  <p className="text-sm text-muted-foreground">{meta.description}</p>
+                  <p className="text-sm text-muted-foreground">{meta!.description}</p>
                 </div>
                 <Switch
                   checked={enabled}

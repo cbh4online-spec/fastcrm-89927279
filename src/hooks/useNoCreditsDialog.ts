@@ -1,8 +1,8 @@
 import { useState, useCallback, useEffect } from "react";
 
 interface DialogPayload {
-  actionLabel?: string;
-  creditsNeeded?: number;
+  actionLabel?: string | undefined;
+  creditsNeeded?: number | undefined;
 }
 
 let _open = false;

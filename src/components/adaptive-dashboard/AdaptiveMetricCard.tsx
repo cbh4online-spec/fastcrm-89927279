@@ -21,8 +21,8 @@ function formatValue(value: number, format: string): string {
 
 interface AdaptiveMetricCardProps {
   metric: AdaptiveMetric;
-  textSizeClass?: string;
-  className?: string;
+  textSizeClass?: string | undefined;
+  className?: string | undefined;
 }
 
 export function AdaptiveMetricCard({ metric, textSizeClass = 'text-base', className }: AdaptiveMetricCardProps) {

@@ -29,16 +29,16 @@ export interface ConversationalFlow {
   id: string;
   workspaceId: string;
   name: string;
-  description?: string;
+  description?: string | undefined;
   status: FlowStatus;
-  goalType?: GoalType | string;
-  goalDescription?: string;
-  successMessage?: string;
-  triggerKeywords?: string[];
-  triggerChannels?: string[];
-  triggerConditions?: Record<string, unknown>;
-  personaId?: string;
-  knowledgeBaseIds?: string[];
+  goalType?: GoalType | string | undefined;
+  goalDescription?: string | undefined;
+  successMessage?: string | undefined;
+  triggerKeywords?: string[] | undefined;
+  triggerChannels?: string[] | undefined;
+  triggerConditions?: Record<string, unknown> | undefined;
+  personaId?: string | undefined;
+  knowledgeBaseIds?: string[] | undefined;
   fallbackBehavior: FallbackBehavior;
   maxRetries: number;
   isDefault: boolean;
@@ -56,11 +56,11 @@ export interface FlowVariable {
   displayName: string;
   variableType: VariableType;
   isRequired: boolean;
-  validationPattern?: string;
-  validationMessage?: string;
-  choices?: string[];
-  mapToField?: string;
-  defaultValue?: string;
+  validationPattern?: string | undefined;
+  validationMessage?: string | undefined;
+  choices?: string[] | undefined;
+  mapToField?: string | undefined;
+  defaultValue?: string | undefined;
   position: number;
   createdAt: string;
 }
@@ -70,29 +70,29 @@ export interface FlowStep {
   flowId: string;
   stepType: FlowStepType;
   name: string;
-  messageContent?: string;
-  messageVariants?: string[];
-  variableId?: string;
-  quickReplies?: string[];
-  conditionField?: string;
-  conditionOperator?: FlowConditionOperator;
-  conditionValue?: string;
-  actionType?: ActionType;
-  actionConfig?: Record<string, unknown>;
-  goalName?: string;
-  conversionValue?: number;
-  nextStepId?: string;
-  conditionTrueStepId?: string;
-  conditionFalseStepId?: string;
+  messageContent?: string | undefined;
+  messageVariants?: string[] | undefined;
+  variableId?: string | undefined;
+  quickReplies?: string[] | undefined;
+  conditionField?: string | undefined;
+  conditionOperator?: FlowConditionOperator | undefined;
+  conditionValue?: string | undefined;
+  actionType?: ActionType | undefined;
+  actionConfig?: Record<string, unknown> | undefined;
+  goalName?: string | undefined;
+  conversionValue?: number | undefined;
+  nextStepId?: string | undefined;
+  conditionTrueStepId?: string | undefined;
+  conditionFalseStepId?: string | undefined;
   positionX: number;
   positionY: number;
   isEntryPoint: boolean;
   position: number;
   // AI fields
-  aiModel?: string;
-  aiPrompt?: string;
-  aiInputSource?: string;
-  aiOutputVariable?: string;
+  aiModel?: string | undefined;
+  aiPrompt?: string | undefined;
+  aiInputSource?: string | undefined;
+  aiOutputVariable?: string | undefined;
   createdAt: string;
   updatedAt: string;
 }
@@ -100,22 +100,22 @@ export interface FlowStep {
 export interface ConversationSession {
   id: string;
   workspaceId: string;
-  flowId?: string;
-  conversationId?: string;
-  leadId?: string;
-  contactId?: string;
+  flowId?: string | undefined;
+  conversationId?: string | undefined;
+  leadId?: string | undefined;
+  contactId?: string | undefined;
   channel: string;
-  currentStepId?: string;
+  currentStepId?: string | undefined;
   status: SessionStatus;
   variables: Record<string, unknown>;
   startedAt: string;
-  completedAt?: string;
+  completedAt?: string | undefined;
   goalAchieved: boolean;
-  goalAchievedAt?: string;
-  stepHistory: Array<{ stepId: string; timestamp: string; response?: string }>;
-  handedOffTo?: string;
-  handedOffAt?: string;
-  abandonmentReason?: string;
+  goalAchievedAt?: string | undefined;
+  stepHistory: Array<{ stepId: string; timestamp: string; response?: string | undefined }>;
+  handedOffTo?: string | undefined;
+  handedOffAt?: string | undefined;
+  abandonmentReason?: string | undefined;
   createdAt: string;
   updatedAt: string;
 }
@@ -131,9 +131,9 @@ export interface FlowAnalytics {
   sessionsHandedOff: number;
   goalsAchieved: number;
   totalConversionValue: number;
-  avgDurationSeconds?: number;
-  avgStepsCompleted?: number;
-  stepMetrics?: Record<string, { views: number; completions: number; dropOffs: number }>;
+  avgDurationSeconds?: number | undefined;
+  avgStepsCompleted?: number | undefined;
+  stepMetrics?: Record<string, { views: number; completions: number; dropOffs: number }> | undefined;
   createdAt: string;
 }
 
@@ -157,7 +157,7 @@ export const STEP_TYPE_CONFIG: Record<FlowStepType, {
   color: string;
   bgColor: string;
   description: string;
-  category?: 'standard' | 'ai';
+  category?: 'standard' | 'ai' | undefined;
 }> = {
   message: {
     label: 'Mensagem',
@@ -330,77 +330,77 @@ export const CONDITION_OPERATOR_CONFIG: Record<FlowConditionOperator, {
 // Helper to convert DB snake_case to camelCase
 export function mapFlowFromDB(row: Record<string, unknown>): ConversationalFlow {
   return {
-    id: row.id as string,
-    workspaceId: row.workspace_id as string,
-    name: row.name as string,
-    description: row.description as string | undefined,
-    status: row.status as FlowStatus,
-    goalType: row.goal_type as string | undefined,
-    goalDescription: row.goal_description as string | undefined,
-    successMessage: row.success_message as string | undefined,
-    triggerKeywords: row.trigger_keywords as string[] | undefined,
-    triggerChannels: row.trigger_channels as string[] | undefined,
-    triggerConditions: row.trigger_conditions as Record<string, unknown> | undefined,
-    personaId: row.persona_id as string | undefined,
-    knowledgeBaseIds: row.knowledge_base_ids as string[] | undefined,
-    fallbackBehavior: (row.fallback_behavior || 'handoff') as FallbackBehavior,
-    maxRetries: (row.max_retries || 2) as number,
-    isDefault: (row.is_default || false) as boolean,
-    priority: (row.priority || 0) as number,
-    timeoutMinutes: (row.timeout_minutes || 30) as number,
-    createdBy: row.created_by as string,
-    createdAt: row.created_at as string,
-    updatedAt: row.updated_at as string
+    id: row["id"] as string,
+    workspaceId: row["workspace_id"] as string,
+    name: row["name"] as string,
+    description: row["description"] as string | undefined,
+    status: row["status"] as FlowStatus,
+    goalType: row["goal_type"] as string | undefined,
+    goalDescription: row["goal_description"] as string | undefined,
+    successMessage: row["success_message"] as string | undefined,
+    triggerKeywords: row["trigger_keywords"] as string[] | undefined,
+    triggerChannels: row["trigger_channels"] as string[] | undefined,
+    triggerConditions: row["trigger_conditions"] as Record<string, unknown> | undefined,
+    personaId: row["persona_id"] as string | undefined,
+    knowledgeBaseIds: row["knowledge_base_ids"] as string[] | undefined,
+    fallbackBehavior: (row["fallback_behavior"] || 'handoff') as FallbackBehavior,
+    maxRetries: (row["max_retries"] || 2) as number,
+    isDefault: (row["is_default"] || false) as boolean,
+    priority: (row["priority"] || 0) as number,
+    timeoutMinutes: (row["timeout_minutes"] || 30) as number,
+    createdBy: row["created_by"] as string,
+    createdAt: row["created_at"] as string,
+    updatedAt: row["updated_at"] as string
   };
 }
 
 export function mapStepFromDB(row: Record<string, unknown>): FlowStep {
   return {
-    id: row.id as string,
-    flowId: row.flow_id as string,
-    stepType: row.step_type as FlowStepType,
-    name: row.name as string,
-    messageContent: row.message_content as string | undefined,
-    messageVariants: row.message_variants as string[] | undefined,
-    variableId: row.variable_id as string | undefined,
-    quickReplies: row.quick_replies as string[] | undefined,
-    conditionField: row.condition_field as string | undefined,
-    conditionOperator: row.condition_operator as FlowConditionOperator | undefined,
-    conditionValue: row.condition_value as string | undefined,
-    actionType: row.action_type as ActionType | undefined,
-    actionConfig: row.action_config as Record<string, unknown> | undefined,
-    goalName: row.goal_name as string | undefined,
-    conversionValue: row.conversion_value as number | undefined,
-    nextStepId: row.next_step_id as string | undefined,
-    conditionTrueStepId: row.condition_true_step_id as string | undefined,
-    conditionFalseStepId: row.condition_false_step_id as string | undefined,
-    positionX: (row.position_x || 0) as number,
-    positionY: (row.position_y || 0) as number,
-    isEntryPoint: (row.is_entry_point || false) as boolean,
-    position: (row.position || 0) as number,
-    aiModel: row.ai_model as string | undefined,
-    aiPrompt: row.ai_prompt as string | undefined,
-    aiInputSource: row.ai_input_source as string | undefined,
-    aiOutputVariable: row.ai_output_variable as string | undefined,
-    createdAt: row.created_at as string,
-    updatedAt: row.updated_at as string
+    id: row["id"] as string,
+    flowId: row["flow_id"] as string,
+    stepType: row["step_type"] as FlowStepType,
+    name: row["name"] as string,
+    messageContent: row["message_content"] as string | undefined,
+    messageVariants: row["message_variants"] as string[] | undefined,
+    variableId: row["variable_id"] as string | undefined,
+    quickReplies: row["quick_replies"] as string[] | undefined,
+    conditionField: row["condition_field"] as string | undefined,
+    conditionOperator: row["condition_operator"] as FlowConditionOperator | undefined,
+    conditionValue: row["condition_value"] as string | undefined,
+    actionType: row["action_type"] as ActionType | undefined,
+    actionConfig: row["action_config"] as Record<string, unknown> | undefined,
+    goalName: row["goal_name"] as string | undefined,
+    conversionValue: row["conversion_value"] as number | undefined,
+    nextStepId: row["next_step_id"] as string | undefined,
+    conditionTrueStepId: row["condition_true_step_id"] as string | undefined,
+    conditionFalseStepId: row["condition_false_step_id"] as string | undefined,
+    positionX: (row["position_x"] || 0) as number,
+    positionY: (row["position_y"] || 0) as number,
+    isEntryPoint: (row["is_entry_point"] || false) as boolean,
+    position: (row["position"] || 0) as number,
+    aiModel: row["ai_model"] as string | undefined,
+    aiPrompt: row["ai_prompt"] as string | undefined,
+    aiInputSource: row["ai_input_source"] as string | undefined,
+    aiOutputVariable: row["ai_output_variable"] as string | undefined,
+    createdAt: row["created_at"] as string,
+    updatedAt: row["updated_at"] as string
   };
 }
 
 export function mapVariableFromDB(row: Record<string, unknown>): FlowVariable {
   return {
-    id: row.id as string,
-    flowId: row.flow_id as string,
-    name: row.name as string,
-    displayName: row.display_name as string,
-    variableType: row.variable_type as VariableType,
-    isRequired: (row.is_required || false) as boolean,
-    validationPattern: row.validation_pattern as string | undefined,
-    validationMessage: row.validation_message as string | undefined,
-    choices: row.choices as string[] | undefined,
-    mapToField: row.map_to_field as string | undefined,
-    defaultValue: row.default_value as string | undefined,
-    position: (row.position || 0) as number,
-    createdAt: row.created_at as string
+    id: row["id"] as string,
+    flowId: row["flow_id"] as string,
+    name: row["name"] as string,
+    displayName: row["display_name"] as string,
+    variableType: row["variable_type"] as VariableType,
+    isRequired: (row["is_required"] || false) as boolean,
+    validationPattern: row["validation_pattern"] as string | undefined,
+    validationMessage: row["validation_message"] as string | undefined,
+    choices: row["choices"] as string[] | undefined,
+    mapToField: row["map_to_field"] as string | undefined,
+    defaultValue: row["default_value"] as string | undefined,
+    position: (row["position"] || 0) as number,
+    createdAt: row["created_at"] as string
   };
 }

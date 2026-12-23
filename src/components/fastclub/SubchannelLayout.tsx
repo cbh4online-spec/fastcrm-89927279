@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { motion } from "framer-motion";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft } from "lucide-react";
@@ -13,10 +13,10 @@ interface SubchannelLayoutProps {
   zoneBadge: string;
   breadcrumbs: BreadcrumbItem[];
   children: ReactNode;
-  backPath?: string;
-  ctaLabel?: string;
-  ctaPath?: string;
-  gradient?: string;
+  backPath?: string | undefined;
+  ctaLabel?: string | undefined;
+  ctaPath?: string | undefined;
+  gradient?: string | undefined;
 }
 
 const stagger = {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useInvoices, type InvoiceStatus } from "@/hooks/useInvoices";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -161,7 +161,7 @@ export function RecurringInvoicesTab() {
             </TableHeader>
             <TableBody>
               {filteredInvoices.map((invoice) => {
-                const sc = statusConfig[invoice.status] || statusConfig.draft;
+                const sc = statusConfig[invoice.status] || statusConfig["draft"];
                 return (
                   <TableRow
                     key={invoice.id}
@@ -188,8 +188,8 @@ export function RecurringInvoicesTab() {
                       {fmt(invoice.amount_paid || 0)}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={sc.variant} className="text-[10px]">
-                        {sc.label}
+                      <Badge variant={sc!.variant} className="text-[10px]">
+                        {sc!.label}
                       </Badge>
                     </TableCell>
                     <TableCell>

@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 interface OrderAuditTrailProps {
   orderId: string;
-  maxHeight?: string;
+  maxHeight?: string | undefined;
 }
 
 export function OrderAuditTrail({ orderId, maxHeight = "400px" }: OrderAuditTrailProps) {
@@ -143,15 +143,15 @@ function AuditLogEntry({ log, isFirst }: { log: OrderAuditLog; isFirst: boolean 
         {/* Status change details */}
         {log.action === 'update' && log.old_value && log.new_value && 
          'status' in (log.old_value as object) && 
-         (log.old_value as Record<string, unknown>).status !== (log.new_value as Record<string, unknown>).status && (
+         (log.old_value as Record<string, unknown>)["status"] !== (log.new_value as Record<string, unknown>)["status"] && (
           <div className="text-xs mt-1">
             <span className="text-muted-foreground">Estado: </span>
             <span className="line-through opacity-60">
-              {String((log.old_value as Record<string, unknown>).status)}
+              {String((log.old_value as Record<string, unknown>)["status"])}
             </span>
             {" → "}
             <span className="font-medium text-primary">
-              {String((log.new_value as Record<string, unknown>).status)}
+              {String((log.new_value as Record<string, unknown>)["status"])}
             </span>
           </div>
         )}

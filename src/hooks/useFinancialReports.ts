@@ -3,12 +3,12 @@ import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { useWorkspaceInstance } from "@/contexts/WorkspaceInstanceContext";
 
 export interface FinancialReportFilters {
-  dateFrom?: string;
-  dateTo?: string;
-  ownerId?: string;
-  companyId?: string;
-  contactId?: string;
-  productCategory?: string;
+  dateFrom?: string | undefined;
+  dateTo?: string | undefined;
+  ownerId?: string | undefined;
+  companyId?: string | undefined;
+  contactId?: string | undefined;
+  productCategory?: string | undefined;
 }
 
 export interface FinancialKPIBlock {
@@ -65,7 +65,7 @@ const MONTH_LABELS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "S
 
 function monthLabel(key: string): string {
   const [y, m] = key.split("-");
-  return `${MONTH_LABELS[Number(m) - 1]} ${y.slice(2)}`;
+  return `${MONTH_LABELS[Number(m) - 1]} ${y!.slice(2)}`;
 }
 
 function buildMonthsRange(from?: string, to?: string): string[] {

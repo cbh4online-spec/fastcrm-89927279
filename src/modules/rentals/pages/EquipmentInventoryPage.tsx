@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Search, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,14 +84,14 @@ export default function EquipmentInventoryPage() {
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {STATUS_FILTERS.map((f) => {
-            const value = f.key === "all" ? counts.all : counts[f.key] ?? 0;
+            const value = f.key === "all" ? counts.all : (counts as Record<string, number>)[f.key] ?? 0;
             const active = status === f.key;
             return (
               <button
                 key={f.key}
                 onClick={() => setStatus(f.key)}
                 className={cn(
-                  "rounded-2xl border bg-card p-4 text-left transition shadow-sm hover:border-primary/60",
+                  "rounded-2xl border bg-card p-4 text-left transition shadow-xs hover:border-primary/60",
                   active ? "border-primary ring-1 ring-primary" : "border-border",
                 )}
               >

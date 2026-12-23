@@ -7,6 +7,7 @@
  *
  * Todos os envios ficam registados na timeline (`entity_activities`) da entidade.
  */
+import { throwIfSendRefused } from "@/lib/whatsapp/sendControlRefusal";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
@@ -27,7 +28,7 @@ const entityColumn: Record<WhatsAppCallEntityType, "contact_id" | "lead_id" | "c
 /** Aplica variáveis simples ({{nome}}, {{empresa}}, {{primeiro_nome}}) a um template. */
 export function applyTemplateVariables(
   content: string,
-  vars: { name?: string | null; company?: string | null },
+  vars: { name?: string | null | undefined; company?: string | null | undefined },
 ): string {
   const name = (vars.name ?? "").trim();
   const first = name.split(/\s+/)[0] ?? "";
@@ -87,9 +88,11 @@ export interface SendInput {
   phone: string;
   entityType: WhatsAppCallEntityType;
   entityId: string;
-  entityName?: string | null;
-  conversationId?: string | null;
-  templateName?: string | null;
+  entityName?: string | null | undefined;
+  conversationId?: string | null | undefined;
+  templateName?: string | null | undefined;
+  /** messageId da Z-API da mensagem a citar (só canal `pro`). */
+  replyToMessageId?: string | null | undefined;
 }
 
 const channelLabel: Record<WhatsAppSendChannel, string> = {
@@ -103,7 +106,7 @@ const channelLabel: Record<WhatsAppSendChannel, string> = {
  */
 export async function sendWhatsAppMessageNow(
   input: SendInput,
-  ctx: { workspaceId: string; userId: string | null; source?: string },
+  ctx: { workspaceId: string; userId: string | null; source?: string | undefined },
 ): Promise<{ providerMessageId: string | null; activityLogged: boolean }> {
   const normalized = normalizeWhatsAppNumber(input.phone);
   if (!normalized) throw new Error("Número de telefone inválido");
@@ -123,6 +126,7 @@ export async function sendWhatsAppMessageNow(
         text,
         contactId: input.entityType === "contact" ? input.entityId : null,
         conversationId: input.conversationId ?? null,
+        ...(input.replyToMessageId ? { replyToMessageId: input.replyToMessageId } : {}),
         metadata: {
           source: ctx.source ?? "entity_detail",
           entity_type: input.entityType,
@@ -131,6 +135,8 @@ export async function sendWhatsAppMessageNow(
       },
     });
     if (error) throw new Error(await readEdgeError(error, "Falha ao enviar pelo canal FastCRM"));
+    // Recusa do controlo por número (pausa, limite, intervalo): nada saiu.
+    throwIfSendRefused(data);
     if (data?.error) throw new Error(data.error);
     providerMessageId = data?.providerMessageId ?? null;
   }
@@ -200,7 +206,7 @@ export function useSendWhatsAppMessage() {
 
 async function readEdgeError(error: unknown, fallback: string): Promise<string> {
   try {
-    const ctx = (error as { context?: { json?: () => Promise<{ error?: string }> } })?.context;
+    const ctx = (error as { context?: { json?: (() => Promise<{ error?: string | undefined }>) | undefined } | undefined })?.context;
     if (ctx?.json) {
       const body = await ctx.json();
       if (body?.error) return body.error;

@@ -7,11 +7,11 @@ import { Sparkles, User, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Props {
-  field: ContextField & { origin?: string; origin_details?: any };
+  field: ContextField & { origin?: string | undefined; origin_details?: any };
   onChange: (fieldId: string, value: any) => void;
 }
 
-function OriginBadge({ origin, details }: { origin?: string; details?: any }) {
+function OriginBadge({ origin, details }: { origin?: string | undefined; details?: any }) {
   if (!origin || origin === 'manual') return null;
 
   const config = {
@@ -24,7 +24,7 @@ function OriginBadge({ origin, details }: { origin?: string; details?: any }) {
   const Icon = config.icon;
 
   return (
-    <span className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] border", config.className)}
+    <span className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-xs text-[9px] border", config.className)}
       title={details?.reasoning || `Origem: ${origin}`}>
       <Icon className="h-2.5 w-2.5" />
       {config.label}

@@ -43,7 +43,7 @@ export function BookingStepProgress({ current, brandColor }: Props) {
                   'w-9 h-9 rounded-full flex items-center justify-center transition-shadow',
                   (done || active) && 'shadow-lg',
                 )}
-                style={(done || active) ? { boxShadow: `0 0 20px ${brandColor}40` } : undefined}
+                style={((done || active) ? { boxShadow: `0 0 20px ${brandColor}40` } : undefined)!}
               >
                 <Icon className={cn('h-4 w-4', done || active ? 'text-white' : 'text-muted-foreground')} />
               </motion.div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Bell, UserPlus, Check, CheckCheck, ShoppingBag, AlertTriangle, Info, StickyNote, AtSign, Timer, ListTodo, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +17,7 @@ import { useTaskReminders } from "@/hooks/useTaskReminders";
 import { summaryText } from "@/lib/tasks/taskReminders";
 import { lisbonTodayYmd } from "@/lib/dates/lisbonDays";
 
-const typeIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+const typeIcons: Record<string, React.ComponentType<{ className?: string | undefined }>> = {
   lead: UserPlus,
   new_order: ShoppingBag,
   low_stock: AlertTriangle,
@@ -89,7 +89,7 @@ export function NotificationBell() {
             }}
           >
             <div className={cn(
-              "h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0",
+              "h-8 w-8 rounded-full flex items-center justify-center shrink-0",
               taskSummary.overdue.length ? "text-red-500 bg-red-500/10" : "text-emerald-500 bg-emerald-500/10",
             )}>
               <ListTodo className="h-4 w-4" />
@@ -99,7 +99,7 @@ export function NotificationBell() {
               <p className="text-xs text-muted-foreground truncate">{summaryText(taskSummary)}</p>
               {[...taskSummary.overdue, ...taskSummary.today][0] && (
                 <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                  Primeira: {[...taskSummary.overdue, ...taskSummary.today][0].title}
+                  Primeira: {[...taskSummary.overdue, ...taskSummary.today][0]!.title}
                 </p>
               )}
             </div>
@@ -131,7 +131,7 @@ export function NotificationBell() {
                     )}
                     onClick={() => {
                       if (!n.is_read) markAsRead.mutate(n.id);
-                      const meta = (n.metadata ?? null) as { lead_id?: string; link?: string } | null;
+                      const meta = (n.metadata ?? null) as { lead_id?: string | undefined; link?: string | undefined } | null;
                       const leadId = meta?.lead_id;
                       if (n.type === "lead") {
                         setOpen(false);
@@ -142,7 +142,7 @@ export function NotificationBell() {
                       }
                     }}
                   >
-                    <div className={cn("h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0", colorClass)}>
+                    <div className={cn("h-8 w-8 rounded-full flex items-center justify-center shrink-0", colorClass)}>
                       <Icon className="h-4 w-4" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -151,7 +151,7 @@ export function NotificationBell() {
                           {n.title}
                         </p>
                         {!n.is_read && (
-                          <span className="h-2 w-2 rounded-full bg-primary flex-shrink-0" />
+                          <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{n.message}</p>

@@ -5,8 +5,8 @@ import { pt } from "date-fns/locale";
 import { orderNoteStatusConfig, type OrderNote } from "@/types/order-note";
 
 interface UseOrderNotePDFOptions {
-  workspaceName?: string;
-  workspaceLogo?: string;
+  workspaceName?: string | undefined;
+  workspaceLogo?: string | undefined;
 }
 
 export function useOrderNotePDF(options: UseOrderNotePDFOptions = {}) {
@@ -29,10 +29,10 @@ export function useOrderNotePDF(options: UseOrderNotePDFOptions = {}) {
       x: number, 
       yPos: number, 
       options?: { 
-        fontSize?: number; 
-        fontStyle?: "normal" | "bold" | "italic"; 
-        color?: [number, number, number];
-        align?: "left" | "center" | "right";
+        fontSize?: number | undefined; 
+        fontStyle?: "normal" | "bold" | "italic" | undefined; 
+        color?: [number, number, number] | undefined;
+        align?: "left" | "center" | "right" | undefined;
       }
     ) => {
       const { fontSize = 10, fontStyle = "normal", color = textColor, align = "left" } = options || {};

@@ -8,10 +8,10 @@ interface PageElementGateProps {
   kind: PageElementKind;
   id: string;
   /** Rota alvo (opcional; por defeito resolvida do pathname actual). */
-  routeKey?: string;
+  routeKey?: string | undefined;
   children: ReactNode;
   /** Texto do tooltip quando o elemento está bloqueado. */
-  lockedHint?: string;
+  lockedHint?: string | undefined;
 }
 
 /**

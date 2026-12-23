@@ -137,7 +137,7 @@ export function useMarketingUsage() {
         .from('marketing_usage')
         .select('*')
         .eq('workspace_id', currentWorkspace.id)
-        .eq('period_start', periodStart)
+        .eq('period_start', periodStart!)
         .maybeSingle();
 
       if (error) throw error;
@@ -176,8 +176,8 @@ export function useMarketingUsage() {
         return {
           id: 'computed',
           workspaceId: currentWorkspace.id,
-          periodStart,
-          periodEnd,
+          periodStart: periodStart!,
+          periodEnd: periodEnd!,
           emailsSent: emailsSent || 0,
           emailsLimit: settings?.monthly_email_limit || 1000,
           activeContacts: activeContacts || 0,

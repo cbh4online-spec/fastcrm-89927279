@@ -1,20 +1,28 @@
-// Sugestões CRM tiradas de mensagens: leitura (RLS: membros do workspace) e ações pela função
-// crm-message-extract. O browser nunca escreve nas tabelas CRM nem nas sugestões diretamente.
+// Sugestões CRM tiradas de mensagens: leitura (RLS: membros do workspace) e ações pela rota
+// /api/public/crm-message-extract. O browser nunca escreve nas tabelas CRM nem nas sugestões diretamente.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { ExtractionKind, ExtractionSuggestion } from "@/lib/inbox/crmExtraction";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = supabase as any; // tabelas novas (0254) ainda fora dos tipos gerados
+const db = supabase as any; // tabelas novas (0309) ainda fora dos tipos gerados
 
 async function invoke(body: Record<string, unknown>) {
-  const { data, error } = await supabase.functions.invoke("crm-message-extract", { body });
-  if (error) {
-    let msg: string | undefined;
-    try { msg = (await (error as { context?: Response }).context?.json?.())?.message; } catch { /* ignore */ }
-    throw new Error(msg || "Não foi possível falar com o servidor.");
+  const { data: auth } = await supabase.auth.getSession();
+  const token = auth.session?.access_token;
+  if (!token) throw new Error("A sessão terminou. Entre novamente.");
+  let res: Response;
+  try {
+    res = await fetch("/api/public/crm-message-extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new Error("Não foi possível falar com o servidor.");
   }
-  if (data?.error) throw new Error(data.message || "Não foi possível concluir o pedido.");
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || data.error) throw new Error(data?.message || "Não foi possível concluir o pedido.");
   return data;
 }
 
@@ -32,7 +40,7 @@ export function useCrmExtractionSuggestions(conversationId: string | null) {
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) {
-        // Migração 0254 por aplicar: o painel fica vazio em vez de partir a Caixa de Entrada.
+        // Migração 0309 por aplicar: o painel fica vazio em vez de partir a Caixa de Entrada.
         if (/crm_extraction_suggestions/.test(error.message ?? "")) return [];
         throw error;
       }

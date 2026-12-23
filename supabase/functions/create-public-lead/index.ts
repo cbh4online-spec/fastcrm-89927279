@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { recoverLeadFromPhoneConflict } from "../_shared/leadLookup.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -80,6 +81,13 @@ Deno.serve(async (req) => {
       .single();
 
     if (leadError) {
+      const existing = await recoverLeadFromPhoneConflict(supabaseAdmin, workspace_id, leadError);
+      if (existing) {
+        // Não expor o id/nome da ficha existente a visitantes sem sessão.
+        return new Response(JSON.stringify({ success: true }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       console.error("Error creating lead:", leadError);
       return new Response(
         JSON.stringify({ error: "Failed to create lead" }),

@@ -131,8 +131,8 @@ export function useMergeLeads() {
     mutationFn: async (params: {
       master_lead_id: string;
       merged_lead_ids: string[];
-      field_selections?: Record<string, string>;
-      group_id?: string;
+      field_selections?: Record<string, string> | undefined;
+      group_id?: string | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       const { data, error } = await supabase.functions.invoke("merge-leads", {

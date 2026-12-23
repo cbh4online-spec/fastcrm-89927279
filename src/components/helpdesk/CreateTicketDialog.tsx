@@ -18,13 +18,13 @@ import type { TicketPriority, TicketType, TicketChannel } from "@/hooks/useHelpd
 interface CreateTicketDialogProps {
   onSubmit: (data: {
     subject: string;
-    description?: string;
+    description?: string | undefined;
     priority: TicketPriority;
     type: TicketType;
-    channel?: TicketChannel;
-    department?: string;
-    contact_id?: string;
-    company_id?: string;
+    channel?: TicketChannel | undefined;
+    department?: string | undefined;
+    contact_id?: string | undefined;
+    company_id?: string | undefined;
   }) => Promise<any>;
 }
 
@@ -236,7 +236,7 @@ export function CreateTicketDialog({ onSubmit }: CreateTicketDialogProps) {
               <Label className="text-xs mb-1 block">Empresa</Label>
               {selectedCompany ? (
                 <div className="flex items-center gap-2.5 p-2.5 rounded-md border bg-background">
-                  <div className="h-8 w-8 shrink-0 rounded bg-muted flex items-center justify-center">
+                  <div className="h-8 w-8 shrink-0 rounded-xs bg-muted flex items-center justify-center">
                     <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
                   </div>
                   <span className="flex-1 text-sm font-medium truncate">{selectedCompany.name}</span>

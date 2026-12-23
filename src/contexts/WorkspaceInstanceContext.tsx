@@ -37,9 +37,9 @@ interface ControlPlaneResponse {
     status: WorkspaceStatus;
     supabase_url: string;
     supabase_anon_key: string;
-    metadata?: Record<string, unknown>;
-  };
-  error?: string;
+    metadata?: Record<string, unknown> | undefined;
+  } | undefined;
+  error?: string | undefined;
 }
 
 interface WorkspaceInstanceContextType {
@@ -76,6 +76,9 @@ export function WorkspaceInstanceProvider({ children }: { children: ReactNode })
   const [error, setError] = useState<string | null>(null);
   const [controlPlaneConfig, setControlPlaneConfig] = useState<ControlPlaneConfig | null>(null);
   const [isUsingControlPlane, setIsUsingControlPlane] = useState(false);
+  // Falso até começar a primeira resolução com um workspace. Sem isto, no render em que o workspace
+  // chega a página era desenhada, retirada pelo ecrã de espera e desenhada outra vez.
+  const [hasStarted, setHasStarted] = useState(false);
   const hasResolved = useRef(false);
   const lastWorkspaceId = useRef<string | null>(null);
 
@@ -170,6 +173,8 @@ export function WorkspaceInstanceProvider({ children }: { children: ReactNode })
       return;
     }
 
+    setHasStarted(true);
+
     // Only show loading spinner on first resolution
     if (!hasResolved.current) {
       setIsLoading(true);
@@ -178,6 +183,8 @@ export function WorkspaceInstanceProvider({ children }: { children: ReactNode })
 
     try {
       // First, check Control Plane config
+      // (a leitura local segue ao mesmo tempo: é a usada quando não há Control Plane)
+      const localInstancePromise = fetchLocalInstance(currentWorkspace.id);
       const config = controlPlaneConfig ?? (await fetchControlPlaneConfig());
 
       // Try Control Plane first if enabled
@@ -224,7 +231,7 @@ export function WorkspaceInstanceProvider({ children }: { children: ReactNode })
 
       // Fallback to local workspace_instances table
       setIsUsingControlPlane(false);
-      const localInstance = await fetchLocalInstance(currentWorkspace.id);
+      const localInstance = await localInstancePromise;
 
       if (localInstance) {
         // Check workspace status
@@ -311,7 +318,8 @@ export function WorkspaceInstanceProvider({ children }: { children: ReactNode })
         mainClient: mainSupabase,
         instanceData,
         workspaceStatus,
-        isLoading,
+        isLoading:
+          isLoading || (!!user && !!currentWorkspace?.id && !hasStarted),
         error,
         refreshInstance,
         isUsingControlPlane,

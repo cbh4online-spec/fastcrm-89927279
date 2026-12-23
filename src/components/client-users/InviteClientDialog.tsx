@@ -81,18 +81,18 @@ interface PrefillData {
   contactId: string;
   name: string;
   email: string;
-  phone?: string;
-  taxId?: string;
-  address?: string;
-  city?: string;
-  postalCode?: string;
-  country?: string;
+  phone?: string | undefined;
+  taxId?: string | undefined;
+  address?: string | undefined;
+  city?: string | undefined;
+  postalCode?: string | undefined;
+  country?: string | undefined;
 }
 
 interface InviteClientDialogProps {
-  trigger?: React.ReactNode;
-  onSuccess?: () => void;
-  prefillData?: PrefillData;
+  trigger?: React.ReactNode | undefined;
+  onSuccess?: (() => void) | undefined;
+  prefillData?: PrefillData | undefined;
 }
 
 interface InviteData {
@@ -337,7 +337,7 @@ export function InviteClientDialog({ trigger, onSuccess, prefillData }: InviteCl
       // Set invite data and show the sharing dialog
       setInviteData({
         clientName: result.client.name,
-        clientEmail: result.client.email,
+        clientEmail: result.client.email!,
         inviteUrl,
         temporaryPassword: result.temporaryPassword,
         clientUserId: result.client.id,

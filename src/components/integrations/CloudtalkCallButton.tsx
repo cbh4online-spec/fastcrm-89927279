@@ -4,7 +4,7 @@ import { PhoneCall, Loader2 } from "lucide-react";
 import { useCloudtalk } from "@/hooks/useCloudtalk";
 
 /** Click-to-call via CloudTalk. Renders nothing when the module/connection is not ready. */
-export function CloudtalkCallButton({ phone, inHeader = false }: { phone?: string | null; inHeader?: boolean }) {
+export function CloudtalkCallButton({ phone, inHeader = false }: { phone?: string | null | undefined; inHeader?: boolean | undefined }) {
   const { moduleActive, status, call } = useCloudtalk();
   if (!phone || !moduleActive || !status.data?.connected) return null;
   const onClick = async () => {

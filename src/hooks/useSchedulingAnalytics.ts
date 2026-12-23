@@ -71,7 +71,7 @@ export function useSchedulingAnalytics() {
     enabled: !!currentWorkspace?.id,
   });
 
-  const kpis = useMemo<SchedulingKPIs>(() => {
+  const kpis = useMemo<SchedulingKPIs>((() => {
     const now = new Date();
     const thisMonthStart = startOfMonth(now);
     const thisMonthEnd = endOfMonth(now);
@@ -177,7 +177,7 @@ export function useSchedulingAnalytics() {
       monthlyTrend,
       statusBreakdown,
     };
-  }, [events, meetings]);
+  }) as never, [events, meetings]);
 
   return {
     kpis,

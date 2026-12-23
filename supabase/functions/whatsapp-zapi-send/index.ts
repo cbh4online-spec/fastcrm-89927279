@@ -7,6 +7,9 @@ import { zapiCall, safeJson, type ZapiCredentials } from '../_shared/zapi.ts';
 import { verifyWorkerRequest } from '../_shared/sdr-engine/workerAuth.ts';
 import { consumeWorkerDispatch, parseSdrBinding } from '../_shared/sdr-engine/transportGuard.ts';
 import { fileExtension, isWorkspaceAttachmentPath } from '../_shared/whatsappAttachments.ts';
+import { REPLY_SEND_MESSAGES, parseReplyTarget, replyBelongsToTarget } from '../_shared/whatsappReplyTarget.ts';
+import { reportProviderRefusal, reserveSend, sendMayProceed, sendRefusalBody, settleSend } from '../_shared/whatsappSendControl.ts';
+import { GROUP_SEND_MESSAGES, checkGroupAvailability, parseLiveGroupResponse, groupLookupKeys, resolveSendTarget } from '../_shared/whatsappGroupSend.ts';
 
 interface ButtonOption {
   id?: string;
@@ -42,6 +45,10 @@ interface SendBody {
   buttonFooter?: string;
   /** Atraso de digitação (segundos, 1-15) suportado pelo Z-API. */
   delayMessage?: number;
+  /** messageId da Z-API da mensagem a citar (resposta). Só texto. */
+  replyToMessageId?: string | null;
+  /** Origem do envio (etiqueta para o registo por número): sequência, caixa de entrada, agendada… */
+  origin?: string | null;
 }
 
 function jsonRes(body: Record<string, unknown>, status = 200) {
@@ -49,10 +56,6 @@ function jsonRes(body: Record<string, unknown>, status = 200) {
     status,
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
-}
-
-function normalizePhone(raw: string): string {
-  return raw.replace(/\D/g, '');
 }
 
 Deno.serve(async (req) => {
@@ -147,7 +150,7 @@ Deno.serve(async (req) => {
     // Fetch active connection
     const { data: conn } = await admin
       .from('whatsapp_zapi_connections')
-      .select('instance_id, instance_token, client_token, status')
+      .select('instance_id, instance_token, client_token, status, phone_number')
       .eq('workspace_id', workspaceId)
       .maybeSingle();
 
@@ -161,31 +164,98 @@ Deno.serve(async (req) => {
       clientToken: conn.client_token,
     };
 
-    // Resolve destination
-    let targetPhone = phone ? normalizePhone(phone) : '';
-    let targetGroupId = groupId || '';
-    let convData: any = null;
-
-    if (conversationId && !targetPhone && !targetGroupId) {
+    // Resolve destination: grupo e contacto nunca se misturam (regras em _shared/whatsappGroupSend.ts).
+    let convData: { external_thread_id: string | null; channel_metadata: Record<string, unknown> | null } | null = null;
+    if (conversationId) {
       const { data: conv } = await admin
         .from('conversations')
         .select('external_thread_id, channel_metadata')
         .eq('id', conversationId)
         .eq('workspace_id', workspaceId)
         .maybeSingle();
-      convData = conv;
-      if (conv) {
-        const meta = (conv.channel_metadata as any) || {};
-        if (meta.is_group && meta.group_id) {
-          targetGroupId = meta.group_id;
-        } else {
-          targetPhone = normalizePhone(meta.phone || conv.external_thread_id || '');
-        }
+      convData = conv ?? null;
+    }
+
+    const target = resolveSendTarget({ phone, groupId, conversation: convData });
+    if (!target.ok) {
+      if (target.code === 'NO_DESTINATION') return jsonRes({ error: 'Destino não pôde ser resolvido', code: 'NO_DESTINATION' }, 400);
+      return jsonRes({ error: GROUP_SEND_MESSAGES[target.code], code: target.code }, 400);
+    }
+    const targetPhone = target.kind === 'phone' ? target.phone : '';
+    const targetGroupId = target.kind === 'group' ? target.groupId : '';
+
+    // Resposta (citação): só texto, e a mensagem citada tem de estar na conversa deste destino.
+    const reply = parseReplyTarget(body.replyToMessageId);
+    if (!reply.ok) return jsonRes({ error: REPLY_SEND_MESSAGES.INVALID_REPLY_TARGET, code: 'INVALID_REPLY_TARGET' }, 400);
+    if (reply.messageId) {
+      if (worker.ok || media || buttons?.length) {
+        return jsonRes({ error: REPLY_SEND_MESSAGES.REPLY_TEXT_ONLY, code: 'REPLY_TEXT_ONLY' }, 400);
+      }
+      const { data: quotedRows, error: quotedErr } = await admin
+        .from('messages')
+        .select('conversation_id')
+        .eq('workspace_id', workspaceId)
+        .eq('external_message_id', reply.messageId)
+        .limit(1);
+      if (quotedErr) return jsonRes({ error: REPLY_SEND_MESSAGES.REPLY_CHECK_FAILED, code: 'REPLY_CHECK_FAILED' }, 200);
+      const quotedConvId = Array.isArray(quotedRows) ? quotedRows[0]?.conversation_id ?? null : null;
+      let quotedConv: { id: string; channel: string | null; external_thread_id: string | null } | null = null;
+      if (quotedConvId) {
+        const { data: qc } = await admin
+          .from('conversations')
+          .select('id, channel, external_thread_id')
+          .eq('id', quotedConvId)
+          .eq('workspace_id', workspaceId)
+          .maybeSingle();
+        quotedConv = qc ?? null;
+      }
+      const sameConversation = replyBelongsToTarget(quotedConv, {
+        conversationId,
+        groupKeys: targetGroupId ? groupLookupKeys(targetGroupId) : [],
+        phone: targetPhone,
+      });
+      if (!sameConversation) {
+        return jsonRes({ error: REPLY_SEND_MESSAGES.REPLY_MESSAGE_NOT_FOUND, code: 'REPLY_MESSAGE_NOT_FOUND' }, 400);
       }
     }
 
-    if (!targetPhone && !targetGroupId) {
-      return jsonRes({ error: 'Destino não pôde ser resolvido' }, 400);
+    // Grupo: tem de estar disponível na instância Z-API deste workspace (leitura, nunca publica nada).
+    if (targetGroupId) {
+      const availability = await checkGroupAvailability(targetGroupId, {
+        findKnownGroup: async (keys) => {
+          const { data: rows } = await admin
+            .from('whatsapp_zapi_groups')
+            .select('group_id, status, is_admin, admin_only_message')
+            .eq('workspace_id', workspaceId)
+            .in('group_id', keys)
+            .order('last_synced_at', { ascending: false, nullsFirst: false })
+            .limit(1);
+          return Array.isArray(rows) && rows[0] ? rows[0] : null;
+        },
+        fetchLiveGroup: async (id) => {
+          try {
+            const res = await zapiCall(creds, `/light-group-metadata/${encodeURIComponent(id)}`, { method: 'GET' });
+            return parseLiveGroupResponse(res.status, await safeJson(res), id);
+          } catch {
+            return null;
+          }
+        },
+        instancePhone: conn.phone_number,
+        fetchInstanceIdentity: async () => {
+          try {
+            const res = await zapiCall(creds, '/device', { method: 'GET' });
+            const device = await safeJson(res);
+            return res.ok && device && !device.error ? { phone: device.phone, lid: device.lid } : null;
+          } catch {
+            return null;
+          }
+        },
+      });
+      if (!availability.ok) {
+        console.warn(`[zapi-send] ws=${workspaceId} group_refused code=${availability.code}`);
+        const status = availability.code === 'GROUP_CHECK_FAILED' ? 200 : 403;
+        return jsonRes({ error: GROUP_SEND_MESSAGES[availability.code], code: availability.code }, status);
+      }
     }
 
     // Build Z-API request
@@ -267,7 +337,7 @@ Deno.serve(async (req) => {
     } else {
       // Text
       zapiPath = '/send-text';
-      zapiBody = { ...destPayload, message };
+      zapiBody = { ...destPayload, message, ...(reply.messageId ? { messageId: reply.messageId } : {}) };
     }
 
     // Atraso de digitação opcional (aplicável a texto e media)
@@ -277,18 +347,32 @@ Deno.serve(async (req) => {
     }
 
     // Sem número completo, endereços, tokens nem conteúdo nos registos.
-    console.log(`[zapi-send] ws=${workspaceId} dest=${isGroup ? 'group' : 'phone'} type=${buttons ? 'buttons' : media?.type || 'text'}`);
+    console.log(`[zapi-send] ws=${workspaceId} dest=${isGroup ? 'group' : 'phone'} type=${buttons ? 'buttons' : media?.type || 'text'}${reply.messageId ? ' reply=1' : ''}`);
+
+    // Controlo por número: sem reserva aceite nada segue para a Z-API (pausa, limites, intervalo, oposição).
+    const decision = await reserveSend(admin, {
+      workspaceId, target: isGroup ? targetGroupId : targetPhone, isGroup,
+      origin: worker.ok ? 'sdr_worker' : body.origin ?? 'direct',
+    });
+    if (!sendMayProceed(decision)) {
+      console.warn(`[zapi-send] ws=${workspaceId} send_control=${decision.state} kind=${decision.kind ?? '-'}`);
+      return jsonRes({ ...sendRefusalBody(decision) }, 200);
+    }
 
     const res = await zapiCall(creds, zapiPath, {
       method: 'POST',
       body: JSON.stringify(zapiBody),
     });
     const zapiResp = await safeJson(res);
+    // Sem resposta da Z-API (exceção acima) a reserva fica por fechar e continua a contar.
+    await settleSend(admin, decision, res.ok ? 'sent' : 'failed', res.ok ? undefined : `http_${res.status}`);
+    if (!res.ok) await reportProviderRefusal(admin, workspaceId, res.status, zapiResp);
 
     if (!res.ok) {
       console.error('[zapi-send] Z-API error', res.status, typeof zapiResp?.error === 'string' ? zapiResp.error.slice(0, 120) : '');
       return jsonRes({
         error: 'Falha ao enviar via Z-API',
+        code: 'PROVIDER_ERROR',
         details: zapiResp?.error || zapiResp?.message || `HTTP ${res.status}`,
       }, 200); // 200 to avoid client crash, surface error in body
     }
@@ -303,13 +387,15 @@ Deno.serve(async (req) => {
     // Find or create conversation
     let convId = conversationId || null;
     if (!convId) {
-      const { data: existingConv } = await admin
+      const { data: existingRows } = await admin
         .from('conversations')
         .select('id')
         .eq('workspace_id', workspaceId)
         .eq('channel', 'whatsapp')
-        .eq('external_thread_id', channelKey)
-        .maybeSingle();
+        .in('external_thread_id', isGroup ? groupLookupKeys(targetGroupId) : [channelKey])
+        .order('last_message_at', { ascending: false, nullsFirst: false })
+        .limit(1);
+      const existingConv = Array.isArray(existingRows) ? existingRows[0] : null;
 
       if (existingConv) {
         convId = existingConv.id;
@@ -360,7 +446,7 @@ Deno.serve(async (req) => {
         content: messagePreview,
         attachments,
         sender_id: userId,
-        metadata: worker.ok ? { source: 'sdr_worker' } : undefined,
+        metadata: worker.ok ? { source: 'sdr_worker' } : reply.messageId ? { reply_to_message_id: reply.messageId } : undefined,
         sent_at: now,
         external_message_id: externalMessageId,
       });

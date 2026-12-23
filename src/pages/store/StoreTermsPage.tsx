@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
@@ -34,6 +34,8 @@ function StoreText({ text }: { text: string }) {
 const PAYMENT_LABELS: Record<string, string> = {
   mbway: "MB WAY",
   multibanco: "Referência Multibanco",
+  klarna: "Klarna (só particulares, sujeito a aprovação da Klarna)",
+  revolut_pay: "Revolut Pay",
   stripe_card: "Cartão de crédito/débito",
   bank_transfer: "Transferência bancária",
 };

@@ -44,7 +44,7 @@ export interface TimeEntry {
   cost: number;
   created_at: string;
   updated_at: string;
-  agent_name?: string | null;
+  agent_name?: string | null | undefined;
 }
 
 export function useTicketTimeTracking(ticketId: string | undefined) {
@@ -140,11 +140,11 @@ export function useTicketTimeTracking(ticketId: string | undefined) {
   const addEntry = useMutation({
     mutationFn: async (input: {
       duration_minutes: number;
-      description?: string;
-      entry_type?: "manual" | "timer";
-      hourly_rate?: number;
-      started_at?: string;
-      ended_at?: string;
+      description?: string | undefined;
+      entry_type?: "manual" | "timer" | undefined;
+      hourly_rate?: number | undefined;
+      started_at?: string | undefined;
+      ended_at?: string | undefined;
     }) => {
       if (!ticketId || !workspaceId) throw new Error("Missing context");
       const { data: { user } } = await supabase.auth.getUser();

@@ -10,12 +10,12 @@ interface DraggableChannelListProps {
   categories: ForumCategory[];
   workspaceId: string | undefined;
   isAdmin: boolean;
-  selectedCategory?: string;
-  onSelectCategory?: (id: string | undefined) => void;
-  onClickChannel?: (category: ForumCategory) => void;
-  onEditChannel?: (channel: ChannelData) => void;
-  onAddChannel?: () => void;
-  showAllButton?: boolean;
+  selectedCategory?: string | undefined;
+  onSelectCategory?: ((id: string | undefined) => void) | undefined;
+  onClickChannel?: ((category: ForumCategory) => void) | undefined;
+  onEditChannel?: ((channel: ChannelData) => void) | undefined;
+  onAddChannel?: (() => void) | undefined;
+  showAllButton?: boolean | undefined;
 }
 
 export function DraggableChannelList({
@@ -77,7 +77,7 @@ export function DraggableChannelList({
     if (fromIndex === -1 || toIndex === -1) return;
 
     const [moved] = items.splice(fromIndex, 1);
-    items.splice(toIndex, 0, moved);
+    items.splice(toIndex, 0, moved!);
 
     setLocalOrder(items);
     setDraggedId(null);

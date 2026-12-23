@@ -1,4 +1,6 @@
-import { useParams, Link } from "react-router-dom";
+import { publicStoreProducts } from "@/lib/store/publicStoreProducts";
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
+import { useParams, Link } from "@/lib/router-compat";
 import { Helmet } from "react-helmet-async";
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
@@ -25,7 +27,7 @@ export default function StoreWishlistPage() {
     enabled: !!wsSlug,
   });
 
-  const { data: wishlistItems = [], isLoading } = useStoreWishlist(workspace?.id);
+  const { data: wishlistItems = [], isLoading } = useStoreWishlist(workspace?.id!);
 
   // Load product details for wishlist items
   const productIds = wishlistItems.map((w) => w.product_id);
@@ -33,8 +35,7 @@ export default function StoreWishlistPage() {
     queryKey: ["store-wishlist-products", productIds],
     queryFn: async () => {
       if (!productIds.length) return [];
-      const { data } = await supabase
-        .from("products")
+      const { data } = await publicStoreProducts()
         .select("id, name, base_price, currency, images, primary_image_index, sku, stock_status")
         .in("id", productIds);
       return data || [];
@@ -78,7 +79,7 @@ export default function StoreWishlistPage() {
                 const isOut = p.stock_status === "out_of_stock";
                 return (
                   <div key={p.id} className="border rounded-xl p-4 flex gap-4">
-                    <Link to={`/store/${wsSlug}/product/${(p as any).store_slug || p.id}`} className="flex-shrink-0">
+                    <Link to={`/store/${wsSlug}/product/${(p as any).store_slug || p.id}`} className="shrink-0">
                       <div className="h-24 w-24 rounded-lg overflow-hidden bg-muted">
                         {img ? (
                           <img src={img} alt={p.name} className="h-full w-full object-cover" />
@@ -93,7 +94,7 @@ export default function StoreWishlistPage() {
                       <Link to={`/store/${wsSlug}/product/${(p as any).store_slug || p.id}`} className="hover:text-primary transition-colors">
                         <h3 className="font-medium text-sm line-clamp-2">{p.name}</h3>
                       </Link>
-                      <p className="text-sm font-bold text-primary">€{p.base_price.toFixed(2)}</p>
+                      <p className="text-sm font-bold text-primary">{formatStorePrice(p.base_price)}</p>
                       <div className="flex gap-2">
                         <Button
                           size="sm"

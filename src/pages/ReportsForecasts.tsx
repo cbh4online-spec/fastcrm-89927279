@@ -331,19 +331,19 @@ export default function ReportsForecasts() {
               </p>
               <ul className="space-y-2 text-sm">
                 <li className="flex items-start gap-2">
-                  <ArrowRight className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
+                  <ArrowRight className="w-4 h-4 mt-0.5 text-primary shrink-0" />
                   <span><strong>Produtos recorrentes ativos</strong> — receita garantida de assinaturas</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <ArrowRight className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
+                  <ArrowRight className="w-4 h-4 mt-0.5 text-primary shrink-0" />
                   <span><strong>Packs em consumo</strong> — renovações previstas baseadas no ritmo atual</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <ArrowRight className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
+                  <ArrowRight className="w-4 h-4 mt-0.5 text-primary shrink-0" />
                   <span><strong>Oportunidades em pipeline</strong> — ponderadas pela probabilidade de fecho</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <ArrowRight className="w-4 h-4 mt-0.5 text-primary flex-shrink-0" />
+                  <ArrowRight className="w-4 h-4 mt-0.5 text-primary shrink-0" />
                   <span><strong>Histórico de conversão</strong> — ajustado ao comportamento real do negócio</span>
                 </li>
               </ul>

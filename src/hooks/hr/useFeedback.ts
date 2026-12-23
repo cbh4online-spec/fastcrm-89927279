@@ -15,8 +15,8 @@ export interface HRFeedback {
   is_anonymous: boolean;
   read_at: string | null;
   created_at: string;
-  from_employee?: { full_name: string; avatar_url: string | null } | null;
-  to_employee?: { full_name: string; avatar_url: string | null } | null;
+  from_employee?: { full_name: string; avatar_url: string | null } | null | undefined;
+  to_employee?: { full_name: string; avatar_url: string | null } | null | undefined;
 }
 
 export function useFeedback(tab: "received" | "sent" | "all" = "all", employeeId?: string) {
@@ -56,8 +56,8 @@ export function useCreateFeedback() {
       feedback_type: string;
       title: string;
       content: string;
-      is_private?: boolean;
-      is_anonymous?: boolean;
+      is_private?: boolean | undefined;
+      is_anonymous?: boolean | undefined;
     }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       const { error } = await workspaceClient.from("hr_feedback").insert({

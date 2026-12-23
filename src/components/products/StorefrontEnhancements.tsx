@@ -6,8 +6,8 @@ import { applyPricingRules, type PricingRule } from "@/hooks/usePricingRules";
 interface StorefrontPriceDisplayProps {
   basePrice: number;
   pricingRules: PricingRule[];
-  categoryId?: string;
-  quantity?: number;
+  categoryId?: string | undefined;
+  quantity?: number | undefined;
   formatCurrency: (value: number) => string;
 }
 
@@ -38,7 +38,7 @@ export function StorefrontPriceDisplay({ basePrice, pricingRules, categoryId, qu
 }
 
 interface StorefrontBundleBadgeProps {
-  isBundle?: boolean;
+  isBundle?: boolean | undefined;
 }
 
 /**

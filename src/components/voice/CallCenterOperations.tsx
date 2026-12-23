@@ -296,7 +296,7 @@ function IvrTab() {
             <CardContent>
               <div className="space-y-1">
                 {opts.map((o: any) => (
-                  <div key={o.id} className="flex items-center justify-between border rounded p-2 text-sm">
+                  <div key={o.id} className="flex items-center justify-between border rounded-xs p-2 text-sm">
                     <span><Badge className="mr-2">{o.digit}</Badge>{o.label} → <span className="text-muted-foreground">{o.action_type}</span></span>
                     <Button size="icon" variant="ghost" onClick={() => delOpt.mutate(o.id)}><Trash2 className="h-3 w-3" /></Button>
                   </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { ArrowLeft, FlaskConical, Send, Beaker, Cpu, Link2, BarChart3 } from "lucide-react";
@@ -78,8 +78,8 @@ export default function LaboratorioPage() {
         <div className="grid gap-5 md:grid-cols-2">
           {experiments.map((exp, i) => {
             const meta = (exp.metadata || {}) as Record<string, string>;
-            const estado = meta.estado || "Em Breve";
-            const tipo = meta.tipo || "Feature";
+            const estado = meta["estado"] || "Em Breve";
+            const tipo = meta["tipo"] || "Feature";
             const TipoIcon = tipoIcons[tipo] || Beaker;
             const badge = estadoBadge[estado] || estadoBadge["Em Breve"];
 
@@ -92,7 +92,7 @@ export default function LaboratorioPage() {
                         <TipoIcon className="w-5 h-5 text-primary/70" />
                         <h3 className="font-semibold text-foreground">{exp.title}</h3>
                       </div>
-                      <Badge variant="outline" className={badge.className}>{badge.label}</Badge>
+                      <Badge variant="outline" className={badge!.className}>{badge!.label}</Badge>
                     </div>
                     {exp.content && <p className="text-sm text-muted-foreground leading-relaxed">{exp.content}</p>}
                     <div className="flex items-center justify-between">

@@ -7,19 +7,19 @@ interface InlineFieldEditorProps {
   value: string | number | null | undefined;
   type: InlineFieldType;
   onSave: (newValue: string | number | null) => void;
-  display?: ReactNode;
+  display?: ReactNode | undefined;
   /** Placeholder when value is empty/null and not editing */
-  emptyPlaceholder?: string;
+  emptyPlaceholder?: string | undefined;
   /** For currency formatting */
-  currency?: string;
-  formatCurrency?: (value: number, currency?: string) => string;
+  currency?: string | undefined;
+  formatCurrency?: ((value: number, currency?: string) => string) | undefined;
   /** Tailwind width class for the input */
-  inputWidthClass?: string;
+  inputWidthClass?: string | undefined;
   /** Max length for text */
-  maxLength?: number;
+  maxLength?: number | undefined;
   /** Min/max for numbers */
-  min?: number;
-  max?: number;
+  min?: number | undefined;
+  max?: number | undefined;
 }
 
 function defaultDisplay(
@@ -107,7 +107,7 @@ export function InlineFieldEditor({
         type="button"
         onClick={startEdit}
         onFocus={startEdit}
-        className="cursor-text hover:bg-muted hover:ring-1 hover:ring-border px-1 -mx-1 rounded transition-all text-left max-w-full truncate w-full"
+        className="cursor-text hover:bg-muted hover:ring-1 hover:ring-border px-1 -mx-1 rounded-xs transition-all text-left max-w-full truncate w-full"
         title="Clique para editar"
       >
         {isEmpty ? (

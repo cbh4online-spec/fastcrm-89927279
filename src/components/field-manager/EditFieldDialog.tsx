@@ -375,7 +375,7 @@ export function EditFieldDialog({ field, open, onOpenChange }: EditFieldDialogPr
                   <Label>Quem pode ver</Label>
                   <div className="grid grid-cols-2 gap-2">
                     {ROLE_OPTIONS.map(role => (
-                      <label key={role.value} className="flex items-center gap-2 p-2 border rounded cursor-pointer hover:bg-muted/50">
+                      <label key={role.value} className="flex items-center gap-2 p-2 border rounded-xs cursor-pointer hover:bg-muted/50">
                         <Checkbox 
                           checked={permissions.view.includes(role.value)}
                           onCheckedChange={(checked) => {
@@ -398,7 +398,7 @@ export function EditFieldDialog({ field, open, onOpenChange }: EditFieldDialogPr
                   <Label>Quem pode editar</Label>
                   <div className="grid grid-cols-2 gap-2">
                     {ROLE_OPTIONS.map(role => (
-                      <label key={role.value} className="flex items-center gap-2 p-2 border rounded cursor-pointer hover:bg-muted/50">
+                      <label key={role.value} className="flex items-center gap-2 p-2 border rounded-xs cursor-pointer hover:bg-muted/50">
                         <Checkbox 
                           checked={permissions.edit.includes(role.value)}
                           onCheckedChange={(checked) => {

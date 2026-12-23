@@ -85,11 +85,11 @@ export function useConversationalFlows() {
   // Create new flow
   const createFlow = useCallback(async (data: {
     name: string;
-    description?: string;
-    goalType?: string;
-    personaId?: string;
-    knowledgeBaseIds?: string[];
-    triggerChannels?: string[];
+    description?: string | undefined;
+    goalType?: string | undefined;
+    personaId?: string | undefined;
+    knowledgeBaseIds?: string[] | undefined;
+    triggerChannels?: string[] | undefined;
   }) => {
     if (!currentWorkspace?.id) return null;
 
@@ -112,7 +112,7 @@ export function useConversationalFlows() {
           knowledge_base_ids: data.knowledgeBaseIds,
           trigger_channels: data.triggerChannels,
           created_by: user.id
-        })
+        } as never)
         .select()
         .single();
 
@@ -138,26 +138,26 @@ export function useConversationalFlows() {
     setIsSaving(true);
     try {
       const updateData: Record<string, unknown> = {};
-      if (data.name !== undefined) updateData.name = data.name;
-      if (data.description !== undefined) updateData.description = data.description;
-      if (data.status !== undefined) updateData.status = data.status;
-      if (data.goalType !== undefined) updateData.goal_type = data.goalType;
-      if (data.goalDescription !== undefined) updateData.goal_description = data.goalDescription;
-      if (data.successMessage !== undefined) updateData.success_message = data.successMessage;
-      if (data.triggerKeywords !== undefined) updateData.trigger_keywords = data.triggerKeywords;
-      if (data.triggerChannels !== undefined) updateData.trigger_channels = data.triggerChannels;
-      if (data.personaId !== undefined) updateData.persona_id = data.personaId;
-      if (data.knowledgeBaseIds !== undefined) updateData.knowledge_base_ids = data.knowledgeBaseIds;
-      if (data.fallbackBehavior !== undefined) updateData.fallback_behavior = data.fallbackBehavior;
-      if (data.maxRetries !== undefined) updateData.max_retries = data.maxRetries;
-      if (data.isDefault !== undefined) updateData.is_default = data.isDefault;
-      if (data.priority !== undefined) updateData.priority = data.priority;
-      if (data.timeoutMinutes !== undefined) updateData.timeout_minutes = data.timeoutMinutes;
+      if (data.name !== undefined) updateData["name"] = data.name;
+      if (data.description !== undefined) updateData["description"] = data.description;
+      if (data.status !== undefined) updateData["status"] = data.status;
+      if (data.goalType !== undefined) updateData["goal_type"] = data.goalType;
+      if (data.goalDescription !== undefined) updateData["goal_description"] = data.goalDescription;
+      if (data.successMessage !== undefined) updateData["success_message"] = data.successMessage;
+      if (data.triggerKeywords !== undefined) updateData["trigger_keywords"] = data.triggerKeywords;
+      if (data.triggerChannels !== undefined) updateData["trigger_channels"] = data.triggerChannels;
+      if (data.personaId !== undefined) updateData["persona_id"] = data.personaId;
+      if (data.knowledgeBaseIds !== undefined) updateData["knowledge_base_ids"] = data.knowledgeBaseIds;
+      if (data.fallbackBehavior !== undefined) updateData["fallback_behavior"] = data.fallbackBehavior;
+      if (data.maxRetries !== undefined) updateData["max_retries"] = data.maxRetries;
+      if (data.isDefault !== undefined) updateData["is_default"] = data.isDefault;
+      if (data.priority !== undefined) updateData["priority"] = data.priority;
+      if (data.timeoutMinutes !== undefined) updateData["timeout_minutes"] = data.timeoutMinutes;
 
       // Update only if flow belongs to current workspace
       const { data: updated, error } = await supabase
         .from('conversational_flows')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', flowId)
         .eq('workspace_id', currentWorkspace.id)
         .select()
@@ -289,34 +289,34 @@ export function useConversationalFlows() {
     setIsSaving(true);
     try {
       const updateData: Record<string, unknown> = {};
-      if (data.stepType !== undefined) updateData.step_type = data.stepType;
-      if (data.name !== undefined) updateData.name = data.name;
-      if (data.messageContent !== undefined) updateData.message_content = data.messageContent;
-      if (data.messageVariants !== undefined) updateData.message_variants = data.messageVariants;
-      if (data.variableId !== undefined) updateData.variable_id = data.variableId;
-      if (data.quickReplies !== undefined) updateData.quick_replies = data.quickReplies;
-      if (data.conditionField !== undefined) updateData.condition_field = data.conditionField;
-      if (data.conditionOperator !== undefined) updateData.condition_operator = data.conditionOperator;
-      if (data.conditionValue !== undefined) updateData.condition_value = data.conditionValue;
-      if (data.actionType !== undefined) updateData.action_type = data.actionType;
-      if (data.actionConfig !== undefined) updateData.action_config = data.actionConfig;
-      if (data.goalName !== undefined) updateData.goal_name = data.goalName;
-      if (data.conversionValue !== undefined) updateData.conversion_value = data.conversionValue;
-      if (data.nextStepId !== undefined) updateData.next_step_id = data.nextStepId;
-      if (data.conditionTrueStepId !== undefined) updateData.condition_true_step_id = data.conditionTrueStepId;
-      if (data.conditionFalseStepId !== undefined) updateData.condition_false_step_id = data.conditionFalseStepId;
-      if (data.positionX !== undefined) updateData.position_x = data.positionX;
-      if (data.positionY !== undefined) updateData.position_y = data.positionY;
-      if (data.isEntryPoint !== undefined) updateData.is_entry_point = data.isEntryPoint;
-      if (data.position !== undefined) updateData.position = data.position;
-      if (data.aiModel !== undefined) updateData.ai_model = data.aiModel;
-      if (data.aiPrompt !== undefined) updateData.ai_prompt = data.aiPrompt;
-      if (data.aiInputSource !== undefined) updateData.ai_input_source = data.aiInputSource;
-      if (data.aiOutputVariable !== undefined) updateData.ai_output_variable = data.aiOutputVariable;
+      if (data.stepType !== undefined) updateData["step_type"] = data.stepType;
+      if (data.name !== undefined) updateData["name"] = data.name;
+      if (data.messageContent !== undefined) updateData["message_content"] = data.messageContent;
+      if (data.messageVariants !== undefined) updateData["message_variants"] = data.messageVariants;
+      if (data.variableId !== undefined) updateData["variable_id"] = data.variableId;
+      if (data.quickReplies !== undefined) updateData["quick_replies"] = data.quickReplies;
+      if (data.conditionField !== undefined) updateData["condition_field"] = data.conditionField;
+      if (data.conditionOperator !== undefined) updateData["condition_operator"] = data.conditionOperator;
+      if (data.conditionValue !== undefined) updateData["condition_value"] = data.conditionValue;
+      if (data.actionType !== undefined) updateData["action_type"] = data.actionType;
+      if (data.actionConfig !== undefined) updateData["action_config"] = data.actionConfig;
+      if (data.goalName !== undefined) updateData["goal_name"] = data.goalName;
+      if (data.conversionValue !== undefined) updateData["conversion_value"] = data.conversionValue;
+      if (data.nextStepId !== undefined) updateData["next_step_id"] = data.nextStepId;
+      if (data.conditionTrueStepId !== undefined) updateData["condition_true_step_id"] = data.conditionTrueStepId;
+      if (data.conditionFalseStepId !== undefined) updateData["condition_false_step_id"] = data.conditionFalseStepId;
+      if (data.positionX !== undefined) updateData["position_x"] = data.positionX;
+      if (data.positionY !== undefined) updateData["position_y"] = data.positionY;
+      if (data.isEntryPoint !== undefined) updateData["is_entry_point"] = data.isEntryPoint;
+      if (data.position !== undefined) updateData["position"] = data.position;
+      if (data.aiModel !== undefined) updateData["ai_model"] = data.aiModel;
+      if (data.aiPrompt !== undefined) updateData["ai_prompt"] = data.aiPrompt;
+      if (data.aiInputSource !== undefined) updateData["ai_input_source"] = data.aiInputSource;
+      if (data.aiOutputVariable !== undefined) updateData["ai_output_variable"] = data.aiOutputVariable;
 
       const { data: updated, error } = await supabase
         .from('flow_steps')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', stepId)
         .select()
         .single();
@@ -408,7 +408,7 @@ export function useConversationalFlows() {
           map_to_field: data.mapToField,
           default_value: data.defaultValue,
           position: data.position || variables.length
-        })
+        } as never)
         .select()
         .single();
 
@@ -428,20 +428,20 @@ export function useConversationalFlows() {
   const updateVariable = useCallback(async (varId: string, data: Partial<FlowVariable>) => {
     try {
       const updateData: Record<string, unknown> = {};
-      if (data.name !== undefined) updateData.name = data.name;
-      if (data.displayName !== undefined) updateData.display_name = data.displayName;
-      if (data.variableType !== undefined) updateData.variable_type = data.variableType;
-      if (data.isRequired !== undefined) updateData.is_required = data.isRequired;
-      if (data.validationPattern !== undefined) updateData.validation_pattern = data.validationPattern;
-      if (data.validationMessage !== undefined) updateData.validation_message = data.validationMessage;
-      if (data.choices !== undefined) updateData.choices = data.choices;
-      if (data.mapToField !== undefined) updateData.map_to_field = data.mapToField;
-      if (data.defaultValue !== undefined) updateData.default_value = data.defaultValue;
-      if (data.position !== undefined) updateData.position = data.position;
+      if (data.name !== undefined) updateData["name"] = data.name;
+      if (data.displayName !== undefined) updateData["display_name"] = data.displayName;
+      if (data.variableType !== undefined) updateData["variable_type"] = data.variableType;
+      if (data.isRequired !== undefined) updateData["is_required"] = data.isRequired;
+      if (data.validationPattern !== undefined) updateData["validation_pattern"] = data.validationPattern;
+      if (data.validationMessage !== undefined) updateData["validation_message"] = data.validationMessage;
+      if (data.choices !== undefined) updateData["choices"] = data.choices;
+      if (data.mapToField !== undefined) updateData["map_to_field"] = data.mapToField;
+      if (data.defaultValue !== undefined) updateData["default_value"] = data.defaultValue;
+      if (data.position !== undefined) updateData["position"] = data.position;
 
       const { data: updated, error } = await supabase
         .from('flow_variables')
-        .update(updateData)
+        .update(updateData as never)
         .eq('id', varId)
         .select()
         .single();
@@ -549,21 +549,21 @@ export function useConversationalFlows() {
           .from('flow_variables')
           .insert({
             flow_id: flow.id,
-            name: v.name,
-            display_name: v.displayName,
-            variable_type: v.variableType,
-            is_required: v.isRequired,
-            map_to_field: v.mapToField,
-            validation_pattern: v.validationPattern,
-            validation_message: v.validationMessage,
-            choices: v.choices,
+            name: v!.name,
+            display_name: v!.displayName,
+            variable_type: v!.variableType,
+            is_required: v!.isRequired,
+            map_to_field: v!.mapToField,
+            validation_pattern: v!.validationPattern,
+            validation_message: v!.validationMessage,
+            choices: v!.choices,
             position: i
-          })
+          } as never)
           .select()
           .single();
 
         if (varError) throw varError;
-        variableIdMap[v.name] = variable.id;
+        variableIdMap[v!.name] = variable.id;
       }
 
       // 3. Create steps and build mapping (template stepId -> DB id)
@@ -573,21 +573,21 @@ export function useConversationalFlows() {
         const s = template.steps[i];
         const insertData = {
           flow_id: flow.id,
-          step_type: s.stepType,
-          name: s.name,
-          message_content: s.messageContent,
-          quick_replies: s.quickReplies,
-          variable_id: s.variableToCollect ? variableIdMap[s.variableToCollect] : null,
-          condition_field: s.conditionField,
-          condition_operator: s.conditionOperator,
-          condition_value: s.conditionValue,
-          goal_name: s.goalName,
-          conversion_value: s.conversionValue,
-          action_type: s.actionType,
-          action_config: s.actionConfig,
-          is_entry_point: s.isEntryPoint || false,
-          position_x: s.positionX,
-          position_y: s.positionY,
+          step_type: s!.stepType,
+          name: s!.name,
+          message_content: s!.messageContent,
+          quick_replies: s!.quickReplies,
+          variable_id: s!.variableToCollect ? variableIdMap[s!.variableToCollect] : null,
+          condition_field: s!.conditionField,
+          condition_operator: s!.conditionOperator,
+          condition_value: s!.conditionValue,
+          goal_name: s!.goalName,
+          conversion_value: s!.conversionValue,
+          action_type: s!.actionType,
+          action_config: s!.actionConfig,
+          is_entry_point: s!.isEntryPoint || false,
+          position_x: s!.positionX,
+          position_y: s!.positionY,
           position: i
         };
         
@@ -598,7 +598,7 @@ export function useConversationalFlows() {
           .single();
 
         if (stepError) throw stepError;
-        stepIdMap[s.id] = step.id;
+        stepIdMap[s!.id] = step.id;
       }
 
       // 4. Update step connections (next_step_id, condition_true/false_step_id)
@@ -606,20 +606,20 @@ export function useConversationalFlows() {
         const updateData: Record<string, string | null> = {};
         
         if (s.connectsTo && stepIdMap[s.connectsTo]) {
-          updateData.next_step_id = stepIdMap[s.connectsTo];
+          updateData["next_step_id"] = stepIdMap[s.connectsTo]!;
         }
         if (s.conditionTrueConnectsTo && stepIdMap[s.conditionTrueConnectsTo]) {
-          updateData.condition_true_step_id = stepIdMap[s.conditionTrueConnectsTo];
+          updateData["condition_true_step_id"] = stepIdMap[s.conditionTrueConnectsTo]!;
         }
         if (s.conditionFalseConnectsTo && stepIdMap[s.conditionFalseConnectsTo]) {
-          updateData.condition_false_step_id = stepIdMap[s.conditionFalseConnectsTo];
+          updateData["condition_false_step_id"] = stepIdMap[s.conditionFalseConnectsTo]!;
         }
 
         if (Object.keys(updateData).length > 0) {
           await supabase
             .from('flow_steps')
-            .update(updateData)
-            .eq('id', stepIdMap[s.id]);
+            .update(updateData as never)
+            .eq('id', stepIdMap[s.id]!);
         }
       }
 

@@ -12,9 +12,9 @@ import {
 } from "@/lib/whatsapp/consent";
 
 export interface ConsentFilters {
-  search?: string;
-  status?: "all" | "granted" | "revoked";
-  source?: string;
+  search?: string | undefined;
+  status?: "all" | "granted" | "revoked" | undefined;
+  source?: string | undefined;
 }
 
 export function useWhatsAppConsents(filters: ConsentFilters = {}) {
@@ -46,11 +46,11 @@ export function useWhatsAppConsents(filters: ConsentFilters = {}) {
   const grant = useMutation({
     mutationFn: async (input: {
       phone: string;
-      source?: WhatsAppConsentSource;
-      source_reference?: string | null;
-      contact_id?: string | null;
-      lead_id?: string | null;
-      company_id?: string | null;
+      source?: WhatsAppConsentSource | undefined;
+      source_reference?: string | null | undefined;
+      contact_id?: string | null | undefined;
+      lead_id?: string | null | undefined;
+      company_id?: string | null | undefined;
     }) => {
       if (!workspaceId) throw new Error("Sem workspace ativo");
       const phone = input.phone.startsWith("+") ? input.phone : `+${consentPhoneKey(input.phone)}`;

@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 type Stage = "queued" | "analyzing" | "preview_ready" | "importing" | "completed" | "failed";
 
-const STAGES: { key: Stage; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const STAGES: { key: Stage; label: string; icon: React.ComponentType<{ className?: string | undefined }> }[] = [
   { key: "queued", label: "Em fila", icon: Upload },
   { key: "analyzing", label: "A analisar", icon: FileSearch },
   { key: "preview_ready", label: "Pré-visualização", icon: Eye },
@@ -25,7 +25,7 @@ function mapStatus(status?: string): Stage {
   return "queued";
 }
 
-export function SafTStageIndicator({ status, errorMessage }: { status?: string; errorMessage?: string | null }) {
+export function SafTStageIndicator({ status, errorMessage }: { status?: string | undefined; errorMessage?: string | null | undefined }) {
   const current = mapStatus(status);
   const failed = current === "failed";
   const completed = current === "completed";

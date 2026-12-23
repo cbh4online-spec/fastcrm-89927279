@@ -7,16 +7,16 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 interface SellerBadgeProps {
   seller: {
     display_name: string;
-    is_verified?: boolean;
-    verification_status?: string;
-    avg_rating?: number;
-    total_reviews?: number;
-    total_sales?: number;
-    tier?: string;
+    is_verified?: boolean | undefined;
+    verification_status?: string | undefined;
+    avg_rating?: number | undefined;
+    total_reviews?: number | undefined;
+    total_sales?: number | undefined;
+    tier?: string | undefined;
   };
-  showRating?: boolean;
-  compact?: boolean;
-  className?: string;
+  showRating?: boolean | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 const tierColors: Record<string, string> = {

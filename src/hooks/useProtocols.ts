@@ -43,7 +43,7 @@ export function useProtocols() {
     mutationFn: async (data: CreateProtocolData) => {
       const { data: protocol, error } = await supabase
         .from("product_protocols")
-        .insert(data)
+        .insert(data as never)
         .select()
         .single();
 
@@ -79,7 +79,7 @@ export function useProtocols() {
     mutationFn: async ({ id, data }: { id: string; data: UpdateProtocolData }) => {
       const { error } = await supabase
         .from("product_protocols")
-        .update(data)
+        .update(data as never)
         .eq("id", id);
 
       if (error) throw error;
@@ -132,7 +132,7 @@ export function useProtocols() {
     mutationFn: async (data: AddProtocolProductData) => {
       const { error } = await supabase
         .from("protocol_products")
-        .insert(data);
+        .insert(data as never);
 
       if (error) throw error;
     },
@@ -237,8 +237,8 @@ export function useCrossSellsManagement() {
     mutationFn: async (data: {
       source_product_id: string;
       target_product_id: string;
-      weight?: number;
-      reason?: string;
+      weight?: number | undefined;
+      reason?: string | undefined;
     }) => {
       if (!workspaceId) throw new Error("Workspace não selecionado");
 
@@ -247,7 +247,7 @@ export function useCrossSellsManagement() {
         .insert({
           workspace_id: workspaceId,
           ...data,
-        });
+        } as never);
 
       if (error) throw error;
     },

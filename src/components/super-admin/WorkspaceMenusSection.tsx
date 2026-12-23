@@ -66,8 +66,8 @@ function VisibilitySelect({
   value: MenuVisibility;
   inherited: boolean;
   onChange: (v: MenuVisibility) => void;
-  onInherit?: () => void;
-  disabled?: boolean;
+  onInherit?: (() => void) | undefined;
+  disabled?: boolean | undefined;
 }) {
   return (
     <div className="flex items-center gap-2">

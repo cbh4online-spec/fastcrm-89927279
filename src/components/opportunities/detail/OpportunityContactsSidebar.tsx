@@ -16,28 +16,28 @@ import { cn } from "@/lib/utils";
 interface Contact {
   id: string;
   name: string;
-  role?: string;
-  email?: string;
-  phone?: string;
-  avatar_url?: string;
+  role?: string | undefined;
+  email?: string | undefined;
+  phone?: string | undefined;
+  avatar_url?: string | undefined;
   type: "primary" | "influencer" | "approver";
 }
 
 interface Company {
   id: string;
   name: string;
-  industry?: string;
-  city?: string;
-  employee_count?: number;
-  logo_url?: string;
+  industry?: string | undefined;
+  city?: string | undefined;
+  employee_count?: number | undefined;
+  logo_url?: string | undefined;
 }
 
 interface OpportunityContactsSidebarProps {
   contacts: Contact[];
-  company?: Company | null;
-  onAddContact?: () => void;
-  onContactClick?: (contact: Contact) => void;
-  onCompanyClick?: (company: Company) => void;
+  company?: Company | null | undefined;
+  onAddContact?: (() => void) | undefined;
+  onContactClick?: ((contact: Contact) => void) | undefined;
+  onCompanyClick?: ((company: Company) => void) | undefined;
 }
 
 const contactTypeLabels: Record<string, { label: string; color: string }> = {
@@ -73,7 +73,7 @@ export function OpportunityContactsSidebar({
   return (
     <div className="space-y-6">
       {/* Contacts Section */}
-      <Card className="border shadow-sm">
+      <Card className="border shadow-xs">
         <CardHeader className="pb-3 px-4 pt-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
@@ -95,7 +95,7 @@ export function OpportunityContactsSidebar({
             </div>
           ) : (
             contacts.map((contact) => {
-              const typeConfig = contactTypeLabels[contact.type] || contactTypeLabels.primary;
+              const typeConfig = contactTypeLabels[contact.type] || contactTypeLabels["primary"];
               
               return (
                 <div
@@ -103,8 +103,8 @@ export function OpportunityContactsSidebar({
                   className="space-y-2 cursor-pointer"
                   onClick={() => onContactClick?.(contact)}
                 >
-                  <Badge className={cn("text-[10px] px-2 py-0", typeConfig.color)}>
-                    {typeConfig.label}
+                  <Badge className={cn("text-[10px] px-2 py-0", typeConfig!.color)}>
+                    {typeConfig!.label}
                   </Badge>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
@@ -146,7 +146,7 @@ export function OpportunityContactsSidebar({
 
       {/* Company Section */}
       {company && (
-        <Card className="border shadow-sm">
+        <Card className="border shadow-xs">
           <CardHeader className="pb-3 px-4 pt-4">
             <CardTitle className="text-sm font-semibold">Empresa</CardTitle>
           </CardHeader>

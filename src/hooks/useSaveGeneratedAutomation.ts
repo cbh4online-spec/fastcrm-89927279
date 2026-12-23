@@ -2,13 +2,13 @@ import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface GeneratedAutomation {
   name: string;
   description: string;
   trigger: string;
-  trigger_config?: Record<string, unknown>;
+  trigger_config?: Record<string, unknown> | undefined;
   conditions: Array<{
     field_name: string;
     operator: string;

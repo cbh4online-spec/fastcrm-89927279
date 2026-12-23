@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 interface TicketTagsEditorProps {
   tags: string[];
   onChange: (tags: string[]) => void;
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
 }
 
 export function TicketTagsEditor({ tags, onChange, readOnly = false }: TicketTagsEditorProps) {
@@ -33,7 +33,7 @@ export function TicketTagsEditor({ tags, onChange, readOnly = false }: TicketTag
       addTag(inputValue);
     }
     if (e.key === "Backspace" && !inputValue && tags.length > 0) {
-      removeTag(tags[tags.length - 1]);
+      removeTag(tags[tags.length - 1]!);
     }
     if (e.key === "Escape") {
       setEditing(false);
@@ -63,7 +63,7 @@ export function TicketTagsEditor({ tags, onChange, readOnly = false }: TicketTag
               setEditing(true);
               setTimeout(() => inputRef.current?.focus(), 0);
             }}
-            className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded border border-dashed border-border hover:border-primary/50 transition-colors"
+            className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground px-1.5 py-0.5 rounded-xs border border-dashed border-border hover:border-primary/50 transition-colors"
           >
             <Plus className="h-2.5 w-2.5" />
             Tag

@@ -7,10 +7,10 @@ import { toast } from "sonner";
 interface EANLookupButtonProps {
   barcode: string;
   onResult: (data: {
-    name?: string;
-    brand?: string;
-    imageUrl?: string;
-    category?: string;
+    name?: string | undefined;
+    brand?: string | undefined;
+    imageUrl?: string | undefined;
+    category?: string | undefined;
   }) => void;
 }
 

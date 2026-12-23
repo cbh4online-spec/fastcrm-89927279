@@ -6,11 +6,11 @@ import type { OrderNote, OrderNoteStatus } from "@/types/order-note";
 import { toast } from "sonner";
 
 interface OrderNoteFilters {
-  status?: OrderNoteStatus | "all";
-  clientUserId?: string;
-  search?: string;
-  dateFrom?: Date;
-  dateTo?: Date;
+  status?: OrderNoteStatus | "all" | undefined;
+  clientUserId?: string | undefined;
+  search?: string | undefined;
+  dateFrom?: Date | undefined;
+  dateTo?: Date | undefined;
 }
 
 interface UseOrderNotesReturn {
@@ -122,7 +122,7 @@ export function useOrderNoteActions() {
     }) => {
       const { error } = await supabase
         .from("order_notes")
-        .update(updates)
+        .update(updates as never)
         .eq("id", orderId);
 
       if (error) throw error;

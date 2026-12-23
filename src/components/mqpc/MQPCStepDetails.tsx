@@ -15,7 +15,7 @@ interface MQPCStepDetailsProps {
   details: ProductDetails;
   onDetailsChange: (details: ProductDetails) => void;
   errors: Record<string, string>;
-  aiPrefilled?: boolean;
+  aiPrefilled?: boolean | undefined;
 }
 
 function slugify(text: string): string {
@@ -57,10 +57,10 @@ export function MQPCStepDetails({ details, onDetailsChange, errors, aiPrefilled 
             placeholder="Ex: Câmara IP 4MP"
             value={details.name}
             onChange={(e) => update("name", e.target.value)}
-            className={errors.name ? "border-destructive" : ""}
+            className={errors["name"] ? "border-destructive" : ""}
             autoFocus
           />
-          {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+          {errors["name"] && <p className="text-xs text-destructive">{errors["name"]}</p>}
           {details.name && (
             <p className="text-xs text-muted-foreground">
               Slug: {slugify(details.name)}
@@ -79,14 +79,14 @@ export function MQPCStepDetails({ details, onDetailsChange, errors, aiPrefilled 
             placeholder="0.00"
             value={details.price}
             onChange={(e) => update("price", e.target.value)}
-            className={`text-lg font-semibold ${errors.price ? "border-destructive" : ""}`}
+            className={`text-lg font-semibold ${errors["price"] ? "border-destructive" : ""}`}
           />
-          {errors.price && <p className="text-xs text-destructive">{errors.price}</p>}
+          {errors["price"] && <p className="text-xs text-destructive">{errors["price"]}</p>}
         </div>
 
         <div className="space-y-2">
           <Label htmlFor="mqpc-category">Categoria *</Label>
-          <div className={errors.categoryId ? "rounded-md ring-1 ring-destructive" : ""}>
+          <div className={errors["categoryId"] ? "rounded-md ring-1 ring-destructive" : ""}>
             <ProductCategoryPicker
               id="mqpc-category"
               value={categoryName}
@@ -94,7 +94,7 @@ export function MQPCStepDetails({ details, onDetailsChange, errors, aiPrefilled 
               onChange={(_name, id) => update("categoryId", id ?? "")}
             />
           </div>
-          {errors.categoryId && <p className="text-xs text-destructive">{errors.categoryId}</p>}
+          {errors["categoryId"] && <p className="text-xs text-destructive">{errors["categoryId"]}</p>}
         </div>
 
         <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50 border">

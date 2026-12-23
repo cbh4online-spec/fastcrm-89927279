@@ -12,17 +12,17 @@ export interface UnifiedItem {
   message: string | null;
   severity: 'critical' | 'warning' | 'info' | 'success';
   status: string;
-  priority?: string | null;
+  priority?: string | null | undefined;
   created_at: string;
-  due_at?: string | null;
-  assigned_to?: string | null;
-  assigned_name?: string | null;
-  related_type?: string | null;
-  related_id?: string | null;
-  related_name?: string | null;
-  metadata?: Record<string, unknown>;
+  due_at?: string | null | undefined;
+  assigned_to?: string | null | undefined;
+  assigned_name?: string | null | undefined;
+  related_type?: string | null | undefined;
+  related_id?: string | null | undefined;
+  related_name?: string | null | undefined;
+  metadata?: Record<string, unknown> | undefined;
   source_table: string;
-  actionUrl?: string;
+  actionUrl?: string | undefined;
 }
 
 export function useProductivityHub() {
@@ -128,8 +128,8 @@ export function useProductivityHub() {
       tasks?.forEach(t => {
         if (t.related_id && t.related_type) {
           if (!relatedGroups[t.related_type]) relatedGroups[t.related_type] = [];
-          if (!relatedGroups[t.related_type].includes(t.related_id)) {
-            relatedGroups[t.related_type].push(t.related_id);
+          if (!relatedGroups[t.related_type]!.includes(t.related_id)) {
+            relatedGroups[t.related_type]!.push(t.related_id);
           }
         }
       });
@@ -216,7 +216,7 @@ export function useProductivityHub() {
         const { data: convs } = await supabase
           .from('conversations')
           .select('id, lead_id, contact_id')
-          .in('id', convIdsWithoutLead);
+          .in('id', convIdsWithoutLead as never);
         
         const extraLeadIds = convs?.map(c => c.lead_id).filter(Boolean) as string[];
         const contactIds = convs?.map(c => c.contact_id).filter(Boolean) as string[];
@@ -248,15 +248,15 @@ export function useProductivityHub() {
         let relatedId: string | null = null;
 
         if (f.lead_id && followupLeadMap[f.lead_id]) {
-          entityName = followupLeadMap[f.lead_id];
+          entityName = followupLeadMap[f.lead_id]!;
           actionUrl = `/dashboard/leads/${f.lead_id}`;
           relatedType = 'lead';
           relatedId = f.lead_id;
         } else if (f.conversation_id && convContactMap[f.conversation_id]) {
           const info = convContactMap[f.conversation_id];
-          entityName = info.name;
-          relatedType = info.type;
-          relatedId = info.id;
+          entityName = info!.name;
+          relatedType = info!.type;
+          relatedId = info!.id;
           actionUrl = relatedType === 'lead' ? `/dashboard/leads/${relatedId}` : `/dashboard/contacts/${relatedId}`;
         }
 
@@ -267,7 +267,7 @@ export function useProductivityHub() {
             ? `${entityName} — ${f.hours_since_last_reply}h sem resposta`
             : `Follow-up pendente (${f.hours_since_last_reply}h sem resposta)`,
           message: f.prepared_message?.substring(0, 120) || null,
-          severity: f.hours_since_last_reply > 48 ? 'critical' : f.hours_since_last_reply > 24 ? 'warning' : 'info',
+          severity: f.hours_since_last_reply! > 48 ? 'critical' : f.hours_since_last_reply! > 24 ? 'warning' : 'info',
           status: f.status,
           created_at: f.created_at,
           source_table: 'conversation_followups',
@@ -361,14 +361,14 @@ export function useProductivityHub() {
         const candidates: { id: string; cad: ReturnType<typeof computePurchaseCadence>; last: string }[] = [];
         for (const r of rows) {
           const cad = computePurchaseCadence({
-            first: (r.first_invoice_date as string) ?? null,
-            last: (r.last_invoice_date as string) ?? null,
-            purchaseDays: Number(r.purchase_days) || 0,
-            netTotal: Number(r.net_total) || 0,
-            lastValue: r.last_invoice_net == null ? null : Number(r.last_invoice_net),
+            first: (r["first_invoice_date"] as string) ?? null,
+            last: (r["last_invoice_date"] as string) ?? null,
+            purchaseDays: Number(r["purchase_days"]) || 0,
+            netTotal: Number(r["net_total"]) || 0,
+            lastValue: r["last_invoice_net"] == null ? null : Number(r["last_invoice_net"]),
           });
           if (cad.status === 'late' || cad.status === 'due' || cad.valueDrop) {
-            candidates.push({ id: String(r.company_id), cad, last: String(r.last_invoice_date) });
+            candidates.push({ id: String(r["company_id"]), cad, last: String(r["last_invoice_date"]) });
           }
         }
         const ids = candidates.map(c => c.id);

@@ -115,18 +115,18 @@ export function usePipelineRiskAnalysis() {
     opps.forEach((opp) => {
       const score = scoreMap.get(opp.id);
       const cat = score?.category || "uncertain";
-      groups[cat].count += 1;
-      groups[cat].total_value += opp.value || 0;
-      groups[cat].total_score += score?.close_score || 0;
+      groups[cat]!.count += 1;
+      groups[cat]!.total_value += opp.value || 0;
+      groups[cat]!.total_score += score?.close_score || 0;
     });
 
     (["hot", "likely", "uncertain", "low"] as const).forEach((cat) => {
       const g = groups[cat];
       buckets.push({
         category: cat,
-        count: g.count,
-        total_value: g.total_value,
-        avg_score: g.count > 0 ? Math.round(g.total_score / g.count) : 0,
+        count: g!.count,
+        total_value: g!.total_value,
+        avg_score: g!.count > 0 ? Math.round(g!.total_score / g!.count) : 0,
       });
     });
   }

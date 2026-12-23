@@ -27,7 +27,7 @@ export interface ProtocolKitItem {
     base_price: number;
     images: string[] | null;
     short_description: string | null;
-  };
+  } | undefined;
 }
 
 export function useProtocolKits(protocolId: string | undefined) {

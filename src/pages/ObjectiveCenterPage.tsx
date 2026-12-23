@@ -51,7 +51,7 @@ function ObjectiveCard({ obj, onViewDetail, onGeneratePlan }: {
   const progress = obj.target_value
     ? Math.min(100, Math.round(((Number(obj.current_value) || 0) / Number(obj.target_value)) * 100))
     : 0;
-  const statusCfg = STATUS_CONFIG[obj.status] || STATUS_CONFIG.draft;
+  const statusCfg = STATUS_CONFIG[obj.status] || STATUS_CONFIG["draft"];
   const typeLabel = OBJECTIVE_TYPES.find(t => t.value === obj.objective_type)?.label || obj.objective_type;
 
   return (
@@ -61,7 +61,7 @@ function ObjectiveCard({ obj, onViewDetail, onGeneratePlan }: {
           <div className="space-y-1 min-w-0 flex-1">
             <h3 className="font-medium text-sm truncate">{obj.title}</h3>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <Badge variant={statusCfg.variant} className="text-xs">{statusCfg.label}</Badge>
+              <Badge variant={statusCfg!.variant} className="text-xs">{statusCfg!.label}</Badge>
               <Badge variant="outline" className="text-xs">{typeLabel}</Badge>
             </div>
           </div>

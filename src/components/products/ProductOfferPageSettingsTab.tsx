@@ -171,7 +171,7 @@ export function ProductOfferPageSettingsTab({ productId, workspaceId, metadata }
       const next = getSectionOrder(c);
       const target = idx + dir;
       if (target < 0 || target >= next.length) return c;
-      [next[idx], next[target]] = [next[target], next[idx]];
+      [next[idx], next[target]] = [next[target]!, next[idx]!];
       return { ...c, sectionOrder: next };
     });
   };

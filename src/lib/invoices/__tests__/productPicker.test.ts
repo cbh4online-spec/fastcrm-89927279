@@ -19,8 +19,8 @@ describe("filterInvoiceProducts", () => {
   });
 
   it("ignora maiúsculas, espaços à volta e hífenes trocados por espaços", () => {
-    expect(filterInvoiceProducts(catalog, { search: "  aj-keypad-w " })[0].id).toBe("2");
-    expect(filterInvoiceProducts(catalog, { search: "AJ KEYPAD W" })[0].id).toBe("2");
+    expect(filterInvoiceProducts(catalog, { search: "  aj-keypad-w " })[0]!.id).toBe("2");
+    expect(filterInvoiceProducts(catalog, { search: "AJ KEYPAD W" })[0]!.id).toBe("2");
     expect(filterInvoiceProducts(catalog, { search: "ajkeypadw" }).map((x) => x.id)).toEqual(["2"]);
   });
 

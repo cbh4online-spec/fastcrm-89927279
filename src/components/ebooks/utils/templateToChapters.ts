@@ -57,15 +57,15 @@ const STRUCTURAL_CONTENT: Record<string, (vars: Record<string, string>) => { tit
       <div style="position:absolute;top:2rem;left:50%;transform:translateX(-50%);width:5rem;height:2px;background:var(--ebook-accent,#b4884e);opacity:0.5;border-radius:9999px;"></div>
       <div style="position:relative;z-index:1;max-width:90%;">
         <div style="font-size:0.7rem;letter-spacing:0.35em;text-transform:uppercase;opacity:0.5;margin-bottom:1.5rem;color:var(--ebook-accent,#b4884e);">eBook</div>
-        <h1 style="font-size:2.4rem;font-weight:800;line-height:1.15;margin:0 0 0.8rem;text-shadow:0 2px 20px rgba(0,0,0,0.3);">${v.book_title || "Título do eBook"}</h1>
-        ${v.book_subtitle ? `<p style="font-size:1.1rem;opacity:0.75;margin:0 0 2rem;font-style:italic;font-family:var(--ebook-body-font,Georgia,serif);">${v.book_subtitle}</p>` : '<div style="margin-bottom:2rem;"></div>'}
+        <h1 style="font-size:2.4rem;font-weight:800;line-height:1.15;margin:0 0 0.8rem;text-shadow:0 2px 20px rgba(0,0,0,0.3);">${v["book_title"] || "Título do eBook"}</h1>
+        ${v["book_subtitle"] ? `<p style="font-size:1.1rem;opacity:0.75;margin:0 0 2rem;font-style:italic;font-family:var(--ebook-body-font,Georgia,serif);">${v["book_subtitle"]}</p>` : '<div style="margin-bottom:2rem;"></div>'}
         <div style="display:flex;align-items:center;justify-content:center;gap:0.8rem;margin-bottom:1.5rem;">
           <span style="display:block;width:2.5rem;height:1px;background:var(--ebook-accent,#b4884e);opacity:0.4;"></span>
           <span style="color:var(--ebook-accent,#b4884e);opacity:0.6;font-size:0.8rem;">✦</span>
           <span style="display:block;width:2.5rem;height:1px;background:var(--ebook-accent,#b4884e);opacity:0.4;"></span>
         </div>
-        ${v.author_name ? `<p style="font-size:0.9rem;letter-spacing:0.15em;text-transform:uppercase;opacity:0.8;">por <strong>${v.author_name}</strong></p>` : ""}
-        ${v.company_name ? `<p style="font-size:0.75rem;opacity:0.5;margin-top:0.5rem;">${v.company_name}</p>` : ""}
+        ${v["author_name"] ? `<p style="font-size:0.9rem;letter-spacing:0.15em;text-transform:uppercase;opacity:0.8;">por <strong>${v["author_name"]}</strong></p>` : ""}
+        ${v["company_name"] ? `<p style="font-size:0.75rem;opacity:0.5;margin-top:0.5rem;">${v["company_name"]}</p>` : ""}
       </div>
       <div style="position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);width:5rem;height:2px;background:var(--ebook-accent,#b4884e);opacity:0.5;border-radius:9999px;"></div>
     </div>`,
@@ -78,10 +78,10 @@ const STRUCTURAL_CONTENT: Record<string, (vars: Record<string, string>) => { tit
     ">
       <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:3rem 2.5rem;position:relative;z-index:1;">
         <div style="font-size:0.65rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--ebook-accent,#b4884e);opacity:0.7;margin-bottom:1.5rem;">eBook</div>
-        <h1 style="font-size:2.2rem;font-weight:800;line-height:1.15;margin:0 0 0.8rem;font-family:var(--ebook-heading-font,Georgia,serif);">${v.book_title || "Título do eBook"}</h1>
-        ${v.book_subtitle ? `<p style="font-size:1rem;opacity:0.7;font-style:italic;margin:0 0 1.5rem;font-family:var(--ebook-body-font,Georgia,serif);">${v.book_subtitle}</p>` : '<div style="margin-bottom:1.5rem;"></div>'}
+        <h1 style="font-size:2.2rem;font-weight:800;line-height:1.15;margin:0 0 0.8rem;font-family:var(--ebook-heading-font,Georgia,serif);">${v["book_title"] || "Título do eBook"}</h1>
+        ${v["book_subtitle"] ? `<p style="font-size:1rem;opacity:0.7;font-style:italic;margin:0 0 1.5rem;font-family:var(--ebook-body-font,Georgia,serif);">${v["book_subtitle"]}</p>` : '<div style="margin-bottom:1.5rem;"></div>'}
         <div style="width:3rem;height:2px;background:var(--ebook-accent,#b4884e);opacity:0.5;margin-bottom:1.5rem;border-radius:9999px;"></div>
-        ${v.author_name ? `<p style="font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.8;">${v.author_name}</p>` : ""}
+        ${v["author_name"] ? `<p style="font-size:0.85rem;letter-spacing:0.12em;text-transform:uppercase;opacity:0.8;">${v["author_name"]}</p>` : ""}
       </div>
       <div style="position:absolute;right:0;top:0;bottom:0;width:40%;background:linear-gradient(180deg, var(--ebook-accent,#b4884e) 0%, color-mix(in srgb, var(--ebook-accent,#b4884e) 70%, var(--ebook-primary,#0f172a)) 100%);opacity:0.15;"></div>
       <div style="position:absolute;right:2rem;top:50%;transform:translateY(-50%);width:3rem;height:3rem;border:2px solid var(--ebook-accent,#b4884e);opacity:0.2;border-radius:50%;"></div>
@@ -97,7 +97,7 @@ const STRUCTURAL_CONTENT: Record<string, (vars: Record<string, string>) => { tit
       <div style="opacity:0.5;font-size:0.8rem;line-height:1.8;">
         <div style="width:2.5rem;height:1px;background:var(--ebook-accent,#b4884e);opacity:0.4;margin-bottom:1.5rem;"></div>
         <p style="margin:0 0 0.5rem;font-weight:600;">Aviso de Direitos</p>
-        <p style="margin:0 0 0.8rem;">${v.copyright_text || `© ${new Date().getFullYear()} ${v.author_name || "Autor"}. Todos os direitos reservados.`}</p>
+        <p style="margin:0 0 0.8rem;">${v["copyright_text"] || `© ${new Date().getFullYear()} ${v["author_name"] || "Autor"}. Todos os direitos reservados.`}</p>
         <p style="margin:0;">Este material é propriedade intelectual do autor. Nenhuma parte desta publicação pode ser reproduzida sem autorização prévia por escrito.</p>
       </div>
     </div>`,
@@ -142,11 +142,11 @@ const STRUCTURAL_CONTENT: Record<string, (vars: Record<string, string>) => { tit
       <div style="position:relative;max-width:90%;">
         <span style="position:absolute;top:-1.5rem;left:-0.5rem;font-size:4rem;opacity:0.08;font-family:serif;line-height:1;color:var(--ebook-accent,#b4884e);">"</span>
         <h2 style="font-size:1.4rem;font-weight:700;margin:0 0 1.2rem;font-family:var(--ebook-heading-font,Georgia,serif);">Bem-vindo</h2>
-        <p style="font-size:0.95rem;line-height:1.8;margin:0 0 1rem;opacity:0.8;">${v.welcome_text || "Obrigado por escolher este eBook. Preparei este conteúdo com o objectivo de partilhar conhecimento prático e accionável."}</p>
+        <p style="font-size:0.95rem;line-height:1.8;margin:0 0 1rem;opacity:0.8;">${v["welcome_text"] || "Obrigado por escolher este eBook. Preparei este conteúdo com o objectivo de partilhar conhecimento prático e accionável."}</p>
         <p style="font-size:0.95rem;line-height:1.8;margin:0 0 2rem;opacity:0.8;">Espero que esta leitura seja transformadora para si.</p>
         <div style="width:3rem;height:1px;background:var(--ebook-accent,#b4884e);opacity:0.3;margin-bottom:1rem;"></div>
-        ${v.author_name ? `<p style="font-weight:700;font-size:1rem;margin:0;">${v.author_name}</p>` : ""}
-        ${v.author_role ? `<p style="font-size:0.8rem;opacity:0.5;margin:0.2rem 0 0;">${v.author_role}</p>` : ""}
+        ${v["author_name"] ? `<p style="font-weight:700;font-size:1rem;margin:0;">${v["author_name"]}</p>` : ""}
+        ${v["author_role"] ? `<p style="font-size:0.8rem;opacity:0.5;margin:0.2rem 0 0;">${v["author_role"]}</p>` : ""}
       </div>
     </div>`,
   }),
@@ -162,11 +162,11 @@ const STRUCTURAL_CONTENT: Record<string, (vars: Record<string, string>) => { tit
       <div style="position:relative;z-index:1;max-width:80%;">
         <span style="display:block;font-size:5rem;opacity:0.15;font-family:serif;line-height:0.6;color:var(--ebook-accent,#b4884e);margin-bottom:0.5rem;">"</span>
         <blockquote style="font-size:1.4rem;font-style:italic;line-height:1.8;margin:0;font-family:var(--ebook-body-font,Georgia,serif);">
-          ${v.quote_text || "A melhor maneira de prever o futuro é criá-lo."}
+          ${v["quote_text"] || "A melhor maneira de prever o futuro é criá-lo."}
         </blockquote>
-        ${v.quote_author ? `<div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:center;gap:0.6rem;">
+        ${v["quote_author"] ? `<div style="margin-top:1.5rem;display:flex;align-items:center;justify-content:center;gap:0.6rem;">
           <span style="width:2rem;height:1px;background:var(--ebook-accent,#b4884e);opacity:0.4;"></span>
-          <span style="font-size:0.85rem;opacity:0.7;letter-spacing:0.1em;">${v.quote_author}</span>
+          <span style="font-size:0.85rem;opacity:0.7;letter-spacing:0.1em;">${v["quote_author"]}</span>
           <span style="width:2rem;height:1px;background:var(--ebook-accent,#b4884e);opacity:0.4;"></span>
         </div>` : ""}
       </div>
@@ -267,12 +267,12 @@ const STRUCTURAL_CONTENT: Record<string, (vars: Record<string, string>) => { tit
       <div style="position:relative;z-index:1;max-width:85%;">
         <span style="font-size:0.65rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--ebook-accent,#b4884e);opacity:0.7;margin-bottom:1rem;display:block;">Próximo Passo</span>
         <h2 style="font-size:1.8rem;font-weight:800;margin:0 0 1rem;font-family:var(--ebook-heading-font,Georgia,serif);">Pronto para Transformar?</h2>
-        <p style="font-size:1rem;opacity:0.75;margin:0 0 2rem;line-height:1.7;">${v.cta_text || "Entre em contacto e descubra como podemos ajudá-lo a alcançar resultados extraordinários."}</p>
+        <p style="font-size:1rem;opacity:0.75;margin:0 0 2rem;line-height:1.7;">${v["cta_text"] || "Entre em contacto e descubra como podemos ajudá-lo a alcançar resultados extraordinários."}</p>
         <div style="display:inline-block;padding:0.7rem 2rem;border-radius:0.5rem;background:var(--ebook-accent,#b4884e);color:#fff;font-weight:700;font-size:0.9rem;letter-spacing:0.05em;box-shadow:0 4px 15px rgba(0,0,0,0.2);">Contacte-nos</div>
         <div style="margin-top:2rem;display:flex;flex-direction:column;gap:0.5rem;align-items:center;opacity:0.7;font-size:0.85rem;">
-          ${v.website ? `<span>🌐 ${v.website}</span>` : ""}
-          ${v.email ? `<span>✉ ${v.email}</span>` : ""}
-          ${v.phone ? `<span>📞 ${v.phone}</span>` : ""}
+          ${v["website"] ? `<span>🌐 ${v["website"]}</span>` : ""}
+          ${v["email"] ? `<span>✉ ${v["email"]}</span>` : ""}
+          ${v["phone"] ? `<span>📞 ${v["phone"]}</span>` : ""}
         </div>
       </div>
     </div>`,
@@ -286,14 +286,14 @@ const STRUCTURAL_CONTENT: Record<string, (vars: Record<string, string>) => { tit
     ">
       <span style="font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--ebook-accent,#b4884e);opacity:0.6;font-weight:700;margin-bottom:1.5rem;">Sobre o Autor</span>
       <div style="display:flex;gap:2rem;align-items:flex-start;">
-        <div style="width:5rem;height:5rem;border-radius:50%;background:linear-gradient(135deg, var(--ebook-accent,#b4884e), color-mix(in srgb, var(--ebook-accent,#b4884e) 50%, var(--ebook-primary,#0f172a)));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.8rem;flex-shrink:0;">${(v.author_name || "A").charAt(0).toUpperCase()}</div>
+        <div style="width:5rem;height:5rem;border-radius:50%;background:linear-gradient(135deg, var(--ebook-accent,#b4884e), color-mix(in srgb, var(--ebook-accent,#b4884e) 50%, var(--ebook-primary,#0f172a)));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.8rem;flex-shrink:0;">${(v["author_name"] || "A").charAt(0).toUpperCase()}</div>
         <div style="flex:1;">
-          ${v.author_name ? `<h3 style="font-size:1.3rem;font-weight:700;margin:0 0 0.2rem;font-family:var(--ebook-heading-font,Georgia,serif);">${v.author_name}</h3>` : ""}
-          ${v.author_role ? `<p style="font-size:0.85rem;opacity:0.5;margin:0 0 1rem;">${v.author_role}</p>` : '<div style="margin-bottom:1rem;"></div>'}
-          <p style="font-size:0.9rem;line-height:1.8;opacity:0.8;margin:0;">${v.author_bio || "Profissional apaixonado por partilhar conhecimento e ajudar outros a alcançar os seus objectivos."}</p>
-          ${v.website || v.email ? `<div style="display:flex;gap:1rem;margin-top:1.2rem;flex-wrap:wrap;">
-            ${v.website ? `<span style="font-size:0.8rem;padding:0.3rem 0.8rem;border-radius:9999px;background:color-mix(in srgb, var(--ebook-accent,#b4884e) 10%, transparent);color:var(--ebook-accent,#b4884e);">🌐 ${v.website}</span>` : ""}
-            ${v.email ? `<span style="font-size:0.8rem;padding:0.3rem 0.8rem;border-radius:9999px;background:color-mix(in srgb, var(--ebook-accent,#b4884e) 10%, transparent);color:var(--ebook-accent,#b4884e);">✉ ${v.email}</span>` : ""}
+          ${v["author_name"] ? `<h3 style="font-size:1.3rem;font-weight:700;margin:0 0 0.2rem;font-family:var(--ebook-heading-font,Georgia,serif);">${v["author_name"]}</h3>` : ""}
+          ${v["author_role"] ? `<p style="font-size:0.85rem;opacity:0.5;margin:0 0 1rem;">${v["author_role"]}</p>` : '<div style="margin-bottom:1rem;"></div>'}
+          <p style="font-size:0.9rem;line-height:1.8;opacity:0.8;margin:0;">${v["author_bio"] || "Profissional apaixonado por partilhar conhecimento e ajudar outros a alcançar os seus objectivos."}</p>
+          ${v["website"] || v["email"] ? `<div style="display:flex;gap:1rem;margin-top:1.2rem;flex-wrap:wrap;">
+            ${v["website"] ? `<span style="font-size:0.8rem;padding:0.3rem 0.8rem;border-radius:9999px;background:color-mix(in srgb, var(--ebook-accent,#b4884e) 10%, transparent);color:var(--ebook-accent,#b4884e);">🌐 ${v["website"]}</span>` : ""}
+            ${v["email"] ? `<span style="font-size:0.8rem;padding:0.3rem 0.8rem;border-radius:9999px;background:color-mix(in srgb, var(--ebook-accent,#b4884e) 10%, transparent);color:var(--ebook-accent,#b4884e);">✉ ${v["email"]}</span>` : ""}
           </div>` : ""}
         </div>
       </div>
@@ -317,8 +317,8 @@ const STRUCTURAL_CONTENT: Record<string, (vars: Record<string, string>) => { tit
         <h2 style="font-size:2rem;font-weight:800;margin:0 0 1rem;font-family:var(--ebook-heading-font,Georgia,serif);">Obrigado!</h2>
         <p style="font-size:1rem;opacity:0.7;margin:0 0 2rem;line-height:1.7;max-width:25rem;">Obrigado por ler este eBook. Esperamos que tenha sido uma leitura valiosa e transformadora.</p>
         <div style="width:3rem;height:1px;background:var(--ebook-accent,#b4884e);opacity:0.3;margin:0 auto 1.5rem;"></div>
-        ${v.author_name ? `<p style="font-weight:700;font-size:1rem;margin:0;">${v.author_name}</p>` : ""}
-        ${v.website ? `<p style="font-size:0.8rem;opacity:0.5;margin:0.3rem 0 0;">${v.website}</p>` : ""}
+        ${v["author_name"] ? `<p style="font-weight:700;font-size:1rem;margin:0;">${v["author_name"]}</p>` : ""}
+        ${v["website"] ? `<p style="font-size:0.8rem;opacity:0.5;margin:0.3rem 0 0;">${v["website"]}</p>` : ""}
       </div>
     </div>`,
   }),
@@ -336,15 +336,15 @@ export function getStructuralLayouts(template: EbookTemplate): LayoutKey[] {
 
 export interface TemplateChapterData {
   title: string;
-  subtitle?: string;
-  authorName?: string;
-  authorRole?: string;
-  authorBio?: string;
-  email?: string;
-  website?: string;
-  phone?: string;
-  companyName?: string;
-  ctaText?: string;
+  subtitle?: string | undefined;
+  authorName?: string | undefined;
+  authorRole?: string | undefined;
+  authorBio?: string | undefined;
+  email?: string | undefined;
+  website?: string | undefined;
+  phone?: string | undefined;
+  companyName?: string | undefined;
+  ctaText?: string | undefined;
 }
 
 /**
@@ -388,7 +388,7 @@ export function buildChaptersFromTemplate(
         chapters.push({
           ...aiChapters[aiIndex],
           layout_key: layoutKey,
-        });
+        } as never);
         aiIndex++;
       }
       continue;
@@ -409,7 +409,7 @@ export function buildChaptersFromTemplate(
 
   // Append remaining AI chapters that didn't fit into template slots
   for (let i = aiIndex; i < aiChapters.length; i++) {
-    chapters.push(aiChapters[i]);
+    chapters.push(aiChapters[i]!);
   }
 
   return chapters;

@@ -2,7 +2,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { FunnelsList } from "@/components/funnels/FunnelsList";
 import { LandingPagesList } from "@/components/landing-pages/LandingPagesList";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { Workflow, Globe } from "lucide-react";
 
 const VALID_TABS = ["funnels", "landing-pages"] as const;

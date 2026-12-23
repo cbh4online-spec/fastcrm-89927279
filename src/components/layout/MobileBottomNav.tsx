@@ -1,5 +1,5 @@
 import * as React from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "@/lib/router-compat";
 import { Menu } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { haptics } from "@/hooks/useHaptics";
@@ -92,7 +92,7 @@ export const MobileBottomNav = React.forwardRef<HTMLElement, MobileBottomNavProp
           key: k,
           label: s.label,
           icon: s.icon,
-          to: (preferred ?? s.items[0]).href,
+          to: (preferred ?? s.items[0])!.href,
         };
       });
   }, [byKey]);

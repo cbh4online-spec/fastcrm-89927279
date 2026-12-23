@@ -91,7 +91,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: CreateWorkspaceDia
       const workspaceId =
         typeof data === "string"
           ? data
-          : ((data as unknown as { id?: string } | null)?.id ?? "");
+          : ((data as unknown as { id?: string | undefined } | null)?.id ?? "");
 
       
       if (plan === "trial" && workspaceId) {
@@ -127,7 +127,7 @@ export function CreateWorkspaceDialog({ open, onOpenChange }: CreateWorkspaceDia
       supabase.rpc("log_admin_action", {
         p_action_type: "workspace_created",
         p_target_type: "workspace",
-        p_target_id: workspaceId || null,
+        p_target_id: (workspaceId || null)!,
         p_details: { name, slug, plan, owner_email: selectedOwner?.email },
       });
 

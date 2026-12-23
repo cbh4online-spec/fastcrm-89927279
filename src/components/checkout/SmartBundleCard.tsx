@@ -6,14 +6,14 @@ import { Package, ArrowRight } from "lucide-react";
 interface SmartBundleCardProps {
   bundle: {
     name: string;
-    description?: string;
+    description?: string | undefined;
     bundle_price: number;
     original_price: number;
     savings_percentage: number;
-    image_url?: string;
+    image_url?: string | undefined;
   };
-  onAdd?: () => void;
-  currency?: string;
+  onAdd?: (() => void) | undefined;
+  currency?: string | undefined;
 }
 
 export function SmartBundleCard({ bundle, onAdd, currency = "EUR" }: SmartBundleCardProps) {

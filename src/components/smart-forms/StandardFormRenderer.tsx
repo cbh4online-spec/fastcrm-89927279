@@ -16,9 +16,9 @@ import { cn } from '@/lib/utils';
 interface StandardFormRendererProps {
   schema: SmartFormSchema;
   formName: string;
-  formDescription?: string;
+  formDescription?: string | undefined;
   onSubmit: (data: Record<string, unknown>) => Promise<void>;
-  isSubmitting?: boolean;
+  isSubmitting?: boolean | undefined;
 }
 
 export function StandardFormRenderer({

@@ -50,15 +50,15 @@ function calculateDueDate(issueDateStr: string, paymentDays: number): string {
   const issueDateObj = new Date(issueDateStr);
   const dueDateObj = new Date(issueDateObj);
   dueDateObj.setDate(dueDateObj.getDate() + paymentDays);
-  return dueDateObj.toISOString().split("T")[0];
+  return dueDateObj.toISOString().split("T")[0]!;
 }
 
 interface CreateInvoiceDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  defaultCompanyId?: string;
-  defaultContactId?: string;
-  defaultOpportunityId?: string;
+  defaultCompanyId?: string | undefined;
+  defaultContactId?: string | undefined;
+  defaultOpportunityId?: string | undefined;
 }
 
 export function CreateInvoiceDialog({
@@ -120,7 +120,7 @@ export function CreateInvoiceDialog({
   // Auto-select contact when company has only one contact
   useEffect(() => {
     if (clientType === "company" && selectedCompanyId && companyContacts.length === 1) {
-      setSelectedContactId(companyContacts[0].id);
+      setSelectedContactId(companyContacts[0]!.id);
     }
   }, [selectedCompanyId, companyContacts, clientType]);
 
@@ -144,7 +144,7 @@ export function CreateInvoiceDialog({
       
       // Calculate due date based on company payment conditions
       const paymentDays = getPaymentDays((selectedCompany as any).payment_conditions);
-      setDueDate(calculateDueDate(issueDate, paymentDays));
+      setDueDate(calculateDueDate(issueDate!, paymentDays));
     }
   }, [selectedCompany, clientType, issueDate]);
 
@@ -169,7 +169,7 @@ export function CreateInvoiceDialog({
         
         // Calculate due date based on company payment conditions
         const paymentDays = getPaymentDays((selectedContactCompany as any).payment_conditions);
-        setDueDate(calculateDueDate(issueDate, paymentDays));
+        setDueDate(calculateDueDate(issueDate!, paymentDays));
       } else {
         // Contact without company - use contact data
         setClientEmail(selectedContact.email || "");
@@ -178,7 +178,7 @@ export function CreateInvoiceDialog({
         
         // Use contact's payment conditions if available
         const paymentDays = getPaymentDays((selectedContact as any).payment_conditions);
-        setDueDate(calculateDueDate(issueDate, paymentDays));
+        setDueDate(calculateDueDate(issueDate!, paymentDays));
       }
     }
   }, [selectedContact, selectedContactCompany, clientType, issueDate]);
@@ -197,7 +197,7 @@ export function CreateInvoiceDialog({
     setSelectedContactId("");
     setClientName("");
     // Reset due date to default 30 days
-    setDueDate(calculateDueDate(issueDate, 30));
+    setDueDate(calculateDueDate(issueDate!, 30));
   }, [clientType]);
 
   // Cart handlers for POS-style product selection

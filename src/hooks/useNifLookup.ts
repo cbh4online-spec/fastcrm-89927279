@@ -41,9 +41,9 @@ export interface NifLookupResult {
 }
 
 export interface UseNifLookupOptions {
-  onSuccess?: (data: NifLookupResult) => void;
-  onError?: (error: string) => void;
-  showToasts?: boolean;
+  onSuccess?: ((data: NifLookupResult) => void) | undefined;
+  onError?: ((error: string) => void) | undefined;
+  showToasts?: boolean | undefined;
 }
 
 async function invokeNifLookup(cleanNif: string): Promise<{ data: any; error: any }> {

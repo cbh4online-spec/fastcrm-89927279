@@ -26,8 +26,8 @@ import { sanitizeHtml } from "@/utils/sanitize";
 interface EmailHistorySectionProps {
   entityType: "contact" | "lead" | "company";
   entityId: string;
-  entityEmail?: string;
-  maxHeight?: string;
+  entityEmail?: string | undefined;
+  maxHeight?: string | undefined;
 }
 
 function MessageBubble({ message }: { message: Message }) {
@@ -36,7 +36,7 @@ function MessageBubble({ message }: { message: Message }) {
   return (
     <div className={cn("flex gap-2", isOutbound ? "flex-row-reverse" : "flex-row")}>
       <div className={cn(
-        "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center",
+        "shrink-0 w-8 h-8 rounded-full flex items-center justify-center",
         isOutbound ? "bg-primary text-primary-foreground" : "bg-muted"
       )}>
         {isOutbound ? <Send className="w-4 h-4" /> : <Inbox className="w-4 h-4" />}
@@ -82,14 +82,14 @@ function ConversationThread({ conversation }: { conversation: EmailConversationW
   
   // Get subject from first message or channel metadata
   const subject = firstMessage?.email_subject || 
-    (conversation.channel_metadata?.subject as string) || 
+    (conversation.channel_metadata?.["subject"] as string) || 
     "Sem assunto";
   
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger asChild>
         <div className="flex items-start gap-3 p-3 hover:bg-muted/50 rounded-lg cursor-pointer transition-colors group">
-          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
             <Mail className="w-5 h-5 text-primary" />
           </div>
           <div className="flex-1 min-w-0">

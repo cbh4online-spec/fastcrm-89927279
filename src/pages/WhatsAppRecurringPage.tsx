@@ -56,7 +56,7 @@ const WEEKDAYS = [
 ];
 
 interface EditorState {
-  id?: string;
+  id?: string | undefined;
   name: string;
   description: string;
   target_type: RecurringTargetType;
@@ -98,11 +98,11 @@ function StatusBadge({ status }: { status: string }) {
     paused: { label: "Pausada", cls: "bg-amber-500/15 text-amber-600", icon: Pause },
     completed: { label: "Concluída", cls: "bg-muted text-muted-foreground", icon: CheckCircle2 },
   };
-  const m = map[status] ?? map.active;
-  const Icon = m.icon;
+  const m = map[status] ?? map["active"];
+  const Icon = m!.icon;
   return (
-    <Badge className={`text-xs gap-1 ${m.cls}`} variant="outline">
-      <Icon className="h-3 w-3" /> {m.label}
+    <Badge className={`text-xs gap-1 ${m!.cls}`} variant="outline">
+      <Icon className="h-3 w-3" /> {m!.label}
     </Badge>
   );
 }

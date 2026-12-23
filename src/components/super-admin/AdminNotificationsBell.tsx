@@ -78,7 +78,7 @@ export function AdminNotificationsBell() {
                     !n.is_read && "bg-primary/5"
                   )}
                 >
-                  <span className="text-lg flex-shrink-0 mt-0.5">
+                  <span className="text-lg shrink-0 mt-0.5">
                     {TYPE_ICONS[n.type] || "🔔"}
                   </span>
                   <div className="flex-1 min-w-0">
@@ -103,7 +103,7 @@ export function AdminNotificationsBell() {
                     </p>
                   </div>
                   {!n.is_read && (
-                    <div className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
+                    <div className="w-2 h-2 rounded-full bg-primary shrink-0 mt-2" />
                   )}
                 </button>
               ))}

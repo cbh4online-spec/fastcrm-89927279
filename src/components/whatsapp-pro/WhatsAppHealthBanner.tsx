@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { AlertTriangle, RefreshCw, X, WifiOff, QrCode, XCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,16 +66,16 @@ export function WhatsAppHealthBanner() {
   if (!visible || !conn) return null;
 
   const status = conn.status as ZapiStatus;
-  const copy = COPY[status] ?? COPY.error;
+  const copy = COPY[status] ?? COPY["error"];
 
   return (
-    <div className={`border-b ${copy.tone}`} role="alert">
+    <div className={`border-b ${copy!.tone}`} role="alert">
       <div className="px-4 py-2 flex items-center gap-3 text-sm">
         <AlertTriangle className="h-4 w-4 shrink-0" />
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          {copy.icon}
-          <span className="font-medium truncate">{copy.title}</span>
-          <span className="hidden md:inline text-xs opacity-80 truncate">— {copy.sub}</span>
+          {copy!.icon}
+          <span className="font-medium truncate">{copy!.title}</span>
+          <span className="hidden md:inline text-xs opacity-80 truncate">— {copy!.sub}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Button
@@ -89,7 +89,7 @@ export function WhatsAppHealthBanner() {
             Verificar
           </Button>
           <Button asChild size="sm" className="h-7">
-            <Link to="/settings/integrations">{copy.cta}</Link>
+            <Link to="/settings/integrations">{copy!.cta}</Link>
           </Button>
           <Button
             size="icon"

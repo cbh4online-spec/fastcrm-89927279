@@ -9,7 +9,7 @@ interface FunnelPreflightDialogProps {
   onOpenChange: (open: boolean) => void;
   result: PreflightResult | null;
   onConfirmPublish: () => void;
-  isPending?: boolean;
+  isPending?: boolean | undefined;
 }
 
 export function FunnelPreflightDialog({ open, onOpenChange, result, onConfirmPublish, isPending }: FunnelPreflightDialogProps) {

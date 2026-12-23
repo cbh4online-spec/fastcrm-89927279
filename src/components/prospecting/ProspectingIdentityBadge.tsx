@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -19,8 +19,8 @@ const toneClass = {
 
 interface Props {
   check: ProspectingIdentityCheck | undefined;
-  loading?: boolean;
-  className?: string;
+  loading?: boolean | undefined;
+  className?: string | undefined;
 }
 
 /** Visible CRM identity for a prospecting result, with a link to the existing record. */
@@ -43,13 +43,13 @@ export function ProspectingIdentityBadge({ check, loading, className }: Props) {
         {href ? (
           <Link
             to={href}
-            className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={`${label}: ${description} Abrir registo`}
           >
             {badge}
           </Link>
         ) : (
-          <span tabIndex={0} aria-label={`${label}: ${description}`} className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span tabIndex={0} aria-label={`${label}: ${description}`} className="rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
             {badge}
           </span>
         )}

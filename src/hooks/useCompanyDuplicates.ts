@@ -12,7 +12,7 @@ export interface DuplicateMatch {
 function extractDomain(input: string): string | null {
   // From email
   const emailMatch = input.match(/@([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-  if (emailMatch) return emailMatch[1].toLowerCase();
+  if (emailMatch) return emailMatch[1]!.toLowerCase();
   
   // From URL
   try {
@@ -55,16 +55,16 @@ function calculateSimilarity(str1: string, str2: string): number {
       } else if (j > 0) {
         let newValue = costs[j - 1];
         if (shorter.charAt(i - 1) !== longer.charAt(j - 1)) {
-          newValue = Math.min(Math.min(newValue, lastValue), costs[j]) + 1;
+          newValue = Math.min(Math.min(newValue!, lastValue), costs[j]!) + 1;
         }
         costs[j - 1] = lastValue;
-        lastValue = newValue;
+        lastValue = newValue!;
       }
     }
     if (i > 0) costs[longer.length] = lastValue;
   }
   
-  return (longer.length - costs[longer.length]) / longer.length;
+  return (longer.length - costs[longer.length]!) / longer.length;
 }
 
 export function useCompanyDuplicateCheck(

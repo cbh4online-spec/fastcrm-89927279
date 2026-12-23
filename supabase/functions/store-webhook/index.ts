@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { runPaidSideEffects } from "../_shared/storeOrderPaid.ts";
+import { shippingPostalCheck } from "../_shared/storeShipping.ts";
 import {
   STORE_WEBHOOK_EVENTS,
   decideAction,
@@ -157,6 +158,7 @@ Deno.serve(async (req) => {
         ...(ship?.address ? { shipping_address: {
           name: ship.name, line1: ship.address.line1, line2: ship.address.line2, city: ship.address.city,
           state: ship.address.state, postal_code: ship.address.postal_code, country: ship.address.country,
+          ...shippingPostalCheck(session.metadata?.shipping_postal_code, ship.address.postal_code),
         } } : {}),
         updated_at: new Date().toISOString(),
       })

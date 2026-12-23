@@ -13,9 +13,9 @@ interface FeaturedProduct {
   title: string;
   price: number;
   currency: string;
-  image_url?: string;
-  original_price?: number;
-  rating?: number;
+  image_url?: string | undefined;
+  original_price?: number | undefined;
+  rating?: number | undefined;
 }
 
 // Fallback demo products when no real product IDs are provided
@@ -27,9 +27,9 @@ const DEMO_PRODUCTS: FeaturedProduct[] = [
 ];
 
 interface Props {
-  productIds?: string[];
+  productIds?: string[] | undefined;
   isLive: boolean;
-  workspaceId?: string;
+  workspaceId?: string | undefined;
 }
 
 export function LiveProductShowcase({ productIds, isLive, workspaceId }: Props) {
@@ -82,8 +82,8 @@ export function LiveProductShowcase({ productIds, isLive, workspaceId }: Props) 
   if (!isLive || products.length === 0) return null;
 
   const product = products[activeIndex];
-  const discount = product.original_price
-    ? Math.round((1 - product.price / product.original_price) * 100)
+  const discount = product!.original_price
+    ? Math.round((1 - product!.price / product!.original_price) * 100)
     : null;
 
   const handleAddToCart = () => {
@@ -97,14 +97,14 @@ export function LiveProductShowcase({ productIds, isLive, workspaceId }: Props) 
       return;
     }
     addItem({
-      productId: product.id,
-      name: product.title,
-      price: product.price,
-      currency: product.currency,
-      image: product.image_url,
+      productId: product!.id,
+      name: product!.title,
+      price: product!.price,
+      currency: product!.currency,
+      image: product!.image_url,
     });
     setIsOpen?.(true);
-    toast.success(`"${product.title}" adicionado ao carrinho! 🛒`);
+    toast.success(`"${product!.title}" adicionado ao carrinho! 🛒`);
   };
 
   return (
@@ -116,7 +116,7 @@ export function LiveProductShowcase({ productIds, isLive, workspaceId }: Props) 
     >
       <AnimatePresence mode="wait">
         <motion.div
-          key={product.id}
+          key={product!.id}
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 20 }}
@@ -131,9 +131,9 @@ export function LiveProductShowcase({ productIds, isLive, workspaceId }: Props) 
         >
           <div className="flex items-stretch">
             {/* Product image */}
-            <div className="w-24 h-24 flex-shrink-0 bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center relative overflow-hidden">
-              {product.image_url ? (
-                <img src={product.image_url} alt={product.title} className="w-full h-full object-cover" />
+            <div className="w-24 h-24 shrink-0 bg-gradient-to-br from-white/10 to-white/5 flex items-center justify-center relative overflow-hidden">
+              {product!.image_url ? (
+                <img src={product!.image_url} alt={product!.title} className="w-full h-full object-cover" />
               ) : (
                 <ShoppingCart className="h-8 w-8 text-white/30" />
               )}
@@ -148,36 +148,36 @@ export function LiveProductShowcase({ productIds, isLive, workspaceId }: Props) 
             <div className="flex-1 p-3 flex flex-col justify-between min-w-0">
               <div>
                 <div className="flex items-center gap-1.5 mb-1">
-                  <Sparkles className="h-3 w-3 text-amber-400 flex-shrink-0" />
+                  <Sparkles className="h-3 w-3 text-amber-400 shrink-0" />
                   <span className="text-amber-400 text-[10px] font-bold uppercase tracking-wider">
                     {isDemo ? "Demonstração" : "Em destaque"}
                   </span>
                 </div>
                 <h4 className="text-white font-semibold text-sm leading-tight truncate">
-                  {product.title}
+                  {product!.title}
                 </h4>
-                {product.rating && (
+                {product!.rating && (
                   <div className="flex items-center gap-1 mt-0.5">
                     <Star className="h-3 w-3 text-amber-400 fill-amber-400" />
-                    <span className="text-white/50 text-[11px]">{product.rating}</span>
+                    <span className="text-white/50 text-[11px]">{product!.rating}</span>
                   </div>
                 )}
               </div>
               <div className="flex items-center justify-between mt-2 gap-2">
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-white font-bold text-base">
-                    {product.price.toFixed(2)}€
+                    {product!.price.toFixed(2)}€
                   </span>
-                  {product.original_price && (
+                  {product!.original_price && (
                     <span className="text-white/40 text-xs line-through">
-                      {product.original_price.toFixed(2)}€
+                      {product!.original_price.toFixed(2)}€
                     </span>
                   )}
                 </div>
                 <Button
                   size="sm"
                   onClick={handleAddToCart}
-                  className="h-7 text-xs gap-1 bg-primary hover:bg-primary/90 text-primary-foreground px-2.5 flex-shrink-0"
+                  className="h-7 text-xs gap-1 bg-primary hover:bg-primary/90 text-primary-foreground px-2.5 shrink-0"
                 >
                   <ShoppingCart className="h-3 w-3" />
                   Comprar

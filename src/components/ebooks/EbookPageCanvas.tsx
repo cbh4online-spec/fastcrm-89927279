@@ -21,7 +21,7 @@ interface EbookPageCanvasProps {
   onUpdateChapter: (chapter: EbookChapter) => void;
   selectedBlockId: string | null;
   onSelectBlock: (id: string | null) => void;
-  globalStyles?: Record<string, unknown>;
+  globalStyles?: Record<string, unknown> | undefined;
 }
 
 const BLOCK_PRESETS: { type: ContentBlock['type']; label: string; icon: any; defaultContent: string; defaultStyles: ContentBlock['styles'] }[] = [
@@ -107,9 +107,9 @@ export function EbookPageCanvas({
     const dup: ContentBlock = {
       ...blocks[idx],
       id: `blk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      styles: { ...blocks[idx].styles },
-      children: blocks[idx].children?.map(c => ({ ...c, id: `blk-${Date.now()}-${Math.random().toString(36).slice(2, 4)}` })),
-    };
+      styles: { ...blocks[idx]!.styles },
+      children: blocks[idx]!.children?.map(c => ({ ...c, id: `blk-${Date.now()}-${Math.random().toString(36).slice(2, 4)}` })),
+    } as never;
     const newBlocks = [...blocks];
     newBlocks.splice(idx + 1, 0, dup);
     updateBlocks(newBlocks);
@@ -122,7 +122,7 @@ export function EbookPageCanvas({
     const newIdx = direction === 'up' ? idx - 1 : idx + 1;
     if (newIdx < 0 || newIdx >= blocks.length) return;
     const newBlocks = [...blocks];
-    [newBlocks[idx], newBlocks[newIdx]] = [newBlocks[newIdx], newBlocks[idx]];
+    [newBlocks[idx], newBlocks[newIdx]] = [newBlocks[newIdx]!, newBlocks[idx]!];
     updateBlocks(newBlocks);
   }, [blocks, updateBlocks]);
 
@@ -133,7 +133,7 @@ export function EbookPageCanvas({
     if (dragSourceIndex === null || dragSourceIndex === targetIndex) return;
     const newBlocks = [...blocks];
     const [moved] = newBlocks.splice(dragSourceIndex, 1);
-    newBlocks.splice(targetIndex, 0, moved);
+    newBlocks.splice(targetIndex, 0, moved!);
     updateBlocks(newBlocks);
     setDragSourceIndex(null);
     setDragOverIndex(null);
@@ -144,7 +144,7 @@ export function EbookPageCanvas({
     onUpdateChapter({ ...chapter, layout: newLayout });
   }, [chapter, onUpdateChapter]);
 
-  const AddBlockButton = ({ atIndex }: { atIndex?: number }) => (
+  const AddBlockButton = ({ atIndex }: { atIndex?: number | undefined }) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button className="w-full py-1.5 flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-md border border-dashed border-transparent hover:border-primary/20 transition-all group">
@@ -165,16 +165,16 @@ export function EbookPageCanvas({
 
   return (
     <div
-      className="px-6 py-6 bg-card rounded-lg shadow mx-4 mb-6 min-h-[50vh]"
+      className="px-6 py-6 bg-card rounded-lg shadow-sm mx-4 mb-6 min-h-[50vh]"
       onClick={() => onSelectBlock(null)}
       style={{
-        fontFamily: globalStyles?.bodyFont ? String(globalStyles.bodyFont) : undefined,
+        fontFamily: globalStyles?.["bodyFont"] ? String(globalStyles["bodyFont"]) : undefined,
         ...(() => {
           if (!globalStyles) return {};
           const vars: Record<string, string> = {};
-          if (globalStyles.primaryColor) vars['--ebook-primary'] = String(globalStyles.primaryColor);
-          if (globalStyles.headingFont) vars['--ebook-heading-font'] = String(globalStyles.headingFont);
-          if (globalStyles.bodyFont) vars['--ebook-body-font'] = String(globalStyles.bodyFont);
+          if (globalStyles["primaryColor"]) vars['--ebook-primary'] = String(globalStyles["primaryColor"]);
+          if (globalStyles["headingFont"]) vars['--ebook-heading-font'] = String(globalStyles["headingFont"]);
+          if (globalStyles["bodyFont"]) vars['--ebook-body-font'] = String(globalStyles["bodyFont"]);
           return vars;
         })(),
       } as React.CSSProperties}

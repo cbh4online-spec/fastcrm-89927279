@@ -56,9 +56,9 @@ interface SmartFormsListProps {
   onCreateNew: () => void;
   onEdit: (form: SmartForm) => void;
   onViewSubmissions: (form: SmartForm) => void;
-  onViewAnalytics?: (form: SmartForm) => void;
-  onViewPartials?: (form: SmartForm) => void;
-  onViewABTest?: (form: SmartForm) => void;
+  onViewAnalytics?: ((form: SmartForm) => void) | undefined;
+  onViewPartials?: ((form: SmartForm) => void) | undefined;
+  onViewABTest?: ((form: SmartForm) => void) | undefined;
 }
 
 const FORM_TYPE_ICONS: Record<FormType, React.ElementType> = {

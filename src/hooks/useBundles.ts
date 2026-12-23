@@ -13,7 +13,7 @@ export interface ProductBundle {
   is_active: boolean;
   created_at: string;
   updated_at: string;
-  items?: BundleItem[];
+  items?: BundleItem[] | undefined;
 }
 
 export interface BundleItem {
@@ -22,7 +22,7 @@ export interface BundleItem {
   product_id: string;
   quantity: number;
   created_at: string;
-  product?: { id: string; name: string; price: number; images: any };
+  product?: { id: string; name: string; price: number; images: any } | undefined;
 }
 
 export function useBundles() {
@@ -64,7 +64,7 @@ export function useCreateBundle() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { name: string; description?: string; discount_type: string; discount_value: number }) => {
+    mutationFn: async (input: { name: string; description?: string | undefined; discount_type: string; discount_value: number }) => {
       const { data, error } = await supabase
         .from("product_bundles")
         .insert({ ...input, workspace_id: currentWorkspace!.id } as any)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, UserPlus, Instagram, MapPin, Briefcase, AlertCircle, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -31,11 +31,11 @@ import { toast } from "sonner";
 
 interface ProfileData {
   username: string;
-  full_name?: string;
-  biography?: string;
-  external_url?: string;
-  profile_pic_url?: string;
-  follower_count?: number;
+  full_name?: string | undefined;
+  biography?: string | undefined;
+  external_url?: string | undefined;
+  profile_pic_url?: string | undefined;
+  follower_count?: number | undefined;
 }
 
 interface AIInsight {
@@ -56,8 +56,8 @@ interface CreateLeadModalProps {
   onOpenChange: (open: boolean) => void;
   profile: ProfileData;
   insight: AIInsight | null;
-  profileId?: string;
-  onSuccess?: () => void;
+  profileId?: string | undefined;
+  onSuccess?: (() => void) | undefined;
 }
 
 export function CreateLeadModal({
@@ -277,11 +277,11 @@ ${formData.notes.trim() ? `## Notas Adicionais\n${formData.notes.trim()}` : ""}
           {/* AI Insights Summary */}
           {insight && (
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="flex items-center gap-2 p-2 bg-muted/30 rounded">
+              <div className="flex items-center gap-2 p-2 bg-muted/30 rounded-xs">
                 <Briefcase className="h-4 w-4 text-muted-foreground" />
                 <span>{insight.category_guess}</span>
               </div>
-              <div className="flex items-center gap-2 p-2 bg-muted/30 rounded">
+              <div className="flex items-center gap-2 p-2 bg-muted/30 rounded-xs">
                 <MapPin className="h-4 w-4 text-muted-foreground" />
                 <span>{insight.city_guess}</span>
               </div>

@@ -37,7 +37,7 @@ export function useCreateProductCycle() {
       triggerType: CycleTriggerType;
       triggerValue: number;
       actionType: CycleActionType;
-      actionConfig?: Record<string, any>;
+      actionConfig?: Record<string, any> | undefined;
     }) => {
       if (!currentWorkspace?.id) {
         throw new Error("Workspace não encontrado");
@@ -51,7 +51,7 @@ export function useCreateProductCycle() {
         .order("position", { ascending: false })
         .limit(1);
 
-      const position = existing && existing.length > 0 ? existing[0].position + 1 : 0;
+      const position = existing && existing.length > 0 ? existing[0]!.position + 1 : 0;
 
       const { data, error } = await supabase
         .from("product_cycles")
@@ -88,27 +88,27 @@ export function useUpdateProductCycle() {
     mutationFn: async (input: {
       id: string;
       productId: string;
-      name?: string;
-      triggerType?: CycleTriggerType;
-      triggerValue?: number;
-      actionType?: CycleActionType;
-      actionConfig?: Record<string, any>;
-      isActive?: boolean;
+      name?: string | undefined;
+      triggerType?: CycleTriggerType | undefined;
+      triggerValue?: number | undefined;
+      actionType?: CycleActionType | undefined;
+      actionConfig?: Record<string, any> | undefined;
+      isActive?: boolean | undefined;
     }) => {
       const updateData: Record<string, any> = {
         updated_at: new Date().toISOString(),
       };
 
-      if (input.name !== undefined) updateData.name = input.name;
-      if (input.triggerType !== undefined) updateData.trigger_type = input.triggerType;
-      if (input.triggerValue !== undefined) updateData.trigger_value = input.triggerValue;
-      if (input.actionType !== undefined) updateData.action_type = input.actionType;
-      if (input.actionConfig !== undefined) updateData.action_config = input.actionConfig;
-      if (input.isActive !== undefined) updateData.is_active = input.isActive;
+      if (input.name !== undefined) updateData["name"] = input.name;
+      if (input.triggerType !== undefined) updateData["trigger_type"] = input.triggerType;
+      if (input.triggerValue !== undefined) updateData["trigger_value"] = input.triggerValue;
+      if (input.actionType !== undefined) updateData["action_type"] = input.actionType;
+      if (input.actionConfig !== undefined) updateData["action_config"] = input.actionConfig;
+      if (input.isActive !== undefined) updateData["is_active"] = input.isActive;
 
       const { data, error } = await supabase
         .from("product_cycles")
-        .update(updateData)
+        .update(updateData as never)
         .eq("id", input.id)
         .select()
         .single();

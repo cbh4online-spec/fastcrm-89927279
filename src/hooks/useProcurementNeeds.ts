@@ -25,8 +25,8 @@ export interface ProcurementNeed {
   created_at: string;
   updated_at: string | null;
   // Joined
-  products?: { name: string; sku: string | null; category: string | null } | null;
-  suppliers?: { name: string } | null;
+  products?: { name: string; sku: string | null; category: string | null } | null | undefined;
+  suppliers?: { name: string } | null | undefined;
 }
 
 export function useProcurementNeedsBoard(workspaceId: string | undefined) {
@@ -140,7 +140,7 @@ export function useCreateRFQFromNeeds(workspaceId: string | undefined) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ needIds, title, dueDate }: { needIds: string[]; title?: string; dueDate?: string }) => {
+    mutationFn: async ({ needIds, title, dueDate }: { needIds: string[]; title?: string | undefined; dueDate?: string | undefined }) => {
       if (!workspaceId) throw new Error("No workspace");
 
       // Get needs to extract supplier info

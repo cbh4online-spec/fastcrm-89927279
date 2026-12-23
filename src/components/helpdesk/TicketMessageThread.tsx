@@ -22,20 +22,20 @@ interface Message {
   id: string;
   sender_type: string;
   sender_id: string | null;
-  sender_name?: string | null;
+  sender_name?: string | null | undefined;
   message: string;
-  content_type?: string;
+  content_type?: string | undefined;
   is_internal_note: boolean;
   created_at: string;
-  attachments?: Attachment[] | null;
+  attachments?: Attachment[] | null | undefined;
 }
 
 interface TicketMessageThreadProps {
   messages: Message[];
   onSend: (message: string, isInternal: boolean) => void;
-  isSending?: boolean;
-  ticketId?: string;
-  workspaceId?: string;
+  isSending?: boolean | undefined;
+  ticketId?: string | undefined;
+  workspaceId?: string | undefined;
 }
 
 export function TicketMessageThread({ messages, onSend, isSending, ticketId, workspaceId }: TicketMessageThreadProps) {

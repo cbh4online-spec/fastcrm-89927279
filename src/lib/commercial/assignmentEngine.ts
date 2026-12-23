@@ -37,22 +37,22 @@ export interface ManagerProfile {
 }
 
 export interface EntityMatchCriteria {
-  segment?: string | null;
-  territory?: string | null;
-  client_type?: string | null;
+  segment?: string | null | undefined;
+  territory?: string | null | undefined;
+  client_type?: string | null | undefined;
 }
 
 export interface AssignmentLogEntry {
   workspace_id: string;
   entity_type: EntityType;
   entity_id: string;
-  entity_name?: string | null;
-  previous_manager_id?: string | null;
+  entity_name?: string | null | undefined;
+  previous_manager_id?: string | null | undefined;
   new_manager_id: string;
   assignment_mode: "manual" | "bulk" | "round_robin" | "auto_capacity" | "fallback";
-  rule_id?: string | null;
-  assigned_by?: string | null;
-  reason?: string | null;
+  rule_id?: string | null | undefined;
+  assigned_by?: string | null | undefined;
+  reason?: string | null | undefined;
 }
 
 // ─── Capacity calculator ───────────────────────────────────
@@ -128,7 +128,7 @@ export function selectByCapacityWithMatching(
 
   if (eligible.length === 0) return null;
   eligible.sort((a, b) => b.capacityScore - a.capacityScore);
-  return eligible[0].managerId;
+  return eligible[0]!.managerId;
 }
 
 // ─── Round-robin resolver ──────────────────────────────────
@@ -142,11 +142,11 @@ export function getNextRoundRobin(
   lastAssignedId: string | null
 ): string | null {
   if (orderedMemberIds.length === 0) return null;
-  if (!lastAssignedId) return orderedMemberIds[0];
+  if (!lastAssignedId) return orderedMemberIds[0]!;
 
   const currentIdx = orderedMemberIds.indexOf(lastAssignedId);
   const nextIdx = (currentIdx + 1) % orderedMemberIds.length;
-  return orderedMemberIds[nextIdx];
+  return orderedMemberIds[nextIdx]!;
 }
 
 // ─── Capacity-based selector (legacy, no matching) ─────────
@@ -158,7 +158,7 @@ export function selectByCapacity(workloads: ManagerWorkload[]): string | null {
   const eligible = workloads.filter(w => w.eligibleForAutoAssign);
   if (eligible.length === 0) return null;
   eligible.sort((a, b) => b.capacityScore - a.capacityScore);
-  return eligible[0].managerId;
+  return eligible[0]!.managerId;
 }
 
 // ─── Bulk assign helper ────────────────────────────────────

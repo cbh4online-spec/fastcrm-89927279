@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 import { usePartnerAuth } from "@/hooks/partner/usePartnerAuth";
 import { usePartnerAccount } from "@/hooks/partner/usePartnerAccount";

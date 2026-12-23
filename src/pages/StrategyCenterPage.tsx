@@ -203,7 +203,7 @@ export default function StrategyCenterPage() {
                     </div>
                     {h.description && <p className="text-xs text-muted-foreground">{h.description}</p>}
                     {h.rationale && (
-                      <div className="bg-muted/50 rounded p-2">
+                      <div className="bg-muted/50 rounded-xs p-2">
                         <p className="text-xs text-muted-foreground"><strong>Rationale:</strong> {h.rationale}</p>
                       </div>
                     )}
@@ -240,7 +240,7 @@ export default function StrategyCenterPage() {
                         </div>
                         {r.description && <p className="text-xs text-muted-foreground">{r.description}</p>}
                         {r.rationale && (
-                          <p className="text-xs text-muted-foreground bg-muted/50 p-2 rounded mt-1">
+                          <p className="text-xs text-muted-foreground bg-muted/50 p-2 rounded-xs mt-1">
                             <strong>Porquê:</strong> {r.rationale}
                           </p>
                         )}

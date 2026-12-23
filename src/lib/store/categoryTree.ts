@@ -57,7 +57,7 @@ export function rootOf(nodes: CategoryNode[], id: string): string {
  */
 export function countByVisibleRoot(
   nodes: CategoryNode[],
-  products: { store_category_id: string | null; workspace_id?: string }[],
+  products: { store_category_id: string | null; workspace_id?: string | undefined }[],
   workspaceId: string,
 ): Record<string, number> {
   const scoped = nodes.filter((n) => n.workspace_id === workspaceId);
@@ -84,7 +84,7 @@ export function visibleRoots<T extends CategoryNode>(nodes: T[], workspaceId: st
  * A publicação do produto nunca é afetada.
  */
 export function publicCategoryLabel(
-  product: { category?: string | null; store_category_id?: string | null },
+  product: { category?: string | null | undefined; store_category_id?: string | null | undefined },
   visible: Set<string> | undefined,
 ): string | null {
   const text = product.category?.trim() || null;
@@ -102,7 +102,7 @@ export interface CategoryStoreStatus {
   /** Aparece mesmo na loja (a própria e todas as de cima visíveis e ativas). */
   effective: boolean;
   /** Primeira categoria acima que a esconde (oculta ou inativa), se houver. */
-  blockedBy?: { name: string; reason: "hidden" | "inactive" };
+  blockedBy?: { name: string; reason: "hidden" | "inactive" } | undefined;
 }
 
 /**
@@ -110,12 +110,12 @@ export interface CategoryStoreStatus {
  * Só lê: não altera is_active nem a publicação dos produtos.
  */
 export function categoryStoreStatus(
-  nodes: Array<CategoryNode & { is_active?: boolean | null }>,
+  nodes: Array<CategoryNode & { is_active?: boolean | null | undefined }>,
   workspaceId: string,
 ): Map<string, CategoryStoreStatus> {
   const scoped = nodes.filter((n) => n.workspace_id === workspaceId);
   const byId = new Map(scoped.map((n) => [n.id, n]));
-  const visible = visibleCategoryIds(scoped, workspaceId);
+  const visible = visibleCategoryIds(scoped as never, workspaceId);
   const out = new Map<string, CategoryStoreStatus>();
   for (const n of scoped) {
     const names = [n.name.trim()];
@@ -137,4 +137,82 @@ export function categoryStoreStatus(
     });
   }
   return out;
+}
+
+/**
+ * Contagem por categoria, incluindo descendentes: cada produto conta na sua
+ * categoria e em todas as de cima (uma vez em cada). Usado para mostrar
+ * subcategorias com o número real de produtos publicados.
+ */
+export function countByCategoryWithAncestors(
+  nodes: CategoryNode[],
+  products: { store_category_id: string | null; workspace_id?: string | null | undefined }[],
+  workspaceId: string,
+): Record<string, number> {
+  const scoped = nodes.filter((n) => n.workspace_id === workspaceId);
+  const byId = new Map(scoped.map((n) => [n.id, n]));
+  const counts: Record<string, number> = {};
+  for (const p of products) {
+    if (!p.store_category_id || !byId.has(p.store_category_id)) continue;
+    if (p.workspace_id && p.workspace_id !== workspaceId) continue;
+    const seen = new Set<string>();
+    let cur = byId.get(p.store_category_id);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      counts[cur.id] = (counts[cur.id] || 0) + 1;
+      cur = cur.parent_id ? byId.get(cur.parent_id) : undefined;
+    }
+  }
+  return counts;
+}
+
+/** Categoria do menu da loja com as subcategorias visíveis (só as que têm produtos). */
+export interface MenuCategory {
+  id: string;
+  parent_id?: string | null | undefined;
+  name: string;
+  product_count?: number | undefined;
+  children?: MenuCategory[] | undefined;
+}
+
+/**
+ * Procura uma categoria (raiz ou subcategoria, a qualquer profundidade) no menu
+ * e devolve também o caminho desde a raiz (para migalhas e chips).
+ */
+export function findMenuCategory<T extends MenuCategory>(
+  categories: T[],
+  id: string | null | undefined,
+): { category: T; path: T[] } | null {
+  if (!id) return null;
+  const walk = (list: T[], path: T[]): { category: T; path: T[] } | null => {
+    for (const c of list) {
+      if (c.id === id) return { category: c, path: [...path, c] };
+      const hit = c.children?.length ? walk(c.children as T[], [...path, c]) : null;
+      if (hit) return hit;
+    }
+    return null;
+  };
+  return walk(categories, []);
+}
+
+/**
+ * Subcategorias visíveis de um nó, ordenadas (posição, depois nome), com contagem
+ * e sem as vazias. Recursivo: netos ficam em `children` dos filhos.
+ */
+export function visibleChildren<T extends CategoryNode & { position?: number | null | undefined }>(
+  nodes: T[],
+  parentId: string,
+  counts: Record<string, number>,
+  visible: Set<string>,
+  depth = 0,
+): Array<T & { product_count: number; children: unknown[] }> {
+  if (depth > 4) return [];
+  return nodes
+    .filter((n) => n.parent_id === parentId && visible.has(n.id) && (counts[n.id] || 0) > 0)
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || a.name.localeCompare(b.name, "pt"))
+    .map((n) => ({
+      ...n,
+      product_count: counts[n.id] || 0,
+      children: visibleChildren(nodes, n.id, counts, visible, depth + 1),
+    }));
 }

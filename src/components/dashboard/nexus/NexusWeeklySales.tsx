@@ -14,7 +14,7 @@ import {
 } from "recharts";
 
 interface NexusWeeklySalesProps {
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 export function NexusWeeklySales({ isLoading = false }: NexusWeeklySalesProps) {

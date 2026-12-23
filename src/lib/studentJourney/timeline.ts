@@ -9,15 +9,15 @@ export interface TimelineEvent {
   kind: TimelineKind;
   date: string; // ISO (data ou data/hora)
   title: string;
-  detail?: string | null;
+  detail?: string | null | undefined;
 }
 
 export interface TimelineSources {
-  enrollments?: { id: string; enrolled_at?: string | null; created_at?: string | null; courseName?: string | null }[];
-  installments?: { id: string; paid_at: string | null; paid_amount: number; installment_no: number }[];
-  attendance?: { id: string; session_date: string; present: boolean; hours_attended: number }[];
-  certificates?: { id: string; status: string; issued_at: string | null }[];
-  touchpoints?: { id: string; occurred_at: string; typeLabel: string; message_preview?: string | null }[];
+  enrollments?: { id: string; enrolled_at?: string | null | undefined; created_at?: string | null | undefined; courseName?: string | null | undefined }[] | undefined;
+  installments?: { id: string; paid_at: string | null; paid_amount: number; installment_no: number }[] | undefined;
+  attendance?: { id: string; session_date: string; present: boolean; hours_attended: number }[] | undefined;
+  certificates?: { id: string; status: string; issued_at: string | null }[] | undefined;
+  touchpoints?: { id: string; occurred_at: string; typeLabel: string; message_preview?: string | null | undefined }[] | undefined;
 }
 
 const eur = (n: number) => new Intl.NumberFormat("pt-PT", { style: "currency", currency: "EUR" }).format(n);
@@ -48,7 +48,7 @@ export function buildStudentTimeline(s: TimelineSources): TimelineEvent[] {
 /** Papéis da Jornada com acesso ao financeiro (espelha a política RLS). */
 export const SJ_FINANCE_ROLES = ["gestao", "financeiro"] as const;
 
-export function canSeeSjFinance(opts: { isSuperAdmin?: boolean; workspaceRole?: string | null; sjRoles?: string[] }): boolean {
+export function canSeeSjFinance(opts: { isSuperAdmin?: boolean | undefined; workspaceRole?: string | null | undefined; sjRoles?: string[] | undefined }): boolean {
   if (opts.isSuperAdmin) return true;
   if (opts.workspaceRole === "owner" || opts.workspaceRole === "admin") return true;
   return (opts.sjRoles ?? []).some((r) => (SJ_FINANCE_ROLES as readonly string[]).includes(r));

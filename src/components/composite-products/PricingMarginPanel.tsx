@@ -86,7 +86,7 @@ export function PricingMarginPanel({ kit }: { kit: CompositeProduct }) {
                     <p className="text-sm font-medium">Componentes em falta</p>
                   </div>
                   {stock.missing_components.map((m) => (
-                    <div key={m.product_id} className="flex items-center justify-between text-sm p-2 rounded bg-destructive/5 border border-destructive/20">
+                    <div key={m.product_id} className="flex items-center justify-between text-sm p-2 rounded-xs bg-destructive/5 border border-destructive/20">
                       <div>
                         <p className="font-medium">{m.product_name}</p>
                         <p className="text-xs text-muted-foreground">Necessários: {m.needed_per_kit} • Disponíveis: {m.available}</p>
@@ -106,7 +106,7 @@ export function PricingMarginPanel({ kit }: { kit: CompositeProduct }) {
   );
 }
 
-function Row({ label, value, highlight, muted }: { label: string; value: string; highlight?: boolean; muted?: boolean }) {
+function Row({ label, value, highlight, muted }: { label: string; value: string; highlight?: boolean | undefined; muted?: boolean | undefined }) {
   return (
     <div className="flex justify-between items-center text-sm">
       <span className="text-muted-foreground">{label}</span>

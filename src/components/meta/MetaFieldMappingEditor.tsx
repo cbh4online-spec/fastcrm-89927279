@@ -136,12 +136,12 @@ export function MetaFieldMappingEditor() {
             {mappings.map((m: any) => (
               <div key={m.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
                 <div className="flex items-center gap-4 text-sm">
-                  <code className="px-2 py-0.5 bg-muted rounded text-xs">{m.meta_field_name}</code>
+                  <code className="px-2 py-0.5 bg-muted rounded-xs text-xs">{m.meta_field_name}</code>
                   <span className="text-muted-foreground">→</span>
                   <span className="font-medium">{m.crm_field_name}</span>
                   <span className="text-xs text-muted-foreground">({m.crm_entity})</span>
                   {m.transform_rule !== "direct" && (
-                    <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded">
+                    <span className="text-xs px-2 py-0.5 bg-primary/10 text-primary rounded-xs">
                       {transformRules.find((r) => r.value === m.transform_rule)?.label || m.transform_rule}
                     </span>
                   )}

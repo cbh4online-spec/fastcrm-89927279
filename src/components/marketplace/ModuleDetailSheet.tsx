@@ -12,7 +12,7 @@ import { getIconByName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useWorkspaceModules } from "@/hooks/useWorkspaceModules";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { ROUTE_MANIFEST } from "@/config/routeManifest";
 
 /** Páginas de entrada para módulos sem rota própria no manifesto. */
@@ -30,7 +30,7 @@ function resolveModuleHref(slug: string): string | null {
 interface ApiKeyFieldProps {
   label: string;
   description: string;
-  isConfigured?: boolean;
+  isConfigured?: boolean | undefined;
 }
 
 function ApiKeyField({ label, description, isConfigured = false }: ApiKeyFieldProps) {
@@ -95,7 +95,7 @@ interface ModuleDetailSheetProps {
   module: MarketplaceModule | null;
   open: boolean;
   onClose: () => void;
-  isInstalled?: boolean;
+  isInstalled?: boolean | undefined;
 }
 
 export function ModuleDetailSheet({ module, open, onClose, isInstalled = false }: ModuleDetailSheetProps) {
@@ -153,7 +153,7 @@ export function ModuleDetailSheet({ module, open, onClose, isInstalled = false }
       <SheetContent className="w-full sm:max-w-xl overflow-y-auto">
         <SheetHeader className="text-left">
           <div className="flex items-start gap-4">
-            <div className={cn("w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0", "bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20")}>
+            <div className={cn("w-16 h-16 rounded-xl flex items-center justify-center shrink-0", "bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20")}>
               <IconComponent className="w-8 h-8 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
@@ -221,7 +221,7 @@ export function ModuleDetailSheet({ module, open, onClose, isInstalled = false }
               <div className="space-y-2">
                 {module.expected_results.map((result, idx) => (
                   <div key={idx} className="flex items-center gap-2">
-                    <Check className="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                    <Check className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span className="text-sm text-muted-foreground">{result}</span>
                   </div>
                 ))}
@@ -235,7 +235,7 @@ export function ModuleDetailSheet({ module, open, onClose, isInstalled = false }
               <div className="grid gap-2">
                 {module.use_cases.map((useCase, idx) => (
                   <div key={idx} className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <span className="text-sm font-medium text-primary">{idx + 1}</span>
                     </div>
                     <span className="text-sm">{useCase}</span>
@@ -293,7 +293,7 @@ export function ModuleDetailSheet({ module, open, onClose, isInstalled = false }
             </div>
             <div className="p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800">
               <div className="flex items-start gap-3">
-                <Shield className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+                <Shield className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200">Isolamento de dados</p>
                   <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">Este módulo só tem acesso aos dados do seu workspace.</p>

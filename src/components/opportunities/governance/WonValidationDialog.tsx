@@ -63,9 +63,9 @@ export function WonValidationDialog({ open, onOpenChange, opportunity, onConfirm
           {checks.map((check) => (
             <div key={check.key} className="flex items-center gap-3 py-1.5">
               {check.passed ? (
-                <CheckCircle2 className="w-4 h-4 text-green-600 flex-shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
               ) : (
-                <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
               )}
               <span className="text-sm">{check.label}</span>
               <Badge variant={check.passed ? "default" : "destructive"} className="ml-auto text-[10px]">

@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./AuthContext";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
@@ -13,9 +19,9 @@ export interface Workspace {
   slug: string;
   role: WorkspaceRole;
   created_at: string;
-  isAgencyManaged?: boolean;
-  logo_url?: string | null;
-  ui_mode?: WorkspaceUiMode;
+  isAgencyManaged?: boolean | undefined;
+  logo_url?: string | null | undefined;
+  ui_mode?: WorkspaceUiMode | undefined;
 }
 
 interface WorkspaceContextType {
@@ -27,15 +33,21 @@ interface WorkspaceContextType {
   managedWorkspaces: Workspace[];
   setCurrentWorkspace: (workspace: Workspace) => void;
   refreshWorkspaces: () => Promise<void>;
-  createWorkspace: (name: string) => Promise<{ error: Error | null; workspace: Workspace | null }>;
+  createWorkspace: (
+    name: string,
+  ) => Promise<{ error: Error | null; workspace: Workspace | null }>;
 }
 
-const WorkspaceContext = createContext<WorkspaceContextType | undefined>(undefined);
+const WorkspaceContext = createContext<WorkspaceContextType | undefined>(
+  undefined,
+);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
-  const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null);
+  const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(
+    null,
+  );
   const [loading, setLoading] = useState(true);
   // ID do utilizador cujos workspaces já foram carregados. Enquanto não coincidir
   // com o utilizador atual, continuamos "a carregar" — evita o desvio indevido para
@@ -57,10 +69,24 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     // durante refetch (que faria DashboardLayout pensar que não há workspaces).
     setLoading((prev) => (workspaces.length === 0 ? true : prev));
 
-
     try {
-      // Check if user is super admin
-      const { data: superAdminCheck } = await supabase.rpc('is_super_admin', { _user_id: user.id });
+      // As duas leituras seguem ao mesmo tempo: as participações são precisas nos dois casos.
+      const [
+        { data: superAdminCheck },
+        { data: memberships, error: membershipsError },
+      ] = await Promise.all([
+        supabase.rpc("is_super_admin", { _user_id: user.id }),
+        supabase
+          .from("workspace_members")
+          .select(
+            `
+            workspace_id,
+            role,
+            workspace:workspaces(id, name, slug, created_at, managed_by_workspace_id, logo_url, ui_mode)
+          `,
+          )
+          .eq("user_id", user.id),
+      ]);
       const isAdmin = !!superAdminCheck;
       setIsSuperAdmin(isAdmin);
 
@@ -75,14 +101,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
         if (wsError) throw wsError;
 
-        // Also get user's own memberships to know which are "own" vs "managed"
-        const { data: ownMemberships } = await supabase
-          .from("workspace_members")
-          .select("workspace_id, role")
-          .eq("user_id", user.id);
-
+        // The user's own memberships tell which are "own" vs "managed"
         const ownMembershipMap = new Map(
-          (ownMemberships || []).map((m) => [m.workspace_id, m.role as WorkspaceRole])
+          (memberships || []).map((m) => [
+            m.workspace_id,
+            m.role as WorkspaceRole,
+          ]),
         );
 
         workspaceList = (allWorkspaces || []).map((ws: any) => ({
@@ -97,17 +121,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         }));
       } else {
         // Normal user: fetch only workspaces where they are members
-        const { data, error } = await supabase
-          .from("workspace_members")
-          .select(`
-            role,
-            workspace:workspaces(id, name, slug, created_at, managed_by_workspace_id, logo_url, ui_mode)
-          `)
-          .eq("user_id", user.id);
+        if (membershipsError) throw membershipsError;
 
-        if (error) throw error;
-
-        const ownWorkspacesList = (data || [])
+        const ownWorkspacesList = (memberships || [])
           .filter((item) => item.workspace)
           .map((item) => ({
             id: (item.workspace as any).id,
@@ -117,20 +133,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
             created_at: (item.workspace as any).created_at,
             isAgencyManaged: false,
             logo_url: (item.workspace as any).logo_url,
-            ui_mode: ((item.workspace as any).ui_mode as WorkspaceUiMode) ?? "auto",
+            ui_mode:
+              ((item.workspace as any).ui_mode as WorkspaceUiMode) ?? "auto",
           }));
 
         // Check if user is part of an agency workspace (has agency plan)
         const userAgencyWorkspaceIds = ownWorkspacesList
-          .filter(ws => ws.role === "owner" || ws.role === "admin")
-          .map(ws => ws.id);
+          .filter((ws) => ws.role === "owner" || ws.role === "admin")
+          .map((ws) => ws.id);
 
         // Fetch workspaces managed by the user's agency workspaces
         let managedByAgencyList: Workspace[] = [];
         if (userAgencyWorkspaceIds.length > 0) {
           const { data: managedWorkspaces } = await supabase
             .from("workspaces")
-            .select("id, name, slug, created_at, managed_by_workspace_id, logo_url, ui_mode")
+            .select(
+              "id, name, slug, created_at, managed_by_workspace_id, logo_url, ui_mode",
+            )
             .in("managed_by_workspace_id", userAgencyWorkspaceIds);
 
           managedByAgencyList = (managedWorkspaces || []).map((ws: any) => ({
@@ -152,18 +171,23 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
 
       // Set current workspace from localStorage or first in list
       const savedWorkspaceId = localStorage.getItem("currentWorkspaceId");
-      const savedWorkspace = workspaceList.find((w) => w.id === savedWorkspaceId);
-      
+      const savedWorkspace = workspaceList.find(
+        (w) => w.id === savedWorkspaceId,
+      );
+
       if (savedWorkspace) {
         setCurrentWorkspace(savedWorkspace);
       } else if (workspaceList.length > 0) {
         // Clear invalid workspace ID from localStorage
         if (savedWorkspaceId) {
-          console.warn("Saved workspace ID not found in user's workspaces, clearing:", savedWorkspaceId);
+          console.warn(
+            "Saved workspace ID not found in user's workspaces, clearing:",
+            savedWorkspaceId,
+          );
           localStorage.removeItem("currentWorkspaceId");
         }
-        setCurrentWorkspace(workspaceList[0]);
-        localStorage.setItem("currentWorkspaceId", workspaceList[0].id);
+        setCurrentWorkspace(workspaceList[0]!);
+        localStorage.setItem("currentWorkspaceId", workspaceList[0]!.id);
       } else {
         // No workspaces available, clear localStorage
         localStorage.removeItem("currentWorkspaceId");
@@ -183,23 +207,35 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   };
 
   const createWorkspace = async (name: string) => {
-    if (!user) return { error: new Error("Sessão não iniciada."), workspace: null };
+    if (!user)
+      return { error: new Error("Sessão não iniciada."), workspace: null };
 
     const trimmedName = name.trim();
     if (!trimmedName) {
-      return { error: new Error("O nome do workspace é obrigatório."), workspace: null };
+      return {
+        error: new Error("O nome do workspace é obrigatório."),
+        workspace: null,
+      };
     }
 
     try {
       // O slug é gerado no servidor (sem acentos e garantidamente único)
-      const { data, error } = await supabase.rpc('create_workspace_with_owner', {
-        p_name: trimmedName,
-        p_slug: null,
-      });
+      const { data, error } = await supabase.rpc(
+        "create_workspace_with_owner",
+        {
+          p_name: trimmedName,
+          p_slug: null!,
+        },
+      );
 
       if (error) throw error;
 
-      const workspaceData = data as { id: string; name: string; slug: string; created_at: string };
+      const workspaceData = data as {
+        id: string;
+        name: string;
+        slug: string;
+        created_at: string;
+      };
 
       const newWorkspace: Workspace = {
         id: workspaceData.id,
@@ -215,17 +251,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       console.log(`[WORKSPACES] Created workspace: ${newWorkspace.id}`);
       emitKernelEvent({
         workspace_id: newWorkspace.id,
-        type: 'WORKSPACE.CREATED',
-        entity_kind: 'workspace',
+        type: "WORKSPACE.CREATED",
+        entity_kind: "workspace",
         entity_id: newWorkspace.id,
-        source_module: 'admin-workspaces',
+        source_module: "admin-workspaces",
         payload: { workspace_name: newWorkspace.name, slug: newWorkspace.slug },
       });
 
       return { error: null, workspace: newWorkspace };
     } catch (error) {
       const raw = (error as Error).message ?? "";
-      console.warn('[WORKSPACES] CREATE_FAILED', raw);
+      console.warn("[WORKSPACES] CREATE_FAILED", raw);
 
       let friendly = "Não foi possível criar o workspace. Tenta novamente.";
       if (raw.includes("WORKSPACE_NAME_REQUIRED")) {
@@ -233,7 +269,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       } else if (raw.includes("Not authenticated")) {
         friendly = "A tua sessão expirou. Volta a iniciar sessão.";
       } else if (/limit|quota|max_workspaces/i.test(raw)) {
-        friendly = "O teu plano atual não permite criar mais workspaces. Faz upgrade para continuar.";
+        friendly =
+          "O teu plano atual não permite criar mais workspaces. Faz upgrade para continuar.";
       } else if (/duplicate key|unique constraint/i.test(raw)) {
         friendly = "Já existe um workspace com esse nome. Escolhe outro nome.";
       } else if (/permission denied|row-level security/i.test(raw)) {
@@ -244,10 +281,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   };
 
-
   useEffect(() => {
     fetchWorkspaces();
-  }, [user]);
+    // Só o utilizador importa: renovar a sessão não muda os workspaces.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
 
   // Separate own workspaces from agency-managed ones
   const ownWorkspaces = workspaces.filter((w) => !w.isAgencyManaged);

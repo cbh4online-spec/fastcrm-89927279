@@ -27,7 +27,7 @@ interface ReviewCycle {
 interface Props {
   cycle: ReviewCycle;
   stats: CycleStats | undefined;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const STATUS_MAP: Record<string, { label: string; variant: "default" | "secondary" | "destructive" | "outline" }> = {
@@ -42,7 +42,7 @@ export function ReviewCycleManager({ cycle, stats, isLoading }: Props) {
   const managerPct = stats ? (stats.total > 0 ? Math.round((stats.managerDone / stats.total) * 100) : 0) : 0;
   const completedPct = stats ? (stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0) : 0;
 
-  const statusInfo = STATUS_MAP[cycle.status] || STATUS_MAP.draft;
+  const statusInfo = STATUS_MAP[cycle.status] || STATUS_MAP["draft"];
 
   const formatDate = (d: string | null) => {
     if (!d) return "—";
@@ -54,7 +54,7 @@ export function ReviewCycleManager({ cycle, stats, isLoading }: Props) {
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg">{cycle.name}</CardTitle>
-          <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
+          <Badge variant={statusInfo!.variant}>{statusInfo!.label}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">

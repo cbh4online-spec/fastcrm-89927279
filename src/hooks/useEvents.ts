@@ -46,9 +46,9 @@ export interface EventRSVP {
 }
 
 type EventFilters = {
-  status?: string;
-  category?: string;
-  timeframe?: "upcoming" | "past";
+  status?: string | undefined;
+  category?: string | undefined;
+  timeframe?: "upcoming" | "past" | undefined;
 };
 
 export function useEvents(workspaceId: string | undefined, filters?: EventFilters) {
@@ -176,10 +176,10 @@ export function useEventRSVPs(eventId: string | undefined) {
 }
 
 interface InviteWithEventContext extends Omit<EventRSVP, "id" | "created_at" | "invited_at" | "responded_at"> {
-  eventTitle?: string;
-  eventDate?: string;
-  eventLocation?: string | null;
-  eventLink?: string | null;
+  eventTitle?: string | undefined;
+  eventDate?: string | undefined;
+  eventLocation?: string | null | undefined;
+  eventLink?: string | null | undefined;
 }
 
 export function useInviteToEvent() {

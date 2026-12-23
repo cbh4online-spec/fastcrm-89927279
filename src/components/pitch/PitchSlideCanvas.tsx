@@ -3,9 +3,9 @@ import { cn } from '@/lib/utils';
 
 interface PitchSlideCanvasProps {
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
   /** When true, no padding around — used in fullscreen mode */
-  bare?: boolean;
+  bare?: boolean | undefined;
 }
 
 /**

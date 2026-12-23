@@ -11,8 +11,8 @@ import ReactMarkdown from "react-markdown";
 
 interface DiagnosticAssistantProps {
   workspaceId: string | undefined;
-  onProductClick?: (productId: string) => void;
-  className?: string;
+  onProductClick?: ((productId: string) => void) | undefined;
+  className?: string | undefined;
 }
 
 export function DiagnosticAssistant({
@@ -52,7 +52,7 @@ export function DiagnosticAssistant({
 
   return (
     <Card className={cn("flex flex-col h-[600px]", className)}>
-      <CardHeader className="pb-3 flex-shrink-0">
+      <CardHeader className="pb-3 shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
@@ -117,7 +117,7 @@ export function DiagnosticAssistant({
                   )}
                 >
                   {message.role === "assistant" && (
-                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <Bot className="h-4 w-4 text-primary" />
                     </div>
                   )}
@@ -138,7 +138,7 @@ export function DiagnosticAssistant({
                     )}
                   </div>
                   {message.role === "user" && (
-                    <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+                    <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center shrink-0">
                       <User className="h-4 w-4" />
                     </div>
                   )}
@@ -148,7 +148,7 @@ export function DiagnosticAssistant({
               {/* Loading indicator */}
               {loading && (
                 <div className="flex gap-3">
-                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                     <Bot className="h-4 w-4 text-primary" />
                   </div>
                   <div className="bg-muted rounded-lg px-4 py-2">
@@ -177,7 +177,7 @@ export function DiagnosticAssistant({
         </ScrollArea>
 
         {/* Input Area */}
-        <div className="p-4 border-t flex-shrink-0">
+        <div className="p-4 border-t shrink-0">
           <form onSubmit={handleSubmit} className="flex gap-2">
             <Input
               ref={inputRef}

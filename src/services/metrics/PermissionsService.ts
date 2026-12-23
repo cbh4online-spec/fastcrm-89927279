@@ -100,9 +100,9 @@ export class PermissionsService {
       if (!summary[metric.category]) {
         summary[metric.category] = { total: 0, accessible: 0 };
       }
-      summary[metric.category].total++;
+      summary[metric.category]!.total++;
       if (this.canAccessMetric(metric.id)) {
-        summary[metric.category].accessible++;
+        summary[metric.category]!.accessible++;
       }
     });
 

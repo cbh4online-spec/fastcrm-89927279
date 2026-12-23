@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import {
   MessageCircle,
   X,
@@ -19,29 +19,30 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useStoreCartSafe } from "@/contexts/StoreCartContext";
 import { toast } from "sonner";
+import { useProductPageConfig } from "@/hooks/store/useProductPageConfig";
 import { STORE_ADD_TO_CART_LABEL } from "@/lib/store/storeCartLabels";
 
 interface StoreAIAdvisorProps {
   workspaceId: string;
   workspaceSlug: string;
-  productContext?: { name: string; category?: string };
+  productContext?: { name: string; category?: string | undefined } | undefined;
 }
 
 interface AdvisorProduct {
   id: string;
   name: string;
-  slug?: string;
-  sku?: string | null;
+  slug?: string | undefined;
+  sku?: string | null | undefined;
   price: number;
-  currency?: string;
-  image?: string | null;
-  available?: boolean;
+  currency?: string | undefined;
+  image?: string | null | undefined;
+  available?: boolean | undefined;
 }
 
 interface Message {
   role: "user" | "assistant";
   content: string;
-  products?: AdvisorProduct[];
+  products?: AdvisorProduct[] | undefined;
 }
 
 export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: StoreAIAdvisorProps) {
@@ -52,6 +53,8 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
   const [messageCount, setMessageCount] = useState(0);
   const [addedIds, setAddedIds] = useState<string[]>([]);
   const cart = useStoreCartSafe();
+  const { data: pageConfig, isPlaceholderData } =
+    useProductPageConfig(workspaceId);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const storageKey = `store-advisor-lead:${workspaceId}`;
@@ -145,8 +148,8 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
 
       if (error) {
         let status: number | undefined;
-        let payload: { error?: string } | null = null;
-        const ctx = (error as { context?: Response }).context;
+        let payload: { error?: string | undefined } | null = null;
+        const ctx = (error as { context?: Response | undefined }).context;
         if (ctx && typeof ctx === "object" && "status" in ctx) {
           status = ctx.status;
           try {
@@ -197,6 +200,10 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
       setIsLoading(false);
     }
   };
+
+  // A loja escolhe os botões de ajuda; espera pela escolha para o assistente não aparecer e desaparecer.
+  if (isPlaceholderData || pageConfig?.whatsapp_button.show_advisor === false)
+    return null;
 
   return (
     <>
@@ -285,7 +292,7 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
                       {(productContext
                         ? [
                             "Este produto serve para o meu caso?",
-                            "O que mais preciso para o instalar?",
+                            "O que mais preciso para o usar?",
                             "Há alternativa mais económica?",
                           ]
                         : [
@@ -310,7 +317,7 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
                 {messages.map((msg, i) => (
                   <div key={i} className={cn("flex gap-2", msg.role === "user" ? "justify-end" : "justify-start")}>
                     {msg.role === "assistant" && (
-                      <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-1">
+                      <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-1">
                         <Bot className="h-4 w-4 text-primary" />
                       </div>
                     )}
@@ -338,9 +345,9 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
                                 className="flex items-center gap-2 p-2 hover:bg-muted/50 transition-colors"
                               >
                                 {p.image ? (
-                                  <img src={p.image} alt="" className="h-10 w-10 rounded object-cover" />
+                                  <img src={p.image} alt="" className="h-10 w-10 rounded-xs object-cover" />
                                 ) : (
-                                  <div className="h-10 w-10 rounded bg-muted flex items-center justify-center">
+                                  <div className="h-10 w-10 rounded-xs bg-muted flex items-center justify-center">
                                     <Package className="h-4 w-4 text-muted-foreground/30" />
                                   </div>
                                 )}
@@ -385,7 +392,7 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
 
                     </div>
                     {msg.role === "user" && (
-                      <div className="h-7 w-7 rounded-full bg-primary flex items-center justify-center flex-shrink-0 mt-1">
+                      <div className="h-7 w-7 rounded-full bg-primary flex items-center justify-center shrink-0 mt-1">
                         <User className="h-4 w-4 text-primary-foreground" />
                       </div>
                     )}
@@ -394,7 +401,7 @@ export function StoreAIAdvisor({ workspaceId, workspaceSlug, productContext }: S
 
                 {isLoading && (
                   <div className="flex gap-2">
-                    <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <Bot className="h-4 w-4 text-primary" />
                     </div>
                     <div className="bg-muted rounded-2xl rounded-bl-md px-3.5 py-2.5">

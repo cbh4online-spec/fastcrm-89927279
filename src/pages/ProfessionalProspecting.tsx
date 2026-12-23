@@ -45,7 +45,7 @@ interface GeneratedMessage {
   profileId: string;
   message: string;
   message_plain: string;
-  error?: string;
+  error?: string | undefined;
 }
 
 export default function ProfessionalProspecting() {
@@ -147,8 +147,8 @@ export default function ProfessionalProspecting() {
 
   const handleSelectSuggestion = (idx: number) => {
     const s = suggestions[idx];
-    setServiceOffer(s.offer);
-    setServicePainPoints(s.painPoints);
+    setServiceOffer(s!.offer);
+    setServicePainPoints(s!.painPoints);
     setSelectedSuggestionIdx(idx);
   };
 
@@ -254,7 +254,7 @@ export default function ProfessionalProspecting() {
         </div>
 
         {/* Disclaimer */}
-        <div className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground shadow-sm">
+        <div className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground shadow-xs">
           <p className="font-medium text-foreground mb-1">Informação importante</p>
           <ul className="list-disc list-inside space-y-1">
             <li>Todos os dados são públicos e inferidos por IA</li>
@@ -326,7 +326,7 @@ export default function ProfessionalProspecting() {
                   {suggestions.map((s, idx) => (
                     <Card
                       key={idx}
-                      className={`p-3 cursor-pointer transition-all hover:border-primary/50 hover:shadow-sm ${
+                      className={`p-3 cursor-pointer transition-all hover:border-primary/50 hover:shadow-xs ${
                         selectedSuggestionIdx === idx
                           ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                           : ""

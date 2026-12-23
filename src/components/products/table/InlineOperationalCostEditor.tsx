@@ -6,7 +6,7 @@ type CostMode = "value" | "percent";
 interface Props {
   value: number | null | undefined;
   mode: CostMode;
-  currency?: string;
+  currency?: string | undefined;
   formatCurrency: (v: number, c?: string) => string;
   onSave: (value: number | null, mode: CostMode) => void;
 }
@@ -75,7 +75,7 @@ export function InlineOperationalCostEditor({
           setLocalMode(mode);
           setEditing(true);
         }}
-        className="cursor-text hover:bg-muted hover:ring-1 hover:ring-border px-1 -mx-1 rounded transition-all text-left max-w-full truncate w-full"
+        className="cursor-text hover:bg-muted hover:ring-1 hover:ring-border px-1 -mx-1 rounded-xs transition-all text-left max-w-full truncate w-full"
         title="Clique para editar"
       >
         {isEmpty ? <span className="text-muted-foreground">-</span> : formatDisplay(value!)}

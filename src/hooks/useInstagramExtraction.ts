@@ -133,8 +133,8 @@ export function useInstagramExtractionJobs() {
       source: ExtractionSource;
       target: string;
       limit: number;
-      usernames?: string[];
-      relationshipsConfigured?: boolean;
+      usernames?: string[] | undefined;
+      relationshipsConfigured?: boolean | undefined;
     }) => {
       if (!workspaceId) throw new Error("Workspace não selecionado");
       if (isInstanceLoading || instanceError) throw new Error(PROSPECTING_INSTANCE_NOT_READY_MESSAGE);

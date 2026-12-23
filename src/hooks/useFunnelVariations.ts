@@ -37,11 +37,11 @@ export function useCreateVariation() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { step_id: string; name: string; traffic_percentage?: number }) => {
+    mutationFn: async (input: { step_id: string; name: string; traffic_percentage?: number | undefined }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data, error } = await supabase
         .from("funnel_variations")
-        .insert({ ...input, workspace_id: currentWorkspace.id })
+        .insert({ ...input, workspace_id: currentWorkspace.id } as never)
         .select()
         .single();
       if (error) throw error;

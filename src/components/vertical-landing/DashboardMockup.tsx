@@ -109,7 +109,7 @@ export function DashboardMockup({ config }: Props) {
                 return (
                   <div
                     key={i}
-                    className="flex items-center gap-1.5 px-1.5 py-1 rounded text-[8px] text-[hsl(215,20%,55%)] hover:bg-transparent"
+                    className="flex items-center gap-1.5 px-1.5 py-1 rounded-xs text-[8px] text-[hsl(215,20%,55%)] hover:bg-transparent"
                   >
                     <Icon className="w-2.5 h-2.5 shrink-0" />
                     <span className="truncate">{mod.nome}</span>
@@ -172,10 +172,10 @@ export function DashboardMockup({ config }: Props) {
                         className="rounded-md border border-[hsl(217,33%,17%)] bg-[hsl(222,47%,6%)] p-2"
                       >
                         <div className="text-[8px] font-medium text-[hsl(210,40%,98%)] truncate">
-                          {lead.name}
+                          {lead!.name}
                         </div>
                         <div className="text-[7px] text-[hsl(215,20%,50%)] truncate mt-0.5">
-                          {lead.detail}
+                          {lead!.detail}
                         </div>
                         {ci === 3 && (
                           <div className="mt-1 text-[7px] font-medium text-emerald-400">

@@ -68,7 +68,7 @@ export function useCloudtalk() {
   return { workspaceId, moduleActive, status, agents, connect, disconnect, webhookInfo, call, saveAgent, setAutoAi };
 }
 
-export function useCloudtalkCalls(filter: { contactId?: string; leadId?: string }) {
+export function useCloudtalkCalls(filter: { contactId?: string | undefined; leadId?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const ws = currentWorkspace?.id;
   return useQuery({

@@ -19,7 +19,7 @@ export interface AIProfile {
   workspaceId: string;
   name: string;
   profileType: AIProfileType;
-  description?: string;
+  description?: string | undefined;
   objective: string;
   targetAudience: string;
   toneOfVoice: ToneOfVoice;
@@ -36,11 +36,11 @@ export interface AIProfile {
   createdAt: string;
   updatedAt: string;
   // Metrics
-  totalInteractions?: number;
-  autoResponses?: number;
-  assistedResponses?: number;
-  conversions?: number;
-  resolutions?: number;
+  totalInteractions?: number | undefined;
+  autoResponses?: number | undefined;
+  assistedResponses?: number | undefined;
+  conversions?: number | undefined;
+  resolutions?: number | undefined;
 }
 
 export const PROFILE_TYPES: Record<AIProfileType, { 

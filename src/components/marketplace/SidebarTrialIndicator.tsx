@@ -12,7 +12,7 @@ import type { TrialStatus } from "@/hooks/useModuleTrial";
 
 interface SidebarTrialIndicatorProps {
   trialStatus: TrialStatus | null;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export function SidebarTrialIndicator({ 

@@ -6,10 +6,10 @@ interface PublishRequest {
   productId: string;
   status: "active" | "draft";
   options?: {
-    require_min_images?: boolean;
-    create_audit_log?: boolean;
-    channel?: string;
-  };
+    require_min_images?: boolean | undefined;
+    create_audit_log?: boolean | undefined;
+    channel?: string | undefined;
+  } | undefined;
 }
 
 interface PublishResult {

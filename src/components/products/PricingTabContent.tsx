@@ -143,7 +143,7 @@ export function PricingTabContent() {
         <div className="border rounded-lg">
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="flex items-center gap-4 p-4 border-b last:border-b-0">
-              <Skeleton className="h-6 w-6 rounded" />
+              <Skeleton className="h-6 w-6 rounded-xs" />
               <Skeleton className="h-4 w-48" />
               <Skeleton className="h-4 w-32 ml-auto" />
             </div>
@@ -219,7 +219,7 @@ export function PricingTabContent() {
             <div className="space-y-2 mb-4">
               <h4 className="text-sm font-medium">Alertas</h4>
               {marginAnalysis.alerts.map((alert: any, i: number) => (
-                <div key={i} className={`p-2 rounded text-sm ${
+                <div key={i} className={`p-2 rounded-xs text-sm ${
                   alert.severity === "high" ? "bg-destructive/10 text-destructive" :
                   alert.severity === "medium" ? "bg-yellow-500/10 text-yellow-700" :
                   "bg-blue-500/10 text-blue-700"
@@ -235,7 +235,7 @@ export function PricingTabContent() {
             <div className="space-y-2">
               <h4 className="text-sm font-medium">Oportunidades</h4>
               {marginAnalysis.opportunities.map((opp: any, i: number) => (
-                <div key={i} className="p-2 rounded bg-green-500/10 text-sm">
+                <div key={i} className="p-2 rounded-xs bg-green-500/10 text-sm">
                   <strong className="text-green-700">{opp.description}</strong>
                   <p className="text-xs text-green-600 mt-1">{opp.potentialImpact}</p>
                 </div>

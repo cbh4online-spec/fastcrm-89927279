@@ -71,10 +71,10 @@ export function useCreateHRDepartment() {
   const { currentWorkspace } = useWorkspace();
   const wsId = currentWorkspace?.id;
   return useMutation({
-    mutationFn: async (values: { name: string; description?: string; parent_department_id?: string | null; head_id?: string | null }) => {
+    mutationFn: async (values: { name: string; description?: string | undefined; parent_department_id?: string | null | undefined; head_id?: string | null | undefined }) => {
       const { error } = await supabase
         .from("hr_departments")
-        .insert({ ...values, workspace_id: wsId! });
+        .insert({ ...values, workspace_id: wsId! } as never);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -88,10 +88,10 @@ export function useCreateHRDepartment() {
 export function useUpdateHRDepartment() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, ...values }: { id: string; name?: string; description?: string; is_active?: boolean; parent_department_id?: string | null; head_id?: string | null }) => {
+    mutationFn: async ({ id, ...values }: { id: string; name?: string | undefined; description?: string | undefined; is_active?: boolean | undefined; parent_department_id?: string | null | undefined; head_id?: string | null | undefined }) => {
       const { error } = await supabase
         .from("hr_departments")
-        .update(values)
+        .update(values as never)
         .eq("id", id);
       if (error) throw error;
     },

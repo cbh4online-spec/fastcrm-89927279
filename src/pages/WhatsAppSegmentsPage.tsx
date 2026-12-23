@@ -1,7 +1,7 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo } from "react";
 import { Helmet } from "react-helmet-async";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Plus, Users, Edit2, Trash2, Send, Loader2, Filter, Search, RefreshCw, Target, Sparkles } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -454,7 +454,7 @@ function SegmentEditorDialog({
   );
 }
 
-function Section({ title, icon, children }: { title: string; icon?: React.ReactNode; children: React.ReactNode }) {
+function Section({ title, icon, children }: { title: string; icon?: React.ReactNode | undefined; children: React.ReactNode }) {
   return (
     <div className="border rounded-md p-4">
       <div className="flex items-center gap-2 mb-3 text-sm font-semibold">

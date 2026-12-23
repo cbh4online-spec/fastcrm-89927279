@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -16,9 +16,9 @@ interface CatalogProductsTableProps {
   onTogglePriceOnRequest: (id: string, current: boolean) => void;
   onMoveOrder: (id: string, currentOrder: number | null, direction: "up" | "down") => void;
   onEdit: (productId: string) => void;
-  onBulkPublish?: (ids: string[], published: boolean) => void;
-  bulkPending?: boolean;
-  onBulkEnrich?: (targets: { id: string; name: string; sku?: string | null }[]) => void;
+  onBulkPublish?: ((ids: string[], published: boolean) => void) | undefined;
+  bulkPending?: boolean | undefined;
+  onBulkEnrich?: ((targets: { id: string; name: string; sku?: string | null | undefined }[]) => void) | undefined;
 }
 
 function ProductIndicators({ product }: { product: ProductStoreData }) {
@@ -171,7 +171,7 @@ export function CatalogProductsTable({ products, isLoading, onTogglePublish, onT
                   <TableCell>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        {product.brand_logo_url && <img src={product.brand_logo_url} alt="" className="h-4 object-contain flex-shrink-0" />}
+                        {product.brand_logo_url && <img src={product.brand_logo_url} alt="" className="h-4 object-contain shrink-0" />}
                         <button onClick={() => onEdit(product.id)} className="font-medium text-sm hover:underline text-left cursor-pointer">{product.name}</button>
                       </div>
                       {product.sku && <p className="text-xs text-muted-foreground">{product.sku}</p>}

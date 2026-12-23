@@ -22,7 +22,7 @@ import { useProductProposals, useProductOpportunities } from "@/hooks/useProduct
 
 interface ProductUsageHistoryProps {
   productId: string;
-  currency?: string;
+  currency?: string | undefined;
 }
 
 const proposalStatusLabels: Record<string, string> = {

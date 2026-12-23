@@ -7,7 +7,7 @@ interface CompressOptions {
   maxWidth: number;
   maxHeight: number;
   quality: number;
-  format?: "image/jpeg" | "image/webp";
+  format?: "image/jpeg" | "image/webp" | undefined;
 }
 
 const PRESETS = {

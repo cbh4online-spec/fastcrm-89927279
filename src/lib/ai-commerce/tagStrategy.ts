@@ -19,19 +19,19 @@ export interface TagSuggestionGroup {
 }
 
 export interface TagStrategyInput {
-  name?: string | null;
-  brand?: string | null;
-  manufacturer?: string | null;
-  model?: string | null;
-  category?: string | null;
-  subcategory?: string | null;
-  specifications?: Record<string, string> | null;
+  name?: string | null | undefined;
+  brand?: string | null | undefined;
+  manufacturer?: string | null | undefined;
+  model?: string | null | undefined;
+  category?: string | null | undefined;
+  subcategory?: string | null | undefined;
+  specifications?: Record<string, string> | null | undefined;
   /** Especificações estruturadas (chave/valor) já guardadas */
-  specAttributes?: { spec_key: string; spec_value: string }[];
+  specAttributes?: { spec_key: string; spec_value: string }[] | undefined;
   /** Conteúdo AI Commerce validado */
-  idealFor?: string[] | null;
-  useCases?: string[] | null;
-  searchTerms?: string[] | null;
+  idealFor?: string[] | null | undefined;
+  useCases?: string[] | null | undefined;
+  searchTerms?: string[] | null | undefined;
 }
 
 const STOPWORDS = new Set([

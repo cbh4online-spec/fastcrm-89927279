@@ -19,7 +19,7 @@ interface ImageUploaderProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onImageSelect: (url: string, alt?: string) => void;
-  currentImage?: string;
+  currentImage?: string | undefined;
 }
 
 export function ImageUploader({
@@ -123,14 +123,14 @@ export function ImageUploader({
 
     const files = e.dataTransfer.files;
     if (files.length > 0) {
-      await uploadFile(files[0]);
+      await uploadFile(files[0]!);
     }
   }, []);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (files && files.length > 0) {
-      await uploadFile(files[0]);
+      await uploadFile(files[0]!);
     }
   };
 

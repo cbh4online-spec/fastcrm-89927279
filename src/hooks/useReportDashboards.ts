@@ -40,7 +40,7 @@ export function useCreateDashboard() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (input: { name: string; description?: string }) => {
+    mutationFn: async (input: { name: string; description?: string | undefined }) => {
       const { data, error } = await supabase
         .from("report_dashboards")
         .insert({
@@ -110,10 +110,10 @@ export function useUpdateDashboard() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { id: string; name?: string; description?: string }) => {
+    mutationFn: async (input: { id: string; name?: string | undefined; description?: string | undefined }) => {
       const { error } = await supabase
         .from("report_dashboards")
-        .update({ name: input.name, description: input.description, updated_at: new Date().toISOString() })
+        .update({ name: input.name, description: input.description, updated_at: new Date().toISOString() } as never)
         .eq("id", input.id);
       if (error) throw error;
       return input.id;

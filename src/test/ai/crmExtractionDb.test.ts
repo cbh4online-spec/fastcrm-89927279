@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 
-// Migração 0254 (extração CRM a partir de mensagens) em Postgres isolado (PGlite):
+// Migração 0309 (extração CRM a partir de mensagens) em Postgres isolado (PGlite):
 // isolamento entre workspaces, escrita só pelo servidor, definições só por gestores.
 
-const migration = readFileSync(resolve(__dirname, "../../../drizzle/migrations/0254_crm_message_extraction.sql"), "utf8");
+const migration = readFileSync(resolve(__dirname, "../../../drizzle/migrations/0309_crm_message_extraction.sql"), "utf8");
 
 const WS = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const WS2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -56,7 +56,7 @@ beforeEach(async () => {
   await db.exec(migration);
 });
 
-describe("0254 crm_extraction_*", () => {
+describe("0309 crm_extraction_*", () => {
   it("é idempotente", async () => {
     await expect(db.exec(migration)).resolves.toBeDefined();
   });

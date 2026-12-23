@@ -51,7 +51,7 @@ export function useAddMembershipQuestion() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (q: { question_text: string; question_type: string; options?: string[] }) => {
+    mutationFn: async (q: { question_text: string; question_type: string; options?: string[] | undefined }) => {
       if (!currentWorkspace) throw new Error("No workspace");
       // Get max sort_order
       const { data: existing } = await workspaceClient
@@ -87,7 +87,7 @@ export function useUpdateMembershipQuestion() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ id, ...updates }: { id: string; question_text?: string; question_type?: string; options?: string[] | null; is_active?: boolean; sort_order?: number }) => {
+    mutationFn: async ({ id, ...updates }: { id: string; question_text?: string | undefined; question_type?: string | undefined; options?: string[] | null | undefined; is_active?: boolean | undefined; sort_order?: number | undefined }) => {
       const { error } = await workspaceClient
         .from("community_membership_questions")
         .update(updates as any)

@@ -20,7 +20,7 @@ import { Form } from "@/components/ui/form";
 import { RHFormField, RHSelectField, RHDateField, RHTextareaField, RHFormActions } from "@/components/hr/form";
 import { employeeSchema, type EmployeeFormValues } from "@/schemas/hr/employeeSchema";
 import { Eye, QrCode, UserCog } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import QRCode from "react-qr-code";
 
 const STATUS_MAP: Record<string, { label: string; class: string }> = {

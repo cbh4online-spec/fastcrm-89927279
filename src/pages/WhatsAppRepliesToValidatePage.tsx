@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckCheck, Loader2, Send, Sparkles } from "lucide-react";
@@ -16,6 +16,9 @@ import type { Message } from "@/hooks/useMessages";
 import { sendWhatsAppMessageNow } from "@/hooks/useWhatsAppMessage";
 import { REPLIES_TO_VALIDATE_KEY, useRepliesToValidate, type ReplyToValidate } from "@/hooks/useRepliesToValidate";
 import { isWhatsAppStopped } from "@/lib/whatsapp/stopCheck";
+import { useLeadContactPause } from "@/hooks/useLeadContactPause";
+import { useContactPauseConfirm } from "@/hooks/useContactPauseConfirm";
+import { ContactPauseBadge } from "@/components/leads/ContactPauseBadge";
 import { REPLY_KIND_LABEL, waitingLabel, type ReplyKind } from "@/lib/whatsapp/replyTriage";
 
 const KIND_CLASS: Record<ReplyKind, string> = {
@@ -42,6 +45,8 @@ function ReplyRow({ item }: { item: ReplyToValidate }) {
   const [text, setText] = useState(item.draft?.body ?? "");
   const [sending, setSending] = useState(false);
   const workspaceId = currentWorkspace?.id ?? null;
+  const { data: pause } = useLeadContactPause(item.entityType === "lead" ? item.entityId : null);
+  const pauseConfirm = useContactPauseConfirm(pause);
   const canSend = !!workspaceId && !!item.entityType && !!item.entityId && !!item.phone;
 
   const suggest = async () => {
@@ -64,6 +69,7 @@ function ReplyRow({ item }: { item: ReplyToValidate }) {
   const approve = async () => {
     const message = text.trim();
     if (!canSend || !message || sending) return;
+    if (!(await pauseConfirm.confirm())) return;
     setSending(true);
     try {
       if (await isWhatsAppStopped(workspaceId!, item.phone!)) {
@@ -93,9 +99,11 @@ function ReplyRow({ item }: { item: ReplyToValidate }) {
 
   return (
     <Card>
+      {pauseConfirm.dialog}
       <CardContent className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold break-words">{item.name}</span>
+          <ContactPauseBadge pause={pause} />
           <Badge className={`text-[11px] ${KIND_CLASS[item.kind]}`}>{REPLY_KIND_LABEL[item.kind]}</Badge>
           <span className="text-xs text-muted-foreground">{waitingLabel(item.lastMessageAt)}</span>
           <div className="ml-auto flex gap-3 text-xs">
@@ -103,7 +111,7 @@ function ReplyRow({ item }: { item: ReplyToValidate }) {
             <Link to="/dashboard/whatsapp-pro/inbox" className="underline">Abrir caixa de entrada</Link>
           </div>
         </div>
-        <p className="whitespace-pre-wrap rounded bg-muted/50 p-3 text-sm">{item.preview || "(sem texto)"}</p>
+        <p className="whitespace-pre-wrap rounded-xs bg-muted/50 p-3 text-sm">{item.preview || "(sem texto)"}</p>
         {KIND_HINT[item.kind] && <p className="text-xs text-muted-foreground">{KIND_HINT[item.kind]}</p>}
         <Textarea
           value={text}

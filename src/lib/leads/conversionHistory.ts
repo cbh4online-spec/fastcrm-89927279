@@ -86,7 +86,7 @@ export function leadHistoryMigrations(leadId: string, targetId: string, target: 
 }
 
 /** A função do servidor ainda não existe nesta base de dados (migração por aplicar). */
-export function isMissingRpc(error: { code?: string | null; message?: string | null } | null | undefined): boolean {
+export function isMissingRpc(error: { code?: string | null | undefined; message?: string | null | undefined } | null | undefined): boolean {
   if (!error) return false;
   if (error.code === "PGRST202" || error.code === "42883") return true;
   return /could not find the function|function .* does not exist/i.test(error.message ?? "");

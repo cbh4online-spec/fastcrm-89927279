@@ -41,8 +41,8 @@ export function StatsTrendsTab({ trendData }: Props) {
 
   const summary = useMemo(() => {
     if (trendData.length === 0) return null;
-    const bestDay = trendData.reduce((best, d) => d.visitantes > best.visitantes ? d : best, trendData[0]);
-    const worstDay = trendData.reduce((worst, d) => d.visitantes < worst.visitantes ? d : worst, trendData[0]);
+    const bestDay = trendData.reduce((best, d) => d.visitantes > best!.visitantes ? d : best, trendData[0]);
+    const worstDay = trendData.reduce((worst, d) => d.visitantes < worst!.visitantes ? d : worst, trendData[0]);
     const avgVisits = Math.round(trendData.reduce((s, d) => s + d.visitantes, 0) / trendData.length);
     const totalConv = trendData.reduce((s, d) => s + d.conversões, 0);
 
@@ -115,15 +115,15 @@ export function StatsTrendsTab({ trendData }: Props) {
           <Card className="border-white/[0.08] rounded-xl">
             <CardContent className="pt-4 pb-3">
               <p className="text-xs text-muted-foreground mb-1">Melhor Dia</p>
-              <p className="text-lg font-bold tabular-nums">{summary.bestDay.visitantes}</p>
-              <p className="text-xs text-muted-foreground">{summary.bestDay.date}</p>
+              <p className="text-lg font-bold tabular-nums">{summary.bestDay!.visitantes}</p>
+              <p className="text-xs text-muted-foreground">{summary.bestDay!.date}</p>
             </CardContent>
           </Card>
           <Card className="border-white/[0.08] rounded-xl">
             <CardContent className="pt-4 pb-3">
               <p className="text-xs text-muted-foreground mb-1">Pior Dia</p>
-              <p className="text-lg font-bold tabular-nums">{summary.worstDay.visitantes}</p>
-              <p className="text-xs text-muted-foreground">{summary.worstDay.date}</p>
+              <p className="text-lg font-bold tabular-nums">{summary.worstDay!.visitantes}</p>
+              <p className="text-xs text-muted-foreground">{summary.worstDay!.date}</p>
             </CardContent>
           </Card>
           <Card className="border-white/[0.08] rounded-xl">

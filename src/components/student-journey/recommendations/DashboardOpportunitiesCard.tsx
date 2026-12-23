@@ -15,13 +15,13 @@ import {
 import { cn } from "@/lib/utils";
 import { useSJOpportunities, useSJBatchRecommendations } from "@/hooks/useSJRecommendations";
 import { useProfiles } from "@/hooks/useStudentJourney";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { LEVEL_CONFIG } from "@/types/sjRecommendation";
 import type { CourseLevel } from "@/types/sjRecommendation";
 
 interface DashboardOpportunitiesCardProps {
-  minScore?: number;
-  maxItems?: number;
+  minScore?: number | undefined;
+  maxItems?: number | undefined;
 }
 
 export function DashboardOpportunitiesCard({

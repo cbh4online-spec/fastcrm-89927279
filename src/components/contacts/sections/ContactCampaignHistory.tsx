@@ -8,8 +8,8 @@ import { RECIPIENT_STATUS_LABELS } from '@/types/marketing';
 import type { RecipientStatus } from '@/types/marketing';
 
 interface Props {
-  contactId?: string;
-  leadId?: string;
+  contactId?: string | undefined;
+  leadId?: string | undefined;
 }
 
 const STATUS_ICONS: Record<string, React.ReactNode> = {

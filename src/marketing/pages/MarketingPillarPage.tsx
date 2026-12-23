@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { Link, useParams, Navigate } from "react-router-dom";
+import { Link, useParams, Navigate } from "@/lib/router-compat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
@@ -45,7 +45,7 @@ export default function MarketingPillarPage() {
                   <ul className="space-y-1.5">
                     {m.bullets.map((b) => (
                       <li key={b} className="flex items-start gap-2 text-xs text-muted-foreground">
-                        <CheckCircle2 className="h-3 w-3 text-primary mt-0.5 flex-shrink-0" />
+                        <CheckCircle2 className="h-3 w-3 text-primary mt-0.5 shrink-0" />
                         <span>{b}</span>
                       </li>
                     ))}

@@ -77,18 +77,18 @@ export function AISuggestFieldsDialog({ open, onOpenChange }: AISuggestFieldsDia
 
     for (const key of selectedFields) {
       const [entityIndex, fieldIndex] = key.split('-').map(Number);
-      const group = suggestions[entityIndex];
-      const field = group.fields[fieldIndex];
+      const group = suggestions[entityIndex!];
+      const field = group!.fields[fieldIndex!];
 
       try {
         await createField.mutateAsync({
-          entity_type: group.entity,
-          name: field.label,
-          label: field.label,
-          field_type: field.field_type,
-          options: field.options,
-          required: field.required,
-          is_unique: field.is_unique,
+          entity_type: group!.entity,
+          name: field!.label,
+          label: field!.label,
+          field_type: field!.field_type,
+          options: field!.options,
+          required: field!.required,
+          is_unique: field!.is_unique,
           origin: 'ai',
         });
         created++;

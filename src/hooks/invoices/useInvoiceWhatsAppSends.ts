@@ -51,9 +51,9 @@ export function useLogInvoiceWhatsAppSend() {
       messageText: string;
       shareUrl: string;
       status: "sent" | "failed";
-      providerMessageId?: string | null;
-      errorMessage?: string | null;
-      metadata?: Record<string, unknown>;
+      providerMessageId?: string | null | undefined;
+      errorMessage?: string | null | undefined;
+      metadata?: Record<string, unknown> | undefined;
     }) => {
       if (!currentWorkspace?.id) throw new Error("Sem workspace");
       const { data: userRes } = await supabase.auth.getUser();

@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductCard } from "./ProductCard";
-import { useProducts } from "@/hooks/useProducts";
+import { useProductCategories } from "@/hooks/useProducts";
+import { useProductPicker } from "@/hooks/useProductPicker";
+import { useDebounce } from "@/hooks/useDebounce";
 import { useProductTypes } from "@/hooks/useProductSettings";
 import type { Product } from "@/types/product";
 import { cn } from "@/lib/utils";
@@ -45,18 +47,19 @@ export function POSProductSelector({
   // Dynamic product types from database
   const { data: productTypesConfig, isLoading: isLoadingTypes } = useProductTypes();
 
-  const { data: products, isLoading: isLoadingProducts } = useProducts({
+  const debouncedSearch = useDebounce(search.trim(), 250);
+  // Pesquisa, tipo e categoria no servidor, em todo o catálogo (também para lá do registo 1.000).
+  const { products, total: totalResults, isLoading: isLoadingProducts } = useProductPicker({
     status: "active",
     productType: typeFilter !== "all" ? typeFilter : undefined,
-    search: search || undefined,
+    category: categoryFilter !== "all" ? categoryFilter : undefined,
+    search: debouncedSearch,
+    limit: 100,
   });
 
-  // Dynamic categories based on currently loaded products (filtered by type)
-  const availableCategories = useMemo(() => {
-    if (!products) return [];
-    const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
-    return cats.sort() as string[];
-  }, [products]);
+  // Categorias de todo o catálogo do workspace
+  const { data: categoryNames, isLoading: isLoadingCategories } = useProductCategories();
+  const availableCategories = categoryNames ?? [];
 
   // Reset category filter when type changes
   const prevTypeFilter = useRef(typeFilter);
@@ -67,17 +70,7 @@ export function POSProductSelector({
     }
   }, [typeFilter]);
 
-  const filteredProducts = useMemo(() => {
-    if (!products) return [];
-    
-    let filtered = products;
-    
-    if (categoryFilter !== "all") {
-      filtered = filtered.filter(p => p.category === categoryFilter);
-    }
-    
-    return filtered;
-  }, [products, categoryFilter]);
+  const filteredProducts = products;
 
   // Verificar se workspace está disponível
   if (!currentWorkspace?.id) {
@@ -154,7 +147,7 @@ export function POSProductSelector({
       </div>
 
       {/* Category Filters - Dynamic based on loaded products */}
-      {isLoadingProducts ? (
+      {isLoadingCategories ? (
         <div className="flex gap-1.5 mb-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-6 w-20 rounded-full" />
@@ -225,6 +218,11 @@ export function POSProductSelector({
               );
             })}
           </div>
+        )}
+        {totalResults > filteredProducts.length && (
+          <p className="pt-2 text-center text-xs text-muted-foreground">
+            A mostrar {filteredProducts.length} de {totalResults.toLocaleString("pt-PT")}. Pesquise por nome, SKU ou código de barras para encontrar os restantes.
+          </p>
         )}
       </ScrollArea>
 

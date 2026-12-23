@@ -48,8 +48,8 @@ export interface WhatsAppOpsDashboardData {
 }
 
 export function useWhatsAppOpsDashboard(opts: {
-  fromDays?: number;
-  slaMinutes?: number;
+  fromDays?: number | undefined;
+  slaMinutes?: number | undefined;
 } = {}) {
   const { fromDays = 30, slaMinutes = 15 } = opts;
   const { currentWorkspace } = useWorkspace();

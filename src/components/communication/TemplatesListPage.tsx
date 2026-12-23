@@ -1,7 +1,7 @@
 import { normalizeSearchTerm } from "@/lib/search/normalize";
 import { useState, useMemo, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -239,7 +239,7 @@ export function TemplatesListPage() {
     const map: Record<string, { score: number; weightedScore: number; replyRate: number; oppRate: number; winRate: number; stageProgression: number; samples: number }> = {};
     for (const s of allStats) {
       const ws = s.weighted_score ?? s.score;
-      if (!map[s.template_id] || ws > map[s.template_id].weightedScore) {
+      if (!map[s.template_id] || ws > map[s.template_id]!.weightedScore) {
         map[s.template_id] = { 
           score: s.score,
           weightedScore: ws,
@@ -633,7 +633,7 @@ export function TemplatesListPage() {
                             <div className="flex items-start gap-2 min-w-0">
                               <button
                                 type="button"
-                                className="shrink-0 mt-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="shrink-0 mt-2 rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                                 aria-label={isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
                                 aria-pressed={isFav}
                                 title={isFav ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
@@ -960,7 +960,7 @@ export function TemplatesListPage() {
                     const grouped: Record<string, typeof filtered> = {};
                     for (const s of filtered) {
                       if (!grouped[s.structure_key]) grouped[s.structure_key] = [];
-                      grouped[s.structure_key].push(s);
+                      grouped[s.structure_key]!.push(s);
                     }
 
                     return Object.entries(grouped).map(([structKey, items]) => (

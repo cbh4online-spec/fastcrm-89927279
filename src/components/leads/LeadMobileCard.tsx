@@ -1,4 +1,6 @@
-import { Link } from "react-router-dom";
+import { ContactPauseBadge } from "@/components/leads/ContactPauseBadge";
+import type { LeadContactPauseFields } from "@/lib/leads/contactPauseDisplay";
+import { Link } from "@/lib/router-compat";
 import { LeadCourseLine, LeadNewBadge } from "@/components/leads/LeadArrivalBadges";
 import type { LeadArrivalInfo } from "@/hooks/useLeadArrival";
 import { useTranslation } from "react-i18next";
@@ -33,15 +35,16 @@ import {
 import { cn } from "@/lib/utils";
 
 interface LeadMobileCardProps {
+  contactPause?: LeadContactPauseFields | null | undefined;
   lead: SmartLead;
   isSelected: boolean;
   onToggleSelect: () => void;
   onAnalyze: () => void;
-  isAnalyzing?: boolean;
+  isAnalyzing?: boolean | undefined;
   onClick: () => void;
-  duplicateCount?: number;
-  onShowDuplicates?: () => void;
-  arrival?: LeadArrivalInfo | null;
+  duplicateCount?: number | undefined;
+  onShowDuplicates?: (() => void) | undefined;
+  arrival?: LeadArrivalInfo | null | undefined;
 }
 
 const temperatureConfig = {
@@ -66,6 +69,7 @@ export function LeadMobileCard({
   duplicateCount,
   onShowDuplicates,
   arrival,
+  contactPause,
 }: LeadMobileCardProps) {
   const { t } = useTranslation("crm");
 
@@ -77,7 +81,7 @@ export function LeadMobileCard({
     .slice(0, 2);
 
   const temp = temperatureConfig[lead.ai_temperature];
-  const status = statusLabels[lead.status] || statusLabels.new;
+  const status = statusLabels[lead.status] || statusLabels["new"];
 
   const formatSLA = () => {
     if (lead.hoursSinceLastContact === null) return "—";
@@ -117,6 +121,7 @@ export function LeadMobileCard({
               {lead.name}
             </span>
             <LeadNewBadge info={arrival} />
+            <ContactPauseBadge pause={contactPause} />
             {duplicateCount && (
               <Badge
                 variant="outline"
@@ -185,8 +190,8 @@ export function LeadMobileCard({
       {/* Row 2: Metadata chips */}
       <div className="flex items-center gap-1.5 mt-2.5 ml-[46px] flex-wrap">
         {/* Status */}
-        <Badge variant="outline" className={cn("text-[10px] h-5 px-1.5", status.color)}>
-          {status.label}
+        <Badge variant="outline" className={cn("text-[10px] h-5 px-1.5", status!.color)}>
+          {status!.label}
         </Badge>
 
         {/* Temperature */}

@@ -37,9 +37,9 @@ import { FormThankYouEditor } from './FormThankYouEditor';
 import { AIFormOptimizer } from './AIFormOptimizer';
 
 interface SmartFormBuilderProps {
-  form?: SmartForm;
+  form?: SmartForm | undefined;
   onBack: () => void;
-  onPreview?: (form: Partial<SmartForm>) => void;
+  onPreview?: ((form: Partial<SmartForm>) => void) | undefined;
 }
 
 const DEFAULT_SETTINGS: FormSettings = {
@@ -80,11 +80,11 @@ export function SmartFormBuilder({ form, onBack, onPreview }: SmartFormBuilderPr
   const [webhooks, setWebhooks] = useState<Array<{ id: string; url: string; events: string[]; headers: Record<string, string>; isActive: boolean; retryCount: number }>>([]);
   const [thankYouConfig, setThankYouConfig] = useState<{
     message: string;
-    redirectUrl?: string;
+    redirectUrl?: string | undefined;
     showCta: boolean;
-    ctaText?: string;
-    ctaUrl?: string;
-    calendarUrl?: string;
+    ctaText?: string | undefined;
+    ctaUrl?: string | undefined;
+    calendarUrl?: string | undefined;
   }>({
     message: form?.settings?.successMessage || 'Obrigado pela sua submissão!',
     redirectUrl: form?.settings?.redirectUrl,
@@ -309,7 +309,7 @@ export function SmartFormBuilder({ form, onBack, onPreview }: SmartFormBuilderPr
                           <h4 className="font-medium">{template.name}</h4>
                           <p className="text-sm text-muted-foreground line-clamp-2">{template.description}</p>
                         </div>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                       </div>
                       <div className="mt-2 flex items-center gap-2">
                         <Badge variant="secondary" className="text-xs">

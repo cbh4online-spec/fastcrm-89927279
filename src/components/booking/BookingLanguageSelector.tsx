@@ -4,7 +4,7 @@ import { supportedLanguages } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 interface Props {
-  className?: string;
+  className?: string | undefined;
 }
 
 export function BookingLanguageSelector({ className }: Props) {

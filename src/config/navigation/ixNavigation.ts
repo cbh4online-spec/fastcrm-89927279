@@ -32,7 +32,7 @@ export interface IXNavChild {
   /** Chave do ROUTE_MANIFEST (para herdar label/href/menuKey/moduleSlug). */
   key: string;
   /** Override opcional do label. */
-  label?: string;
+  label?: string | undefined;
 }
 
 export interface IXNavGroup {
@@ -42,9 +42,9 @@ export interface IXNavGroup {
   /** Rota primária (destino ao clicar no cabeçalho do grupo). */
   href: string;
   /** Chave opcional do manifest para o próprio grupo (menuKey/permissões). */
-  primaryKey?: string;
+  primaryKey?: string | undefined;
   /** Sub-rotas do grupo (accordion). Ordem é preservada. */
-  children?: IXNavChild[];
+  children?: IXNavChild[] | undefined;
 }
 
 export interface IXNavSection {

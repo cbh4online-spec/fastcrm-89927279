@@ -8,7 +8,7 @@ export const DUE_FILTER_LABEL: Record<DueFilter, string> = {
   overdue: "Vencido",
 };
 
-type Inv = { total?: number | null; amount_paid?: number | null; due_date?: string | null; document_type?: string | null };
+type Inv = { total?: number | null | undefined; amount_paid?: number | null | undefined; due_date?: string | null | undefined; document_type?: string | null | undefined };
 
 const isReceivable = (t?: string | null) => !t || t === "invoice" || t === "debit_note";
 

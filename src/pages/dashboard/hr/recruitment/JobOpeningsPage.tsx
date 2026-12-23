@@ -19,7 +19,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { JobKPIs } from "@/components/hr/recruitment/JobKPIs";
 import { JobFilters } from "@/components/hr/recruitment/JobFilters";
 import { JobEditDrawer } from "@/components/hr/recruitment/JobEditDrawer";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { buildPublicCareersPath } from "@/lib/publicCareers";
 import { toast } from "sonner";
@@ -238,7 +238,7 @@ export default function JobPostingsPage() {
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map(job => {
-            const st = STATUS_MAP[job.status] || STATUS_MAP.draft;
+            const st = STATUS_MAP[job.status] || STATUS_MAP["draft"];
             return (
               <Card key={job.id} className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate(`/dashboard/hr/recruitment/jobs/${job.id}`)}>
                 <CardHeader className="pb-3">
@@ -249,7 +249,7 @@ export default function JobPostingsPage() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex flex-wrap gap-2">
-                    <Badge variant={st.variant}>{st.label}</Badge>
+                    <Badge variant={st!.variant}>{st!.label}</Badge>
                     {job.employment_type && <Badge variant="outline">{EMPLOYMENT_TYPES[job.employment_type] || job.employment_type}</Badge>}
                     {job.remote_option && <Badge variant="outline">{REMOTE_OPTIONS[job.remote_option] || job.remote_option}</Badge>}
                   </div>
@@ -288,11 +288,11 @@ export default function JobPostingsPage() {
             </TableHeader>
             <TableBody>
               {filtered.map(job => {
-                const st = STATUS_MAP[job.status] || STATUS_MAP.draft;
+                const st = STATUS_MAP[job.status] || STATUS_MAP["draft"];
                 return (
                   <TableRow key={job.id} className="cursor-pointer" onClick={() => navigate(`/dashboard/hr/recruitment/jobs/${job.id}`)}>
                     <TableCell className="font-medium">{job.title}</TableCell>
-                    <TableCell><Badge variant={st.variant}>{st.label}</Badge></TableCell>
+                    <TableCell><Badge variant={st!.variant}>{st!.label}</Badge></TableCell>
                     <TableCell className="text-sm">{EMPLOYMENT_TYPES[job.employment_type] || "—"}</TableCell>
                     <TableCell className="text-sm">{REMOTE_OPTIONS[job.remote_option] || "—"}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{job.location || "—"}</TableCell>

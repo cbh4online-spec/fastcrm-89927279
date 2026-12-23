@@ -9,13 +9,13 @@ export type UserAuditEntry = {
   target_id: string | null;
   workspace_id: string | null;
   details: {
-    actor_email?: string | null;
-    target_email?: string | null;
-    target_name?: string | null;
-    reason?: string | null;
-    before?: Record<string, unknown> | null;
-    after?: Record<string, unknown> | null;
-    metadata?: Record<string, unknown> | null;
+    actor_email?: string | null | undefined;
+    target_email?: string | null | undefined;
+    target_name?: string | null | undefined;
+    reason?: string | null | undefined;
+    before?: Record<string, unknown> | null | undefined;
+    after?: Record<string, unknown> | null | undefined;
+    metadata?: Record<string, unknown> | null | undefined;
   } | null;
   ip_address: string | null;
   user_agent: string | null;

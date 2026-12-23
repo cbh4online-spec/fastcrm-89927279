@@ -18,7 +18,7 @@ interface LeaderboardEntry {
   lifetime_points: number;
   balance: number;
   tier: string;
-  profile?: { full_name: string | null } | null;
+  profile?: { full_name: string | null } | null | undefined;
 }
 
 type Period = "lifetime" | "month" | "week" | "today";
@@ -61,7 +61,7 @@ const tierLabels: Record<string, string> = {
 // --- CountUp hook ---
 function useCountUp(target: number, duration = 1500, enabled = true) {
   const [value, setValue] = useState(0);
-  const ref = useRef<number>();
+  const ref = useRef<number>(undefined);
   useEffect(() => {
     if (!enabled) { setValue(0); return; }
     const start = performance.now();
@@ -78,7 +78,7 @@ function useCountUp(target: number, duration = 1500, enabled = true) {
   return value;
 }
 
-function CountUpNumber({ value, className }: { value: number; className?: string }) {
+function CountUpNumber({ value, className }: { value: number; className?: string | undefined }) {
   const animated = useCountUp(value);
   return <span className={className}>{animated.toLocaleString()}</span>;
 }
@@ -126,7 +126,7 @@ function PeriodFilter({ value, onChange }: { value: Period; onChange: (p: Period
           className={cn(
             "px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap",
             value === p
-              ? "bg-primary text-primary-foreground shadow-sm"
+              ? "bg-primary text-primary-foreground shadow-xs"
               : "bg-muted text-muted-foreground hover:bg-accent"
           )}
         >
@@ -178,7 +178,7 @@ function PodiumCard({ entry, position }: { entry: LeaderboardEntry; position: 1 
 
       <div className="mb-1">{iconMap[position]}</div>
       <Avatar className={cn(sizes[position], "mb-2 ring-2 ring-offset-2 ring-offset-card", isFirst ? "ring-yellow-400/50" : position === 2 ? "ring-slate-400/30" : "ring-amber-700/30")}>
-        <AvatarFallback className={cn("font-bold text-white bg-gradient-to-br", tierColors[entry.tier] || tierColors.bronze, isFirst ? "text-lg" : "text-sm")}>
+        <AvatarFallback className={cn("font-bold text-white bg-gradient-to-br", tierColors[entry.tier] || tierColors["bronze"], isFirst ? "text-lg" : "text-sm")}>
           {(entry.profile?.full_name || "U").charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -228,7 +228,7 @@ function LeaderboardRow({ entry, position }: { entry: LeaderboardEntry; position
     >
       <span className="text-sm font-bold text-muted-foreground w-6 text-center shrink-0">{position + 1}</span>
       <Avatar className="h-9 w-9 shrink-0">
-        <AvatarFallback className={cn("font-semibold text-sm text-white bg-gradient-to-br", tierColors[entry.tier] || tierColors.bronze)}>
+        <AvatarFallback className={cn("font-semibold text-sm text-white bg-gradient-to-br", tierColors[entry.tier] || tierColors["bronze"])}>
           {(entry.profile?.full_name || "U").charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>

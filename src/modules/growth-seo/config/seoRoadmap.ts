@@ -20,10 +20,10 @@ export interface RoadmapCategory {
 export interface RoadmapTask {
   id: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   priority: 'high' | 'medium' | 'low';
   status: 'todo' | 'in_progress' | 'done';
-  dueDay?: number;
+  dueDay?: number | undefined;
 }
 
 export const seoRoadmap: RoadmapPhase[] = [

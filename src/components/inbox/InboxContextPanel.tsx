@@ -32,7 +32,7 @@ import { UnifiedActivityLog } from "@/components/crm/UnifiedActivityLog";
 import { ScheduleFollowupDialog } from "./ScheduleFollowupDialog";
 import { CreateOpportunityFromInboxDialog } from "./CreateOpportunityFromInboxDialog";
 import { CreateTicketFromConversationDialog } from "@/components/whatsapp-pro/CreateTicketFromConversationDialog";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { formatDistanceToNow } from "date-fns";
 import { pt } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -43,7 +43,7 @@ import { WascriptContactToolsGate } from "@/components/whatsapp-pro/WascriptCont
 interface InboxContextPanelProps {
   conversationId: string | null;
   onClose: () => void;
-  onInsertReply?: (text: string) => void;
+  onInsertReply?: ((text: string) => void) | undefined;
 }
 
 function ConversationSummaryTab({
@@ -55,9 +55,9 @@ function ConversationSummaryTab({
 }: {
   conversationId: string | null;
   messages: any[] | undefined;
-  leadName?: string;
-  channel?: string;
-  lastMessageAt?: string;
+  leadName?: string | undefined;
+  channel?: string | undefined;
+  lastMessageAt?: string | undefined;
 }) {
   const { summary, isLoading, error, refresh } = useConversationSummary({
     conversationId,
@@ -376,19 +376,19 @@ export function InboxContextPanel({ conversationId, onClose, onInsertReply }: In
               <div className="space-y-2">
                 {displayEmail && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Mail className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <Mail className="w-4 h-4 text-muted-foreground shrink-0" />
                     <span className="truncate">{displayEmail}</span>
                   </div>
                 )}
                 {displayPhone && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Phone className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <Phone className="w-4 h-4 text-muted-foreground shrink-0" />
                     <span>{displayPhone}</span>
                   </div>
                 )}
                 {company && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Target className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                    <Target className="w-4 h-4 text-muted-foreground shrink-0" />
                     <span>{company.name}</span>
                   </div>
                 )}

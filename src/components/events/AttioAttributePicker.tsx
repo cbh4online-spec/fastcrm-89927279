@@ -32,14 +32,14 @@ export interface AttributeField {
   id: string;
   name: string;
   field_type: string;
-  count?: number;
+  count?: number | undefined;
 }
 
 interface AttioAttributePickerProps {
   existingFields: AttributeField[];
   onCreateField: (name: string, fieldType: string) => void;
-  onSelectField?: (field: AttributeField) => void;
-  trigger?: React.ReactNode;
+  onSelectField?: ((field: AttributeField) => void) | undefined;
+  trigger?: React.ReactNode | undefined;
 }
 
 export function AttioAttributePicker({

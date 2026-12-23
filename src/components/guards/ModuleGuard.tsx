@@ -12,7 +12,7 @@ interface ModuleGuardProps {
   moduleSlug: string;
   moduleName: string;
   children: ReactNode;
-  fallbackPath?: string;
+  fallbackPath?: string | undefined;
 }
 
 export function ModuleGuard({

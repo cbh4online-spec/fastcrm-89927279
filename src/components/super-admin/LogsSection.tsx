@@ -52,8 +52,8 @@ interface AuditLog {
   workspace_id: string | null;
   details: Record<string, any>;
   created_at: string;
-  workspaces?: { name: string } | null;
-  admin_profile?: { full_name: string | null; email: string | null } | null;
+  workspaces?: { name: string } | null | undefined;
+  admin_profile?: { full_name: string | null; email: string | null } | null | undefined;
 }
 
 export function LogsSection() {
@@ -288,7 +288,7 @@ export function LogsSection() {
 
               <div>
                 <p className="text-sm text-muted-foreground">Target ID</p>
-                <code className="text-sm bg-muted px-2 py-1 rounded">
+                <code className="text-sm bg-muted px-2 py-1 rounded-xs">
                   {selectedLog.target_id || "-"}
                 </code>
               </div>

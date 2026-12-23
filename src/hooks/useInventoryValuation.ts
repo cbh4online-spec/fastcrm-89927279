@@ -43,7 +43,7 @@ export function useInventoryValuation() {
     staleTime: 60_000,
     queryFn: async (): Promise<InventoryValuationRow[]> => {
       const { data, error } = await supabase.rpc("calculate_fifo_inventory_value", {
-        _workspace_id: wsId,
+        _workspace_id: wsId!,
       });
       if (error) throw error;
       return (data || []) as InventoryValuationRow[];
@@ -56,7 +56,7 @@ export function useInventoryValuation() {
     staleTime: 60_000,
     queryFn: async (): Promise<InventorySummary | null> => {
       const { data, error } = await supabase.rpc("get_workspace_inventory_summary", {
-        _workspace_id: wsId,
+        _workspace_id: wsId!,
       });
       if (error) throw error;
       const row = Array.isArray(data) ? data[0] : data;

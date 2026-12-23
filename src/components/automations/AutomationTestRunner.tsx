@@ -53,9 +53,9 @@ interface ExecutionStep {
   name: string;
   description: string;
   status: StepStatus;
-  details?: string;
-  duration?: number;
-  blockedReason?: string;
+  details?: string | undefined;
+  duration?: number | undefined;
+  blockedReason?: string | undefined;
 }
 
 // Actions that are blocked in test mode
@@ -201,11 +201,11 @@ export function AutomationTestRunner({ open, onOpenChange, rule }: Props) {
       let newStatus: StepStatus = "passed";
       let details = "";
 
-      if (step.type === "trigger") {
+      if (step!.type === "trigger") {
         details = `Trigger evaluated with ${testMode === "mock" ? "test" : "real"} data`;
-      } else if (step.type === "condition") {
+      } else if (step!.type === "condition") {
         // Evaluate condition against test data
-        const condition = rule.conditions?.[parseInt(step.id.split("-")[1])];
+        const condition = rule.conditions?.[parseInt(step!.id.split("-")[1]!)];
         if (condition) {
           const result = evaluateCondition(condition, testData as Record<string, unknown>);
           newStatus = result.passed ? "passed" : "failed";
@@ -221,9 +221,9 @@ export function AutomationTestRunner({ open, onOpenChange, rule }: Props) {
             break;
           }
         }
-      } else if (step.type === "action") {
+      } else if (step!.type === "action") {
         // Check if action is blocked
-        const action = rule.actions?.[parseInt(step.id.split("-")[1])];
+        const action = rule.actions?.[parseInt(step!.id.split("-")[1]!)];
         if (action && BLOCKED_ACTIONS.includes(action.action_type)) {
           newStatus = "blocked";
           details = "Blocked in test mode - no messages sent";
@@ -648,18 +648,18 @@ function getActionLabel(actionType: string): string {
 function getActionDescription(actionType: string, config: Record<string, unknown>): string {
   switch (actionType) {
     case "create_task":
-      return `Create task: "${config.task_title || config.title || "New task"}"`;
+      return `Create task: "${config["task_title"] || config["title"] || "New task"}"`;
     case "add_tag":
-      return `Add tag: "${config.tag || "tag"}"`;
+      return `Add tag: "${config["tag"] || "tag"}"`;
     case "change_lead_status":
-      return `Change status to: "${config.new_status || "new status"}"`;
+      return `Change status to: "${config["new_status"] || "new status"}"`;
     case "send_template_message":
-      return `Send message via ${config.channel || "channel"} using template`;
+      return `Send message via ${config["channel"] || "channel"} using template`;
     case "notify_user":
       return "Send notification to user";
     case "wait_time":
-      const days = config.wait_days as number;
-      const hours = config.wait_hours as number;
+      const days = config["wait_days"] as number;
+      const hours = config["wait_hours"] as number;
       return `Wait ${days ? `${days} day(s)` : ""} ${hours ? `${hours} hour(s)` : ""}`.trim();
     case "stop_automation":
       return "Stop automation execution";

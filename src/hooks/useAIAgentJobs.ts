@@ -24,7 +24,7 @@ export function useAgentRegistry() {
   })
 }
 
-export function useAIAgentJobs(filters?: { status?: string; agent_type?: string }) {
+export function useAIAgentJobs(filters?: { status?: string | undefined; agent_type?: string | undefined }) {
   const { currentWorkspace } = useWorkspace()
   const workspaceId = currentWorkspace?.id
 

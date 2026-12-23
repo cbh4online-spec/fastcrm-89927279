@@ -28,7 +28,7 @@ interface ActionExecutionDetailProps {
 }
 
 export function ActionExecutionDetail({ execution, onClose }: ActionExecutionDetailProps) {
-  const st = statusConfig[execution.status] ?? statusConfig.pending;
+  const st = statusConfig[execution.status] ?? statusConfig["pending"];
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
@@ -44,9 +44,9 @@ export function ActionExecutionDetail({ execution, onClose }: ActionExecutionDet
         <div className="space-y-4 mt-4">
           {/* Status */}
           <div className="flex items-center gap-3 flex-wrap">
-            <Badge className={st.color}>
-              {st.icon}
-              <span className="ml-1">{st.label}</span>
+            <Badge className={st!.color}>
+              {st!.icon}
+              <span className="ml-1">{st!.label}</span>
             </Badge>
             <Badge variant="outline" className="text-xs">
               {execution.action_type}

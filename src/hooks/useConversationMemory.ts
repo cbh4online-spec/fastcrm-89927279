@@ -7,11 +7,11 @@ interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  suggestions?: string[];
+  suggestions?: string[] | undefined;
   timestamp: Date;
-  type?: "brief" | "text";
-  actions?: any[];
-  items?: any[];
+  type?: "brief" | "text" | undefined;
+  actions?: any[] | undefined;
+  items?: any[] | undefined;
 }
 
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes

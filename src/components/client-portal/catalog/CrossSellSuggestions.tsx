@@ -6,14 +6,14 @@ import { cn } from "@/lib/utils";
 
 interface CrossSellSuggestionsProps {
   productId: string;
-  onAddProduct?: (product: {
+  onAddProduct?: ((product: {
     id: string;
     name: string;
     price: number;
     image_url: string | null;
-  }) => void;
-  className?: string;
-  compact?: boolean;
+  }) => void) | undefined;
+  className?: string | undefined;
+  compact?: boolean | undefined;
 }
 
 export function CrossSellSuggestions({
@@ -38,7 +38,7 @@ export function CrossSellSuggestions({
 
   // Helper to get first image from images array
   const getImageUrl = (images: string[] | null): string | null => {
-    return images && images.length > 0 ? images[0] : null;
+    return images && images.length > 0 ? images[0]! : null;
   };
 
   if (compact) {
@@ -68,7 +68,7 @@ export function CrossSellSuggestions({
                   <img
                     src={imageUrl}
                     alt=""
-                    className="w-6 h-6 rounded object-cover"
+                    className="w-6 h-6 rounded-xs object-cover"
                   />
                 )}
                 <span className="text-xs truncate max-w-[120px]">

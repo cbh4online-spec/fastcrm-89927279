@@ -3,7 +3,7 @@ import HTMLFlipBook from "react-pageflip";
 import { FlipbookPage, FlipbookPageData, HighlightMark } from "./FlipbookPage";
 
 // react-pageflip requires forwardRef pages
-const PageWrapper = forwardRef<HTMLDivElement, { page: FlipbookPageData; pageWidth: number; pageHeight: number; onGoToPage?: (page: number) => void; highlights?: HighlightMark[]; onHighlightClick?: (id: string, position: { x: number; y: number }) => void }>(
+const PageWrapper = forwardRef<HTMLDivElement, { page: FlipbookPageData; pageWidth: number; pageHeight: number; onGoToPage?: ((page: number) => void) | undefined; highlights?: HighlightMark[] | undefined; onHighlightClick?: ((id: string, position: { x: number; y: number }) => void) | undefined }>(
   ({ page, pageWidth, pageHeight, onGoToPage, highlights, onHighlightClick }, ref) => (
     <div ref={ref} className="w-full h-full">
       <FlipbookPage page={page} pageWidth={pageWidth} pageHeight={pageHeight} onGoToPage={onGoToPage} highlights={highlights} onHighlightClick={onHighlightClick} />
@@ -20,13 +20,13 @@ export interface PageFlipHandle {
 
 interface PageFlipProps {
   pages: FlipbookPageData[];
-  onFlip?: (pageIndex: number) => void;
+  onFlip?: ((pageIndex: number) => void) | undefined;
   pageHeight: string;
-  isFullscreen?: boolean;
-  onGoToPage?: (page: number) => void;
-  highlightMode?: boolean;
-  highlightsMap?: Map<number, HighlightMark[]>;
-  onHighlightClick?: (id: string, position: { x: number; y: number }) => void;
+  isFullscreen?: boolean | undefined;
+  onGoToPage?: ((page: number) => void) | undefined;
+  highlightMode?: boolean | undefined;
+  highlightsMap?: Map<number, HighlightMark[]> | undefined;
+  onHighlightClick?: ((id: string, position: { x: number; y: number }) => void) | undefined;
 }
 
 // A4 ratio ≈ 1:1.414

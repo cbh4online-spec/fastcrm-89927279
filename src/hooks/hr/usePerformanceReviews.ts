@@ -25,7 +25,7 @@ export function useCreateReviewCycle() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (params: { workspace_id: string; year: number; cycle_type: string; name?: string }) => {
+    mutationFn: async (params: { workspace_id: string; year: number; cycle_type: string; name?: string | undefined }) => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.access_token) throw new Error("Not authenticated");
 
@@ -155,7 +155,7 @@ export function useSubmitManagerReview() {
       manager_comments: string;
       promotion_recommended: boolean;
       salary_adjustment_recommended: boolean;
-      salary_adjustment_percentage?: number;
+      salary_adjustment_percentage?: number | undefined;
     }) => {
       const { error } = await supabase
         .from("hr_performance_reviews")
@@ -169,7 +169,7 @@ export function useSubmitManagerReview() {
           salary_adjustment_percentage: params.salary_adjustment_percentage,
           manager_submitted_at: new Date().toISOString(),
           status: "pending_calibration",
-        })
+        } as never)
         .eq("id", params.reviewId);
       if (error) throw error;
     },
@@ -233,8 +233,8 @@ export function useCreateCompetency() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (params: { workspace_id: string; name: string; description?: string; category?: string; level?: string }) => {
-      const { error } = await supabase.from("hr_competencies").insert(params);
+    mutationFn: async (params: { workspace_id: string; name: string; description?: string | undefined; category?: string | undefined; level?: string | undefined }) => {
+      const { error } = await supabase.from("hr_competencies").insert(params as never);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -283,9 +283,9 @@ export function useUpdateCompetencyRating() {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: async (params: { id: string; self_rating?: number; manager_rating?: number; final_rating?: number; comments?: string }) => {
+    mutationFn: async (params: { id: string; self_rating?: number | undefined; manager_rating?: number | undefined; final_rating?: number | undefined; comments?: string | undefined }) => {
       const { id, ...updates } = params;
-      const { error } = await supabase.from("hr_review_competency_ratings").update(updates).eq("id", id);
+      const { error } = await supabase.from("hr_review_competency_ratings").update(updates as never).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["hr-competency-ratings"] }),

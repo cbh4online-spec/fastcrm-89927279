@@ -36,7 +36,7 @@ export function EbookEditorHeader({
   const [tempTitle, setTempTitle] = useState("");
 
   return (
-    <div className="flex items-center gap-3 px-4 py-2 border-b border-border/40 bg-card/80 backdrop-blur shrink-0 h-12">
+    <div className="flex items-center gap-3 px-4 py-2 border-b border-border/40 bg-card/80 backdrop-blur-sm shrink-0 h-12">
       <button onClick={onBack} className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-accent">
         <ArrowLeft className="h-4 w-4" />
       </button>

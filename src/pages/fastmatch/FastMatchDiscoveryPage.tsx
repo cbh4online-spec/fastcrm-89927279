@@ -34,7 +34,7 @@ export default function FastMatchDiscoveryPage() {
   const [sortBy, setSortBy] = useState<SortOption>("score");
   const [activeTab, setActiveTab] = useState("discover");
   const [confirmProfile, setConfirmProfile] = useState<{ id: string; name: string } | null>(null);
-  const [unlockedConnection, setUnlockedConnection] = useState<{ name: string; oppId?: string } | null>(null);
+  const [unlockedConnection, setUnlockedConnection] = useState<{ name: string; oppId?: string | undefined } | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
   const { data: profiles = [], isLoading } = useFastMatchDiscovery({ industry });

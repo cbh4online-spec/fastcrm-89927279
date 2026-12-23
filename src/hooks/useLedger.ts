@@ -92,15 +92,15 @@ export function useLedgerSettings() {
 
   const upsert = useMutation({
     mutationFn: async (values: {
-      is_enabled?: boolean;
-      auto_chain_build?: boolean;
-      max_chain_depth?: number;
-      retain_raw_payloads?: boolean;
+      is_enabled?: boolean | undefined;
+      auto_chain_build?: boolean | undefined;
+      max_chain_depth?: number | undefined;
+      retain_raw_payloads?: boolean | undefined;
     }) => {
       if (!wid) throw new Error("No workspace");
       const { error } = await supabase
         .from("ledger_settings")
-        .upsert({ workspace_id: wid, ...values, updated_at: new Date().toISOString() }, { onConflict: "workspace_id" });
+        .upsert({ workspace_id: wid, ...values, updated_at: new Date().toISOString() } as never, { onConflict: "workspace_id" });
       if (error) throw error;
     },
     onSuccess: () => {

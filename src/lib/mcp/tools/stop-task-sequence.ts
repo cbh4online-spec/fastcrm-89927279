@@ -21,7 +21,7 @@ export default defineTool({
     let ok = false;
     let auditWorkspace: string | null = null;
     try {
-      if (!(await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId()))) return errorResult("Sem acesso a este workspace.");
+      if (!(await isWorkspaceMember(supabase, input.workspace_id, ctx.getUserId()!))) return errorResult("Sem acesso a este workspace.");
       auditWorkspace = input.workspace_id;
       const { data, error } = await supabase.rpc("task_sequence_stop", { p_workspace_id: input.workspace_id, p_related_type: input.related_type, p_related_id: input.related_id, p_sequence_id: input.sequence_id ?? null });
       if (error || typeof data !== "number") return errorResult("Não foi possível parar as sequências do registo.");

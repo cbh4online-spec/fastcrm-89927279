@@ -12,20 +12,20 @@ interface FlipbookToolbarProps {
   onToggleFullscreen: () => void;
   onToggleThumbnails: () => void;
   showThumbnails: boolean;
-  spreadMode?: boolean;
-  rightPage?: number;
-  onPrint?: () => void;
-  onToggleNotes?: () => void;
-  showNotes?: boolean;
-  notesCount?: number;
-  highlightMode?: boolean;
-  onToggleHighlightMode?: () => void;
-  zoomLevel?: number;
-  onZoomIn?: () => void;
-  onZoomOut?: () => void;
-  onZoomReset?: () => void;
-  magnifyMode?: boolean;
-  onToggleMagnify?: () => void;
+  spreadMode?: boolean | undefined;
+  rightPage?: number | undefined;
+  onPrint?: (() => void) | undefined;
+  onToggleNotes?: (() => void) | undefined;
+  showNotes?: boolean | undefined;
+  notesCount?: number | undefined;
+  highlightMode?: boolean | undefined;
+  onToggleHighlightMode?: (() => void) | undefined;
+  zoomLevel?: number | undefined;
+  onZoomIn?: (() => void) | undefined;
+  onZoomOut?: (() => void) | undefined;
+  onZoomReset?: (() => void) | undefined;
+  magnifyMode?: boolean | undefined;
+  onToggleMagnify?: (() => void) | undefined;
 }
 
 export function FlipbookToolbar({
@@ -113,13 +113,13 @@ export function FlipbookToolbar({
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") handlePageSubmit(); if (e.key === "Escape") setEditingPage(false); }}
             onBlur={handlePageSubmit}
-            className="w-16 h-8 text-center text-sm font-mono bg-white/10 border border-white/20 rounded text-white outline-none focus:border-white/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="w-16 h-8 text-center text-sm font-mono bg-white/10 border border-white/20 rounded-xs text-white outline-hidden focus:border-white/40 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
           />
         ) : (
           <button
             onClick={() => { setInputValue(String(displayLeft)); setEditingPage(true); }}
             title="Clique para ir para uma página"
-            className="text-sm text-white/80 tabular-nums min-w-[80px] text-center font-mono hover:bg-white/10 rounded px-2 py-1 transition-colors cursor-pointer"
+            className="text-sm text-white/80 tabular-nums min-w-[80px] text-center font-mono hover:bg-white/10 rounded-xs px-2 py-1 transition-colors cursor-pointer"
           >
             {pageDisplay}
           </button>
@@ -163,7 +163,7 @@ export function FlipbookToolbar({
           <button
             onClick={onZoomReset}
             title="Repor zoom a 100%"
-            className="text-[11px] font-mono text-white/60 hover:text-white hover:bg-white/10 rounded px-1.5 py-1 transition-colors cursor-pointer tabular-nums"
+            className="text-[11px] font-mono text-white/60 hover:text-white hover:bg-white/10 rounded-xs px-1.5 py-1 transition-colors cursor-pointer tabular-nums"
           >
             {Math.round(zoomLevel * 100)}%
           </button>

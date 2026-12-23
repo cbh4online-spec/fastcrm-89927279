@@ -5,11 +5,11 @@ import { Input } from "@/components/ui/input";
 interface RHFormFieldProps {
   name: string;
   label: string;
-  placeholder?: string;
-  type?: string;
-  required?: boolean;
-  disabled?: boolean;
-  className?: string;
+  placeholder?: string | undefined;
+  type?: string | undefined;
+  required?: boolean | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function RHFormField({

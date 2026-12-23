@@ -1,6 +1,8 @@
 // ── Firecrawl API v2 shared client ────────────────────────────────────────────
 
-const FIRECRAWL_BASE_URL = 'https://api.firecrawl.dev/v1'
+import { FIRECRAWL_V2_URL, toLegacyShape, toV2Body } from './firecrawlV2Compat.ts'
+
+const FIRECRAWL_BASE_URL = FIRECRAWL_V2_URL
 
 function getApiKey(): string {
   const key = Deno.env.get('FIRECRAWL_API_KEY')
@@ -74,7 +76,7 @@ async function firecrawlRequest<T>(
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
     },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    ...(body ? { body: JSON.stringify(toV2Body(path, body)) } : {}),
   })
 
   if (!response.ok) {
@@ -82,7 +84,7 @@ async function firecrawlRequest<T>(
     throw new Error(`Firecrawl API error ${response.status}: ${errorText}`)
   }
 
-  return response.json() as Promise<T>
+  return toLegacyShape(path, await response.json()) as T
 }
 
 export const firecrawl = {
@@ -112,12 +114,15 @@ export const firecrawl = {
       allowExternalLinks?: boolean
     }
   ): Promise<ExtractResult<T>> {
-    return firecrawlRequest<ExtractResult<T>>('/extract', 'POST', {
-      urls,
-      prompt: options.prompt,
-      schema: options.schema,
-      allowExternalLinks: options.allowExternalLinks ?? false,
+    // O /extract foi retirado no v2: lê-se a página indicada com o formato `json`.
+    const url = (urls[0] ?? '').replace(/\/\*$/, '')
+    const res = await firecrawlRequest<{ success: boolean; data?: { json?: T }; error?: string }>('/scrape', 'POST', {
+      url,
+      formats: [{ type: 'json', prompt: options.prompt, schema: options.schema }],
+      onlyMainContent: false,
+      timeout: 60000,
     })
+    return { success: res.success && !!res.data?.json, data: res.data?.json, error: res.error }
   },
 
   async search(
@@ -154,7 +159,7 @@ export const firecrawl = {
     return firecrawlRequest<{ id: string }>('/crawl', 'POST', {
       url,
       limit: options.limit ?? 10,
-      maxDepth: options.maxDepth ?? 3,
+      maxDiscoveryDepth: options.maxDepth ?? 3,
       includePaths: options.includePaths,
       excludePaths: options.excludePaths ?? ['/blog/*', '/news/*', '/careers/*'],
       scrapeOptions: { formats: ['markdown'] },

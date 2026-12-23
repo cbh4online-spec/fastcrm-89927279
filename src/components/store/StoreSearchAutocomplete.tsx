@@ -1,5 +1,6 @@
+import { formatStorePrice } from "@/lib/store/formatStorePrice";
 import { useState, useRef, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Search, X, Clock, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Input } from "@/components/ui/input";
@@ -180,9 +181,9 @@ export function StoreSearchAutocomplete({ workspaceSlug, onSearch, onClose }: St
                       className="w-full flex items-center gap-3 px-2 py-2 hover:bg-muted rounded-lg transition-colors text-left"
                     >
                       {img ? (
-                        <img src={img} alt="" className="h-10 w-10 rounded-lg object-cover flex-shrink-0" />
+                        <img src={img} alt="" className="h-10 w-10 rounded-lg object-cover shrink-0" />
                       ) : (
-                        <div className="h-10 w-10 rounded-lg bg-muted flex-shrink-0" />
+                        <div className="h-10 w-10 rounded-lg bg-muted shrink-0" />
                       )}
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate">{product.name}</p>
@@ -191,9 +192,9 @@ export function StoreSearchAutocomplete({ workspaceSlug, onSearch, onClose }: St
                              Ref. {product.matched_reference || product.sku}
                            </p>
                          )}
-                        <p className="text-xs text-muted-foreground">€{product.base_price.toFixed(2)} <StoreVatLabel /></p>
+                        <p className="text-xs text-muted-foreground">{formatStorePrice(product.base_price)} <StoreVatLabel /></p>
                       </div>
-                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                     </button>
                   );
                 })}

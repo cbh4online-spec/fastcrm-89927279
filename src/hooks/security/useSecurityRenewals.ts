@@ -4,7 +4,7 @@ const supabase = _supabase as any;
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 
-export function useSecurityRenewals(filters?: { stage?: string }) {
+export function useSecurityRenewals(filters?: { stage?: string | undefined }) {
   const { currentWorkspace } = useWorkspace();
   const workspaceId = currentWorkspace?.id;
   const qc = useQueryClient();
@@ -52,10 +52,10 @@ export function useSecurityRenewals(filters?: { stage?: string }) {
   });
 
   const advanceStage = useMutation({
-    mutationFn: async ({ id, newStage, notes }: { id: string; newStage: string; notes?: string }) => {
+    mutationFn: async ({ id, newStage, notes }: { id: string; newStage: string; notes?: string | undefined }) => {
       const updates: Record<string, any> = { renewal_stage: newStage };
-      if (notes) updates.result_notes = notes;
-      if (newStage === "renewed") updates.new_contract_id = null; // placeholder
+      if (notes) updates["result_notes"] = notes;
+      if (newStage === "renewed") updates["new_contract_id"] = null; // placeholder
       const { data, error } = await supabase.from("security_renewals").update(updates).eq("id", id).select().single();
       if (error) throw error;
       return data;

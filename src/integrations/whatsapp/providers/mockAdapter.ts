@@ -34,12 +34,12 @@ export const mockAdapter: WhatsAppProviderAdapter = {
     const r = raw as Record<string, unknown> | null;
     if (!r) return null;
     return {
-      externalMessageId: String(r.id ?? `mock_${Date.now()}`),
-      externalThreadId: String(r.from ?? "351900000000"),
-      fromPhone: String(r.from ?? "351900000000"),
-      fromName: typeof r.name === "string" ? r.name : undefined,
-      messageType: (r.type as never) ?? "text",
-      text: typeof r.text === "string" ? r.text : undefined,
+      externalMessageId: String(r["id"] ?? `mock_${Date.now()}`),
+      externalThreadId: String(r["from"] ?? "351900000000"),
+      fromPhone: String(r["from"] ?? "351900000000"),
+      fromName: typeof r["name"] === "string" ? r["name"] : undefined,
+      messageType: (r["type"] as never) ?? "text",
+      text: typeof r["text"] === "string" ? r["text"] : undefined,
       receivedAt: new Date(),
       raw,
     };
@@ -47,10 +47,10 @@ export const mockAdapter: WhatsAppProviderAdapter = {
 
   parseMessageStatus(raw): NormalizedMessageStatus | null {
     const r = raw as Record<string, unknown> | null;
-    if (!r?.id) return null;
+    if (!r?.["id"]) return null;
     return {
-      externalMessageId: String(r.id),
-      status: (r.status as never) ?? "delivered",
+      externalMessageId: String(r["id"]),
+      status: (r["status"] as never) ?? "delivered",
       occurredAt: new Date(),
       raw,
     };

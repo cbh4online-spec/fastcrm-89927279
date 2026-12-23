@@ -70,8 +70,8 @@ class TwilioVoiceAdapter implements VoiceProviderAdapter {
 
   async clickToCall(input: ClickToCallInput, config: ProviderRuntimeConfig): Promise<ClickToCallResult> {
     const settings = config.settings as Record<string, any>;
-    const statusCallback = settings.status_callback_url as string | undefined;
-    const recordingCallback = settings.recording_callback_url as string | undefined;
+    const statusCallback = settings["status_callback_url"] as string | undefined;
+    const recordingCallback = settings["recording_callback_url"] as string | undefined;
 
     const params = new URLSearchParams();
     params.set("To", input.toNumber);

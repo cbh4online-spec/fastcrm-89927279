@@ -4,15 +4,15 @@ import { supabase } from "@/integrations/supabase/client";
 const sb = supabase as any;
 
 export interface MarketplaceConfig {
-  id?: string;
+  id?: string | undefined;
   workspace_id: string;
   slug: string;
   name: string;
-  tagline?: string;
-  description?: string;
-  logo_url?: string;
-  cover_image_url?: string;
-  favicon_url?: string;
+  tagline?: string | undefined;
+  description?: string | undefined;
+  logo_url?: string | undefined;
+  cover_image_url?: string | undefined;
+  favicon_url?: string | undefined;
   theme: {
     primaryColor: string;
     secondaryColor: string;
@@ -20,36 +20,36 @@ export interface MarketplaceConfig {
     textColor: string;
     fontFamily: string;
   };
-  seo_title?: string;
-  seo_description?: string;
-  seo_keywords?: string[];
-  og_image_url?: string;
+  seo_title?: string | undefined;
+  seo_description?: string | undefined;
+  seo_keywords?: string[] | undefined;
+  og_image_url?: string | undefined;
   settings: {
     allowGuestBrowsing: boolean;
     requireLoginToContact: boolean;
-    showSellerPhone?: boolean;
-    showSellerEmail?: boolean;
-    enableMessaging?: boolean;
+    showSellerPhone?: boolean | undefined;
+    showSellerEmail?: boolean | undefined;
+    enableMessaging?: boolean | undefined;
     enableOffers: boolean;
     enableBoost: boolean;
     categoriesEnabled: boolean;
     searchEnabled: boolean;
     filtersEnabled: boolean;
   };
-  commission_rate?: number;
-  boost_price_day?: number;
-  featured_price_week?: number;
-  categories?: Array<{ id: string; name: string; icon: string; subcategories?: Array<{ id: string; name: string }> }>;
-  support_email?: string;
-  support_phone?: string;
-  social_links?: Record<string, string>;
-  custom_domain?: string | null;
-  custom_domain_verified?: boolean | null;
-  status?: string;
+  commission_rate?: number | undefined;
+  boost_price_day?: number | undefined;
+  featured_price_week?: number | undefined;
+  categories?: Array<{ id: string; name: string; icon: string; subcategories?: Array<{ id: string; name: string }> | undefined }> | undefined;
+  support_email?: string | undefined;
+  support_phone?: string | undefined;
+  social_links?: Record<string, string> | undefined;
+  custom_domain?: string | null | undefined;
+  custom_domain_verified?: boolean | null | undefined;
+  status?: string | undefined;
   stats?: {
     totalListings: number;
     totalSellers: number;
-  };
+  } | undefined;
 }
 
 /** Fetch marketplace config by slug (public) — tries edge function, falls back to direct query */

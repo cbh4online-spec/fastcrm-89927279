@@ -84,7 +84,7 @@ export function LiveChatReal({ sessionId, isLive }: Props) {
             </form>
           ) : (
             <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2.5">
-              <LogIn className="h-4 w-4 flex-shrink-0" />
+              <LogIn className="h-4 w-4 shrink-0" />
               <span>Faz login para participar no chat</span>
             </div>
           )}
@@ -94,16 +94,16 @@ export function LiveChatReal({ sessionId, isLive }: Props) {
   );
 }
 
-function ChatMsg({ message, isMe }: { message: LiveChatMessage; isMe?: boolean }) {
+function ChatMsg({ message, isMe }: { message: LiveChatMessage; isMe?: boolean | undefined }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: -12 }}
       animate={{ opacity: 1, x: 0 }}
       className="flex items-start gap-2 group"
     >
-      <Avatar className="h-6 w-6 flex-shrink-0">
+      <Avatar className="h-6 w-6 shrink-0">
         <AvatarFallback className={`text-[10px] ${isMe ? "bg-primary/20 text-primary" : "bg-muted"}`}>
-          {(message.user_name || "U")[0].toUpperCase()}
+          {(message.user_name || "U")[0]!.toUpperCase()}
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0">

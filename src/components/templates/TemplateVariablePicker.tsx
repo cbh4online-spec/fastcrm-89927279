@@ -35,8 +35,8 @@ import { cn } from '@/lib/utils';
 
 interface TemplateVariablePickerProps {
   onInsert: (variable: string) => void;
-  trigger?: React.ReactNode;
-  compatibleModules?: string[];
+  trigger?: React.ReactNode | undefined;
+  compatibleModules?: string[] | undefined;
 }
 
 const iconMap: Record<string, React.ElementType> = {
@@ -158,7 +158,7 @@ export function TemplateVariablePicker({
                         >
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
-                              <code className="text-xs bg-muted-foreground/10 px-1.5 py-0.5 rounded font-mono">
+                              <code className="text-xs bg-muted-foreground/10 px-1.5 py-0.5 rounded-xs font-mono">
                                 {variable.key.replace(/\{\{|\}\}/g, '')}
                               </code>
                             </div>

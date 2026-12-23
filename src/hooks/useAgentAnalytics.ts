@@ -27,22 +27,22 @@ export type OutcomeType = 'reply_received' | 'stage_progressed' | 'won' | 'lost'
 export type DismissReason = 'not_relevant' | 'already_done' | 'wrong_contact_method' | 'other';
 
 interface BaseEventParams {
-  entityType?: EntityType;
-  entityId?: string;
-  agentType?: AgentType;
-  recommendationId?: string;
-  properties?: Record<string, unknown>;
+  entityType?: EntityType | undefined;
+  entityId?: string | undefined;
+  agentType?: AgentType | undefined;
+  recommendationId?: string | undefined;
+  properties?: Record<string, unknown> | undefined;
 }
 
 interface RecommendationGeneratedParams extends BaseEventParams {
   recommendationType: RecommendationType;
-  priority?: AnalyticsPriority;
-  confidence?: AnalyticsConfidence;
-  modelVersion?: string;
-  promptVersion?: string;
-  usedRag?: boolean;
-  usedCache?: boolean;
-  latencyMs?: number;
+  priority?: AnalyticsPriority | undefined;
+  confidence?: AnalyticsConfidence | undefined;
+  modelVersion?: string | undefined;
+  promptVersion?: string | undefined;
+  usedRag?: boolean | undefined;
+  usedCache?: boolean | undefined;
+  latencyMs?: number | undefined;
 }
 
 interface RecommendationViewedParams extends BaseEventParams {
@@ -50,13 +50,13 @@ interface RecommendationViewedParams extends BaseEventParams {
 }
 
 interface RecommendationAcceptedParams extends BaseEventParams {
-  acceptMethod?: 'manual' | 'automation';
-  timeToAcceptSeconds?: number;
+  acceptMethod?: 'manual' | 'automation' | undefined;
+  timeToAcceptSeconds?: number | undefined;
 }
 
 interface RecommendationDismissedParams extends BaseEventParams {
-  dismissReason?: DismissReason;
-  timeToDismissSeconds?: number;
+  dismissReason?: DismissReason | undefined;
+  timeToDismissSeconds?: number | undefined;
 }
 
 interface RecommendationRatedParams extends BaseEventParams {
@@ -65,28 +65,28 @@ interface RecommendationRatedParams extends BaseEventParams {
 
 interface ActionExecutedParams extends BaseEventParams {
   actionType: string;
-  executionChannel?: ExecutionChannel;
-  automationId?: string;
+  executionChannel?: ExecutionChannel | undefined;
+  automationId?: string | undefined;
 }
 
 interface EntityOutcomeParams extends BaseEventParams {
   outcomeType: OutcomeType;
-  newStage?: string;
-  timeSinceActionHours?: number;
+  newStage?: string | undefined;
+  timeSinceActionHours?: number | undefined;
 }
 
 interface AgentRunFailedParams extends BaseEventParams {
   errorType: string;
-  errorReason?: string;
-  timeout?: boolean;
-  latencyMs?: number;
+  errorReason?: string | undefined;
+  timeout?: boolean | undefined;
+  latencyMs?: number | undefined;
 }
 
 interface RagQualityParams extends BaseEventParams {
   retrievalCandidates: number;
   chunksUsed: number;
-  avgRelevanceScore?: number;
-  rerankUsed?: boolean;
+  avgRelevanceScore?: number | undefined;
+  rerankUsed?: boolean | undefined;
 }
 
 // Generate unique recommendation ID for attribution tracking
@@ -298,7 +298,7 @@ export function useAgentFunnelMetrics(agentType?: AgentType, startDate?: Date, e
 
     const { data, error } = await supabase.rpc('get_agent_funnel_metrics', {
       p_workspace_id: currentWorkspace.id,
-      p_agent_type: agentType || null,
+      p_agent_type: (agentType || null)!,
       p_start_date: startDate?.toISOString() || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
       p_end_date: endDate?.toISOString() || new Date().toISOString(),
     });

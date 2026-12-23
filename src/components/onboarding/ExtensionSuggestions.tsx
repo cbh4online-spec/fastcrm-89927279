@@ -5,7 +5,7 @@ import { ExtensionPack, getRecommendedPacks, canInstallPack, PlanTier } from "@/
 
 interface ExtensionSuggestionsProps {
   businessType: string;
-  currentPlan?: PlanTier;
+  currentPlan?: PlanTier | undefined;
   onInstall: (pack: ExtensionPack) => void;
   onSkip: () => void;
 }

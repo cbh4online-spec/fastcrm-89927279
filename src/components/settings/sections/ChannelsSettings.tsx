@@ -19,8 +19,8 @@ import {
 } from "lucide-react";
 
 interface ChannelsSettingsProps {
-  searchQuery?: string;
-  matchedSections?: Set<string>;
+  searchQuery?: string | undefined;
+  matchedSections?: Set<string> | undefined;
 }
 
 export function ChannelsSettings({ searchQuery = "", matchedSections }: ChannelsSettingsProps) {

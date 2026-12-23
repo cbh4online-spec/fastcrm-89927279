@@ -3,7 +3,7 @@
  */
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,10 +50,10 @@ function KPI({
 }: {
   label: string;
   value: string;
-  hint?: string;
+  hint?: string | undefined;
   icon: typeof Activity;
-  tone?: "default" | "success" | "warning" | "danger";
-  loading?: boolean;
+  tone?: "default" | "success" | "warning" | "danger" | undefined;
+  loading?: boolean | undefined;
 }) {
   const toneClass =
     tone === "success"

@@ -16,7 +16,7 @@ const nodeTypes = { lifecycleStage: LifecycleStageNode };
 
 interface CustomerLifecycleFlowProps {
   data: LifecycleStageCounts[];
-  metrics?: LifecycleMetrics;
+  metrics?: LifecycleMetrics | undefined;
 }
 
 export function CustomerLifecycleFlow({ data, metrics }: CustomerLifecycleFlowProps) {
@@ -42,12 +42,12 @@ export function CustomerLifecycleFlow({ data, metrics }: CustomerLifecycleFlowPr
 
   const initialEdges: Edge[] = useMemo(() => {
     return mainStages.slice(0, -1).map((s, i) => {
-      const key = `${s.stage}_to_${mainStages[i + 1].stage}`;
+      const key = `${s.stage}_to_${mainStages[i + 1]!.stage}`;
       const rate = metrics?.conversionRates?.[key];
       return {
-        id: `${s.stage}-${mainStages[i + 1].stage}`,
+        id: `${s.stage}-${mainStages[i + 1]!.stage}`,
         source: s.stage,
-        target: mainStages[i + 1].stage,
+        target: mainStages[i + 1]!.stage,
         animated: true,
         style: { stroke: 'hsl(var(--muted-foreground))', strokeWidth: 2 },
         label: rate != null ? `${rate}%` : undefined,

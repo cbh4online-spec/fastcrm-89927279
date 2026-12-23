@@ -146,7 +146,7 @@ export function CreditSimulator() {
               </div>
               <Slider
                 value={[amount]}
-                onValueChange={([v]) => setAmount(v)}
+                onValueChange={([v]) => setAmount(v!)}
                 min={5000}
                 max={creditType === "habitacao" ? 500000 : 100000}
                 step={1000}
@@ -168,7 +168,7 @@ export function CreditSimulator() {
                 </div>
                 <Slider
                   value={[propertyValue]}
-                  onValueChange={([v]) => setPropertyValue(v)}
+                  onValueChange={([v]) => setPropertyValue(v!)}
                   min={50000}
                   max={1000000}
                   step={5000}
@@ -192,7 +192,7 @@ export function CreditSimulator() {
               </div>
               <Slider
                 value={[termYears]}
-                onValueChange={([v]) => setTermYears(v)}
+                onValueChange={([v]) => setTermYears(v!)}
                 min={1}
                 max={creditType === "habitacao" ? 40 : 10}
                 step={1}
@@ -207,7 +207,7 @@ export function CreditSimulator() {
               </div>
               <Slider
                 value={[customRate]}
-                onValueChange={([v]) => setCustomRate(v)}
+                onValueChange={([v]) => setCustomRate(v!)}
                 min={0.5}
                 max={15}
                 step={0.1}

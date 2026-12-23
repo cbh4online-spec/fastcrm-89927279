@@ -4,8 +4,8 @@ import type { BenchmarkAxis } from "@/data/adaptiveDashboardMock";
 
 interface BenchmarkCardProps {
   benchmarks: BenchmarkAxis[];
-  textSizeClass?: string;
-  className?: string;
+  textSizeClass?: string | undefined;
+  className?: string | undefined;
 }
 
 function BarSegment({ value, max, color, label }: { value: number; max: number; color: string; label: string }) {

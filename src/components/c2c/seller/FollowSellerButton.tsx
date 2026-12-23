@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 interface FollowSellerButtonProps {
   sellerId: string;
   workspaceId: string;
-  sellerUserId?: string;
-  compact?: boolean;
-  className?: string;
+  sellerUserId?: string | undefined;
+  compact?: boolean | undefined;
+  className?: string | undefined;
 }
 
 export function FollowSellerButton({

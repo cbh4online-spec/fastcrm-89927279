@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { Shield } from "lucide-react";
 
-export function FounderBadge({ className }: { className?: string }) {
+export function FounderBadge({ className }: { className?: string | undefined }) {
   return (
     <Badge
       variant="outline"

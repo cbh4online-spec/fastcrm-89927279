@@ -14,15 +14,15 @@ export interface AllWorkspace {
     current_period_end: string;
     stripe_customer_id: string;
     stripe_subscription_id: string;
-  };
+  } | undefined;
   usage?: {
     leads_count: number;
     contacts_count: number;
     companies_count: number;
     ai_calls_used: number;
     emails_sent: number;
-  };
-  members_count?: number;
+  } | undefined;
+  members_count?: number | undefined;
 }
 
 export function useAllWorkspaces() {

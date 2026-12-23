@@ -52,8 +52,8 @@ export const WIDGET_DEFINITIONS: Record<WidgetType, {
   label: string;
   description: string;
   icon: string;
-  hasTimeWindow?: boolean;
-  timeWindowOptions?: number[];
+  hasTimeWindow?: boolean | undefined;
+  timeWindowOptions?: number[] | undefined;
 }> = {
   messages_count: {
     label: "Mensagens",

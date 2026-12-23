@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Loader2, Trophy, Zap, TrendingDown, Users, AlertTriangle, CheckCircle2, ShoppingCart, Sparkles, Info } from "lucide-react";
 import { formatCurrency } from "@/lib/formatters";
 import { useRFQAnalysis, type AnalysisWeights, type AwardStrategy } from "@/hooks/useRFQAnalysis";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface Props {
@@ -142,7 +142,7 @@ export default function RFQAnalysisTab({ rfqId, hasEditPermission }: Props) {
                   <span className={`text-xs w-28 ${color}`}>{label}</span>
                   <Slider
                     value={[weights[key]]}
-                    onValueChange={([v]) => updateWeight(key, v)}
+                    onValueChange={([v]) => updateWeight(key, v!)}
                     max={100}
                     step={5}
                     className="flex-1"

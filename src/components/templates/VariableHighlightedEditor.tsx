@@ -20,10 +20,10 @@ import { cn } from '@/lib/utils';
 interface VariableHighlightedEditorProps {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
-  className?: string;
-  compatibleModules?: string[];
-  minHeight?: string;
+  placeholder?: string | undefined;
+  className?: string | undefined;
+  compatibleModules?: string[] | undefined;
+  minHeight?: string | undefined;
 }
 
 interface VariableStatus {
@@ -34,7 +34,7 @@ interface VariableStatus {
     description: string;
     category: string;
     example: string;
-  };
+  } | undefined;
 }
 
 export function VariableHighlightedEditor({
@@ -116,7 +116,7 @@ export function VariableHighlightedEditor({
         <span
           key={`var-${match.index}`}
           className={cn(
-            'rounded px-0.5 -mx-0.5',
+            'rounded-xs px-0.5 -mx-0.5',
             isValid 
               ? 'bg-primary/20 border border-primary/30' 
               : 'bg-destructive/20 border border-destructive/30'

@@ -16,7 +16,7 @@ import { PerformanceMetrics } from '@/hooks/useMemberPanel';
 
 interface PerformanceGoalsProps {
   performance: PerformanceMetrics | null;
-  isLoading?: boolean;
+  isLoading?: boolean | undefined;
 }
 
 const formatCurrency = (value: number) => {
@@ -36,7 +36,7 @@ export function PerformanceGoals({
     return (
       <Card className="border-0 shadow-lg">
         <CardHeader className="pb-2">
-          <div className="animate-pulse h-6 w-48 bg-muted rounded" />
+          <div className="animate-pulse h-6 w-48 bg-muted rounded-xs" />
         </CardHeader>
         <CardContent>
           <div className="animate-pulse space-y-4">

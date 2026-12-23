@@ -29,7 +29,7 @@ import type { AIChannelAgent } from '@/types/aiChannelAgents';
 interface AgentGoalsPanelProps {
   agent: AIChannelAgent;
   agents: AIChannelAgent[]; // all agents for transfer targets
-  onUpdateGoalConfig?: (config: Record<string, unknown>) => void;
+  onUpdateGoalConfig?: ((config: Record<string, unknown>) => void) | undefined;
 }
 
 export function AgentGoalsPanel({ agent, agents, onUpdateGoalConfig }: AgentGoalsPanelProps) {
@@ -79,7 +79,7 @@ export function AgentGoalsPanel({ agent, agents, onUpdateGoalConfig }: AgentGoal
 
 // ===================== Handover Tab =====================
 
-function HandoverTab({ agent, onUpdateGoalConfig }: { agent: AIChannelAgent; onUpdateGoalConfig?: (c: Record<string, unknown>) => void }) {
+function HandoverTab({ agent, onUpdateGoalConfig }: { agent: AIChannelAgent; onUpdateGoalConfig?: ((c: Record<string, unknown>) => void) | undefined }) {
   const goalConfig = (agent as any).goalConfig || {};
   const [maxRetries, setMaxRetries] = useState<number>(goalConfig.handover_max_retries ?? 2);
   const [closingMessage, setClosingMessage] = useState<string>(goalConfig.handover_closing_message ?? 'Vou transferir para um colega da equipa que poderá ajudá-lo melhor. Obrigado!');
@@ -123,7 +123,7 @@ function HandoverTab({ agent, onUpdateGoalConfig }: { agent: AIChannelAgent; onU
             </div>
             <Slider
               value={[maxRetries]}
-              onValueChange={([v]) => setMaxRetries(v)}
+              onValueChange={([v]) => setMaxRetries(v!)}
               min={1}
               max={5}
               step={1}
@@ -568,11 +568,11 @@ function FollowupTab({ agent }: { agent: AIChannelAgent }) {
               <Label className="text-xs">Cenários</Label>
               <div className="flex flex-col gap-2">
                 <label className="flex items-center gap-2 text-xs">
-                  <input type="checkbox" checked={stoppedReplying} onChange={(e) => setStoppedReplying(e.target.checked)} className="rounded" />
+                  <input type="checkbox" checked={stoppedReplying} onChange={(e) => setStoppedReplying(e.target.checked)} className="rounded-xs" />
                   Parou de responder
                 </label>
                 <label className="flex items-center gap-2 text-xs">
-                  <input type="checkbox" checked={busy} onChange={(e) => setBusy(e.target.checked)} className="rounded" />
+                  <input type="checkbox" checked={busy} onChange={(e) => setBusy(e.target.checked)} className="rounded-xs" />
                   Ocupado / pediu para depois
                 </label>
               </div>

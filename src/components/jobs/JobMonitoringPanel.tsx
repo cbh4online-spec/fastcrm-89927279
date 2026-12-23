@@ -41,16 +41,16 @@ export function JobMonitoringPanel() {
           <p className="text-sm text-muted-foreground text-center py-4">Nenhum job recente</p>
         ) : (
           jobs.map((job) => {
-            const config = statusConfig[job.status] || statusConfig.pending;
-            const progress = (job.output_data as Record<string, unknown>)?.lastProgress as { progress?: number } | undefined;
+            const config = statusConfig[job.status] || statusConfig["pending"];
+            const progress = (job.output_data as Record<string, unknown>)?.["lastProgress"] as { progress?: number | undefined } | undefined;
             
             return (
               <div key={job.id} className="flex items-center justify-between p-3 rounded-lg border bg-card">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <Badge variant={config.variant} className="flex items-center gap-1">
-                      {config.icon}
-                      {config.label}
+                    <Badge variant={config!.variant} className="flex items-center gap-1">
+                      {config!.icon}
+                      {config!.label}
                     </Badge>
                     <span className="text-xs text-muted-foreground truncate">{job.job_type}</span>
                   </div>

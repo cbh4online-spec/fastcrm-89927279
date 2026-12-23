@@ -199,7 +199,7 @@ export function useCreateFunnel() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { name: string; slug: string; vertical_id?: string; type?: string }) => {
+    mutationFn: async (input: { name: string; slug: string; vertical_id?: string | undefined; type?: string | undefined }) => {
       const { data: user } = await supabase.auth.getUser();
       if (!user.user || !currentWorkspace?.id) throw new Error("Não autenticado");
       const { data, error } = await supabase
@@ -208,7 +208,7 @@ export function useCreateFunnel() {
           ...input,
           workspace_id: currentWorkspace.id,
           created_by: user.user.id,
-        })
+        } as never)
         .select()
         .single();
       if (error) throw error;
@@ -342,10 +342,10 @@ export function useCreateTrackingEvent() {
   const qc = useQueryClient();
   const { currentWorkspace } = useWorkspace();
   return useMutation({
-    mutationFn: async (input: { funnel_id: string; pixel_id: string; access_token?: string; tracking_level?: string; events_tracked?: string[] }) => {
+    mutationFn: async (input: { funnel_id: string; pixel_id: string; access_token?: string | undefined; tracking_level?: string | undefined; events_tracked?: string[] | undefined }) => {
       const { data, error } = await supabase
         .from("funnel_tracking_events")
-        .insert({ ...input, workspace_id: currentWorkspace!.id })
+        .insert({ ...input, workspace_id: currentWorkspace!.id } as never)
         .select()
         .single();
       if (error) throw error;

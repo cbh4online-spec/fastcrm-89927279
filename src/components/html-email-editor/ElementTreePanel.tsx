@@ -89,7 +89,7 @@ export function ElementTreePanel({ iframeRef, selectedElementId, onSelectElement
                 key={el.id}
                 onClick={() => handleClick(el.id)}
                 className={cn(
-                  "w-full flex items-center gap-2 px-2 py-1.5 rounded text-xs text-left transition-colors",
+                  "w-full flex items-center gap-2 px-2 py-1.5 rounded-xs text-xs text-left transition-colors",
                   selectedElementId === el.id
                     ? "bg-primary/10 text-primary"
                     : "hover:bg-muted text-foreground"

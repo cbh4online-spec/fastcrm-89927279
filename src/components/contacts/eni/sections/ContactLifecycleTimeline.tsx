@@ -63,7 +63,7 @@ export function ContactLifecycleTimeline({ contactId }: ContactLifecycleTimeline
             <div className="flex flex-col items-center">
               <div
                 className={cn(
-                  "w-2.5 h-2.5 rounded-full border-2 mt-1.5 flex-shrink-0",
+                  "w-2.5 h-2.5 rounded-full border-2 mt-1.5 shrink-0",
                   index === 0
                     ? "border-primary bg-primary"
                     : "border-border bg-background"
@@ -82,7 +82,7 @@ export function ContactLifecycleTimeline({ contactId }: ContactLifecycleTimeline
                     {fromLabel}
                   </span>
                 )}
-                <ArrowRight className="h-3 w-3 text-muted-foreground/60 flex-shrink-0" />
+                <ArrowRight className="h-3 w-3 text-muted-foreground/60 shrink-0" />
                 <span
                   className={cn(
                     "text-xs font-medium px-2 py-0.5 rounded-md border",

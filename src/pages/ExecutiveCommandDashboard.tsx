@@ -474,8 +474,8 @@ function KPI({
 }: {
   title: string;
   value: React.ReactNode;
-  icon?: React.ReactNode;
-  accent?: "primary" | "success" | "warning" | "destructive";
+  icon?: React.ReactNode | undefined;
+  accent?: "primary" | "success" | "warning" | "destructive" | undefined;
 }) {
   const accentMap = {
     primary: { bg: "bg-primary/10", text: "text-primary" },
@@ -505,7 +505,7 @@ function KPI({
 
 function StatChip({
   icon: Icon, label, value, tone,
-}: { icon: any; label: string; value: number | string; tone?: "warning" }) {
+}: { icon: any; label: string; value: number | string; tone?: "warning" | undefined }) {
   const toneClass = tone === "warning" ? "text-amber-600" : "";
   return (
     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-border/60 bg-card text-sm">

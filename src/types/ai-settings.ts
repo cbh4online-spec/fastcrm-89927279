@@ -38,15 +38,15 @@ export interface AIUsageLog {
   tokens_output: number
   tokens_total: number
   cost_usd: number
-  request_type?: string
-  latency_ms?: number
+  request_type?: string | undefined
+  latency_ms?: number | undefined
   was_cached: boolean
-  entity_type?: string
-  entity_id?: string
-  job_id?: string
+  entity_type?: string | undefined
+  entity_id?: string | undefined
+  job_id?: string | undefined
   was_error: boolean
-  error_type?: string
-  user_id?: string
+  error_type?: string | undefined
+  user_id?: string | undefined
   created_at: string
 }
 

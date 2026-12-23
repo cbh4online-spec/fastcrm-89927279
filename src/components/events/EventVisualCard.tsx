@@ -31,13 +31,13 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 interface EventVisualCardProps {
   event: EventRecord;
-  rsvpCount?: number;
+  rsvpCount?: number | undefined;
   onClick: () => void;
 }
 
 export function EventVisualCard({ event, rsvpCount = 0, onClick }: EventVisualCardProps) {
-  const sb = STATUS_BADGE[event.status] || STATUS_BADGE.draft;
-  const borderColor = CATEGORY_COLORS[event.event_category || "outro"] || CATEGORY_COLORS.outro;
+  const sb = STATUS_BADGE[event.status] || STATUS_BADGE["draft"];
+  const borderColor = CATEGORY_COLORS[event.event_category || "outro"] || CATEGORY_COLORS["outro"];
   const capacityPercent = event.capacity ? Math.min((rsvpCount / event.capacity) * 100, 100) : 0;
   const isPast = new Date(event.starts_at) < new Date();
 
@@ -59,7 +59,7 @@ export function EventVisualCard({ event, rsvpCount = 0, onClick }: EventVisualCa
             <h3 className="font-semibold text-white line-clamp-1 text-sm">{event.title}</h3>
           </div>
           <div className="absolute top-3 right-3">
-            <Badge variant={sb.variant} className="text-xs shadow-sm">{sb.label}</Badge>
+            <Badge variant={sb!.variant} className="text-xs shadow-xs">{sb!.label}</Badge>
           </div>
         </div>
       ) : (
@@ -69,7 +69,7 @@ export function EventVisualCard({ event, rsvpCount = 0, onClick }: EventVisualCa
             <h3 className="font-semibold text-foreground line-clamp-1 text-sm">{event.title}</h3>
           </div>
           <div className="absolute top-3 right-3">
-            <Badge variant={sb.variant} className="text-xs">{sb.label}</Badge>
+            <Badge variant={sb!.variant} className="text-xs">{sb!.label}</Badge>
           </div>
         </div>
       )}

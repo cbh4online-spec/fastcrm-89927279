@@ -8,17 +8,17 @@ import { Product, ProductImage } from "@/types/product";
 
 interface ProposalProductCardProps {
   product: Product;
-  images?: ProductImage[];
-  quantity?: number;
-  priceOverride?: number;
-  discount?: number;
-  showSpecs?: boolean;
-  showVideo?: boolean;
-  showImage?: boolean;
-  onToggleSpecs?: (show: boolean) => void;
-  onToggleVideo?: (show: boolean) => void;
-  currency?: string;
-  readOnly?: boolean;
+  images?: ProductImage[] | undefined;
+  quantity?: number | undefined;
+  priceOverride?: number | undefined;
+  discount?: number | undefined;
+  showSpecs?: boolean | undefined;
+  showVideo?: boolean | undefined;
+  showImage?: boolean | undefined;
+  onToggleSpecs?: ((show: boolean) => void) | undefined;
+  onToggleVideo?: ((show: boolean) => void) | undefined;
+  currency?: string | undefined;
+  readOnly?: boolean | undefined;
 }
 
 const SPEC_LABELS: Record<string, string> = {
@@ -76,7 +76,7 @@ export function ProposalProductCard({
         <div className="flex gap-4 p-4">
           {/* Image */}
           {showImage && (
-            <div className="w-24 h-24 flex-shrink-0 bg-muted rounded-lg overflow-hidden">
+            <div className="w-24 h-24 shrink-0 bg-muted rounded-lg overflow-hidden">
               {mainImage ? (
                 <img
                   src={mainImage.url}

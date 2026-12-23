@@ -6,7 +6,7 @@ interface ProductFieldGateProps {
   field: string;
   children: ReactNode;
   /** When `view`, render children inside a wrapper that visually disables them. */
-  readOnlyWrapper?: boolean;
+  readOnlyWrapper?: boolean | undefined;
 }
 
 /**

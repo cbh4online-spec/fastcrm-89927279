@@ -54,12 +54,12 @@ export function detectDuplicateRules(
 
     result.push({
       key,
-      name: sorted[0].name,
-      trigger: sorted[0].trigger,
+      name: sorted[0]!.name,
+      trigger: sorted[0]!.trigger,
       rules: [...groupRules].sort(
         (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
       ),
-      keepId: sorted[0].id,
+      keepId: sorted[0]!.id,
     });
   }
 

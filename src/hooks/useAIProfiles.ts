@@ -161,7 +161,7 @@ export function useAIProfiles() {
             limitations,
             knowledge_base_ids: [],
             is_active: true
-          });
+          } as never);
 
         if (error) {
           console.error('Error creating default profile:', error);
@@ -201,7 +201,7 @@ export function useAIProfiles() {
         .insert({
           workspace_id: currentWorkspace.id,
           created_by: user.id,
-          name: data.name,
+          name: data.name!,
           description: data.description,
           persona_type: personaType,
           tone_of_voice: toneOfVoice,
@@ -211,7 +211,7 @@ export function useAIProfiles() {
           limitations,
           knowledge_base_ids: data.allowedKnowledgeBases || [],
           is_active: data.isActive ?? true
-        })
+        } as never)
         .select()
         .single();
 

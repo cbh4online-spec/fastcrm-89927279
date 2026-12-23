@@ -12,14 +12,14 @@ export interface CadenceProfile {
   profile_url: string;
   inferred_profession: string | null;
   platform: string;
-  phone?: string | null;
+  phone?: string | null | undefined;
 }
 
 export interface CadenceMessage {
   profileId: string;
   message: string;
   message_plain: string;
-  error?: string;
+  error?: string | undefined;
 }
 
 const BATCH_SIZE = 5;
@@ -74,7 +74,7 @@ export function useProspectingCadenceLauncher() {
     setProgress({ done: 0, total: batch.length });
 
     const workspaceContext = currentWorkspace
-      ? { name: currentWorkspace.name || "", description: (currentWorkspace as { description?: string }).description || "" }
+      ? { name: currentWorkspace.name || "", description: (currentWorkspace as { description?: string | undefined }).description || "" }
       : null;
     const all: CadenceMessage[] = [];
     try {

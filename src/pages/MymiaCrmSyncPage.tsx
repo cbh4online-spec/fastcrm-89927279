@@ -170,8 +170,8 @@ export default function MymiaCrmSyncPage() {
                             {RUN_STATUS_LABEL[run.status] ?? run.status}
                           </Badge>
                         </TableCell>
-                        <TableCell>{run.summary?.created ?? 0}</TableCell>
-                        <TableCell>{run.summary?.updated ?? 0}</TableCell>
+                        <TableCell>{run.summary?.["created"] ?? 0}</TableCell>
+                        <TableCell>{run.summary?.["updated"] ?? 0}</TableCell>
                         <TableCell className="max-w-[280px] truncate text-xs text-muted-foreground">
                           {run.error ?? run.reason ?? "—"}
                         </TableCell>
@@ -269,7 +269,7 @@ export default function MymiaCrmSyncPage() {
               <p className="text-sm text-muted-foreground">
                 Última sincronização: {new Date(settings.last_pull_at).toLocaleString("pt-PT")}
                 {lastSummary
-                  ? ` — ${lastSummary.created ?? 0} novos, ${lastSummary.updated ?? 0} atualizados, ${lastSummary.conversations ?? 0} conversas, ${lastSummary.messages ?? 0} mensagens`
+                  ? ` — ${lastSummary["created"] ?? 0} novos, ${lastSummary["updated"] ?? 0} atualizados, ${lastSummary["conversations"] ?? 0} conversas, ${lastSummary["messages"] ?? 0} mensagens`
                   : ""}
               </p>
             )}

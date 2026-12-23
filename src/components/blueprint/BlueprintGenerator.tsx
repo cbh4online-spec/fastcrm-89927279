@@ -43,8 +43,8 @@ import { useWorkspace } from '@/contexts/WorkspaceContext';
 import { useQueryClient } from '@tanstack/react-query';
 
 interface BlueprintGeneratorProps {
-  formSchema?: FormSchema;
-  onBlueprintSaved?: (blueprint: CrmBlueprint) => void;
+  formSchema?: FormSchema | undefined;
+  onBlueprintSaved?: ((blueprint: CrmBlueprint) => void) | undefined;
 }
 
 type GeneratorStep = 'select' | 'customize' | 'clarifying' | 'preview' | 'refine' | 'apply';
@@ -121,7 +121,7 @@ export function BlueprintGenerator({ formSchema, onBlueprintSaved }: BlueprintGe
 
       if (error) throw error;
 
-      const response = data as BlueprintGenerationResponse & { recommendedTemplateId?: string };
+      const response = data as BlueprintGenerationResponse & { recommendedTemplateId?: string | undefined };
 
       if (response.recommendedTemplateId) {
         setRecommendedTemplate(response.recommendedTemplateId);

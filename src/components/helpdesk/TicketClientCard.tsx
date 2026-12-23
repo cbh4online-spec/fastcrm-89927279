@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { User, Building2, Mail, Phone, ExternalLink } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 
 interface TicketClientCardProps {
   contactId: string | null;
@@ -101,7 +101,7 @@ export function TicketClientCard({ contactId, companyId }: TicketClientCardProps
       {/* Company */}
       {company && (
         <div className="flex items-start gap-2.5">
-          <div className="h-8 w-8 shrink-0 rounded bg-muted flex items-center justify-center">
+          <div className="h-8 w-8 shrink-0 rounded-xs bg-muted flex items-center justify-center">
             <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
           <div className="min-w-0 flex-1 space-y-0.5">

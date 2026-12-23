@@ -15,18 +15,18 @@ import {
 import { useCampaignValidation } from '@/hooks/useCampaignValidation';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 
 interface CampaignValidationPanelProps {
   campaignId: string;
   recipientCount: number;
-  validationRunAt?: string | null;
-  validatedCount?: number;
-  invalidCount?: number;
-  suppressedCount?: number;
-  onValidated?: () => void;
-  onSend?: () => void;
-  isSending?: boolean;
+  validationRunAt?: string | null | undefined;
+  validatedCount?: number | undefined;
+  invalidCount?: number | undefined;
+  suppressedCount?: number | undefined;
+  onValidated?: (() => void) | undefined;
+  onSend?: (() => void) | undefined;
+  isSending?: boolean | undefined;
 }
 
 export function CampaignValidationPanel({

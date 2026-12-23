@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowRight, Sparkles, Zap } from 'lucide-react';
@@ -6,17 +6,17 @@ import { useTracking } from '../../../hooks/useTracking';
 
 interface HeroSectionProps {
   title: string;
-  subtitle?: string;
+  subtitle?: string | undefined;
   ctaText: string;
-  ctaUrl?: string;
-  ctaOnClick?: () => void;
-  secondaryCTAText?: string;
-  secondaryCTAUrl?: string;
-  badge?: string;
-  showFreeLabel?: boolean;
+  ctaUrl?: string | undefined;
+  ctaOnClick?: (() => void) | undefined;
+  secondaryCTAText?: string | undefined;
+  secondaryCTAUrl?: string | undefined;
+  badge?: string | undefined;
+  showFreeLabel?: boolean | undefined;
   pageType: string;
-  entitySlug?: string;
-  className?: string;
+  entitySlug?: string | undefined;
+  className?: string | undefined;
 }
 
 export function HeroSection({

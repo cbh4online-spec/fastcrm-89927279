@@ -28,9 +28,9 @@ export interface PageTypeImageConfig {
   count: number;
   size: ImageSize;
   position: ImagePosition;
-  aspectPreset?: AspectPreset;
-  customPrompt?: string;
-  asBackground?: boolean;
+  aspectPreset?: AspectPreset | undefined;
+  customPrompt?: string | undefined;
+  asBackground?: boolean | undefined;
 }
 
 export interface ImageLayoutConfig {
@@ -47,7 +47,7 @@ export const DEFAULT_IMAGE_LAYOUT: ImageLayoutConfig = {
   cta: { count: 1, size: "small", position: "left", aspectPreset: "1:1" },
 };
 
-const PAGE_TYPES: { key: keyof ImageLayoutConfig; label: string; desc: string; allowBackground?: boolean; maxCount: number }[] = [
+const PAGE_TYPES: { key: keyof ImageLayoutConfig; label: string; desc: string; allowBackground?: boolean | undefined; maxCount: number }[] = [
   { key: "cover", label: "Capa", desc: "Página de capa do eBook", allowBackground: true, maxCount: 1 },
   { key: "chapter", label: "Capítulo", desc: "Páginas de introdução de capítulo", maxCount: 2 },
   { key: "content", label: "Conteúdo", desc: "Páginas de texto / conteúdo", maxCount: 3 },
@@ -94,7 +94,7 @@ export const ASPECT_TO_PROMPT: Record<AspectPreset, string> = {
 function LayoutPreview({ cfg }: { cfg: PageTypeImageConfig }) {
   if (cfg.count === 0) {
     return (
-      <div className="w-14 h-20 rounded border border-border/60 bg-muted/20 flex items-center justify-center">
+      <div className="w-14 h-20 rounded-xs border border-border/60 bg-muted/20 flex items-center justify-center">
         <span className="text-[8px] text-muted-foreground">Sem img</span>
       </div>
     );
@@ -115,7 +115,7 @@ function LayoutPreview({ cfg }: { cfg: PageTypeImageConfig }) {
 
   return (
     <div className={cn(
-      "w-14 h-20 rounded border border-border/60 bg-background p-1 flex gap-0.5 overflow-hidden",
+      "w-14 h-20 rounded-xs border border-border/60 bg-background p-1 flex gap-0.5 overflow-hidden",
       (cfg.position === "left" || cfg.position === "right") ? "flex-row" : "flex-col",
       cfg.position === "right" && "flex-row-reverse",
       cfg.position === "bottom" && "flex-col-reverse",
@@ -124,12 +124,12 @@ function LayoutPreview({ cfg }: { cfg: PageTypeImageConfig }) {
     )}>
       {cfg.asBackground ? (
         <>
-          <div className="absolute inset-0 bg-primary/10 rounded" />
+          <div className="absolute inset-0 bg-primary/10 rounded-xs" />
           <div className="relative z-10 flex-1 flex flex-col justify-center p-0.5">{textBlock}</div>
         </>
       ) : (
         <>
-          <div className="flex-shrink-0 flex items-center justify-center">{imgBlock}</div>
+          <div className="shrink-0 flex items-center justify-center">{imgBlock}</div>
           <div className="flex-1 flex flex-col justify-center min-w-0">{textBlock}</div>
         </>
       )}

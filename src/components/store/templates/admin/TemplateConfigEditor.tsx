@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2, EyeOff } from "lucide-react";
 import { IXCard } from "@/components/entity/ix/IXCard";
 import { Button } from "@/components/ui/button";
@@ -9,14 +9,16 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   BENEFIT_ICONS,
   LIMITS,
-  SECTION_LABELS,
+  sectionLabel,
   getTemplate,
+  isSectionVisible,
   isTopSection,
   moveSection,
   setSectionVisible,
   type BenefitIcon,
   type StoreTemplateConfig,
 } from "@/lib/store/templates/storeTemplates";
+import { SlidesEditor } from "./SlidesEditor";
 import type { NavNode } from "@/lib/store/templates/storeNavigation";
 
 const ICON_LABEL: Record<BenefitIcon, string> = {
@@ -123,18 +125,22 @@ export function TemplateConfigEditor({
   onChange,
   tree,
   hidden,
+  onUploadSlideImage,
 }: {
   config: StoreTemplateConfig;
-  onChange: (next: StoreTemplateConfig) => void;
+  onChange: Dispatch<SetStateAction<StoreTemplateConfig>>;
   /** Árvore visível na loja (sem filtro de produtos). */
   tree: NavNode[];
   /** Ids escolhidos que hoje não aparecem na loja. */
   hidden: Set<string>;
+  /** Guarda a imagem de um slide e devolve o endereço público. */
+  onUploadSlideImage: (file: File) => Promise<string>;
 }) {
   const template = getTemplate(config.template);
   const options = useMemo(() => categoryOptions(tree), [tree]);
   const rootOptions = useMemo(() => options.filter((o) => o.isRoot), [options]);
   const pathById = useMemo(() => new Map(options.map((o) => [o.id, o.path])), [options]);
+  const rooms = template.wording === "rooms";
 
   if (template.sections.length === 0) {
     return (
@@ -152,41 +158,72 @@ export function TemplateConfigEditor({
 
   return (
     <div className="space-y-4">
-      <IXCard title="Secções da página inicial" description="Escolha a ordem e o que aparece. O catálogo com filtros fica sempre no fim.">
+      <IXCard
+        title="Secções da página inicial"
+        description="Escolha a ordem e o que aparece. O catálogo com filtros fica sempre no fim."
+      >
         <div className="space-y-4">
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Topo da loja</h3>
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Topo da loja
+            </h3>
             <ul className="space-y-2">
               {top.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
+                <li
+                  key={s.id}
+                  className="flex items-center justify-between gap-3 rounded-md border px-3 py-2"
+                >
                   <div className="min-w-0">
-                    <Label htmlFor={`sec-${s.id}`} className="text-sm font-medium">
-                      {SECTION_LABELS[s.id].label}
+                    <Label
+                      htmlFor={`sec-${s.id}`}
+                      className="text-sm font-medium"
+                    >
+                      {sectionLabel(config.template, s.id).label}
                     </Label>
-                    <p className="text-xs text-muted-foreground">{SECTION_LABELS[s.id].hint}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {sectionLabel(config.template, s.id).hint}
+                    </p>
                   </div>
                   <Switch
                     id={`sec-${s.id}`}
                     checked={s.visible}
-                    onCheckedChange={(v) => onChange(setSectionVisible(config, s.id, v))}
+                    onCheckedChange={(v) =>
+                      onChange(setSectionVisible(config, s.id, v))
+                    }
                   />
                 </li>
               ))}
             </ul>
           </div>
           <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Página inicial</h3>
-            <ol className="space-y-2" aria-label="Ordem das secções da página inicial">
+            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Página inicial
+            </h3>
+            <ol
+              className="space-y-2"
+              aria-label="Ordem das secções da página inicial"
+            >
               {home.map((s, i) => (
-                <li key={s.id} className="flex items-center gap-2 rounded-md border px-3 py-2">
-                  <span className="w-5 text-xs text-muted-foreground" aria-hidden="true">
+                <li
+                  key={s.id}
+                  className="flex items-center gap-2 rounded-md border px-3 py-2"
+                >
+                  <span
+                    className="w-5 text-xs text-muted-foreground"
+                    aria-hidden="true"
+                  >
                     {i + 1}.
                   </span>
                   <div className="min-w-0 flex-1">
-                    <Label htmlFor={`sec-${s.id}`} className="text-sm font-medium">
-                      {SECTION_LABELS[s.id].label}
+                    <Label
+                      htmlFor={`sec-${s.id}`}
+                      className="text-sm font-medium"
+                    >
+                      {sectionLabel(config.template, s.id).label}
                     </Label>
-                    <p className="text-xs text-muted-foreground">{SECTION_LABELS[s.id].hint}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {sectionLabel(config.template, s.id).hint}
+                    </p>
                   </div>
                   <Button
                     type="button"
@@ -194,7 +231,7 @@ export function TemplateConfigEditor({
                     size="icon"
                     className="h-8 w-8"
                     disabled={i === 0}
-                    aria-label={`Subir ${SECTION_LABELS[s.id].label}`}
+                    aria-label={`Subir ${sectionLabel(config.template, s.id).label}`}
                     onClick={() => onChange(moveSection(config, s.id, -1))}
                   >
                     <ArrowUp className="h-4 w-4" />
@@ -205,7 +242,7 @@ export function TemplateConfigEditor({
                     size="icon"
                     className="h-8 w-8"
                     disabled={i === home.length - 1}
-                    aria-label={`Descer ${SECTION_LABELS[s.id].label}`}
+                    aria-label={`Descer ${sectionLabel(config.template, s.id).label}`}
                     onClick={() => onChange(moveSection(config, s.id, 1))}
                   >
                     <ArrowDown className="h-4 w-4" />
@@ -213,7 +250,9 @@ export function TemplateConfigEditor({
                   <Switch
                     id={`sec-${s.id}`}
                     checked={s.visible}
-                    onCheckedChange={(v) => onChange(setSectionVisible(config, s.id, v))}
+                    onCheckedChange={(v) =>
+                      onChange(setSectionVisible(config, s.id, v))
+                    }
                   />
                 </li>
               ))}
@@ -222,6 +261,18 @@ export function TemplateConfigEditor({
         </div>
       </IXCard>
 
+      {template.sections.includes("hero") && (
+        <SlidesEditor
+          slides={config.slides}
+          onChange={(update) =>
+            onChange((c) => ({ ...c, slides: update(c.slides) }))
+          }
+          categories={options}
+          heroVisible={isSectionVisible(config, "hero")}
+          onUploadImage={onUploadSlideImage}
+        />
+      )}
+
       {template.sections.includes("benefits") && (
         <IXCard
           title="Faixa de benefícios"
@@ -229,7 +280,10 @@ export function TemplateConfigEditor({
         >
           <ul className="space-y-2">
             {config.benefits.map((b, i) => (
-              <li key={i} className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <li
+                key={i}
+                className="flex flex-col gap-2 sm:flex-row sm:items-center"
+              >
                 <label className="sr-only" htmlFor={`benefit-icon-${i}`}>
                   Ícone do benefício {i + 1}
                 </label>
@@ -239,7 +293,11 @@ export function TemplateConfigEditor({
                   onChange={(e) =>
                     onChange({
                       ...config,
-                      benefits: config.benefits.map((x, j) => (j === i ? { ...x, icon: e.target.value as BenefitIcon } : x)),
+                      benefits: config.benefits.map((x, j) =>
+                        j === i
+                          ? { ...x, icon: e.target.value as BenefitIcon }
+                          : x,
+                      ),
                     })
                   }
                   className="h-9 rounded-md border bg-background px-2 text-sm sm:w-36"
@@ -258,7 +316,9 @@ export function TemplateConfigEditor({
                   onChange={(e) =>
                     onChange({
                       ...config,
-                      benefits: config.benefits.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)),
+                      benefits: config.benefits.map((x, j) =>
+                        j === i ? { ...x, text: e.target.value } : x,
+                      ),
                     })
                   }
                 />
@@ -267,7 +327,12 @@ export function TemplateConfigEditor({
                   variant="ghost"
                   size="icon"
                   aria-label={`Remover benefício ${i + 1}`}
-                  onClick={() => onChange({ ...config, benefits: config.benefits.filter((_, j) => j !== i) })}
+                  onClick={() =>
+                    onChange({
+                      ...config,
+                      benefits: config.benefits.filter((_, j) => j !== i),
+                    })
+                  }
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
@@ -275,7 +340,9 @@ export function TemplateConfigEditor({
             ))}
           </ul>
           {config.benefits.length === 0 && (
-            <p className="text-sm text-muted-foreground">Sem benefícios: a faixa não aparece na loja.</p>
+            <p className="text-sm text-muted-foreground">
+              Sem benefícios: a faixa não aparece na loja.
+            </p>
           )}
           <Button
             type="button"
@@ -283,82 +350,105 @@ export function TemplateConfigEditor({
             size="sm"
             className="mt-3"
             disabled={config.benefits.length >= LIMITS.benefits}
-            onClick={() => onChange({ ...config, benefits: [...config.benefits, { icon: "truck", text: "" }] })}
+            onClick={() =>
+              onChange({
+                ...config,
+                benefits: [...config.benefits, { icon: "truck", text: "" }],
+              })
+            }
           >
             <Plus className="mr-1.5 h-4 w-4" /> Adicionar benefício
           </Button>
         </IXCard>
       )}
 
-      <IXCard
-        title="Divisões na navegação"
-        description="Categorias de topo a mostrar como divisões. Sem escolha, aparecem todas as visíveis com produtos."
-      >
-        <CategoryChecklist
-          idPrefix="room"
-          options={rootOptions}
-          selected={config.rooms}
-          max={LIMITS.rooms}
-          hidden={hidden}
-          onChange={(rooms) => onChange({ ...config, rooms })}
-        />
-      </IXCard>
-
-      <IXCard
-        title="Categorias populares"
-        description="Atalhos na página inicial. Sem escolha, aparecem as subcategorias com mais produtos publicados."
-      >
-        <CategoryChecklist
-          idPrefix="popular"
-          options={options}
-          selected={config.popular}
-          max={LIMITS.popular}
-          hidden={hidden}
-          onChange={(popular) => onChange({ ...config, popular })}
-        />
-      </IXCard>
-
-      <IXCard
-        title="Produtos por divisão"
-        description="Uma faixa de produtos por categoria (inclui as subcategorias). Sem escolha, aparecem as 3 primeiras divisões."
-      >
-        <CategoryChecklist
-          idPrefix="section"
-          options={options}
-          selected={config.productSections.map((s) => s.categoryId)}
-          max={LIMITS.productSections}
-          hidden={hidden}
-          onChange={(ids) =>
-            onChange({
-              ...config,
-              productSections: ids.map((categoryId) => config.productSections.find((s) => s.categoryId === categoryId) ?? { categoryId }),
-            })
-          }
-        />
-        {config.productSections.length > 0 && (
-          <ul className="mt-3 space-y-2">
-            {config.productSections.map((s, i) => (
-              <li key={s.categoryId} className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-                <Label htmlFor={`section-title-${s.categoryId}`} className="text-xs text-muted-foreground sm:w-56 sm:shrink-0">
-                  Título para {pathById.get(s.categoryId) ?? "categoria oculta"}
-                </Label>
-                <Input
-                  id={`section-title-${s.categoryId}`}
-                  value={s.title ?? ""}
-                  maxLength={LIMITS.sectionTitle}
-                  placeholder="Opcional: usa o nome da categoria"
-                  onChange={(e) =>
-                    onChange({
-                      ...config,
-                      productSections: config.productSections.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)),
-                    })
-                  }
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </IXCard>
+      {template.sections.includes("rooms_nav") && (
+        <IXCard
+          title={rooms ? "Divisões na navegação" : "Categorias no menu"}
+          description={`Categorias de topo a mostrar ${rooms ? "como divisões" : "no menu"}. Sem escolha, aparecem todas as visíveis com produtos.`}
+        >
+          <CategoryChecklist
+            idPrefix="room"
+            options={rootOptions}
+            selected={config.rooms}
+            max={LIMITS.rooms}
+            hidden={hidden}
+            onChange={(rooms) => onChange({ ...config, rooms })}
+          />
+        </IXCard>
+      )}
+      {template.sections.includes("popular_categories") && (
+        <IXCard
+          title="Categorias populares"
+          description="Atalhos na página inicial. Sem escolha, aparecem as subcategorias com mais produtos publicados."
+        >
+          <CategoryChecklist
+            idPrefix="popular"
+            options={options}
+            selected={config.popular}
+            max={LIMITS.popular}
+            hidden={hidden}
+            onChange={(popular) => onChange({ ...config, popular })}
+          />
+        </IXCard>
+      )}
+      {template.sections.includes("category_products") && (
+        <IXCard
+          title={rooms ? "Produtos por divisão" : "Produtos por categoria"}
+          description={`Uma faixa de produtos por categoria (inclui as subcategorias). Sem escolha, aparecem as 3 primeiras ${rooms ? "divisões" : "categorias de topo"}.`}
+        >
+          <CategoryChecklist
+            idPrefix="section"
+            options={options}
+            selected={config.productSections.map((s) => s.categoryId)}
+            max={LIMITS.productSections}
+            hidden={hidden}
+            onChange={(ids) =>
+              onChange({
+                ...config,
+                productSections: ids.map(
+                  (categoryId) =>
+                    config.productSections.find(
+                      (s) => s.categoryId === categoryId,
+                    ) ?? { categoryId },
+                ),
+              })
+            }
+          />
+          {config.productSections.length > 0 && (
+            <ul className="mt-3 space-y-2">
+              {config.productSections.map((s, i) => (
+                <li
+                  key={s.categoryId}
+                  className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3"
+                >
+                  <Label
+                    htmlFor={`section-title-${s.categoryId}`}
+                    className="text-xs text-muted-foreground sm:w-56 sm:shrink-0"
+                  >
+                    Título para{" "}
+                    {pathById.get(s.categoryId) ?? "categoria oculta"}
+                  </Label>
+                  <Input
+                    id={`section-title-${s.categoryId}`}
+                    value={s.title ?? ""}
+                    maxLength={LIMITS.sectionTitle}
+                    placeholder="Opcional: usa o nome da categoria"
+                    onChange={(e) =>
+                      onChange({
+                        ...config,
+                        productSections: config.productSections.map((x, j) =>
+                          j === i ? { ...x, title: e.target.value } : x,
+                        ),
+                      })
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </IXCard>
+      )}
     </div>
   );
 }

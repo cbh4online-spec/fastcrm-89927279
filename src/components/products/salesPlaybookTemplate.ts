@@ -16,7 +16,7 @@ export interface SalesPlaybookTpl {
   objections: ObjectionItemTpl[];
   warranty: string;
   /** Marker so we can distinguish a "default template" from user-authored content. */
-  is_template?: boolean;
+  is_template?: boolean | undefined;
 }
 
 export const DEFAULT_SALES_PLAYBOOK: SalesPlaybookTpl = {
@@ -88,9 +88,9 @@ export const DEFAULT_SALES_PLAYBOOK: SalesPlaybookTpl = {
 export function isEmptyOrTemplate(raw: unknown): boolean {
   if (!raw || typeof raw !== "object") return true;
   const o = raw as Record<string, unknown>;
-  if (o.is_template === true) return true;
-  const script = typeof o.script === "string" ? o.script.trim() : "";
-  const warranty = typeof o.warranty === "string" ? o.warranty.trim() : "";
-  const objections = Array.isArray(o.objections) ? o.objections : [];
+  if (o["is_template"] === true) return true;
+  const script = typeof o["script"] === "string" ? o["script"].trim() : "";
+  const warranty = typeof o["warranty"] === "string" ? o["warranty"].trim() : "";
+  const objections = Array.isArray(o["objections"]) ? o["objections"] : [];
   return script === "" && warranty === "" && objections.length === 0;
 }
