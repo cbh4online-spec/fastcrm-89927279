@@ -2,32 +2,34 @@ import { describe, expect, it } from "vitest";
 import { resolveStoreProductContent } from "./productContent";
 
 describe("resolveStoreProductContent — campos da ficha que antes eram ignorados", () => {
-  it("usa main_benefits da ficha antes das funcionalidades do AI Commerce", () => {
-    const result = resolveStoreProductContent(
-      {
-        benefits: null,
-        main_benefits: ["Proteção dupla", " "],
-        features: ["Alcance 12 m"],
-      },
-      { ai_key_features: ["Funcionalidade IA"] },
-    );
-    expect(result.highlights).toEqual(["Proteção dupla"]);
+  it("as características concretas ficam à frente dos benefícios gerais", () => {
+    const sheet = {
+      main_benefits: ["Proteção dupla", " "],
+      features: ["Alcance 12 m"],
+    };
+    expect(
+      resolveStoreProductContent(sheet, { ai_key_features: ["IR 30 m"] })
+        .highlights,
+    ).toEqual(["IR 30 m"]);
+    expect(resolveStoreProductContent(sheet, null).highlights).toEqual([
+      "Alcance 12 m",
+    ]);
   });
 
-  it("benefits continua a ter prioridade sobre main_benefits", () => {
+  it("os benefícios escritos à mão têm prioridade sobre tudo", () => {
     const result = resolveStoreProductContent(
       { benefits: ["Próprio"], main_benefits: ["Principal"] },
-      null,
+      { ai_key_features: ["IR 30 m"] },
     );
     expect(result.highlights).toEqual(["Próprio"]);
   });
 
-  it("usa features da ficha só quando não há benefícios nem AI Commerce", () => {
+  it("usa main_benefits quando não há características", () => {
     const result = resolveStoreProductContent(
-      { features: ["Alcance 12 m"] },
+      { main_benefits: ["Proteção dupla", " "] },
       null,
     );
-    expect(result.highlights).toEqual(["Alcance 12 m"]);
+    expect(result.highlights).toEqual(["Proteção dupla"]);
   });
 
   it("mostra público, problema e casos de uso da ficha sem AI Commerce", () => {

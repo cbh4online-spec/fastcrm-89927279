@@ -87,12 +87,13 @@ export function resolveStoreProductContent(
   const longDescription =
     clean(product.commercial_description) || clean(ai?.ai_long_description);
 
-  // Ficha primeiro (benefits, depois main_benefits), depois AI Commerce, por fim features da ficha.
+  // Escritos à mão primeiro; depois as características concretas (medidas, alcance, resolução), que
+  // dizem mais ao comprador do que os benefícios gerais. Estes só entram quando não há mais nada.
   const highlights = firstNonEmptyList(
     cleanList(product.benefits),
-    cleanList(product.main_benefits),
     cleanList(ai?.ai_key_features),
     cleanList(product.features),
+    cleanList(product.main_benefits),
   );
 
   const targetAudience =
