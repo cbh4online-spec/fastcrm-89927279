@@ -13,7 +13,10 @@ export interface ExtractionSuggestion {
   target_id: string | null;
   target_name: string | null;
   matched_by: "name" | "phone" | null;
-  proposed: Record<string, { value: string | number; basis: "stated" | "inferred" | "metadata" }>;
+  proposed: Record<
+    string,
+    { value: string | number; basis: "stated" | "inferred" | "metadata" }
+  >;
   link_refs: { company?: string; contact?: string; opportunity?: string };
   confidence: number;
   low_confidence: boolean;
@@ -41,9 +44,12 @@ export const KIND_LABEL: Record<ExtractionKind, string> = {
   task: "Tarefa",
 };
 
-export function actionLabel(s: Pick<ExtractionSuggestion, "kind" | "action" | "target_name">): string {
+export function actionLabel(
+  s: Pick<ExtractionSuggestion, "kind" | "action" | "target_name">,
+): string {
   if (s.action === "create") return `Criar ${KIND_LABEL[s.kind].toLowerCase()}`;
-  if (s.action === "update") return `Atualizar ${s.target_name ?? "registo existente"}`;
+  if (s.action === "update")
+    return `Atualizar ${s.target_name ?? "registo existente"}`;
   return `Associar a ${s.target_name ?? "registo existente"}`;
 }
 
@@ -61,13 +67,18 @@ export const FIELD_LABEL: Record<string, string> = {
   due_in_days: "Prazo (dias)",
 };
 
-export function basisLabel(b: "stated" | "inferred" | "metadata"): string | null {
+export function basisLabel(
+  b: "stated" | "inferred" | "metadata",
+): string | null {
   if (b === "inferred") return "inferido";
   if (b === "metadata") return "do remetente";
   return null;
 }
 
-export function confidenceLabel(c: number): { text: string; tone: "low" | "medium" | "high" } {
+export function confidenceLabel(c: number): {
+  text: string;
+  tone: "low" | "medium" | "high";
+} {
   const pct = `${Math.round(c * 100)}%`;
   if (c < 0.6) return { text: `Confiança baixa · ${pct}`, tone: "low" };
   if (c < 0.8) return { text: `Confiança média · ${pct}`, tone: "medium" };
@@ -75,21 +86,37 @@ export function confidenceLabel(c: number): { text: string; tone: "low" | "mediu
 }
 
 export function sourceLabel(s: ExtractionSuggestion["source"]): string {
-  const where = s.is_group ? `Grupo «${s.group_name ?? "WhatsApp"}»` : "Conversa WhatsApp";
+  const where = s.is_group
+    ? `Grupo «${s.group_name ?? "WhatsApp"}»`
+    : "Conversa WhatsApp";
   const d = s.sent_at ? new Date(s.sent_at) : null;
-  const when = d && !Number.isNaN(d.getTime())
-    ? new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(d)
-    : "";
+  const when =
+    d && !Number.isNaN(d.getTime())
+      ? new Intl.DateTimeFormat("pt-PT", {
+          timeZone: "Europe/Lisbon",
+          day: "2-digit",
+          month: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        }).format(d)
+      : "";
   return [where, s.sender_label, when].filter(Boolean).join(" · ");
 }
 
 /** Mensagem que falta para a tarefa poder ser aceite (null = pode). */
-export function blockedReason(s: ExtractionSuggestion, all: ExtractionSuggestion[]): string | null {
+export function blockedReason(
+  s: ExtractionSuggestion,
+  all: ExtractionSuggestion[],
+): string | null {
   if (s.kind !== "task") return null;
   const refs = Object.values(s.link_refs ?? {}).filter(Boolean) as string[];
   const resolved = refs.some((id) => {
     const l = all.find((x) => x.id === id);
-    return l && (l.status === "accepted" || (l.target_id && l.status !== "rejected"));
+    return (
+      l && (l.status === "accepted" || (l.target_id && l.status !== "rejected"))
+    );
   });
-  return resolved || refs.length === 0 ? null : "Aceite primeiro o registo a que esta tarefa pertence.";
+  return resolved || refs.length === 0
+    ? null
+    : "Aceite primeiro o registo a que esta tarefa pertence.";
 }

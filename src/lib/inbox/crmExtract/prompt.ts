@@ -15,7 +15,12 @@ import type { LLMTaskSpec } from "../../../../supabase/functions/_shared/llm-gat
 
 export const CRM_EXTRACT_VERSION = "2026-12-14.1";
 
-export const ENTITY_KINDS = ["company", "contact", "opportunity", "task"] as const;
+export const ENTITY_KINDS = [
+  "company",
+  "contact",
+  "opportunity",
+  "task",
+] as const;
 export type EntityKind = (typeof ENTITY_KINDS)[number];
 
 /** Campos que o modelo pode propor, por tipo. Tudo o resto é ignorado. */
@@ -45,7 +50,13 @@ export interface ExtractInput {
   /** Tipos que o workspace quer identificar. */
   kinds: EntityKind[];
   /** Mensagens por ordem cronológica; `index` é o que o modelo cita em `evidence`. */
-  messages: Array<{ index: number; sender: string; date: string; text: string; focus: boolean }>;
+  messages: Array<{
+    index: number;
+    sender: string;
+    date: string;
+    text: string;
+    focus: boolean;
+  }>;
 }
 
 export type Basis = "stated" | "inferred";
@@ -59,7 +70,11 @@ export interface ModelCandidate {
   evidence: number[];
   mention_only: boolean;
   is_sender: boolean;
-  links: { company_ref?: string; contact_ref?: string; opportunity_ref?: string };
+  links: {
+    company_ref?: string;
+    contact_ref?: string;
+    opportunity_ref?: string;
+  };
 }
 
 export interface ModelOutput {
@@ -94,7 +109,8 @@ const FIELD_SCHEMA = {
 
 export const EXTRACT_TOOL = {
   name: "propose_crm_records",
-  description: "Propõe registos CRM encontrados nas mensagens, cada um com evidência, confiança e motivo.",
+  description:
+    "Propõe registos CRM encontrados nas mensagens, cada um com evidência, confiança e motivo.",
   parameters: {
     type: "object",
     properties: {
@@ -104,7 +120,10 @@ export const EXTRACT_TOOL = {
         items: {
           type: "object",
           properties: {
-            ref: { type: "string", description: "Identificador curto deste candidato, ex.: c1." },
+            ref: {
+              type: "string",
+              description: "Identificador curto deste candidato, ex.: c1.",
+            },
             kind: { type: "string", enum: [...ENTITY_KINDS] },
             fields: {
               type: "object",
@@ -126,7 +145,15 @@ export const EXTRACT_TOOL = {
               },
             },
           },
-          required: ["ref", "kind", "fields", "confidence", "reason", "evidence", "mention_only"],
+          required: [
+            "ref",
+            "kind",
+            "fields",
+            "confidence",
+            "reason",
+            "evidence",
+            "mention_only",
+          ],
         },
       },
     },
@@ -142,8 +169,13 @@ const KIND_LABEL: Record<EntityKind, string> = {
 };
 
 export function buildExtractUserMessage(i: ExtractInput): string {
-  const where = i.isGroup ? `um grupo de WhatsApp${i.groupName ? ` («${i.groupName}»)` : ""}` : "uma conversa de WhatsApp";
-  const lines = i.messages.map((m) => `[${m.index}]${m.focus ? " (FOCO)" : ""} ${m.date} · ${m.sender}: ${m.text}`);
+  const where = i.isGroup
+    ? `um grupo de WhatsApp${i.groupName ? ` («${i.groupName}»)` : ""}`
+    : "uma conversa de WhatsApp";
+  const lines = i.messages.map(
+    (m) =>
+      `[${m.index}]${m.focus ? " (FOCO)" : ""} ${m.date} · ${m.sender}: ${m.text}`,
+  );
   return [
     `Empresa que usa o CRM: ${i.businessName}.`,
     `Origem: ${where}.`,
@@ -167,27 +199,48 @@ export const CRM_EXTRACT_SPEC: LLMTaskSpec<ExtractInput> = {
   temperature: 0.1,
 };
 
-const cut = (s: unknown, n: number) => (typeof s === "string" ? s.replace(/\s+/g, " ").trim().slice(0, n) : "");
+const cut = (s: unknown, n: number) =>
+  typeof s === "string" ? s.replace(/\s+/g, " ").trim().slice(0, n) : "";
 
 const FIELD_MAX: Record<string, number> = {
-  name: 120, title: 140, industry: 80, city: 80, website: 200, need: 500, job_title: 80, description: 500,
+  name: 120,
+  title: 140,
+  industry: 80,
+  city: 80,
+  website: 200,
+  need: 500,
+  job_title: 80,
+  description: 500,
 };
 
-function cleanField(field: string, raw: unknown): { value: string | number; basis: Basis } | null {
+function cleanField(
+  field: string,
+  raw: unknown,
+): { value: string | number; basis: Basis } | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as { value?: unknown; basis?: unknown };
   const basis: Basis = r.basis === "stated" ? "stated" : "inferred";
   if (field === "value" || field === "due_in_days") {
-    const n = typeof r.value === "number" ? r.value : typeof r.value === "string" ? Number(r.value.replace(",", ".").replace(/[^\d.]/g, "")) : NaN;
+    const n =
+      typeof r.value === "number"
+        ? r.value
+        : typeof r.value === "string"
+          ? Number(r.value.replace(",", ".").replace(/[^\d.]/g, ""))
+          : NaN;
     if (!Number.isFinite(n) || n <= 0) return null;
-    if (field === "due_in_days") return { value: Math.min(60, Math.max(1, Math.round(n))), basis };
+    if (field === "due_in_days")
+      return { value: Math.min(60, Math.max(1, Math.round(n))), basis };
     return { value: Math.round(n * 100) / 100, basis };
   }
   const v = cut(r.value, FIELD_MAX[field] ?? 200);
   if (!v) return null;
   // Dados ocultados pela porta nunca entram numa proposta.
   if (/\[(telefone|email|nif|iban)\]/i.test(v)) return null;
-  if (field === "website" && !/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(v)) return null;
+  if (
+    field === "website" &&
+    !/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(v)
+  )
+    return null;
   return { value: v, basis };
 }
 
@@ -195,17 +248,30 @@ function cleanField(field: string, raw: unknown): { value: string | number; basi
  * Valida a resposta do modelo. Devolve null só quando a forma geral está errada (a porta trata isso
  * como resposta inválida). Candidatos individuais inválidos são descartados, não estragam os outros.
  */
-export function validateExtractOutput(raw: unknown, messageCount: number): ModelOutput | null {
-  if (!raw || typeof raw !== "object" || !Array.isArray((raw as { candidates?: unknown }).candidates)) return null;
+export function validateExtractOutput(
+  raw: unknown,
+  messageCount: number,
+): ModelOutput | null {
+  if (
+    !raw ||
+    typeof raw !== "object" ||
+    !Array.isArray((raw as { candidates?: unknown }).candidates)
+  )
+    return null;
   const out: ModelCandidate[] = [];
   const seenRefs = new Set<string>();
-  for (const c of (raw as { candidates: unknown[] }).candidates.slice(0, MAX_CANDIDATES)) {
+  for (const c of (raw as { candidates: unknown[] }).candidates.slice(
+    0,
+    MAX_CANDIDATES,
+  )) {
     if (!c || typeof c !== "object") continue;
     const x = c as Record<string, unknown>;
     const kind = x.kind as EntityKind;
     if (!ENTITY_KINDS.includes(kind)) continue;
     const fields: ModelCandidate["fields"] = {};
-    const rawFields = (x.fields && typeof x.fields === "object" ? x.fields : {}) as Record<string, unknown>;
+    const rawFields = (
+      x.fields && typeof x.fields === "object" ? x.fields : {}
+    ) as Record<string, unknown>;
     for (const f of ALLOWED_FIELDS[kind]) {
       const v = cleanField(f, rawFields[f]);
       if (v) fields[f] = v;
@@ -215,11 +281,17 @@ export function validateExtractOutput(raw: unknown, messageCount: number): Model
       .map((n) => Number(n))
       .filter((n) => Number.isInteger(n) && n >= 0 && n < messageCount);
     if (evidence.length === 0) continue;
-    const confidence = typeof x.confidence === "number" && Number.isFinite(x.confidence) ? Math.min(1, Math.max(0, x.confidence)) : 0;
+    const confidence =
+      typeof x.confidence === "number" && Number.isFinite(x.confidence)
+        ? Math.min(1, Math.max(0, x.confidence))
+        : 0;
     let ref = cut(x.ref, 20) || `${kind}-${out.length + 1}`;
     if (seenRefs.has(ref)) ref = `${ref}-${out.length + 1}`;
     seenRefs.add(ref);
-    const l = (x.links && typeof x.links === "object" ? x.links : {}) as Record<string, unknown>;
+    const l = (x.links && typeof x.links === "object" ? x.links : {}) as Record<
+      string,
+      unknown
+    >;
     out.push({
       ref,
       kind,

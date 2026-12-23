@@ -6,8 +6,14 @@ export const Route = createFileRoute("/api/public/crm-message-extract")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { handleCrmExtractRequest } = await import("@/lib/inbox/crmExtract/handler.server");
-        return handleCrmExtractRequest(request, async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin);
+        const { handleCrmExtractRequest } =
+          await import("@/lib/inbox/crmExtract/handler.server");
+        return handleCrmExtractRequest(
+          request,
+          async () =>
+            (await import("@/integrations/supabase/client.server"))
+              .supabaseAdmin,
+        );
       },
     },
   },
