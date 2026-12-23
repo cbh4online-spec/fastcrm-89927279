@@ -17,6 +17,12 @@ import {
 import { parseStoreHomeTitle } from "@/lib/store/storeSeoTitle";
 import { parseFaviconUrl } from "@/lib/store/storeFavicon";
 import {
+  COMMUNITY_LOCATIONS,
+  parseCommunityConfig,
+  type CommunityConfig,
+  type CommunityLocation,
+} from "@/lib/store/community";
+import {
   parseWhatsAppButtonConfig,
   type WhatsAppButtonConfig,
 } from "@/lib/store/whatsappButton";
@@ -83,16 +89,18 @@ export function mergeProductPageSave(
     store_theme: _theme,
     attribute_filter_modes: _modes,
     whatsapp_button: _whatsapp,
+    community: _community,
     favicon_url: _favicon,
     seo_home_title: _homeTitle,
     ...rest
   } = config;
   const merged: Record<string, unknown> = { ...stored, ...rest };
-  // Editados noutros separadores (Branding, Filtros e Geral): ficam como estão guardados.
+  // Editados noutros separadores (Branding, Filtros, Geral e Crescimento): ficam como estão guardados.
   for (const key of [
     "store_theme",
     "attribute_filter_modes",
     "whatsapp_button",
+    "community",
     "favicon_url",
     "seo_home_title",
   ] as const) {
@@ -127,6 +135,14 @@ export function mergeWhatsAppButtonSave(
   button: WhatsAppButtonConfig,
 ): Record<string, unknown> {
   return { ...stored, whatsapp_button: parseWhatsAppButtonConfig(button) };
+}
+
+/** Junta só a comunidade ao JSON atual, sem tocar no resto. */
+export function mergeCommunitySave(
+  stored: Record<string, unknown>,
+  community: CommunityConfig,
+): Record<string, unknown> {
+  return { ...stored, community: parseCommunityConfig(community) };
 }
 
 /** Junta só o ícone do separador ao JSON atual, sem tocar no resto (vazio = ícone da plataforma). */
@@ -241,6 +257,55 @@ export function useUpdateWhatsAppButton(workspaceId?: string) {
     },
     onError: (error: Error) => {
       toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
+    },
+  });
+}
+
+/** Guarda a comunidade desta loja (Crescimento). */
+export function useUpdateCommunity(workspaceId?: string) {
+  const qc = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (community: CommunityConfig) => {
+      if (!workspaceId) throw new Error("Workspace não definido");
+      const stored = await readStoredProductPageConfig(workspaceId);
+      await writeProductPageConfig(
+        workspaceId,
+        mergeCommunitySave(stored, community),
+      );
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["product-page-config", workspaceId] });
+      qc.invalidateQueries({ queryKey: ["store-settings"] });
+      toast.success("Comunidade guardada");
+    },
+    onError: (error: Error) => {
+      toast.error("Erro ao guardar: " + (error?.message || "tente novamente"));
+    },
+  });
+}
+
+/** Cliques dos últimos 30 dias por ponto da loja (só visitantes que aceitaram estatísticas). */
+export function useCommunityClicks(workspaceId?: string) {
+  return useQuery({
+    queryKey: ["store-community-clicks", workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async (): Promise<Record<CommunityLocation, number>> => {
+      const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+      const counts = await Promise.all(
+        COMMUNITY_LOCATIONS.map(async (location) => {
+          const { count, error } = await sb
+            .from("store_tracking_events")
+            .select("id", { count: "exact", head: true })
+            .eq("workspace_id", workspaceId)
+            .eq("event_type", "telegram_community_click")
+            .eq("event_data->>button_location", location)
+            .gte("created_at", since);
+          if (error) throw error;
+          return [location, count ?? 0] as const;
+        }),
+      );
+      return Object.fromEntries(counts) as Record<CommunityLocation, number>;
     },
   });
 }

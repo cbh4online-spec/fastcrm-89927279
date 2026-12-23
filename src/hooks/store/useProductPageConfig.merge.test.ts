@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   mergeAttributeFilterModesSave,
+  mergeCommunitySave,
   mergeProductPageSave,
   mergeStoreFaviconSave,
   mergeWhatsAppButtonSave,
 } from "./useProductPageConfig";
 import { DEFAULT_PRODUCT_PAGE_CONFIG } from "@/lib/store/productPageConfig";
+import { DEFAULT_COMMUNITY } from "@/lib/store/community";
 
 describe("guardar definições da loja sem pisar outros separadores", () => {
   it("a ficha de produto mantém o tipo dos filtros e o tema guardados", () => {
@@ -42,6 +44,20 @@ describe("guardar definições da loja sem pisar outros separadores", () => {
         "whatsapp_button"
       ],
     ).toEqual(button);
+  });
+
+  it("a ficha de produto mantém a comunidade, e a comunidade não toca no resto", () => {
+    const community = {
+      ...DEFAULT_COMMUNITY,
+      enabled: true,
+      url: "https://t.me/+abc",
+    };
+    const whatsapp = { enabled: true, phone: "+351912345678" };
+    const stored = mergeCommunitySave({ whatsapp_button: whatsapp }, community);
+    expect(stored).toEqual({ whatsapp_button: whatsapp, community });
+    expect(
+      mergeProductPageSave(stored, DEFAULT_PRODUCT_PAGE_CONFIG)["community"],
+    ).toEqual(community);
   });
 
   it("a ficha de produto mantém o ícone da loja, e o ícone não toca no resto", () => {

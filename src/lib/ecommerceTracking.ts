@@ -169,6 +169,11 @@ export function trackSearch(term: string) {
   fireMeta("Search", { search_string: query });
 }
 
+/** Clique para a comunidade no Telegram (só GA4: não é um evento da Meta). */
+export function trackCommunityClick(location: string) {
+  pushGA4("telegram_community_click", { button_location: location });
+}
+
 /** Pedido de orçamento ou de contacto recebido pelo servidor. Nunca leva dados da pessoa. */
 export function trackLead(contentName: string) {
   pushGA4("generate_lead", { lead_source: contentName });

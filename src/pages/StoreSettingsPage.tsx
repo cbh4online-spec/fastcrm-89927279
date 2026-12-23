@@ -39,6 +39,7 @@ import { StoreFaviconSettings } from "@/components/store/settings/StoreFaviconSe
 import { StoreThemeSettingsCard } from "@/components/store/settings/StoreThemeSettingsCard";
 import { StoreProductPageSettings } from "@/components/store/settings/StoreProductPageSettings";
 import { StoreCatalogFilterSettings } from "@/components/store/settings/StoreCatalogFilterSettings";
+import { StoreCommunitySettings } from "@/components/store/settings/StoreCommunitySettings";
 import { StoreWhatsAppButtonSettings } from "@/components/store/settings/StoreWhatsAppButtonSettings";
 import { StoreBusinessPageSettings } from "@/components/store/settings/StoreBusinessPageSettings";
 
@@ -299,6 +300,7 @@ export default function StoreSettingsPage() {
             </TabsContent>
 
             <TabsContent value="growth" className="mt-4 space-y-4">
+                <StoreCommunitySettings />
                 <StoreMetaPixelSettings />
               <StoreGrowthSettings />
             </TabsContent>

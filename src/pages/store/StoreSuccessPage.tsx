@@ -4,6 +4,8 @@ import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { StoreHeader } from "@/components/store/StoreHeader";
+import { StoreCommunityInvite } from "@/components/store/StoreCommunity";
+import { useResolveStoreWorkspace } from "@/hooks/useResolveStoreWorkspace";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Package, Truck } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
@@ -14,6 +16,7 @@ export default function StoreSuccessPage() {
   const { workspaceSlug } = useParams<{ workspaceSlug: string }>();
   const [searchParams] = useSearchParams();
   const wsSlug = workspaceSlug || "";
+  const { workspaceId } = useResolveStoreWorkspace(wsSlug);
   const orderId = searchParams.get("order_id") || undefined;
   useStorePurchaseTracking(orderId);
 
@@ -90,6 +93,11 @@ export default function StoreSuccessPage() {
               </Button>
             </Link>
           </div>
+          <StoreCommunityInvite
+            workspaceId={workspaceId}
+            location="order_confirmation"
+            className="mx-auto mt-12 max-w-2xl"
+          />
         </div>
       </div>
     </>

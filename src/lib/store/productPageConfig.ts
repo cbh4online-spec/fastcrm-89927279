@@ -18,6 +18,11 @@ import {
   type AttributeFilterModes,
 } from "@/lib/store/attributeFacets";
 import { parseFaviconUrl } from "@/lib/store/storeFavicon";
+import {
+  DEFAULT_COMMUNITY,
+  parseCommunityConfig,
+  type CommunityConfig,
+} from "@/lib/store/community";
 import { parseStoreHomeTitle } from "@/lib/store/storeSeoTitle";
 import { DEFAULT_STORE_THEME, parseStoreThemeConfig, type StoreThemeConfig } from "@/lib/store/storeTheme";
 import {
@@ -111,6 +116,8 @@ export interface ProductPageConfig {
   attribute_filter_modes: AttributeFilterModes;
   /** Botão flutuante do WhatsApp na loja pública (desligado por omissão). */
   whatsapp_button: WhatsAppButtonConfig;
+  /** Comunidade da loja no Telegram (desligada por omissão). */
+  community: CommunityConfig;
   /** Ícone do separador do browser (favicon); vazio = ícone da plataforma. */
   favicon_url: string;
   /** Título da página inicial no Google e no separador; vazio = nome da loja. */
@@ -141,6 +148,7 @@ export const DEFAULT_PRODUCT_PAGE_CONFIG: ProductPageConfig = {
   quote_above_amount: null,
   attribute_filter_modes: {},
   whatsapp_button: DEFAULT_WHATSAPP_BUTTON,
+  community: DEFAULT_COMMUNITY,
   favicon_url: "",
   seo_home_title: "",
 };
@@ -245,6 +253,7 @@ export function parseProductPageConfig(raw: unknown): ProductPageConfig {
       obj["attribute_filter_modes"],
     ),
     whatsapp_button: parseWhatsAppButtonConfig(obj["whatsapp_button"]),
+    community: parseCommunityConfig(obj["community"]),
     favicon_url: parseFaviconUrl(obj["favicon_url"]),
     seo_home_title: parseStoreHomeTitle(obj["seo_home_title"]),
   };

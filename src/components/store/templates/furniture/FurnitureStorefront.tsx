@@ -11,7 +11,15 @@
  * Categorias ocultas (ou por baixo de uma oculta) nunca aparecem: a árvore vem de
  * `buildStoreNavTree`, que aplica a regra única de visibilidade.
  */
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Link, useSearchParams } from "@/lib/router-compat";
 import {
   ChevronDown,
@@ -494,6 +502,8 @@ export interface FurnitureHomeProps {
   brandFacets?: BrandFacet[] | undefined;
   /** Abre o catálogo filtrado por uma marca. */
   onSelectBrand?: ((brand: string) => void) | undefined;
+  /** Bloco a seguir ao destaque principal (no topo, se a loja o escondeu). */
+  afterHero?: ReactNode;
 }
 
 const HOME_LIST_TITLES: Record<StoreHomeListKind, string> = {
@@ -508,24 +518,28 @@ export function FurnitureHome(props: FurnitureHomeProps) {
   const order = config.sections.filter((s) => s.visible && !isTopSection(s.id)).map((s) => s.id as HomeSectionId);
   return (
     <div className="pb-4">
+      {!order.includes("hero") && props.afterHero}
       {order.map((id) => {
         switch (id) {
           case "hero":
-            return config.slides.length > 0 ? (
-              <HomeSlides
-                key={id}
-                slides={layout?.slides ?? config.slides}
-                storeName={props.storeName}
-                primaryColor={props.primaryColor}
-              />
-            ) : (
-              <FurnitureHero
-                key={id}
-                storeName={props.storeName}
-                description={props.storeDescription}
-                bannerUrl={props.bannerUrl}
-                primaryColor={props.primaryColor}
-              />
+            return (
+              <Fragment key={id}>
+                {config.slides.length > 0 ? (
+                  <HomeSlides
+                    slides={layout?.slides ?? config.slides}
+                    storeName={props.storeName}
+                    primaryColor={props.primaryColor}
+                  />
+                ) : (
+                  <FurnitureHero
+                    storeName={props.storeName}
+                    description={props.storeDescription}
+                    bannerUrl={props.bannerUrl}
+                    primaryColor={props.primaryColor}
+                  />
+                )}
+                {props.afterHero}
+              </Fragment>
             );
           case "popular_categories":
             return layout ? (

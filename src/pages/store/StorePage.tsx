@@ -9,6 +9,7 @@ import {
 import { StoreHeader } from "@/components/store/StoreHeader";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import { StoreCouponBanner } from "@/components/store/sections/StoreCouponBanner";
+import { StoreCommunityBanner } from "@/components/store/StoreCommunity";
 import { StoreFooter } from "@/components/store/StoreFooter";
 import { StoreCookieConsent } from "@/components/store/StoreCookieConsent";
 import { StoreAIAdvisor } from "@/components/store/StoreAIAdvisor";
@@ -514,6 +515,7 @@ export default function StorePage() {
                 tierPricing={tierPricing}
                 salesCounts={salesCounts}
                 brandFacets={brandFacets}
+                afterHero={<StoreCommunityBanner workspaceId={wsId} />}
                 onSelectBrand={(brand) => {
                   setFilters((f) => ({ ...f, brands: [brand] }));
                   document
@@ -539,6 +541,9 @@ export default function StorePage() {
                 onFilterChange={setFilters}
                 showCategoryCards={shouldShowCategoryCards(storeSettings)}
               />
+            )}
+            {showHero && !isFurniture && (
+              <StoreCommunityBanner workspaceId={wsId} />
             )}
 
             <div id="catalogo" className="scroll-mt-4" />
