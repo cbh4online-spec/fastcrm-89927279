@@ -1,1 +1,0 @@
-import{s as e}from"./getTimezoneOffsetInMilliseconds-D2gsvv-r.js";import{a as t,i as n}from"./formatDistanceToNow-CXStDT1K.js";function r(r,i,a){let o=n(r,i)/e;return t(a?.roundingMethod)(o)}export{r as t};

@@ -1,1 +1,0 @@
-var e=`myMIA`,t=`v1-2026-08`,n=`Autorizo a myMIA a enviar-me pelo WhatsApp informações, conteúdos, novidades e ofertas relacionadas com os seus produtos e serviços. Posso retirar o consentimento a qualquer momento respondendo STOP. Consulte a nossa Política de Privacidade.`,r=`/privacy`;function i(e){return(e??``).replace(/\D/g,``)}export{i as a,t as i,e as n,n as r,r as t};

@@ -1,1 +1,0 @@
-import{n as e}from"./getTimezoneOffsetInMilliseconds-D2gsvv-r.js";function t(t,n){let r=e(t,n?.in),i=r.getMonth(),a=i-i%3;return r.setMonth(a,1),r.setHours(0,0,0,0),r}export{t};

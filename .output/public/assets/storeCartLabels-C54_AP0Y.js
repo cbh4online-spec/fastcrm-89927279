@@ -1,1 +1,0 @@
-var e=`Adicionar ao carrinho`;export{e as t};

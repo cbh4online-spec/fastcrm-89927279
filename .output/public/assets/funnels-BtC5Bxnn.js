@@ -1,1 +1,0 @@
-import{r as e}from"./router-compat-DdMfICT6.js";import{t}from"./jsx-runtime-BdxMnOeJ.js";var n=t();function r(){return(0,n.jsx)(e,{to:`/dashboard/conversion?tab=funnels`,replace:!0})}export{r as component};

@@ -1,1 +1,0 @@
-var e=Object.defineProperty,t=(t,n)=>e(t,`name`,{value:n,configurable:!0});function n(e,t){return e.width===t.width&&e.height===t.height&&e.top===t.top&&e.right===t.right&&e.bottom===t.bottom&&e.left===t.left}t(n,`rectEquals`);function r(e,[t,n]){return Math.min(n,Math.max(t,e))}t(r,`clamp`);export{r as t};

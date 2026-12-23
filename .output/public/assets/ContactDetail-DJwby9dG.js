@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-BdxMnOeJ.js";import{ENIContactDetailWithSidebar as t}from"./ENIContactDetailWithSidebar-CFpVneA0.js";import{t as n}from"./DashboardLayout-BTdfS7Pz.js";var r=e();function i(){return(0,r.jsx)(n,{children:(0,r.jsx)(t,{})})}export{i as default};

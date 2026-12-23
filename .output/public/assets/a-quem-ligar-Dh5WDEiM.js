@@ -1,2 +1,0 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/StaticLandingRedirect-C3O1RZi1.js","assets/rolldown-runtime-C0FnF6B9.js","assets/react-eq8zrF0J.js"])))=>i.map(i=>d[i]);
-import{o as e}from"./rolldown-runtime-C0FnF6B9.js";import{t}from"./react-eq8zrF0J.js";import{t as n}from"./jsx-runtime-BdxMnOeJ.js";import{t as r}from"./preload-helper-Czpn1I53.js";var i=e(t()),a=n(),o=(0,i.lazy)(()=>r(()=>import(`./StaticLandingRedirect-C3O1RZi1.js`),__vite__mapDeps([0,1,2])));function s(){return(0,a.jsx)(o,{})}export{s as component};

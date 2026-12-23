@@ -1,1 +1,0 @@
-function e(e,t,n=`/client/work`){return`${e}/client/login?${new URLSearchParams({workspace:t.toLowerCase(),next:n}).toString()}`}function t(e){return e&&/^\/client\/[a-z0-9/_-]*$/i.test(e)?e:`/client/dashboard`}export{t as n,e as t};

@@ -1,1 +1,0 @@
-import{n as e}from"./client-_Qo19q-s.js";import{t}from"./useQuery-DwNKc1Nr.js";function n(n){return t({queryKey:[`store-business-page`,n],enabled:!!n,staleTime:6e5,retry:!1,queryFn:async()=>{let{data:t,error:r}=await e.functions.invoke(`store-business-quote`,{body:{action:`config`,store:n}});return r||!t?{enabled:!1}:t}})}export{n as t};

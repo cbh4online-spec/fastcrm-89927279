@@ -1,1 +1,0 @@
-var e={consumidor_final:`Consumidor final`,empresa:`Empresa`,eni:`Empresário em nome individual`,new:`Novo`,contacted:`Contactado`,qualified:`Qualificado`,customer:`Cliente`,owner:`Proprietário`,admin:`Administrador`,agent:`Agente`,viewer:`Leitor`,medium:`Média`,high:`Alta`,low:`Baixa`};function t(t){return t?e[t]??e[t.toLowerCase()]??t:`—`}export{t};

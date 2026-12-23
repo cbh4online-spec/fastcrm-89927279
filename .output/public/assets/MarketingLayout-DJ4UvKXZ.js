@@ -1,1 +1,0 @@
-import{i as e}from"./router-compat-DdMfICT6.js";import{t}from"./jsx-runtime-BdxMnOeJ.js";import{i as n,r}from"./Sections3-CvI2DwnI.js";var i=t();function a(){return(0,i.jsxs)(`div`,{className:`light min-h-screen bg-background text-foreground antialiased`,children:[(0,i.jsx)(n,{}),(0,i.jsx)(`main`,{children:(0,i.jsx)(e,{})}),(0,i.jsx)(r,{})]})}export{a as default};

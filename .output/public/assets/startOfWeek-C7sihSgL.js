@@ -1,1 +1,0 @@
-import{n as e}from"./en-US-CR6zKk_D.js";import{n as t}from"./getTimezoneOffsetInMilliseconds-D2gsvv-r.js";function n(n,r){let i=e(),a=r?.weekStartsOn??r?.locale?.options?.weekStartsOn??i.weekStartsOn??i.locale?.options?.weekStartsOn??0,o=t(n,r?.in),s=o.getDay(),c=(s<a?7:0)+s-a;return o.setDate(o.getDate()-c),o.setHours(0,0,0,0),o}export{n as t};

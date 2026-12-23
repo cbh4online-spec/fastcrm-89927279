@@ -22,23 +22,15 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { searchParamsToObject } from "./routerSearchParams";
 
 // ---------- shared URL parsing ----------
 
-/**
- * TanStack writes the string "2" as ?page=%222%22 (quoted, because it parses numbers back).
- * react-router writes ?page=2, so plain whole numbers go in as numbers.
- */
-export function searchParamsToObject(params: URLSearchParams): Record<string, string | number> {
-  const out: Record<string, string | number> = {};
-  params.forEach((value, key) => {
-    const n = Number(value);
-    out[key] = value !== "" && Number.isSafeInteger(n) && String(n) === value ? n : value;
-  });
-  return out;
-}
-
-function parseTo(to: string): { pathname: string; search?: Record<string, string | number> | undefined; hash?: string | undefined } {
+function parseTo(to: string): {
+  pathname: string;
+  search?: Record<string, string | number> | undefined;
+  hash?: string | undefined;
+} {
   const [beforeHash = "", hashStr] = (to ?? "").split("#");
   const [pathname, searchStr] = beforeHash.split("?");
   return {
