@@ -11,8 +11,8 @@ import { REPLIES_TO_VALIDATE_KEY } from "@/hooks/useRepliesToValidate";
  * Para as sequências em curso de um registo, uma a uma e sempre pelo identificador (RPC
  * `task_sequence_stop`). Lança se alguma paragem falhar: quem chama não regista mais nada.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function stopRunningSequences(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   client: any,
   workspaceId: string,
   relatedType: "lead" | "contact",
