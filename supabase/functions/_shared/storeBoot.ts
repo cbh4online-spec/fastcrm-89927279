@@ -49,7 +49,8 @@ export function firstSlideImage(template: unknown): BootImage | null {
 
 /** Imagem com que a ficha de produto abre. */
 export function productMainImage(
-  product: Record<string, unknown> | null | undefined,
+  product:
+    { images?: unknown; primary_image_index?: unknown } | null | undefined,
 ): BootImage | null {
   const images = Array.isArray(product?.images) ? product.images : [];
   const index = Number(product?.primary_image_index ?? 0);

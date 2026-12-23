@@ -137,7 +137,19 @@ export async function assignStoreChunks(
 
 interface AstNode {
   type: string;
-  [key: string]: unknown;
+  source?: unknown;
+  specifiers?: unknown;
+  local?: unknown;
+  imported?: unknown;
+  exported?: unknown;
+  declaration?: unknown;
+  declarations?: unknown;
+  id?: unknown;
+  properties?: unknown;
+  elements?: unknown;
+  left?: unknown;
+  value?: unknown;
+  argument?: unknown;
 }
 
 const nameOf = (node: unknown) => {
