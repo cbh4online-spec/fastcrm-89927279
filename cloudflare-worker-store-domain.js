@@ -13,6 +13,8 @@
  *
  * 5) Endereços curtos (opcional): com a variável STORE_SLUG, a loja vive na raiz do domínio
  *    (/categoria/x, /product/x) e /store/<loja>/… passa para lá com 301.
+ * 6) Um só endereço (opcional): com a variável STORE_HOST, as páginas pedidas com ou sem «www» ao
+ *    contrário dela, ou por http, passam com um só 301 para https://<STORE_HOST>/….
  *
  * Se uma função falhar ou o domínio não for de nenhuma loja, serve-se a resposta do alojamento sem alterações.
  *
@@ -37,6 +39,10 @@
  *    Variables and Secrets a variável de texto STORE_SLUG com o slug da loja (ex.: ajax). Tem de ser
  *    igual ao das Definições da Loja: se o slug mudar, muda-se aqui também. Sem a variável, os
  *    endereços ficam /store/<loja>/…. Ligar só depois de publicar a aplicação e as funções.
+ *
+ *    Um só endereço, para o ponto 6: variável de texto STORE_HOST com o domínio tal como está nas
+ *    Definições da Loja, sem https:// (ex.: vigiatotal.com). O registo do «www» no Cloudflare
+ *    continua a ser preciso. Sem a variável, nada é encaminhado por causa do domínio.
  *
  * VERIFICAR:
  *   curl -s https://vigiatotal.com/llms.txt | head -1        → "# Vigia Total"
@@ -198,6 +204,19 @@ function categoryRedirect(url, path) {
   return movedTo(target, path);
 }
 
+/** O mesmo endereço em https e no domínio de STORE_HOST; `url` tal como está se não houver nada a mudar. */
+function homeUrl(url, host) {
+  const bare = (name) => name.toLowerCase().replace(/^www\./, "");
+  if (!host || bare(url.hostname) !== bare(host)) return url;
+  if (url.protocol === "https:" && url.hostname === host.toLowerCase())
+    return url;
+  const target = new URL(url);
+  target.protocol = "https:";
+  target.hostname = host;
+  target.port = "";
+  return target;
+}
+
 function movedTo(url, path) {
   const target = new URL(url);
   target.pathname = path;
@@ -290,6 +309,7 @@ export default {
     const file = FILES[url.pathname];
     const slug = String((env && env.STORE_SLUG) || "").trim();
     if (file && isRead) return storeFile(request, url, file, slug);
+    const home = homeUrl(url, String((env && env.STORE_HOST) || "").trim());
     let inner = url;
     if (slug && isRead) {
       const base = storeBase(slug);
@@ -297,13 +317,16 @@ export default {
       // O endereço antigo de uma categoria (?category=<id>) segue para baixo: um só 301 até ao nome.
       const isOldCategory =
         visible === "/" && UUID_RE.test(url.searchParams.get("category") || "");
-      if (visible && !isOldCategory) return movedTo(url, visible);
+      if (visible && !isOldCategory) return movedTo(home, visible);
       const path = internalPath(url.pathname, base);
       if (path) {
         inner = new URL(url);
         inner.pathname = path;
       }
     }
+    // Só páginas: ficheiros, API, formulários e webhooks respondem onde foram pedidos.
+    if (home !== url && isRead && isPageRequest(request, inner))
+      return movedTo(home, url.pathname);
     if (request.method === "GET" && isPageRequest(request, inner)) {
       return storePage(request, url, inner, slug);
     }

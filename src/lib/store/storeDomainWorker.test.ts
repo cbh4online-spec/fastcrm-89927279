@@ -168,3 +168,67 @@ describe("Worker com endereços curtos (STORE_SLUG)", () => {
     expect(calls[0]).toContain("file=sitemap.xml&short=1");
   });
 });
+
+describe("Worker com um só endereço (STORE_HOST)", () => {
+  const ok = { status: 200, body: { head: "<title>x</title>" } };
+  const ask = (
+    url: string,
+    env: Record<string, string> = {
+      STORE_SLUG: "ajax",
+      STORE_HOST: "vigiatotal.com",
+    },
+    init: RequestInit = {},
+  ): Promise<Response> =>
+    worker.fetch(
+      new Request(url, { headers: { accept: "text/html" }, ...init }),
+      env,
+    );
+
+  it("passa www e http para o endereço da loja com um só 301, com o caminho e os parâmetros", async () => {
+    for (const [from, to] of [
+      ["https://www.vigiatotal.com/", "/"],
+      ["http://vigiatotal.com/", "/"],
+      ["http://www.vigiatotal.com/store/ajax", "/"],
+      [
+        "http://www.vigiatotal.com/store/ajax/categoria/sirenes?page=2",
+        "/categoria/sirenes?page=2",
+      ],
+      [
+        "https://www.vigiatotal.com/success?session_id=cs_1&order_id=2",
+        "/success?session_id=cs_1&order_id=2",
+      ],
+    ] as const) {
+      const calls = setup(ok);
+      const res = await ask(from);
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe(`https://vigiatotal.com${to}`);
+      expect(calls).toEqual([]);
+    }
+  });
+  it("não encaminha o endereço certo, outros domínios nem uma loja sem a variável", async () => {
+    for (const [url, env] of [
+      ["https://vigiatotal.com/checkout", undefined],
+      ["https://loja.workers.dev/", undefined],
+      ["https://www.vigiatotal.com/", { STORE_SLUG: "ajax" }],
+      [
+        "https://www.vigiatotal.com/",
+        { STORE_SLUG: "ajax", STORE_HOST: "www.vigiatotal.com" },
+      ],
+    ] as const) {
+      setup(ok);
+      expect((await ask(url, env)).status).toBe(200);
+    }
+  });
+  it("não mexe em envios, ficheiros nem API pedidos em www", async () => {
+    setup(ok);
+    const post = { method: "POST", body: "{}" };
+    expect(
+      (await ask("https://www.vigiatotal.com/checkout", undefined, post))
+        .status,
+    ).toBe(200);
+    for (const path of ["/assets/a.js", "/api/x", "/robots.txt", "/a.json"]) {
+      setup(ok);
+      expect((await ask(`https://www.vigiatotal.com${path}`)).status).toBe(200);
+    }
+  });
+});
