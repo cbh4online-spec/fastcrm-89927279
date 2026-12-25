@@ -57,12 +57,12 @@ export async function reserveAIQuota(
     return { allowed: false, reason: "error", detail: { message: error?.message ?? "sem resposta" } };
   }
   const r = data as Record<string, unknown>;
-  if (r.allowed === true && typeof r.reservation_id === "string") {
+  if (r["allowed"] === true && typeof r["reservation_id"] === "string") {
     return {
       allowed: true,
-      reservationId: r.reservation_id,
-      isOverage: r.is_overage === true,
-      overagePrice: typeof r.overage_price === "number" ? r.overage_price : null,
+      reservationId: r["reservation_id"],
+      isOverage: r["is_overage"] === true,
+      overagePrice: typeof r["overage_price"] === "number" ? r["overage_price"] : null,
     };
   }
   const { allowed: _a, reason, ...detail } = r;
@@ -72,7 +72,7 @@ export async function reserveAIQuota(
 export async function commitAIQuota(
   supabase: RpcClient,
   reservationId: string,
-  tokens?: { input?: number; output?: number },
+  tokens?: { input?: number | undefined; output?: number | undefined },
 ): Promise<boolean> {
   const { data, error } = await supabase.rpc("ai_quota_commit", {
     p_reservation_id: reservationId,

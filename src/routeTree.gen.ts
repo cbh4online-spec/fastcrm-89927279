@@ -80,6 +80,7 @@ import { Route as MarketingFuncionalidadesIndexRouteImport } from './routes/_mar
 import { Route as MarketingPrecosIndexRouteImport } from './routes/_marketing/precos/index'
 import { Route as MarketingSobreIndexRouteImport } from './routes/_marketing/sobre/index'
 import { Route as ApiPublicAcademyLeadIntakeRouteImport } from './routes/api/public/academy-lead-intake'
+import { Route as ApiPublicCrmMessageExtractRouteImport } from './routes/api/public/crm-message-extract'
 import { Route as ApiPublicGamesIntakeRouteImport } from './routes/api/public/games-intake'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as BShortCodeIndexRouteImport } from './routes/b/$shortCode/index'
@@ -1078,6 +1079,12 @@ const ApiPublicAcademyLeadIntakeRoute =
   ApiPublicAcademyLeadIntakeRouteImport.update({
     id: '/api/public/academy-lead-intake',
     path: '/api/public/academy-lead-intake',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicCrmMessageExtractRoute =
+  ApiPublicCrmMessageExtractRouteImport.update({
+    id: '/api/public/crm-message-extract',
+    path: '/api/public/crm-message-extract',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicGamesIntakeRoute = ApiPublicGamesIntakeRouteImport.update({
@@ -4857,6 +4864,7 @@ export interface FileRoutesByFullPath {
   '/partner/': typeof PartnerIndexRoute
   '/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
   '/api/public/academy-lead-intake': typeof ApiPublicAcademyLeadIntakeRoute
+  '/api/public/crm-message-extract': typeof ApiPublicCrmMessageExtractRoute
   '/api/public/games-intake': typeof ApiPublicGamesIntakeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
@@ -5565,6 +5573,7 @@ export interface FileRoutesByTo {
   '/metodo-pare': typeof MetodoPareIndexRoute
   '/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
   '/api/public/academy-lead-intake': typeof ApiPublicAcademyLeadIntakeRoute
+  '/api/public/crm-message-extract': typeof ApiPublicCrmMessageExtractRoute
   '/api/public/games-intake': typeof ApiPublicGamesIntakeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
@@ -6282,6 +6291,7 @@ export interface FileRoutesById {
   '/partner/_protected/_content': typeof PartnerProtectedContentRouteRouteWithChildren
   '/_crm/super-admin-v2/$': typeof CrmSuperAdminV2SplatRoute
   '/api/public/academy-lead-intake': typeof ApiPublicAcademyLeadIntakeRoute
+  '/api/public/crm-message-extract': typeof ApiPublicCrmMessageExtractRoute
   '/api/public/games-intake': typeof ApiPublicGamesIntakeRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/c2c/$workspaceSlug/$': typeof C2cWorkspaceSlugSplatRoute
@@ -6996,6 +7006,7 @@ export interface FileRouteTypes {
     | '/partner/'
     | '/super-admin-v2/$'
     | '/api/public/academy-lead-intake'
+    | '/api/public/crm-message-extract'
     | '/api/public/games-intake'
     | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
@@ -7704,6 +7715,7 @@ export interface FileRouteTypes {
     | '/metodo-pare'
     | '/super-admin-v2/$'
     | '/api/public/academy-lead-intake'
+    | '/api/public/crm-message-extract'
     | '/api/public/games-intake'
     | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
@@ -8420,6 +8432,7 @@ export interface FileRouteTypes {
     | '/partner/_protected/_content'
     | '/_crm/super-admin-v2/$'
     | '/api/public/academy-lead-intake'
+    | '/api/public/crm-message-extract'
     | '/api/public/games-intake'
     | '/api/public/version'
     | '/c2c/$workspaceSlug/$'
@@ -9128,6 +9141,7 @@ export interface RootRouteChildren {
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   MetodoPareIndexRoute: typeof MetodoPareIndexRoute
   ApiPublicAcademyLeadIntakeRoute: typeof ApiPublicAcademyLeadIntakeRoute
+  ApiPublicCrmMessageExtractRoute: typeof ApiPublicCrmMessageExtractRoute
   ApiPublicGamesIntakeRoute: typeof ApiPublicGamesIntakeRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   C2cWorkspaceSlugSplatRoute: typeof C2cWorkspaceSlugSplatRoute
@@ -9682,6 +9696,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/academy-lead-intake'
       fullPath: '/api/public/academy-lead-intake'
       preLoaderRoute: typeof ApiPublicAcademyLeadIntakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/crm-message-extract': {
+      id: '/api/public/crm-message-extract'
+      path: '/api/public/crm-message-extract'
+      fullPath: '/api/public/crm-message-extract'
+      preLoaderRoute: typeof ApiPublicCrmMessageExtractRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/games-intake': {
@@ -15797,6 +15818,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   MetodoPareIndexRoute: MetodoPareIndexRoute,
   ApiPublicAcademyLeadIntakeRoute: ApiPublicAcademyLeadIntakeRoute,
+  ApiPublicCrmMessageExtractRoute: ApiPublicCrmMessageExtractRoute,
   ApiPublicGamesIntakeRoute: ApiPublicGamesIntakeRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   C2cWorkspaceSlugSplatRoute: C2cWorkspaceSlugSplatRoute,

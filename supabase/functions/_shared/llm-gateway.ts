@@ -94,7 +94,7 @@ export class LLMValidationError extends Error {
   }
 }
 
-type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal }) => Promise<{
+type FetchLike = (url: string, init: { method: string; headers: Record<string, string>; body: string; signal?: AbortSignal | undefined }) => Promise<{
   ok: boolean;
   status: number;
   json(): Promise<unknown>;
@@ -108,7 +108,7 @@ type FetchLike = (url: string, init: { method: string; headers: Record<string, s
  */
 export function resolveModel(model: string): { provider: ProviderId; model: string } {
   const direct = model.match(/^(anthropic|openai):(.+)$/);
-  if (direct) return { provider: direct[1] as ProviderId, model: direct[2] };
+  if (direct?.[2]) return { provider: direct[1] as ProviderId, model: direct[2] };
   return { provider: "lovable", model };
 }
 
@@ -203,15 +203,15 @@ const REFUSAL_FINISH = new Set(["content_filter", "safety", "refusal", "prohibit
  */
 export function parseProviderResponse(provider: ProviderId, toolName: string, data: Record<string, any>): ProviderResponse {
   if (provider === "anthropic") {
-    const tokensInput = data.usage?.input_tokens ?? 0;
-    const tokensOutput = data.usage?.output_tokens ?? 0;
-    if (data.stop_reason === "refusal") return { kind: "refusal", signal: "stop_reason:refusal", tokensInput, tokensOutput };
-    const block = (data.content ?? []).find((b: any) => b?.type === "tool_use" && b?.name === toolName);
+    const tokensInput = data["usage"]?.input_tokens ?? 0;
+    const tokensOutput = data["usage"]?.output_tokens ?? 0;
+    if (data["stop_reason"] === "refusal") return { kind: "refusal", signal: "stop_reason:refusal", tokensInput, tokensOutput };
+    const block = (data["content"] ?? []).find((b: any) => b?.type === "tool_use" && b?.name === toolName);
     return { kind: "answer", toolInput: block?.input ?? null, tokensInput, tokensOutput };
   }
-  const tokensInput = data.usage?.prompt_tokens ?? 0;
-  const tokensOutput = data.usage?.completion_tokens ?? 0;
-  const choice = data.choices?.[0];
+  const tokensInput = data["usage"]?.prompt_tokens ?? 0;
+  const tokensOutput = data["usage"]?.completion_tokens ?? 0;
+  const choice = data["choices"]?.[0];
   const message = choice?.message;
   if (typeof message?.refusal === "string" && message.refusal.trim() !== "") {
     return { kind: "refusal", signal: "message.refusal", tokensInput, tokensOutput };
