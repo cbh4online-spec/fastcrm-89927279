@@ -30,7 +30,7 @@ export async function upsertStoreContact(
     }
 
     if (existing) {
-      const updates: Record<string, string> = {};
+      const updates: { name?: string; phone?: string } = {};
       if (!existing.name && customer.name) updates.name = customer.name;
       if (!existing.phone && customer.phone) updates.phone = customer.phone;
       if (Object.keys(updates).length > 0) {

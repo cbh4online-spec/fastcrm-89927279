@@ -171,7 +171,7 @@ export async function sendStoreStatusEmail(
     .eq("order_id", order.id)
     .eq("event_type", CUSTOMER_EMAIL_EVENT);
   if (previousError) throw new Error(`Order history unavailable: ${previousError.message}`);
-  const alreadySent = ((previous ?? []) as Array<{ metadata: Record<string, unknown> | null }>).some(({ metadata }) =>
+  const alreadySent = ((previous ?? []) as Array<{ metadata: { status?: string; tracking_number?: string | null } | null }>).some(({ metadata }) =>
     metadata?.status === order.status && (!trackingNumber || metadata?.tracking_number === trackingNumber)
   );
   if (alreadySent) return { sent: false, reason: "already_sent" };
