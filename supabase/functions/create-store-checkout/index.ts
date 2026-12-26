@@ -751,11 +751,19 @@ Deno.serve(async (req) => {
       .select("id")
       .single();
 
-    if (orderError) {
-      logStep("Order insert error", { message: orderError.message });
+    // Sem encomenda registada não há pagamento: o cliente pagava e a loja nunca sabia da compra.
+    if (orderError || !order?.id) {
+      logStep("Order insert error", { message: orderError?.message ?? "no row returned" });
+      if (reservationId) {
+        await supabaseClient
+          .from("store_gift_card_reservations")
+          .update({ status: "released", released_at: new Date().toISOString() })
+          .eq("id", reservationId);
+      }
+      throw new Error("Não foi possível registar a encomenda. Não foi cobrado nada. Tente novamente ou contacte a loja.");
     }
 
-    const orderId = order?.id || null;
+    const orderId: string = order.id;
     await saveOrderMetaSignals(supabaseClient, { orderId, workspaceId, input: metaSignals, userAgent: req.headers.get("user-agent") });
 
     // ── MARKETPLACE ORDER SPLIT ──
@@ -1089,11 +1097,14 @@ Deno.serve(async (req) => {
     logStep("Checkout session created", { sessionId: session.id, url: session.url, paymentMethod });
 
     // Update order and reservation with stripe_session_id
-    if (orderId) {
-      await supabaseClient
-        .from("store_orders")
-        .update({ stripe_session_id: session.id })
-        .eq("id", orderId);
+    // A store-webhook encontra a encomenda por esta sessão: sem a ligação, não se abre o pagamento.
+    const { error: linkError } = await supabaseClient
+      .from("store_orders")
+      .update({ stripe_session_id: session.id })
+      .eq("id", orderId);
+    if (linkError) {
+      logStep("Order session link error", { orderId, message: linkError.message });
+      throw new Error("Não foi possível preparar o pagamento. Não foi cobrado nada. Tente novamente ou contacte a loja.");
     }
     if (reservationId) {
       await supabaseClient
