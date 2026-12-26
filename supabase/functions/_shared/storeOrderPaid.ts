@@ -4,7 +4,7 @@
  * ganhou a transição atómica para «paid» (exatamente 1 linha), para nunca correr duas vezes.
  */
 import { decrementVariantStock } from "./storeVariants.ts";
-import { storeEmailSender } from "./storeEmailSender.ts";
+import { resolveStoreEmailSender } from "./storeEmailSender.ts";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { sendStorePurchaseToMeta } from "./storeMetaCapi.ts";
 import { Resend } from "./resendGateway.ts";
@@ -243,7 +243,7 @@ export async function runPaidSideEffects(
                 if (variantErr) logStep("Variant stock decrement failed", { variantId: item.variant_id, message: variantErr });
               }
             }
-            logStep("Stock decremented for tracked products");
+            logStep("Stock step finished");
           }
 
           // Process digital deliverables
@@ -271,7 +271,7 @@ export async function runPaidSideEffects(
                 .select("notification_email, store_name")
                 .eq("workspace_id", workspaceId)
                 .maybeSingle();
-              const from = storeEmailSender(storeSettings?.store_name);
+              const from = await resolveStoreEmailSender(supabaseClient, workspaceId, storeSettings?.store_name);
               const replyTo = storeSettings?.notification_email || undefined;
               const billing = (order.billing_address && typeof order.billing_address === "object" ? order.billing_address : {}) as Record<string, unknown>;
               const ship = (order.shipping_address && typeof order.shipping_address === "object" ? order.shipping_address : {}) as Record<string, unknown>;
@@ -281,7 +281,7 @@ export async function runPaidSideEffects(
                 .join(", ");
 
               // Customer confirmation email
-              await resend.emails.send({
+              const customerMail = await resend.emails.send({
                 from,
                 ...(replyTo ? { reply_to: replyTo } : {}),
                 to: [order.customer_email],
@@ -300,13 +300,15 @@ export async function runPaidSideEffects(
                   </div>
                 `,
               });
-              logStep("Customer confirmation email sent");
+              // O Resend devolve a recusa em vez de lançar erro: sem isto o registo dizia «sent» num envio recusado.
+              logStep(customerMail.error ? "Customer confirmation email refused" : "Customer confirmation email sent",
+                customerMail.error ? { status: customerMail.error.statusCode ?? null } : undefined);
 
               // Admin notification
               if (storeSettings?.notification_email) {
                 const nif = typeof billing.tax_id === "string" ? billing.tax_id : "";
                 const company = typeof billing.company === "string" ? billing.company : "";
-                await resend.emails.send({
+                const adminMail = await resend.emails.send({
                   from,
                   to: [storeSettings.notification_email],
                   subject: `Nova encomenda${order.order_number ? ` #${order.order_number}` : ""} — €${order.total?.toFixed(2)}`,
@@ -327,7 +329,8 @@ export async function runPaidSideEffects(
                     </div>
                   `,
                 });
-                logStep("Admin notification email sent");
+                logStep(adminMail.error ? "Admin notification email refused" : "Admin notification email sent",
+                  adminMail.error ? { status: adminMail.error.statusCode ?? null } : undefined);
               }
             }
           } catch (emailError) {

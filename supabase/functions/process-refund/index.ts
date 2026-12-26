@@ -1,6 +1,7 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "../_shared/resendGateway.ts";
+import { resolveStoreEmailSender } from "../_shared/storeEmailSender.ts";
 import { recordTransactionalEmail } from "../_shared/emailBilling.ts";
 
 const corsHeaders = {
@@ -217,8 +218,8 @@ Deno.serve(async (req) => {
       const resendKey = Deno.env.get("RESEND_API_KEY");
       if (resendKey && order.customer_email) {
         const resend = new Resend(resendKey);
-        await resend.emails.send({
-          from: "Loja <noreply@updates.fastcrm.pt>",
+        const mail = await resend.emails.send({
+          from: await resolveStoreEmailSender(supabaseClient, workspaceId, null),
           to: [order.customer_email],
           subject: `Reembolso processado — Encomenda #${order.order_number || order.id.slice(0, 8)}`,
           html: `
@@ -236,6 +237,7 @@ Deno.serve(async (req) => {
             </div>
           `,
         });
+        if (mail.error) throw new Error(`Email refused by the provider (${mail.error.statusCode ?? "network"})`);
         logStep("Refund notification email sent");
         await recordTransactionalEmail(supabaseClient, {
           workspaceId, entityType: "refund", entityId: null, sourceFunction: "process-refund",

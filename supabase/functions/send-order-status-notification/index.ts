@@ -1,4 +1,5 @@
 import { Resend } from "../_shared/resendGateway.ts";
+import { resolveStoreEmailSender } from "../_shared/storeEmailSender.ts";
 import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
@@ -96,7 +97,7 @@ Deno.serve(async (req) => {
     // Fetch order details
     const { data: order, error: orderError } = await supabase
       .from("store_orders")
-      .select("id, order_number, customer_name, customer_email, items, subtotal, total, currency, tracking_number, tracking_carrier, tracking_url, shipping_method_name")
+      .select("id, workspace_id, order_number, customer_name, customer_email, items, subtotal, total, currency, tracking_number, tracking_carrier, tracking_url, shipping_method_name")
       .eq("id", orderId)
       .single();
 
@@ -152,8 +153,8 @@ Deno.serve(async (req) => {
 
     const orderRef = order.order_number ? ` #${order.order_number}` : "";
 
-    await resend.emails.send({
-      from: "Loja <noreply@updates.fastcrm.pt>",
+    const mail = await resend.emails.send({
+      from: await resolveStoreEmailSender(supabase, order.workspace_id, null),
       to: [order.customer_email],
       subject: `${statusInfo.subject}${orderRef}`,
       html: `
@@ -180,7 +181,9 @@ Deno.serve(async (req) => {
       `,
     });
 
-    console.log(`[ORDER-STATUS-EMAIL] Sent ${newStatus} notification for order ${orderId} to ${order.customer_email}`);
+    if (mail.error) throw new Error(`Email refused by the provider (${mail.error.statusCode ?? "network"})`);
+
+    console.log(`[ORDER-STATUS-EMAIL] Sent ${newStatus} notification for order ${orderId}`);
 
     return new Response(JSON.stringify({ sent: true, status: newStatus }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
