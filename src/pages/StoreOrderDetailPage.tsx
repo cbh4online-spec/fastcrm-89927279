@@ -23,7 +23,7 @@ import { ORDER_STATUS_CONFIG } from "@/types/store-order";
 export default function StoreOrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { data: order, isLoading } = useStoreOrderDetail(id);
+  const { data: order, isLoading, isError, refetch } = useStoreOrderDetail(id);
   const updateStatus = useUpdateStoreOrderStatus();
 
   if (isLoading) {
@@ -41,7 +41,18 @@ export default function StoreOrderDetailPage() {
           <Button variant="ghost" onClick={() => navigate("/dashboard/store-orders")} className="gap-2 mb-4">
             <ArrowLeft className="h-4 w-4" /> Voltar
           </Button>
-          <p className="text-muted-foreground">Encomenda não encontrada.</p>
+          {isError ? (
+            <div className="space-y-3">
+              <p className="text-muted-foreground">
+                Não foi possível abrir a encomenda.
+              </p>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">Encomenda não encontrada.</p>
+          )}
         </div>
       </DashboardLayout>
     );

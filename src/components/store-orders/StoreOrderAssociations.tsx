@@ -14,7 +14,12 @@ export function StoreOrderAssociations({ order }: AssociationProps) {
   const campaign = order["marketing_campaigns"] as Record<string, string> | null;
 
   const associations = [
-    { label: "Contacto", icon: <UserCircle className="h-4 w-4" />, data: contact, link: contact ? `/contacts/${contact["id"]}` : null },
+    {
+      label: "Contacto",
+      icon: <UserCircle className="h-4 w-4" />,
+      data: contact,
+      link: contact ? `/dashboard/contacts/${contact["id"]}` : null,
+    },
     { label: "Empresa", icon: <Building2 className="h-4 w-4" />, data: company, link: company ? `/dashboard/companies/${company["id"]}` : null },
     { label: "Oportunidade", icon: <Target className="h-4 w-4" />, data: opportunity, link: opportunity ? `/dashboard/opportunities/${opportunity["id"]}` : null },
     { label: "Campanha", icon: <Megaphone className="h-4 w-4" />, data: campaign, link: null },
