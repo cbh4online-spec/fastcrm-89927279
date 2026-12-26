@@ -1,4 +1,5 @@
 import { resolveStoreEmailSender } from "../_shared/storeEmailSender.ts";
+import { upsertStoreContact } from "../_shared/storeCustomerContact.ts";
 import { customerBillingFromInput } from "../_shared/storeCustomerTax.ts";
 import { shippingAddressFromInput, type StoreShippingAddress } from "../_shared/storeShippingAddress.ts";
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
@@ -42,59 +43,6 @@ const logStep = (step: string, details?: unknown) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[STORE-CHECKOUT] ${step}${detailsStr}`);
 };
-
-async function upsertContact(
-  supabaseClient: ReturnType<typeof createClient>,
-  workspaceId: string,
-  name: string,
-  email: string,
-  phone: string | null
-): Promise<string | null> {
-  try {
-    const { data: existing } = await supabaseClient
-      .from("contacts")
-      .select("id, name, phone")
-      .eq("workspace_id", workspaceId)
-      .eq("email", email)
-      .limit(1)
-      .maybeSingle();
-
-    if (existing) {
-      const updates: Record<string, string> = {};
-      if (!existing.name && name) updates.name = name;
-      if (!existing.phone && phone) updates.phone = phone;
-      if (Object.keys(updates).length > 0) {
-        await supabaseClient.from("contacts").update(updates).eq("id", existing.id);
-        logStep("Updated existing contact", { contactId: existing.id, updates });
-      }
-      return existing.id;
-    }
-
-    const { data: newContact, error } = await supabaseClient
-      .from("contacts")
-      .insert({
-        workspace_id: workspaceId,
-        name,
-        email,
-        phone: phone || null,
-        source: "store",
-        tags: ["loja-online"],
-      })
-      .select("id")
-      .single();
-
-    if (error) {
-      logStep("Contact insert error", { message: error.message });
-      return null;
-    }
-
-    logStep("Created new CRM contact", { contactId: newContact.id });
-    return newContact.id;
-  } catch (err) {
-    logStep("Contact upsert error", { message: String(err) });
-    return null;
-  }
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -477,7 +425,11 @@ Deno.serve(async (req) => {
     // ── CRM contact ──
     const contactId =
       providedContactId ||
-      (await upsertContact(supabaseClient, workspaceId, customerName, customerEmail, customerPhone || null));
+      (await upsertStoreContact(supabaseClient, workspaceId, {
+        name: customerName,
+        email: customerEmail,
+        phone: customerPhone || null,
+      }));
 
     // ── FASE C: Gift card covers full amount → immediate consume ──
     if (giftCardId && breakdown.total_payable <= 0) {

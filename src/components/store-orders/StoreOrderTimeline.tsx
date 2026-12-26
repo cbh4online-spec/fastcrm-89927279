@@ -17,6 +17,7 @@ const iconMap: Record<string, React.ReactNode> = {
   CreditCard: <CreditCard className="h-3.5 w-3.5" />,
   Truck: <Truck className="h-3.5 w-3.5" />,
   RotateCcw: <RotateCcw className="h-3.5 w-3.5" />,
+  Send: <Send className="h-3.5 w-3.5" />,
 };
 
 export function StoreOrderTimeline({ orderId }: { orderId: string }) {

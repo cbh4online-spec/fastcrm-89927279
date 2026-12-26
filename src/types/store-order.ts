@@ -16,6 +16,11 @@ export const ORDER_EVENT_TYPE_CONFIG: Record<string, { label: string; icon: stri
   note_added: { label: "Nota Adicionada", icon: "MessageSquare", color: "text-gray-600" },
   payment_received: { label: "Pagamento Recebido", icon: "CreditCard", color: "text-green-600" },
   shipment_created: { label: "Envio Criado", icon: "Truck", color: "text-purple-600" },
+  customer_email: {
+    label: "Email ao Cliente",
+    icon: "Send",
+    color: "text-sky-600",
+  },
   refund_issued: { label: "Reembolso Emitido", icon: "RotateCcw", color: "text-red-600" },
 };
 

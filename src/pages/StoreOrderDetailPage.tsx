@@ -206,9 +206,6 @@ export default function StoreOrderDetailPage() {
                 trackingCarrier={order["tracking_carrier"] as string | null}
                 trackingUrl={order["tracking_url"] as string | null}
                 trackingAddedAt={order["tracking_added_at"] as string | null}
-                customerEmail={order["customer_email"] as string}
-                customerName={order["customer_name"] as string}
-                orderNumber={order["order_number"] as string | null}
               />
               <ReturnRequestManager
                 orderId={id!}

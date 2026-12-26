@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Truck, ExternalLink, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
+import { notifyCustomerOfOrderStatus } from "@/lib/store/orderStatusEmail";
 
 const CARRIERS = [
   { value: "ctt", label: "CTT", urlTemplate: "https://www.ctt.pt/feapl_2/app/open/cttexpresso/objectSearch/objectSearch.jspx?objects={tracking}" },
@@ -26,9 +27,6 @@ interface StoreOrderTrackingProps {
   trackingCarrier: string | null;
   trackingUrl: string | null;
   trackingAddedAt: string | null;
-  customerEmail: string;
-  customerName: string;
-  orderNumber: string | null;
 }
 
 export function StoreOrderTracking({
@@ -37,9 +35,6 @@ export function StoreOrderTracking({
   trackingCarrier,
   trackingUrl,
   trackingAddedAt,
-  customerEmail,
-  customerName,
-  orderNumber,
 }: StoreOrderTrackingProps) {
   const queryClient = useQueryClient();
   const [carrier, setCarrier] = useState(trackingCarrier || "");
@@ -67,33 +62,21 @@ export function StoreOrderTracking({
 
       if (error) throw error;
 
-      // Send tracking notification email via transactional email system
-      if (number) {
-        try {
-          await supabase.functions.invoke("send-transactional-email", {
-            body: {
-              templateName: "order-shipped",
-              recipientEmail: customerEmail,
-              idempotencyKey: `order-shipped-${orderId}`,
-              templateData: {
-                customerName,
-                orderNumber,
-                trackingNumber: number,
-                trackingCarrier: carrierConfig?.label || carrier,
-                trackingUrl: finalUrl,
-              },
-            },
-          });
-        } catch (emailErr) {
-          console.error("Email notification failed:", emailErr);
-        }
-      }
+      return notifyCustomerOfOrderStatus(orderId, "shipped");
     },
-    onSuccess: () => {
+    onSuccess: (emailOutcome) => {
       queryClient.invalidateQueries({ queryKey: ["store-order-detail", orderId] });
       queryClient.invalidateQueries({ queryKey: ["store-orders"] });
       queryClient.invalidateQueries({ queryKey: ["store-order-events", orderId] });
-      toast.success("Tracking atualizado e cliente notificado");
+      if (emailOutcome === "failed") {
+        toast.warning(
+          "Tracking guardado, mas o email ao cliente não foi enviado. Avise o cliente.",
+        );
+      } else if (emailOutcome === "sent") {
+        toast.success("Tracking guardado e cliente avisado por email");
+      } else {
+        toast.success("Tracking guardado");
+      }
       setIsEditing(false);
     },
     onError: (err) => toast.error("Erro: " + err.message),
