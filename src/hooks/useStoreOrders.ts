@@ -4,6 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useWorkspace } from "@/contexts/WorkspaceContext";
 import { toast } from "sonner";
 import { emitKernelEvent } from "@/lib/kernelEmitter";
+import { notifyCustomerOfOrderStatus } from "@/lib/store/orderStatusEmail";
+
+/** Estados que avisam o cliente por email quando a loja os muda. */
+const CUSTOMER_EMAIL_STATUSES = new Set(["shipped", "delivered"]);
 
 export interface StoreOrder {
   id: string;
@@ -102,34 +106,28 @@ export function useUpdateStoreOrderStatus() {
         });
       }
 
-      // Send status notification email (non-blocking)
-      if (status === "delivered") {
-        // Fetch order details for the email
-        const { data: orderData } = await supabase
-          .from("store_orders")
-          .select("customer_email, customer_name, order_number")
-          .eq("id", id)
-          .single();
-
-        if (orderData?.customer_email) {
-          supabase.functions.invoke("send-transactional-email", {
-            body: {
-              templateName: "order-delivered",
-              recipientEmail: orderData.customer_email,
-              idempotencyKey: `order-delivered-${id}`,
-              templateData: {
-                customerName: orderData.customer_name,
-                orderNumber: orderData.order_number,
-              },
-            },
-          }).catch((err) => console.warn("[ORDERS] Delivered notification email failed:", err));
-        }
-      }
+      return CUSTOMER_EMAIL_STATUSES.has(status)
+        ? notifyCustomerOfOrderStatus(id, status)
+        : null;
     },
-    onSuccess: (_d, vars) => {
+    onSuccess: (emailOutcome, vars) => {
       queryClient.invalidateQueries({ queryKey: ["store-orders"] });
+      queryClient.invalidateQueries({
+        queryKey: ["store-order-detail", vars.id],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["store-order-events", vars.id],
+      });
       console.log(`[ORDERS] Store order status updated: ${vars.id} → ${vars.status}`);
-      toast.success("Estado da encomenda atualizado");
+      if (emailOutcome === "failed") {
+        toast.warning(
+          "Estado atualizado, mas o email ao cliente não foi enviado. Avise o cliente.",
+        );
+      } else if (emailOutcome === "sent") {
+        toast.success("Estado atualizado e cliente avisado por email");
+      } else {
+        toast.success("Estado da encomenda atualizado");
+      }
     },
     onError: (error) => {
       console.warn("[ORDERS] STORE_ORDER_STATUS_FAILED", error.message);
