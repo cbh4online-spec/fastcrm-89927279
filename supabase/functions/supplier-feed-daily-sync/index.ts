@@ -24,6 +24,7 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { CsvStreamParser, detectDelimiter } from "../_shared/supplierImageRecovery.ts";
 import { importedImageRows } from "../_shared/productImportImages.ts";
 import { Resend } from "../_shared/resendGateway.ts";
+import { resolveStoreEmailSender } from "../_shared/storeEmailSender.ts";
 import {
   type CatalogProduct, type FeedItem, type ProductChange, type SyncSummary,
   draftProductName, emptySummary, isFeedDue, minimumPrice, planLeftFeed, planProductChange, pushDetail,
@@ -396,7 +397,7 @@ async function sendSummary(admin: SupabaseClient, feed: Feed, summary: SyncSumma
     const name = feed.feed_name || "Fornecedor";
     const date = new Date().toLocaleDateString("pt-PT", { timeZone: "Europe/Lisbon" });
     const { error } = await new Resend().emails.send({
-      from: "Loja <noreply@updates.fastcrm.pt>",
+      from: await resolveStoreEmailSender(admin, feed.workspace_id, null),
       to: [to],
       subject: `${summary.dry_run ? "[Simulação] " : ""}Sincronização ${name} ${date}: ${summary.stock_changes} stock, ${summary.cost_changes} custos, ${summary.price_raises} preços, ${summary.new_products} novos, ${summary.left_feed} saíram`,
       html: summaryEmailHtml(name, summary),
@@ -413,7 +414,7 @@ async function sendFailure(admin: SupabaseClient, feed: Feed, message: string) {
     if (!to) return;
     const safe = message.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]!));
     await new Resend().emails.send({
-      from: "Loja <noreply@updates.fastcrm.pt>",
+      from: await resolveStoreEmailSender(admin, feed.workspace_id, null),
       to: [to],
       subject: `Sincronização ${feed.feed_name || "do fornecedor"} falhou`,
       html: `<div style="font-family:sans-serif"><p>A sincronização de hoje não foi feita.</p><p><strong>Motivo:</strong> ${safe}</p><p>O catálogo ficou como estava. A próxima tentativa é automática.</p></div>`,

@@ -1,4 +1,5 @@
 import { Resend } from "../_shared/resendGateway.ts";
+import { storeEmailSender } from "../_shared/storeEmailSender.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -31,8 +32,8 @@ Deno.serve(async (req) => {
       ? `<p style="margin:20px 0"><a href="${trackingUrl}" style="background:#2563eb;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Rastrear Encomenda</a></p>`
       : "";
 
-    await resend.emails.send({
-      from: "Loja <noreply@updates.fastcrm.pt>",
+    const mail = await resend.emails.send({
+      from: storeEmailSender(null),
       to: [customerEmail],
       subject: `A sua encomenda${orderNumber ? ` #${orderNumber}` : ""} foi enviada! 📦`,
       html: `
@@ -50,7 +51,9 @@ Deno.serve(async (req) => {
       `,
     });
 
-    console.log("[TRACKING-EMAIL] Notification sent to", customerEmail);
+    if (mail.error) throw new Error(`Email refused by the provider (${mail.error.statusCode ?? "network"})`);
+
+    console.log("[TRACKING-EMAIL] Notification sent");
 
     return new Response(JSON.stringify({ sent: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },

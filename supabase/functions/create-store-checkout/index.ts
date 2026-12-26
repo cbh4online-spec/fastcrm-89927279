@@ -1,4 +1,4 @@
-import { storeEmailSender } from "../_shared/storeEmailSender.ts";
+import { resolveStoreEmailSender } from "../_shared/storeEmailSender.ts";
 import { customerBillingFromInput } from "../_shared/storeCustomerTax.ts";
 import { shippingAddressFromInput, type StoreShippingAddress } from "../_shared/storeShippingAddress.ts";
 import { describeShippingIssue, quoteStoreShipping } from "../_shared/storeShipping.ts";
@@ -941,7 +941,7 @@ Deno.serve(async (req) => {
         if (email && customerEmail && Deno.env.get("RESEND_API_KEY")) {
           const replyTo = storePaymentSettings?.notification_email;
           const sent = await new Resend(Deno.env.get("RESEND_API_KEY")).emails.send({
-            from: storeEmailSender(storePaymentSettings?.store_name),
+            from: await resolveStoreEmailSender(supabaseClient, workspaceId, storePaymentSettings?.store_name),
             to: [customerEmail],
             ...(replyTo ? { reply_to: replyTo } : {}),
             subject: email.subject,
