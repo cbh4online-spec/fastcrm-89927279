@@ -112,7 +112,7 @@ export default function StoreOrdersPage() {
                     <div className="flex items-center gap-1">
                       {order.contact_id && (
                         <Link
-                          to={`/contacts/${order.contact_id}`}
+                          to={`/dashboard/contacts/${order.contact_id}`}
                           onClick={(e) => e.stopPropagation()}
                           title="Ver contacto no CRM"
                         >
@@ -207,7 +207,7 @@ function OrderDetailDialog({ order, onClose }: { order: StoreOrder | null; onClo
               <h3 className="text-sm font-semibold">Cliente</h3>
               {order.contact_id && (
                 <Link
-                  to={`/contacts/${order.contact_id}`}
+                  to={`/dashboard/contacts/${order.contact_id}`}
                   className="text-xs text-primary hover:underline flex items-center gap-1"
                 >
                   <UserCircle className="h-3.5 w-3.5" />
