@@ -2185,6 +2185,13 @@
       "when": 1798297200002,
       "tag": "0311_store_stock_decrement_status",
       "breakpoints": true
+    },
+    {
+      "idx": 312,
+      "version": "7",
+      "when": 1798298158636,
+      "tag": "0312_run_pending_0311_schema_reload",
+      "breakpoints": true
     }
   ]
 }
